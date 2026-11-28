@@ -117,4 +117,15 @@
 - 同类排查：`.table::after` 已设 `pointer-events:none`；`.snap`、`.ghost` 也已设；`#snapLayer` 无定位不覆盖。全项目其余覆盖层逐一核对无此问题
 - 关联：W-001 回合倒计时；验证参数 `#probe=1` 输出 `PROBE:dial`
 
+## PIT-0008 桌面三栏布局在平板竖版被压扁
+
+- 日期：2026-11-29
+- 场景：W-002 在 iPad 竖版（820×1180、768×1024）打开
+- 现象：三栏被挤成窄条，文字换行、面板互相叠压，整体看起来“竖版全乱”
+- 原因：布局只为桌面（1440）和手机（≤640）写了断点，641–1120px 竖版没有专门规则；仅靠 `max-width:1120px` 的两栏网格在平板竖版仍放不下三块内容，且 `min(94%, …)` 在窄 flex 容器里把方框压小
+- 处理：新增 `@media (min-width:641px) and (max-width:1120px) and (orientation:portrait)` 单列堆叠；再为 `max-height:1080px` 的矮平板把“玩家顺序 / 目标+玩法”并排，配 `grid-template-areas:"pad pad" "queue side"`；方框用 `min(100%, …)` 避免被压缩
+- 预防：响应式验收必须覆盖“桌面 / 平板竖版 / 手机”三档；断点不能只按宽度，竖版平板要叠加 `orientation:portrait`；截图后用 `document.documentElement.scrollWidth === clientWidth` 与 `arena.scrollHeight` 判断有无横向溢出或纵向裁切
+- 关联：W-002 随机起始玩家；截图脚本 iPad 视口必须 `mobile:true`（见 PIT-0003）
+
+
 
