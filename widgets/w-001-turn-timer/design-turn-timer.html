@@ -87,6 +87,7 @@ body::before{
   transition:opacity .2s ease, transform .24s var(--ease-pop), border-color .2s ease, box-shadow .24s ease, background .2s ease;
 }
 .table.dragging-mode .snap{opacity:.5}
+.table.dragging-mode .snap.off{opacity:0}
 .snap.near{
   opacity:1;border-style:solid;border-color:#b98a5e;
   background:rgba(255,246,230,.6);
@@ -131,19 +132,13 @@ body::before{
   transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scale(1.04);
   box-shadow:0 16px 26px -16px rgba(120,90,60,.9), inset 0 1px 0 rgba(255,255,255,.7);
 }
-.seat .no{font-size:34px;font-weight:800;line-height:1;letter-spacing:-.5px}
-.seat .nm{
-  font-size:12px;font-weight:700;letter-spacing:.3px;
-  color:rgba(70,52,40,.72);max-width:90px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
+.seat .no{font-size:38px;font-weight:800;line-height:1;letter-spacing:-.5px}
 .seat.active{
   background:var(--c);
   border-color:rgba(255,255,255,.95);
   box-shadow:0 0 0 4px rgba(255,255,255,.9), 0 16px 30px -16px rgba(120,90,60,.9);
 }
 .seat.active .no{color:#3f2f26}
-.seat.active .nm{color:rgba(63,47,38,.78)}
 .seat.active::after{
   content:"";position:absolute;inset:-9px;border-radius:50%;
   border:2px solid var(--c);opacity:.5;
@@ -228,6 +223,26 @@ body::before{
 .corner-setup:hover{color:var(--ink);transform:translateY(-1px);box-shadow:0 8px 16px -6px rgba(140,110,72,.4)}
 .corner-setup:active{transform:scale(.96)}
 .corner-setup svg{width:21px;height:21px}
+.corner-back{
+  position:absolute;top:16px;left:16px;z-index:6;
+  width:46px;height:46px;border-radius:14px;display:grid;place-items:center;cursor:pointer;
+  background:#fff;border:1.5px solid var(--line);color:var(--ink-2);
+  box-shadow:0 4px 10px -5px rgba(140,110,72,.45), inset 0 1px 0 #fff;
+  transition:transform .14s ease, box-shadow .18s ease, color .18s ease, border-color .18s ease;
+}
+.corner-back:hover{color:var(--ink);transform:translateY(-1px);box-shadow:0 8px 16px -6px rgba(140,110,72,.4)}
+.corner-back:active{transform:scale(.96)}
+.corner-back svg{width:21px;height:21px}
+.corner-back.armed{border-color:var(--accent);color:var(--accent-deep)}
+.back-hint{
+  position:absolute;top:52px;left:-6px;white-space:nowrap;
+  font-size:11px;font-weight:600;color:#8a7c6a;background:rgba(255,253,247,.97);
+  border:1px solid var(--line);border-radius:9px;padding:6px 10px;
+  opacity:0;transform:translateY(-4px);pointer-events:none;
+  box-shadow:0 8px 16px -10px rgba(120,90,60,.6);
+  transition:opacity .18s ease, transform .18s ease;
+}
+.corner-back.armed .back-hint{opacity:1;transform:translateY(0)}
 .mini{
   position:relative;width:var(--tap);height:var(--tap);border-radius:50%;cursor:pointer;
   display:grid;place-items:center;
@@ -450,6 +465,13 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
       <button class="mini plus" data-delta="5" title="加 5 秒"><span class="lbl">+5<em>s</em></span></button>
       <button class="mini minus" data-delta="-5" title="减 5 秒"><span class="lbl">-5<em>s</em></span></button>
     </div>
+
+    <button class="corner-back" id="btnBack" title="返回开局">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.5 6 4.5 12l6 6"/><path d="M4.5 12h8.5a6 6 0 0 1 6 6v1"/>
+      </svg>
+      <span class="back-hint">再点一次返回开局</span>
+    </button>
 
     <button class="corner-setup" id="btnSetup" title="设置" aria-label="设置">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -744,6 +766,9 @@ let playerLeft = [];
 let lastDialAt = 0;
 let wakeSentinel = null;
 let actx = null;
+let frozen = false;      // 开局后编号跟人锁定
+let seatNos = {};        // 吸附点索引 → 座位号（1..N）
+let backArmAt = -1e9;
 const t0 = performance.now();
 
 const ICON_PAUSE = '<rect x="7" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2"/>';
@@ -808,6 +833,37 @@ function syncStore(){
   if(cfg.mode === 'total') playerLeft[cur] = Math.max(0, remainingMs);
 }
 
+/* ---------- 编号规则 ---------- */
+function computeSeatNos(){
+  const used = Array.from(new Set(seatOf)).sort((a,b)=>a-b);
+  seatNos = {};
+  used.forEach((snap,i)=>{ seatNos[snap] = i + 1; });
+}
+function labelOf(i){
+  if(frozen) return i + 1;
+  return seatNos[seatOf[i]] || (i + 1);
+}
+function updateLabels(){
+  seatEls.forEach((el,i)=>{
+    const no = el.querySelector('.no');
+    if(no) no.textContent = labelOf(i);
+  });
+}
+/* 开局瞬间：按座位号重排数组，之后编号跟人 */
+function freezeNumbers(){
+  if(frozen) return;
+  const order = players.map((p,i)=>i).sort((a,b)=>(seatNos[seatOf[a]] || 99) - (seatNos[seatOf[b]] || 99));
+  const np = [], ns = [], nl = [];
+  order.forEach(i=>{ np.push(players[i]); ns.push(seatOf[i]); nl.push(playerLeft[i]); });
+  cur = Math.max(0, order.indexOf(cur));
+  players = np; seatOf = ns; playerLeft = nl;
+  frozen = true;
+  buildSeats(false);
+  layout();
+  updateLabels();
+  log('NUMBERS → locked to players', 'ok');
+}
+
 /* ---------- 模型 ---------- */
 function initModel(n){
   count = n;
@@ -818,6 +874,8 @@ function initModel(n){
   running = false;
   cancelAnimationFrame(rafId);
   remainingMs = baseMs();
+  frozen = false;
+  computeSeatNos();
 }
 
 /* ---------- 建 DOM ---------- */
@@ -842,7 +900,7 @@ function buildSeats(animate){
     el.style.setProperty('--c', p.col.c);
     el.style.setProperty('--d', p.col.d);
     el.style.setProperty('--s', p.col.s);
-    el.innerHTML = `<span class="no">${i+1}</span><span class="nm">${p.name}</span>`;
+    el.innerHTML = `<span class="no">${labelOf(i)}</span>`;
     el.addEventListener('pointerdown', e=>onDown(e, i));
     seatLayer.appendChild(el);
     return el;
@@ -865,7 +923,7 @@ function layout(){
     el.classList.toggle('active', i === cur);
   });
   const side = SNAPS[seatOf[cur]].side;
-  stage.style.transform = `translate(-50%,-50%) rotate(${ROT[side]}deg)`;
+  stage.style.transform = `translate(-50%,-50%) rotate(${frozen ? ROT[side] : 0}deg)`;
   const p = players[cur];
   table.style.setProperty('--accent', p.col.c);
   table.style.setProperty('--accent-deep', p.col.d);
@@ -886,6 +944,7 @@ function setState(s){
 function start(){
   if(running) return;
   if(remainingMs <= 0) return;
+  if(!frozen) freezeNumbers();
   ensureAudio();
   running = true;
   endAt = performance.now() + remainingMs;
@@ -1032,13 +1091,17 @@ function resetAll(){
   running = false;
   cancelAnimationFrame(rafId);
   releaseWake();
+  frozen = false;
+  computeSeatNos();
   playerLeft = players.map(()=> cfg.totalSec * 1000);
-  cur = 0;
+  const first = players.findIndex((_,i)=> seatNos[seatOf[i]] === 1);
+  cur = first >= 0 ? first : 0;
   remainingMs = baseMs();
   lastTickSec = -1;
   renderClock();
   setState('idle');
   layout();
+  updateLabels();
   log(`RESET mode=${cfg.mode} round=${cfg.roundSec}s total=${cfg.totalSec}s`, 'ok');
 }
 
@@ -1067,6 +1130,7 @@ function setCount(n){
   document.getElementById('countVal').textContent = n;
   document.getElementById('countDown').disabled = (n <= 2);
   document.getElementById('countUp').disabled = (n >= 8);
+  computeSeatNos();
   buildSeats(true);
   log(`SET_COUNT n=${n}`, 'ok');
 }
@@ -1125,13 +1189,17 @@ function paintSnaps(){
   const r = rectOf();
   let best = -1, bestD = 1e9;
   SNAPS.forEach((s,i)=>{
+    if(!seatOf.includes(i)){ snapEls[i].classList.remove('occupied'); return; }
     const dx = (cx - s.x) / 100 * r.width;
     const dy = (cy - s.y) / 100 * r.height;
     const d = Math.hypot(dx, dy);
     if(d < bestD){ bestD = d; best = i; }
     snapEls[i].classList.toggle('occupied', isOccupied(i, drag.pid));
   });
-  snapEls.forEach((n,i)=>n.classList.toggle('near', i === best && bestD < 150));
+  snapEls.forEach((n,i)=>{
+    n.classList.toggle('off', !seatOf.includes(i));
+    n.classList.toggle('near', i === best && bestD < 150);
+  });
 }
 
 function isOccupied(snapIdx, exceptPid){
@@ -1157,6 +1225,7 @@ function onUp(e){
   const r = rectOf();
   let best = -1, bestD = 1e9;
   SNAPS.forEach((s,i)=>{
+    if(!seatOf.includes(i)) return;
     const dx = (cx - s.x) / 100 * r.width;
     const dy = (cy - s.y) / 100 * r.height;
     const d = Math.hypot(dx, dy);
@@ -1174,13 +1243,13 @@ function onUp(e){
 
   if(wasMoved && best >= 0 && bestD < 150){
     placeSeat(pid, best);
-    log(`SNAP_DROP player=${pid+1} → snap ${best}`, 'ok');
+    log(`SNAP_DROP player=${labelOf(pid)} → seat ${seatNos[best] || '?'}${frozen ? ' (numbers locked)' : ''}`, 'ok');
   } else if(!wasMoved){
     focusPlayer(pid);
   } else {
-    log(`DRAG_CANCEL player=${pid+1} return snap ${seatOf[pid]}`, 'warn');
+    log(`DRAG_CANCEL player=${labelOf(pid)} return snap ${seatOf[pid]}`, 'warn');
   }
-  requestAnimationFrame(()=>layout());
+  requestAnimationFrame(()=>{ layout(); updateLabels(); });
 }
 
 function placeSeat(pid, snapIdx){
@@ -1202,7 +1271,7 @@ function syncDebug(){
   document.getElementById('dbgCur').textContent = `${players[cur].name} (${cur+1}/${players.length})`;
   document.getElementById('dbgRemain').textContent = (remainingMs/1000).toFixed(1) + 's';
   document.getElementById('dbgRot').textContent = ROT[SNAPS[seatOf[cur]].side] + '°';
-  document.getElementById('dbgSeatsN').textContent = players.length + ' / 8';
+  document.getElementById('dbgSeatsN').textContent = players.length + ' / 8 · ' + (frozen ? 'LOCK' : 'SEAT');
 
   const map = document.getElementById('dbgMap');
   map.querySelectorAll('.m-point').forEach(n=>n.remove());
@@ -1212,7 +1281,7 @@ function syncDebug(){
     d.className = 'm-point' + (i === cur ? ' on' : '');
     d.style.left = sn.x + '%';
     d.style.top = sn.y + '%';
-    d.textContent = i + 1;
+    d.textContent = labelOf(i);
     map.appendChild(d);
   });
 
@@ -1222,7 +1291,7 @@ function syncDebug(){
     if(i === cur) left = (remainingMs/1000).toFixed(1) + 's';
     else left = cfg.mode === 'round' ? cfg.roundSec + 's' : ((playerLeft[i] || 0)/1000).toFixed(1) + 's';
     return `<tr class="${i===cur?'on':''}">
-      <td>${i+1}</td>
+      <td>${labelOf(i)}</td>
       <td><span class="pdot" style="background:${p.col.c}"></span>${p.name}</td>
       <td>snap ${seatOf[i]}</td>
       <td>${left}</td>
@@ -1304,6 +1373,27 @@ function closeAll(){ drawer.classList.remove('show'); dbg.classList.remove('show
 
 /* ---------- 绑定 ---------- */
 document.getElementById('btnSetup').addEventListener('click', openSetup);
+
+/* 返回：二次点击确认，避免误触 */
+const btnBack = document.getElementById('btnBack');
+function doBack(){
+  resetAll();
+  log('BACK → pre-game, numbers follow seats', 'warn');
+}
+btnBack.addEventListener('click', ()=>{
+  const now = performance.now();
+  if(now - backArmAt < 1700){
+    backArmAt = -1e9;
+    btnBack.classList.remove('armed');
+    doBack();
+    return;
+  }
+  backArmAt = now;
+  btnBack.classList.add('armed');
+  setTimeout(()=>{
+    if(performance.now() - backArmAt >= 1650) btnBack.classList.remove('armed');
+  }, 1800);
+});
 scrim.addEventListener('click', closeAll);
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', closeAll));
 document.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeAll(); });
@@ -1441,6 +1531,13 @@ if(q.get('font') === 'big'){ cfg.bigFont = true; table.classList.add('big'); syn
 if(q.get('view') === 'setup') openSetup();
 if(q.get('view') === 'debug') openDbg();
 if(q.get('state')) setState(q.get('state'));
+if(q.get('frozen') === '1') freezeNumbers();
+if(q.get('demo') === 'move'){
+  placeSeat(1, seatOf[0]);
+  layout();
+  updateLabels();
+  log('DEMO move: player ' + labelOf(1) + ' → seat ' + (seatNos[seatOf[1]] || '?'), 'ok');
+}
 if(q.get('autostart') === '1') setTimeout(()=>start(), 80);
 if(q.get('autonext') === '1') setTimeout(()=>goNext(), 1600);
 if(q.get('autoprev') === '1') setTimeout(()=>goPrev(), 2000);
@@ -1450,12 +1547,13 @@ if(q.get('demo') === 'drag'){
   const pid = 1;
   const el = seatEls[pid];
   el.classList.add('dragging');
-  el.style.left = '79%';
-  el.style.top  = '30%';
+  el.style.left = '70%';
+  el.style.top  = '74%';
   table.classList.add('dragging-mode');
   showGhost(seatOf[pid]);
-  const target = 3;
+  const target = 1;
   snapEls.forEach((n,i)=>{
+    n.classList.toggle('off', !seatOf.includes(i));
     n.classList.toggle('occupied', isOccupied(i, pid));
     n.classList.toggle('near', i === target);
   });
