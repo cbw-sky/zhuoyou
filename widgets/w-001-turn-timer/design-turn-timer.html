@@ -1159,11 +1159,11 @@ if(q.get('demo') === 'drag'){
   const el = seatEls[pid];
   const r = rectOf();
   el.classList.add('dragging');
-  el.style.left = '47%';
-  el.style.top  = '41%';
+  el.style.left = '79%';
+  el.style.top  = '37%';
   table.classList.add('dragging-mode');
   showGhost(seatOf[pid]);
-  const target = 4;
+  const target = 3;
   snapEls.forEach((n,i)=>{
     n.classList.toggle('occupied', isOccupied(i, pid));
     n.classList.toggle('near', i === target);
