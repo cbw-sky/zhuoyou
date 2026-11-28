@@ -21,6 +21,7 @@
 | PIT-0004 | 仅改 URL hash 不会重载页面，演示参数不生效 | W-002 / 截图流程 | 2026-11-28 |
 | PIT-0005 | `.is-hidden em` 选择器误伤目标卡状态文案 | W-002 | 2026-11-28 |
 | PIT-0006 | border-radius 不改变命中区域，圆形按钮实际命中方形 | W-002 | 2026-11-28 |
+| PIT-0007 | 透明覆盖层没设 pointer-events 拦掉下层全部点击 | W-001 | 2026-11-29 |
 
 ## 条目模板
 
@@ -104,4 +105,16 @@
 - 预防：凡是“视觉是圆形、只允许圆内响应”的交互，不能依赖 `border-radius` 当命中边界，必须做几何判断或 `clip-path`
 - 同类排查：W-001 的大圆按钮若需要严格圆内点击，也应加同样判断；当前未出现误触反馈，暂不改
 - 关联：W-002 随机起始玩家
+
+## PIT-0007 透明覆盖层没设 pointer-events 拦掉下层全部点击
+
+- 日期：2026-11-29
+- 场景：W-001 部署到 GitHub Pages 后，用户实测「点中间大圆不开始计时」「返回键没反应」
+- 现象：页面渲染正常、无控制台报错，但大圆、暂停、上一位/下一位、+5/-5 全部点击无响应；返回键单击也没反馈
+- 原因：`.seat-layer` 是 `position:absolute;inset:0;z-index:4` 的全卡片透明容器，未设 `pointer-events:none`。它盖在舞台（z-index 2）和侧边按钮（z-index 3）之上，命中测试全部落在它身上，点击无法到达大圆与按钮；返回键虽在 z-index 6 可点，但当时是「连点两次」交互，单击只弹提示，看起来像没反应
+- 处理：`.seat-layer` 加 `pointer-events:none`，`.seat` 单独加 `pointer-events:auto`；返回键改为单击直接返回，并显示 0.9 秒「已返回开局」反馈
+- 预防：任何 `position:absolute;inset:0` 的全屏/全卡片容器，只要本身不接收事件，必须显式写 `pointer-events:none`，需要交互的子元素再单独开 `auto`；验收时不能只看截图，要用 `document.elementFromPoint(中心)` 确认命中的是目标元素
+- 同类排查：`.table::after` 已设 `pointer-events:none`；`.snap`、`.ghost` 也已设；`#snapLayer` 无定位不覆盖。全项目其余覆盖层逐一核对无此问题
+- 关联：W-001 回合倒计时；验证参数 `#probe=1` 输出 `PROBE:dial`
+
 
