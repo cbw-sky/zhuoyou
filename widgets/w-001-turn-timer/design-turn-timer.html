@@ -201,6 +201,7 @@ body::before{
   content:"";position:absolute;inset:-38px;border-radius:50%;
   border:2px dashed rgba(201,84,63,.45);
   animation:spinRing 9s linear infinite;
+  pointer-events:none;
 }
 @keyframes zeroPulse{0%,100%{opacity:1}50%{opacity:.82}}
 @keyframes spinRing{to{transform:rotate(360deg)}}
@@ -1548,7 +1549,9 @@ if(q.get('probe') === '1'){
     document.title = 'PROBE:' + tag;
   }, 120);
 }
-if(q.get('clicktest') === '1') setTimeout(()=>dial.click(), 300);
+const ct = q.get('clicktest');
+if(ct === '1') setTimeout(()=>dial.click(), 300);
+else if(ct === 'late') setTimeout(()=>dial.click(), 4200);
 
 /* 拖动演示态：用于截图 */
 if(q.get('demo') === 'drag'){

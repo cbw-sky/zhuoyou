@@ -22,6 +22,7 @@
 | PIT-0005 | `.is-hidden em` 选择器误伤目标卡状态文案 | W-002 | 2026-11-28 |
 | PIT-0006 | border-radius 不改变命中区域，圆形按钮实际命中方形 | W-002 | 2026-11-28 |
 | PIT-0007 | 透明覆盖层没设 pointer-events 拦掉下层全部点击 | W-001 | 2026-11-29 |
+| PIT-0008 | 归零态 stage::after 放射环挡住大圆点击 | W-001 | 2026-11-29 |
 
 ## 条目模板
 
@@ -116,6 +117,18 @@
 - 预防：任何 `position:absolute;inset:0` 的全屏/全卡片容器，只要本身不接收事件，必须显式写 `pointer-events:none`，需要交互的子元素再单独开 `auto`；验收时不能只看截图，要用 `document.elementFromPoint(中心)` 确认命中的是目标元素
 - 同类排查：`.table::after` 已设 `pointer-events:none`；`.snap`、`.ghost` 也已设；`#snapLayer` 无定位不覆盖。全项目其余覆盖层逐一核对无此问题
 - 关联：W-001 回合倒计时；验证参数 `#probe=1` 输出 `PROBE:dial`
+
+## PIT-0008 归零态 stage::after 放射环挡住大圆点击
+
+- 日期：2026-11-29
+- 场景：W-001 线上实测「倒计时归零后点中间大圆不进入下一位」
+- 现象：归零显示正常，但点大圆毫无反应；点击中心命中的是 `.stage`，不是 `#dial`
+- 原因：`.table[data-state="zeroed"] .stage::after` 用 `inset:-38px` 画出旋转虚线环，但没有 `pointer-events:none`。伪元素属于 `.stage`，命中后事件目标是 stage，挂在 `#dial` 上的 click 不触发
+- 处理：给该伪元素补 `pointer-events:none`
+- 预防：任何作为“装饰覆盖”的伪元素（`::before/::after`）都必须显式 `pointer-events:none`；归零、暂停等状态专属装饰要单独检查，不能只看默认态
+- 同类排查：`.table::after`、`.ghost`、`.snap`、`.seat-layer` 均已设；全项目其余状态伪元素核对无同类问题
+- 关联：W-001 回合倒计时；验证参数 `#state=zeroed&clicktest=1`、`#sec=2&autostart=1&clicktest=late`
+
 
 ## PIT-0008 桌面三栏布局在平板竖版被压扁
 
