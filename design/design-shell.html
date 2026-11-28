@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f0dfc8" />
+<title>外壳 · 启动页 · UI 设计稿</title>
+<!--
+  外壳（Shell）启动页 · UI 设计稿
+  说明：本文件只做界面外观，不含任何业务逻辑（无计时、无存储）。
+  点击入口卡片 = 直接进入对应小工具的设计稿页面。
+-->
+<style>
+:root{
+  --paper:#f1e5d3;
+  --card:#fffdf7;
+  --line:#e8d9c1;
+  --line-2:#f2e7d5;
+  --ink:#4a4137;
+  --ink-2:#8a7c6a;
+  --ink-3:#b4a591;
+  --accent:#ea9689;
+  --accent-deep:#d98176;
+  --accent-soft:#f9ded8;
+  --r-xl:34px;
+  --r-lg:24px;
+  --r-md:18px;
+  --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:var(--font);
+  color:var(--ink);
+  background:
+    radial-gradient(130% 80% at 50% -10%, #fff9ee 0%, #f0dfc8 42%, #ddc5a6 78%, #c9ab88 100%);
+  overflow:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    repeating-linear-gradient(91deg, rgba(146,106,64,.075) 0 1.5px, transparent 1.5px 9px),
+    repeating-linear-gradient(1deg, rgba(120,86,50,.045) 0 1px, transparent 1px 34px);
+  mask-image:radial-gradient(125% 100% at 50% 42%, transparent 38%, #000 100%);
+}
+.desk{
+  position:relative;z-index:1;
+  height:100%;
+  display:flex;align-items:center;justify-content:center;
+  padding:26px;
+}
+
+/* ============ 主卡片 ============ */
+.app{
+  position:relative;
+  width:min(1040px,100%);
+  min-width:0;
+  max-height:calc(100vh - 52px);
+  background:
+    radial-gradient(90% 60% at 50% 0%, #fffdf8 0%, #fffbf2 55%, #fdf7ec 100%);
+  border:1px solid rgba(255,255,255,.9);
+  border-radius:var(--r-xl);
+  box-shadow:
+    0 34px 70px -18px rgba(122,92,56,.34),
+    0 10px 24px -12px rgba(122,92,56,.22),
+    inset 0 1px 0 #fff,
+    inset 0 0 0 1px rgba(232,217,193,.55);
+  padding:26px 34px 22px;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.app::after{
+  content:"";position:absolute;inset:0;border-radius:var(--r-xl);pointer-events:none;
+  background:radial-gradient(70% 44% at 50% 0%, rgba(255,246,224,.85), transparent 70%);
+}
+
+/* ============ 顶栏 ============ */
+.topbar{
+  position:relative;z-index:2;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;flex:0 0 auto;
+  padding-bottom:18px;border-bottom:1px solid var(--line-2);
+}
+.tb-left{display:flex;align-items:center;gap:14px;min-width:0}
+.sun-mark{
+  width:46px;height:46px;flex:0 0 auto;border-radius:50%;
+  display:grid;place-items:center;
+  background:linear-gradient(180deg,#ffe9b8,#f9d68c);
+  box-shadow:0 6px 14px -6px rgba(200,150,60,.7), inset 0 1px 0 #fff8e2;
+}
+.tpl{
+  font-size:16px;font-weight:700;letter-spacing:.2px;
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+}
+.mode-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  height:25px;padding:0 11px;border-radius:999px;
+  font-size:11.5px;font-weight:600;letter-spacing:.2px;
+  color:#8a6a3e;background:#fdf0d6;border:1px solid #f3e1bb;
+}
+.tb-sub{font-size:12px;color:var(--ink-3);margin-top:5px;letter-spacing:.3px}
+.tb-right{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.awake{
+  display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;
+  border-radius:999px;background:#f2f8ef;border:1px solid #dcecd6;
+  font-size:12px;font-weight:600;color:#5a8a52;
+}
+.awake i{width:7px;height:7px;border-radius:50%;background:#74b566;box-shadow:0 0 0 3px rgba(116,181,102,.18)}
+
+/* ============ 启动页主体 ============ */
+.hub{
+  position:relative;z-index:2;flex:1 1 auto;min-height:0;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:24px 0 10px;
+}
+.hub-head{
+  display:flex;align-items:baseline;justify-content:space-between;
+  margin-bottom:14px;padding:0 2px;
+}
+.hub-head span{font-size:13px;font-weight:700;letter-spacing:.4px}
+.hub-head em{font-size:11.5px;font-style:normal;color:var(--ink-3);letter-spacing:.4px}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-auto-rows:auto;
+  gap:14px;
+  flex:0 0 auto;
+}
+
+/* 入口卡片：只有图标 + 名称 */
+.entry{
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  min-height:186px;
+  padding:18px;
+  border-radius:26px;
+  text-decoration:none;color:inherit;
+  background:linear-gradient(180deg,#fffefb,#fdf7ec);
+  border:1.5px solid var(--line-2);
+  box-shadow:0 6px 16px -14px rgba(122,92,56,.9);
+  transition:transform .16s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease;
+}
+.entry:hover{
+  transform:translateY(-3px);
+  border-color:#e6d3b4;
+  box-shadow:0 18px 30px -18px rgba(122,92,56,.75), 0 2px 0 #fff inset;
+}
+.entry:active{transform:translateY(0) scale(.99)}
+.e-ico{
+  width:64px;height:64px;border-radius:21px;
+  display:grid;place-items:center;
+  color:#fff;
+  background:linear-gradient(180deg,var(--accent),var(--accent-deep));
+  box-shadow:0 10px 18px -10px rgba(200,110,95,.85), inset 0 1px 0 rgba(255,255,255,.45);
+  transition:transform .16s ease;
+}
+.entry:hover .e-ico{transform:translateY(-1px) scale(1.03)}
+.e-ico svg{width:31px;height:31px}
+.e-name{
+  font-size:15.5px;font-weight:700;letter-spacing:.3px;
+  text-align:center;
+}
+
+/* 待加入占位卡（无文字，只有虚线加号） */
+.entry.is-empty{
+  justify-content:center;gap:0;
+  background:rgba(255,253,247,.42);
+  border:1.5px dashed #e3d4ba;
+  box-shadow:none;cursor:default;
+}
+.entry.is-empty:hover{transform:none;box-shadow:none;border-color:#e3d4ba}
+.e-plus{
+  width:44px;height:44px;border-radius:50%;
+  display:grid;place-items:center;color:var(--ink-3);
+  border:1.5px dashed #ddcab0;background:rgba(255,255,255,.6);
+}
+.e-plus svg{width:18px;height:18px}
+
+/* 底栏 */
+.hub-foot{
+  position:relative;z-index:2;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding-top:16px;border-top:1px solid var(--line-2);
+  font-size:11.5px;color:var(--ink-3);letter-spacing:.3px;
+}
+.hub-foot b{color:var(--ink-2);font-weight:700}
+
+/* ============ 预览辅助条（设计稿专用，不进入产品） ============ */
+.preview-bar{
+  position:fixed;z-index:30;left:50%;bottom:7px;transform:translateX(-50%);
+  display:flex;align-items:center;gap:6px;
+  padding:4px;border-radius:999px;
+  background:rgba(255,253,247,.9);backdrop-filter:blur(8px);
+  border:1px solid #e8d9c1;box-shadow:0 10px 22px -14px rgba(120,90,60,.7);
+  font-family:var(--font);
+}
+.preview-bar span{font-size:10.5px;color:#a89a86;padding:0 5px;letter-spacing:.4px}
+.preview-bar a{
+  height:27px;padding:0 12px;border-radius:999px;
+  display:inline-flex;align-items:center;
+  font-size:11px;font-weight:600;text-decoration:none;
+  background:#fff;border:1px solid #e8d9c1;color:#8a7c6a;
+}
+.preview-bar a.on{background:#4a4137;border-color:#4a4137;color:#fff}
+
+/* ============ 响应式 ============ */
+@media (max-width:980px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .entry{min-height:172px}
+}
+@media (max-width:640px){
+  .desk{padding:10px}
+  .app{max-height:none;height:calc(100dvh - 20px);padding:16px 16px 54px;border-radius:26px}
+  .sun-mark{width:40px;height:40px}
+  .tpl{font-size:15px;flex-wrap:nowrap;white-space:nowrap}
+  .mode-chip{display:none}
+  .awake{display:none}
+  .hub{padding:18px 0 6px;justify-content:flex-start}
+  .grid{gap:11px}
+  .entry{min-height:132px;padding:13px;border-radius:22px;gap:12px}
+  .e-ico{width:52px;height:52px;border-radius:17px}
+  .e-ico svg{width:26px;height:26px}
+  .e-name{font-size:14px}
+  .hub-foot{flex-direction:column;align-items:flex-start;gap:4px;font-size:11px}
+  .preview-bar{bottom:calc(6px + env(safe-area-inset-bottom));max-width:calc(100vw - 16px);gap:4px;padding:3px}
+  .preview-bar a{padding:0 10px;font-size:10.5px;white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<div class="desk">
+  <div class="app" style="--accent:#ea9689;--accent-deep:#d98176;--accent-soft:#f9ded8">
+
+    <header class="topbar">
+      <div class="tb-left">
+        <div class="sun-mark">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#c08a34" stroke-width="1.7" stroke-linecap="round">
+            <circle cx="12" cy="13" r="4.2"/>
+            <path d="M12 3.2v2M4.4 6.4l1.4 1.4M18.2 18.2l1.4 1.4M2.8 13h2M19.2 13h2M4.4 19.6l1.4-1.4M18.2 7.8l1.4-1.4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="tpl">
+            桌游小工具
+            <span class="mode-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="19" rx="2"/><path d="M3 6.5v4M21 6.5v4"/></svg>
+              线下桌游
+            </span>
+          </div>
+          <div class="tb-sub">点一下入口，直接进入小工具</div>
+        </div>
+      </div>
+      <div class="tb-right">
+        <div class="awake"><i></i>1 个工具可用</div>
+      </div>
+    </header>
+
+    <main class="hub">
+      <div class="hub-head">
+        <span>全部小工具</span>
+      </div>
+
+      <div class="grid">
+        <a class="entry" href="../widgets/w-001-turn-timer/design-turn-timer.html">
+          <span class="e-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="13" r="8"/>
+              <path d="M12 9v4.2l2.8 1.7"/>
+              <path d="M9.4 2.6h5.2"/>
+            </svg>
+          </span>
+          <span class="e-name">回合倒计时</span>
+        </a>
+
+        <div class="entry is-empty" aria-hidden="true">
+          <span class="e-plus">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </div>
+
+        <div class="entry is-empty" aria-hidden="true">
+          <span class="e-plus">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </div>
+
+        <div class="entry is-empty" aria-hidden="true">
+          <span class="e-plus">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </div>
+      </div>
+    </main>
+
+    <footer class="hub-foot">
+      <span>共 <b>1</b> 个工具 · 更多工具陆续加入</span>
+      <span>进入后，左上角箭头回到本页</span>
+    </footer>
+  </div>
+</div>
+
+<div class="preview-bar">
+  <span>设计稿预览</span>
+  <a href="#" class="on">启动页</a>
+  <a href="../widgets/w-001-turn-timer/design-turn-timer.html">计时器</a>
+</div>
+</body>
+</html>

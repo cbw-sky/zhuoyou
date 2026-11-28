@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>W-001 回合倒计时 · UI 设计稿</title>
+<!--
+  W-001 回合倒计时 · 桌面浏览器 UI 设计稿（v2：桌面座位制）
+  只做界面与拖动交互演示，不含任何计时逻辑（无 setInterval / 无真实倒计时）。
+  数字均为静态示例值；拖动、吸附、旋转为真实可操作的界面演示。
+-->
+<style>
+:root{
+  --paper:#f1e5d3;
+  --card:#fffdf7;
+  --card-2:#fbf4e7;
+  --line:#e8d9c1;
+  --line-2:#f2e7d5;
+  --ink:#4a4137;
+  --ink-2:#8a7c6a;
+  --ink-3:#b4a591;
+  --danger:#c9543f;
+  --danger-soft:#fbe3dd;
+  --accent:#ea9689;
+  --accent-deep:#d98176;
+  --accent-soft:#f9ded8;
+  --seat:112px;
+  --r-xl:34px;
+  --r-lg:24px;
+  --r-md:18px;
+  --tap:56px;
+  --ease-pop:cubic-bezier(.22,1.16,.36,1);
+  --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:var(--font);
+  color:var(--ink);
+  background:
+    radial-gradient(130% 80% at 50% -10%, #fff9ee 0%, #f0dfc8 42%, #ddc5a6 78%, #c9ab88 100%);
+  overflow:hidden;
+  user-select:none;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    repeating-linear-gradient(91deg, rgba(146,106,64,.075) 0 1.5px, transparent 1.5px 9px),
+    repeating-linear-gradient(1deg, rgba(120,86,50,.045) 0 1px, transparent 1px 34px);
+  mask-image:radial-gradient(125% 100% at 50% 42%, transparent 38%, #000 100%);
+}
+.desk{
+  position:relative;z-index:1;
+  height:100%;
+  padding:22px 24px 18px;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+}
+
+/* ============ 桌面 ============ */
+.table{
+  position:relative;
+  width:min(1320px,100%);
+  flex:1 1 auto;min-height:0;
+  background:
+    radial-gradient(80% 62% at 50% 42%, #fffdf9 0%, #fffbf2 58%, #fdf6ea 100%);
+  border:1px solid rgba(255,255,255,.9);
+  border-radius:var(--r-xl);
+  box-shadow:
+    0 34px 70px -20px rgba(122,92,56,.34),
+    0 10px 24px -12px rgba(122,92,56,.2),
+    inset 0 1px 0 #fff,
+    inset 0 0 0 1px rgba(232,217,193,.5);
+  overflow:hidden;
+}
+.table::after{
+  content:"";position:absolute;inset:0;border-radius:var(--r-xl);pointer-events:none;
+  background:radial-gradient(64% 40% at 50% 46%, rgba(255,247,228,.75), transparent 72%);
+}
+
+/* ============ 吸附点 ============ */
+.snap{
+  position:absolute;width:var(--seat);height:var(--seat);border-radius:50%;
+  transform:translate(-50%,-50%) scale(.78);
+  border:2px dashed rgba(160,128,92,.4);
+  opacity:0;pointer-events:none;z-index:1;
+  transition:opacity .2s ease, transform .24s var(--ease-pop), border-color .2s ease, box-shadow .24s ease, background .2s ease;
+}
+.table.dragging-mode .snap{opacity:.5}
+.snap.near{
+  opacity:1;border-style:solid;border-color:#b98a5e;
+  background:rgba(255,246,230,.6);
+  transform:translate(-50%,-50%) scale(1.1);
+  box-shadow:0 0 0 8px rgba(233,197,140,.22), 0 0 0 16px rgba(233,197,140,.1);
+}
+.snap.occupied{opacity:.18}
+.table.dragging-mode .snap.occupied{opacity:.3}
+
+/* 拖出后原位虚影 */
+.ghost{
+  position:absolute;width:var(--seat);height:var(--seat);border-radius:50%;
+  transform:translate(-50%,-50%);
+  border:2px dashed rgba(160,128,92,.55);
+  opacity:0;pointer-events:none;z-index:1;
+  transition:opacity .2s ease;
+}
+.ghost.show{opacity:.75}
+
+/* ============ 座位牌 ============ */
+.seat-layer{position:absolute;inset:0;z-index:4}
+.seat{
+  position:absolute;
+  width:var(--seat);height:var(--seat);margin:0;padding:0;border-radius:50%;
+  border:2px solid var(--c,#ea9689);
+  background:var(--s,#f9ded8);
+  color:var(--d,#d98176);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  transform:translate(-50%,-50%) rotate(var(--rot,0deg));
+  transform-origin:center;
+  box-shadow:0 10px 20px -14px rgba(120,90,60,.85), inset 0 1px 0 rgba(255,255,255,.7);
+  cursor:grab;touch-action:none;
+  transition:
+    left .46s var(--ease-pop),
+    top .46s var(--ease-pop),
+    transform .46s var(--ease-pop),
+    box-shadow .22s ease,
+    background .22s ease,
+    border-color .22s ease;
+}
+.seat:not(.dragging):hover{
+  transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scale(1.04);
+  box-shadow:0 16px 26px -16px rgba(120,90,60,.9), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.seat .no{font-size:34px;font-weight:800;line-height:1;letter-spacing:-.5px}
+.seat .nm{
+  font-size:12px;font-weight:700;letter-spacing:.3px;
+  color:rgba(70,52,40,.72);max-width:90px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.seat.active{
+  background:var(--c);
+  border-color:rgba(255,255,255,.95);
+  box-shadow:0 0 0 4px rgba(255,255,255,.9), 0 16px 30px -16px rgba(120,90,60,.9);
+}
+.seat.active .no{color:#3f2f26}
+.seat.active .nm{color:rgba(63,47,38,.78)}
+.seat.active::after{
+  content:"";position:absolute;inset:-9px;border-radius:50%;
+  border:2px solid var(--c);opacity:.5;
+}
+.seat.dragging{
+  transition:transform .16s ease, box-shadow .16s ease;
+  z-index:120;cursor:grabbing;
+  transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scale(1.12);
+  box-shadow:0 28px 44px -18px rgba(110,80,50,.6), 0 0 0 8px rgba(255,255,255,.35);
+}
+.seat.enter{animation:seatIn .34s var(--ease-pop) both}
+@keyframes seatIn{from{opacity:0;transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scale(.7)}to{opacity:1}}
+
+/* ============ 中央计时器 ============ */
+.stage{
+  position:absolute;left:50%;top:50%;z-index:2;
+  transform:translate(-50%,-50%) rotate(0deg);
+  transition:transform .5s var(--ease-pop);
+}
+.dial{
+  --d:clamp(296px,37.5vh,352px);
+  position:relative;width:var(--d);height:var(--d);border-radius:50%;border:0;padding:0;
+  cursor:pointer;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(255,255,255,.34), rgba(255,255,255,0) 58%),
+    linear-gradient(180deg, var(--accent) 0%, var(--accent-deep) 100%);
+  box-shadow:
+    0 24px 40px -20px rgba(120,88,58,.45),
+    0 2px 0 rgba(255,255,255,.3) inset,
+    0 -10px 22px rgba(80,40,26,.1) inset,
+    0 0 0 12px rgba(255,255,255,.72),
+    0 0 0 13px rgba(232,217,193,.85);
+  display:grid;place-items:center;
+  transition:transform .18s var(--ease-pop), box-shadow .22s ease, filter .22s ease;
+}
+.dial:hover{transform:scale(1.012)}
+.dial:active{transform:scale(.99)}
+.clock{
+  font-size:clamp(58px,7.2vh,78px);
+  font-weight:600;letter-spacing:-2.5px;line-height:1;
+  font-variant-numeric:tabular-nums;
+  color:#3d2f26;
+  text-shadow:0 1px 0 rgba(255,255,255,.35);
+  transition:color .25s ease;
+  pointer-events:none;
+}
+
+/* 状态 */
+.table[data-state="paused"] .dial{filter:saturate(.7) brightness(1.02)}
+.table[data-state="paused"] .clock{color:rgba(61,47,38,.5)}
+.table[data-state="zeroed"] .clock{color:#8f2f22;animation:zeroPulse 1.9s ease-in-out infinite}
+.table[data-state="zeroed"] .dial{
+  box-shadow:
+    0 24px 40px -20px rgba(160,70,50,.42),
+    0 2px 0 rgba(255,255,255,.3) inset,
+    0 0 0 12px rgba(255,255,255,.72),
+    0 0 0 15px rgba(201,84,63,.45);
+}
+.table[data-state="zeroed"] .stage::after{
+  content:"";position:absolute;inset:-26px;border-radius:50%;
+  border:2px dashed rgba(201,84,63,.45);
+  animation:spinRing 9s linear infinite;
+}
+@keyframes zeroPulse{0%,100%{opacity:1}50%{opacity:.82}}
+@keyframes spinRing{to{transform:rotate(360deg)}}
+.table.big .clock{font-size:clamp(70px,8.6vh,94px)}
+
+/* ============ 侧边小圆按钮 ============ */
+.side{
+  position:absolute;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:15px;z-index:3;
+}
+.side.left{right:calc(50% + 206px);align-items:center}
+.side.right{left:calc(50% + 190px);display:grid;grid-template-columns:repeat(2,var(--tap));gap:14px;justify-items:center}
+.mini{
+  position:relative;width:var(--tap);height:var(--tap);border-radius:50%;cursor:pointer;
+  display:grid;place-items:center;
+  background:linear-gradient(180deg,#fffefb,#fdf6ea);
+  border:1.5px solid var(--line);color:var(--ink-2);
+  box-shadow:0 7px 14px -7px rgba(140,110,72,.5), inset 0 1px 0 #fff;
+  transition:transform .14s ease,box-shadow .18s ease,color .18s ease,border-color .18s ease;
+}
+.mini:hover{color:var(--ink);border-color:#dcc9ab;transform:translateY(-2px);box-shadow:0 12px 20px -9px rgba(140,110,72,.5), inset 0 1px 0 #fff}
+.mini:active{transform:translateY(0) scale(.95)}
+.mini svg{width:23px;height:23px}
+.mini .lbl{font-size:15px;font-weight:700;letter-spacing:-.3px;font-variant-numeric:tabular-nums;line-height:1;display:flex;align-items:baseline;gap:1px}
+.mini .lbl em{font-size:10px;font-weight:700;font-style:normal;color:var(--ink-3);margin-left:1px}
+.mini.plus .lbl{color:#4f8a63}
+.mini.minus .lbl{color:#b5735f}
+.mini[disabled]{opacity:.42;cursor:not-allowed;transform:none!important}
+
+/* ============ 底部胶囊 ============ */
+.dock{
+  flex:0 0 auto;width:min(1320px,100%);height:62px;
+  display:flex;align-items:center;gap:16px;
+  padding:0 14px 0 16px;border-radius:20px;
+  background:rgba(255,253,247,.92);backdrop-filter:blur(10px);
+  border:1px solid #efe1cc;
+  box-shadow:0 16px 32px -22px rgba(120,90,60,.8), inset 0 1px 0 #fff;
+}
+.dock-left{display:flex;align-items:center;gap:12px;margin-right:auto;min-width:0}
+.sun-mark{
+  width:40px;height:40px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(180deg,#ffe9b8,#f9d68c);
+  box-shadow:0 6px 14px -6px rgba(200,150,60,.7), inset 0 1px 0 #fff8e2;
+}
+.tpl{font-size:13.5px;font-weight:600;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.mode-chip{
+  display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:999px;
+  font-size:11px;font-weight:600;color:#8a6a3e;background:#fdf0d6;border:1px solid #f3e1bb;
+}
+.mode-chip svg{width:12px;height:12px}
+.tb-sub{font-size:11px;color:var(--ink-3);margin-top:3px;letter-spacing:.3px}
+.dock-mid{display:flex;align-items:center;gap:5px;padding:3px;border-radius:999px;background:#f7eedd;border:1px solid #efe0c9}
+.pv-label{font-size:10px;color:#a89a86;padding:0 4px;letter-spacing:.3px}
+.dock-mid button{
+  height:28px;padding:0 11px;border-radius:999px;cursor:pointer;font-family:inherit;
+  font-size:11px;font-weight:600;background:transparent;border:0;color:#8a7c6a;transition:all .16s ease;
+}
+.dock-mid button.on{background:#fff;color:#4a4137;box-shadow:0 2px 6px -3px rgba(120,90,60,.5)}
+.dock-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.awake{
+  display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:999px;
+  background:#f2f8ef;border:1px solid #dcecd6;font-size:11px;font-weight:600;color:#5a8a52;white-space:nowrap;
+}
+.awake i{width:6px;height:6px;border-radius:50%;background:#74b566;box-shadow:0 0 0 3px rgba(116,181,102,.18)}
+.icon-btn{
+  width:42px;height:42px;border-radius:13px;flex:0 0 auto;display:grid;place-items:center;cursor:pointer;
+  background:#fff;border:1.5px solid var(--line);color:var(--ink-2);
+  box-shadow:0 3px 8px -3px rgba(140,110,72,.3), inset 0 1px 0 #fff;
+  transition:transform .14s ease,box-shadow .18s ease,color .18s ease;
+}
+.icon-btn:hover{color:var(--ink);transform:translateY(-1px);box-shadow:0 8px 16px -6px rgba(140,110,72,.36), inset 0 1px 0 #fff}
+.icon-btn:active{transform:translateY(0) scale(.97)}
+.icon-btn svg{width:20px;height:20px}
+
+/* ============ 设置抽屉 ============ */
+.scrim{
+  position:fixed;inset:0;z-index:20;background:rgba(74,60,44,.26);backdrop-filter:blur(3px);
+  opacity:0;pointer-events:none;transition:opacity .26s ease;
+}
+.scrim.show{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;z-index:21;top:0;right:0;height:100%;width:min(452px,92vw);
+  background:linear-gradient(180deg,#fffdf8,#fdf6ea);
+  border-left:1px solid #efe1cc;border-radius:30px 0 0 30px;
+  box-shadow:-30px 0 70px -30px rgba(100,74,44,.5);
+  transform:translateX(103%);transition:transform .32s cubic-bezier(.3,.9,.35,1);
+  display:flex;flex-direction:column;
+}
+.drawer.show{transform:translateX(0)}
+.dr-head{flex:0 0 auto;padding:20px 24px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line-2)}
+.dr-title{font-size:19px;font-weight:700;letter-spacing:.4px}
+.dr-sub{font-size:12px;color:var(--ink-3);margin-top:4px;letter-spacing:.3px}
+.dr-body{flex:1;overflow-y:auto;padding:8px 24px 28px;scrollbar-width:thin}
+.sec{padding:16px 0;border-bottom:1px dashed var(--line-2)}
+.sec:last-child{border-bottom:0}
+.sec-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.sec-label span{font-size:13px;font-weight:700;letter-spacing:.3px}
+.sec-label em{font-size:11.5px;font-style:normal;color:var(--ink-3)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:#f5ead9;border:1px solid #eee0ca}
+.seg button{height:40px;border:0;border-radius:11px;background:transparent;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink-2);transition:all .16s ease}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 3px 8px -4px rgba(120,90,60,.5)}
+.stepper{display:flex;align-items:center;gap:12px}
+.step-btn{width:44px;height:44px;border-radius:13px;cursor:pointer;display:grid;place-items:center;background:#fff;border:1.5px solid var(--line);color:var(--ink-2);box-shadow:0 3px 8px -5px rgba(120,90,60,.5)}
+.step-btn:active{transform:scale(.95)}
+.step-btn[disabled]{opacity:.4;cursor:not-allowed}
+.step-val{flex:1;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:5px;background:#fffdf9;border:1.5px solid var(--line-2);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.step-val em{font-size:12px;font-style:normal;color:var(--ink-3);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{height:36px;padding:0 14px;border-radius:999px;cursor:pointer;background:#fff;border:1.5px solid var(--line);color:var(--ink-2);font-family:inherit;font-size:12.5px;font-weight:600;letter-spacing:.2px;transition:all .16s ease}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-deep)}
+.tpl-list{display:flex;flex-direction:column;gap:8px}
+.tpl-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;cursor:pointer;text-align:left;background:#fff;border:1.5px solid var(--line-2);font-family:inherit;transition:all .16s ease}
+.tpl-item.on{border-color:var(--accent);background:var(--accent-soft)}
+.tpl-item .t-ico{width:36px;height:36px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;background:#f7eddc;color:#a4845c}
+.tpl-item.on .t-ico{background:#fff;color:var(--accent-deep)}
+.tpl-item .t-body{flex:1;min-width:0}
+.tpl-item .t-name{font-size:13.5px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:7px}
+.tpl-item .t-desc{font-size:11.5px;color:var(--ink-3);margin-top:3px}
+.badge{font-size:10px;font-weight:800;letter-spacing:.4px;padding:2px 7px;border-radius:6px;background:#fbeed2;color:#9a742f}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0}
+.switch-row .sw-meta b{display:block;font-size:13.5px;font-weight:700;letter-spacing:.2px}
+.switch-row .sw-meta small{display:block;font-size:11.5px;color:var(--ink-3);margin-top:3px}
+.sw{width:52px;height:30px;flex:0 0 auto;border-radius:999px;position:relative;cursor:pointer;background:#e8dac4;border:0;transition:background .2s ease}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(120,90,60,.4);transition:transform .2s ease}
+.sw.on{background:#8cc9a4}
+.sw.on::after{transform:translateX(22px)}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sw-item{display:flex;flex-direction:column;align-items:center;gap:6px}
+.sw-dot{width:100%;aspect-ratio:1;border-radius:14px;display:grid;place-items:center;font-size:12px;font-weight:800;color:rgba(255,255,255,.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.sw-item span{font-size:10.5px;color:var(--ink-3);letter-spacing:.2px}
+.dr-foot{flex:0 0 auto;padding:14px 24px 20px;border-top:1px solid var(--line-2);display:flex;gap:10px}
+.btn-ghost,.btn-solid{height:46px;border-radius:14px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;transition:all .16s ease}
+.btn-ghost{flex:0 0 116px;background:#fff;border:1.5px solid var(--line);color:var(--ink-2)}
+.btn-solid{flex:1;border:0;color:#fff;background:linear-gradient(180deg,#7c6a55,#655545);box-shadow:0 8px 18px -10px rgba(80,62,44,.8)}
+.btn-solid:active{transform:translateY(1px)}
+
+/* 方向示意 */
+.dir-note{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:#fbf3e5;border:1px dashed #eddcc0;font-size:11.5px;color:var(--ink-2)}
+.dir-note b{color:var(--ink);font-size:12.5px}
+
+/* ============ 调试窗口 ============ */
+.dbg{
+  position:fixed;z-index:22;top:0;right:0;height:100%;width:min(560px,94vw);
+  background:#241f1a;color:#ded7ca;
+  transform:translateX(103%);transition:transform .3s cubic-bezier(.3,.9,.35,1);
+  display:flex;flex-direction:column;
+  box-shadow:-30px 0 80px -30px rgba(0,0,0,.7);
+  font-family:"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+}
+.dbg.show{transform:translateX(0)}
+.dbg-head{flex:0 0 auto;padding:16px 20px;display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid #3d362d;background:#2b2520}
+.dbg-eyebrow{font-size:10.5px;letter-spacing:2px;color:#928b7a;text-transform:uppercase}
+.dbg-title{font-size:16px;font-weight:700;margin-top:6px;color:#f5f0e6;letter-spacing:.5px}
+.dbg-head .icon-btn{background:#352f27;border-color:#453e33;color:#bdb5a6;width:38px;height:38px;border-radius:10px}
+.dbg-body{flex:1;overflow-y:auto;padding:16px 18px 26px;display:flex;flex-direction:column;gap:14px}
+.dbg-card{background:#2b2520;border:1px solid #3d362d;border-radius:14px;padding:14px}
+.dbg-card-title{font-size:11px;letter-spacing:1.4px;color:#928b7a;margin-bottom:11px;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between}
+.dbg-card-title .live{color:#7fbf8a;display:flex;align-items:center;gap:6px;font-size:10px}
+.dbg-card-title .live i{width:6px;height:6px;border-radius:50%;background:#7fbf8a;box-shadow:0 0 8px #7fbf8a}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}
+.kv div{display:flex;flex-direction:column;gap:4px}
+.kv small{font-size:10px;color:#928b7a;letter-spacing:.5px}
+.kv b{font-size:14px;font-weight:700;color:#f5f0e6;font-variant-numeric:tabular-nums}
+.kv b.accent{color:#f2a65a}
+table.dbg-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+table.dbg-tbl th{text-align:left;color:#928b7a;font-weight:600;padding:6px;border-bottom:1px solid #3d362d;font-size:10px;letter-spacing:.6px}
+table.dbg-tbl td{padding:7px 6px;border-bottom:1px solid #332d26;color:#d3ccbf;font-variant-numeric:tabular-nums}
+table.dbg-tbl tr:last-child td{border-bottom:0}
+table.dbg-tbl tr.on td{color:#f5f0e6;background:#312b24}
+table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.map{position:relative;height:150px;border-radius:12px;border:1px dashed #4a4238;background:
+  radial-gradient(60% 60% at 50% 50%, rgba(255,255,255,.03), transparent);}
+.map .m-point{position:absolute;width:22px;height:22px;border-radius:50%;transform:translate(-50%,-50%);
+  border:1.5px solid #574c3f;color:#8b8271;font-size:9px;display:grid;place-items:center;
+  font-family:inherit;background:#2f2922}
+.map .m-point.on{border-color:#8fcb9a;color:#c8e8ce;background:#3b4636}
+.map .m-center{position:absolute;left:50%;top:50%;width:44px;height:44px;border-radius:50%;transform:translate(-50%,-50%);
+  border:1.5px solid #574c3f;display:grid;place-items:center;font-size:9px;color:#928b7a;background:#2f2922}
+.dbg-input{display:flex;gap:8px;align-items:center;margin-top:10px}
+.dbg-input input{flex:1;height:36px;border-radius:9px;background:#1d1914;border:1px solid #3e372e;color:#e9e2d5;font-family:inherit;font-size:12px;padding:0 11px;outline:none}
+.dbg-input input:focus{border-color:#6f7f5f}
+.dbg-input button{height:36px;padding:0 14px;border-radius:9px;cursor:pointer;font-family:inherit;background:#3e372e;border:1px solid #4d453a;color:#ded7ca;font-size:12px;font-weight:600}
+.log{background:#1d1914;border:1px solid #37312a;border-radius:10px;padding:10px 12px;font-size:11px;line-height:1.85;color:#9e9787;max-height:150px;overflow-y:auto}
+.log .t{color:#7b7466;margin-right:8px}
+.log .ev{color:#cbc4b6}
+.log .ev.ok{color:#8fcb9a}
+.log .ev.warn{color:#e0b96e}
+.dbg-states{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dbg-states button{height:38px;border-radius:9px;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:600;background:#352f27;border:1px solid #453e33;color:#bdb5a6;transition:all .15s ease}
+.dbg-states button.on{background:#5b5040;border-color:#8a7a5f;color:#f3ece0}
+.dbg-note{font-size:10.5px;color:#7b7466;line-height:1.7;margin-top:9px}
+
+/* 窄屏兜底 */
+@media (max-width:1120px){
+  .side.left{right:auto;left:16px}
+  .side.right{left:auto;right:16px}
+  .dock-mid{display:none}
+}
+@media (max-height:800px){
+  .seat{--seat:88px}
+  .seat .no{font-size:26px}
+  .dial{--d:270px}
+}
+</style>
+</head>
+<body>
+<div class="desk">
+  <div class="table" id="table" data-state="running">
+    <div class="ghost" id="ghost"></div>
+    <div id="snapLayer"></div>
+    <div class="seat-layer" id="seatLayer"></div>
+
+    <div class="stage" id="stage">
+      <button class="dial" id="dial">
+        <span class="clock" id="clock">01:00</span>
+      </button>
+    </div>
+
+    <div class="side left">
+      <button class="mini" id="btnPause" title="暂停 / 继续">
+        <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2"/></svg>
+      </button>
+      <button class="mini" id="btnPrev" title="上一位">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 5.4 8.4 12l6.8 6.6"/></svg>
+      </button>
+      <button class="mini" id="btnNext" title="下一位">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.8 5.4 15.6 12l-6.8 6.6"/></svg>
+      </button>
+    </div>
+
+    <div class="side right">
+      <button class="mini plus" data-delta="5" title="加 5 秒"><span class="lbl">+5<em>s</em></span></button>
+      <button class="mini minus" data-delta="-5" title="减 5 秒"><span class="lbl">-5<em>s</em></span></button>
+      <button class="mini plus" data-delta="10" title="加 10 秒"><span class="lbl">+10<em>s</em></span></button>
+      <button class="mini minus" data-delta="-10" title="减 10 秒"><span class="lbl">-10<em>s</em></span></button>
+    </div>
+  </div>
+
+  <!-- 底部胶囊 -->
+  <div class="dock">
+    <div class="dock-left">
+      <div class="sun-mark">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#c08a34" stroke-width="1.7" stroke-linecap="round">
+          <circle cx="12" cy="13" r="4.2"/>
+          <path d="M12 3.2v2M4.4 6.4l1.4 1.4M18.2 18.2l1.4 1.4M2.8 13h2M19.2 13h2M4.4 19.6l1.4-1.4M18.2 7.8l1.4-1.4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="tpl">
+          标准回合 60 秒
+          <span class="mode-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+            每轮倒计时
+          </span>
+        </div>
+        <div class="tb-sub">拖动玩家编号可换座位 · 四条边共 8 个吸附点</div>
+      </div>
+    </div>
+
+    <div class="dock-mid">
+      <span class="pv-label">预览</span>
+      <button data-state-btn="running" class="on">运行</button>
+      <button data-state-btn="paused">暂停</button>
+      <button data-state-btn="zeroed">归零</button>
+      <button id="btnBigfont">大字号</button>
+    </div>
+
+    <div class="dock-right">
+      <div class="awake"><i></i>屏幕常亮</div>
+      <button class="icon-btn" id="btnDebug" title="调试窗口">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="7" y="7" width="10" height="12" rx="5"/><path d="M9 4.6 10.2 6.6M15 4.6 13.8 6.6M3.6 11.4 7 12.4M20.4 11.4 17 12.4M4.2 17.6 7.2 16.4M19.8 17.6 16.8 16.4"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="btnSetup" title="设置">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3.2"/>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.11a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.11A1.7 1.7 0 0 0 4.67 8.6a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.11a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.11a1.7 1.7 0 0 0-1.49 1z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<!-- ============ 设置抽屉 ============ -->
+<aside class="drawer" id="drawer">
+  <div class="dr-head">
+    <div>
+      <div class="dr-title">设置</div>
+      <div class="dr-sub">改动立即生效 · 自动记住</div>
+    </div>
+    <button class="icon-btn" data-close="drawer" title="关闭">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="dr-body">
+    <div class="sec">
+      <div class="sec-label"><span>计时模式</span><em>决定每位玩家看到的时间</em></div>
+      <div class="seg">
+        <button class="on">每轮倒计时</button>
+        <button>玩家总剩余时间</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label"><span>玩家数量</span><em>2 – 8 位 · 空位不占</em></div>
+      <div class="stepper">
+        <button class="step-btn" id="countDown" title="减少">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+        </button>
+        <div class="step-val"><span id="countVal">4</span><em>位</em></div>
+        <button class="step-btn" id="countUp" title="增加">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <div class="dir-note" style="margin-top:10px">
+        <span>座位随所在边自动转向</span>
+        <b>上 180° · 下 0° · 左 90° · 右 -90°</b>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label"><span>每轮时长</span><em>切换模式后变为“每人总时长”</em></div>
+      <div class="stepper">
+        <button class="step-btn" title="减少">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+        </button>
+        <div class="step-val">01:00</div>
+        <button class="step-btn" title="增加">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <div class="chips">
+        <button class="chip">30 秒</button>
+        <button class="chip on">60 秒</button>
+        <button class="chip">90 秒</button>
+        <button class="chip">2 分</button>
+        <button class="chip">3 分</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label"><span>切换方式</span><em>默认单击</em></div>
+      <div class="seg">
+        <button class="on">单击切换</button>
+        <button>双击切换</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label"><span>模板</span><em>打开时使用默认模板</em></div>
+      <div class="tpl-list">
+        <button class="tpl-item on">
+          <span class="t-ico">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+          </span>
+          <span class="t-body">
+            <span class="t-name">标准回合 60 秒 <i class="badge">默认</i></span>
+            <span class="t-desc">每轮倒计时 · 4 位玩家 · 60 秒</span>
+          </span>
+        </button>
+        <button class="tpl-item">
+          <span class="t-ico">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M13 3 5 13.5h5L9.5 21 19 10.5h-5.4L13 3Z"/></svg>
+          </span>
+          <span class="t-body">
+            <span class="t-name">快节奏回合 30 秒</span>
+            <span class="t-desc">每轮倒计时 · 6 位玩家 · 30 秒</span>
+          </span>
+        </button>
+        <button class="tpl-item">
+          <span class="t-ico">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 16.5 9 9l4 4.5 3-5 4 8"/></svg>
+          </span>
+          <span class="t-body">
+            <span class="t-name">长考 3 分钟</span>
+            <span class="t-desc">每轮倒计时 · 4 位玩家 · 3 分</span>
+          </span>
+        </button>
+        <button class="tpl-item">
+          <span class="t-ico">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3.5v3M15 3.5v3"/></svg>
+          </span>
+          <span class="t-body">
+            <span class="t-name">每人总时长 10 分钟</span>
+            <span class="t-desc">玩家总剩余时间 · 4 位玩家 · 10 分</span>
+          </span>
+        </button>
+        <button class="tpl-item">
+          <span class="t-ico">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5h14v14H5z"/><path d="M9 10h6M9 14h4"/></svg>
+          </span>
+          <span class="t-body">
+            <span class="t-name">答题 90 秒</span>
+            <span class="t-desc">每轮倒计时 · 4 位玩家 · 90 秒</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label"><span>辅助</span><em>与计时体验相关</em></div>
+      <div class="switch-row">
+        <div class="sw-meta"><b>大字号</b><small>倒计时放大，便于远距离查看</small></div>
+        <button class="sw" id="swBigfont"></button>
+      </div>
+      <div class="switch-row">
+        <div class="sw-meta"><b>防锁屏</b><small>计时期间保持屏幕常亮</small></div>
+        <button class="sw on"></button>
+      </div>
+      <div class="switch-row">
+        <div class="sw-meta"><b>归零提示音</b><small>时间到播放一声提示，并轻微震动</small></div>
+        <button class="sw on"></button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label"><span>玩家配色</span><em>按顺序自动分配</em></div>
+      <div class="swatches">
+        <div class="sw-item"><div class="sw-dot" style="background:#ea9689">1</div><span>珊瑚</span></div>
+        <div class="sw-item"><div class="sw-dot" style="background:#87aedd">2</div><span>天蓝</span></div>
+        <div class="sw-item"><div class="sw-dot" style="background:#88c6a3">3</div><span>薄荷</span></div>
+        <div class="sw-item"><div class="sw-dot" style="background:#ecc566">4</div><span>姜黄</span></div>
+        <div class="sw-item"><div class="sw-dot" style="background:#a794cf">5</div><span>淡紫</span></div>
+        <div class="sw-item"><div class="sw-dot" style="background:#e3a7b8">6</div><span>浅粉</span></div>
+        <div class="sw-item"><div class="sw-dot" style="background:#f2a65a">7</div><span>杏橙</span></div>
+        <div class="sw-item"><div class="sw-dot" style="background:#6bbbb0">8</div><span>青绿</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dr-foot">
+    <button class="btn-ghost" data-close="drawer">取消</button>
+    <button class="btn-solid" data-close="drawer">完成</button>
+  </div>
+</aside>
+
+<!-- ============ 调试窗口（W-001 专属） ============ -->
+<aside class="dbg" id="dbg">
+  <div class="dbg-head">
+    <div>
+      <div class="dbg-eyebrow">Debug · W-001 · turn-timer</div>
+      <div class="dbg-title">回合倒计时 调试台</div>
+    </div>
+    <button class="icon-btn" data-close="dbg" title="关闭">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="dbg-body">
+    <div class="dbg-card">
+      <div class="dbg-card-title">运行状态 <span class="live"><i></i>LIVE</span></div>
+      <div class="kv">
+        <div><small>STATE</small><b class="accent" id="dbgState">RUNNING</b></div>
+        <div><small>MODE</small><b>ROUND</b></div>
+        <div><small>CURRENT</small><b id="dbgCur">小鹿 (1/4)</b></div>
+        <div><small>TIMER ROT</small><b id="dbgRot">0°</b></div>
+      </div>
+    </div>
+
+    <div class="dbg-card">
+      <div class="dbg-card-title">座位方位图</div>
+      <div class="map" id="dbgMap">
+        <div class="m-center">桌</div>
+      </div>
+      <div class="dbg-note">绿点为已落座玩家，中心圆为计时器（随当前玩家转向）。</div>
+    </div>
+
+    <div class="dbg-card">
+      <div class="dbg-card-title">座位表</div>
+      <table class="dbg-tbl">
+        <thead><tr><th>#</th><th>玩家</th><th>吸附点</th><th>朝向</th><th>状态</th></tr></thead>
+        <tbody id="dbgSeats"></tbody>
+      </table>
+    </div>
+
+    <div class="dbg-card">
+      <div class="dbg-card-title">拖动事件</div>
+      <div class="log" id="dbgLog">
+        <div><span class="t">00:00.000</span><span class="ev ok">SESSION_START seats=4 snaps=8</span></div>
+        <div><span class="t">00:00.012</span><span class="ev">LAYOUT seat1=snap0 seat2=snap4</span></div>
+      </div>
+    </div>
+
+    <div class="dbg-card">
+      <div class="dbg-card-title">视觉状态</div>
+      <div class="dbg-states">
+        <button data-dbg-state="running" class="on">运行</button>
+        <button data-dbg-state="paused">暂停</button>
+        <button data-dbg-state="zeroed">归零</button>
+      </div>
+      <div class="dbg-note">用于核对各状态配色与提示样式，不影响真实计时。</div>
+    </div>
+  </div>
+</aside>
+
+<script>
+/* ============================================================
+   仅界面演示：无计时逻辑
+   - 座位拖动 / 吸附 / 旋转 / 交换为真实界面交互
+   - 倒计时数字为静态示例值
+   ============================================================ */
+
+/* 8 个吸附点：顺时针，从下边开始；side 决定朝向 */
+const SNAPS = [
+  {x:30, y:88, side:'bottom'}, // 0 下左
+  {x:70, y:88, side:'bottom'}, // 1 下右
+  {x:90, y:68, side:'right'},  // 2 右下
+  {x:90, y:32, side:'right'},  // 3 右上
+  {x:70, y:12, side:'top'},    // 4 上右
+  {x:30, y:12, side:'top'},    // 5 上左
+  {x:10, y:32, side:'left'},   // 6 左上
+  {x:10, y:68, side:'left'}    // 7 左下
+];
+const ROT = {bottom:0, right:-90, top:180, left:90};
+const DEFAULT_ORDER = [0,4,1,5,2,6,3,7];
+
+const COLORS = [
+  {c:'#ea9689', d:'#d98176', s:'#f9ded8'},
+  {c:'#87aedd', d:'#688fc4', s:'#dfe9f7'},
+  {c:'#88c6a3', d:'#66a884', s:'#dfeee6'},
+  {c:'#ecc566', d:'#cfa542', s:'#f9edcc'},
+  {c:'#a794cf', d:'#8773b5', s:'#e8e1f5'},
+  {c:'#e3a7b8', d:'#c2859a', s:'#f7e2e8'},
+  {c:'#f2a65a', d:'#d0843a', s:'#fbe3c9'},
+  {c:'#6bbbb0', d:'#4c9c91', s:'#d8eeea'}
+];
+const NAMES = ['小鹿','阿泽','楠楠','团子','老周','Yuki','大熊','Kiki'];
+
+const table = document.getElementById('table');
+const seatLayer = document.getElementById('seatLayer');
+const snapLayer = document.getElementById('snapLayer');
+const ghost = document.getElementById('ghost');
+const stage = document.getElementById('stage');
+const dial = document.getElementById('dial');
+const clockEl = document.getElementById('clock');
+const clockText = '01:00';
+
+let players = [];       // [{name, color...}]
+let seatOf = [];        // pid -> snapIndex
+let cur = 0;
+let count = 4;
+let drag = null;
+let seatEls = [];
+let snapEls = [];
+
+/* ---------- 初始 ---------- */
+function initModel(n){
+  count = n;
+  players = [];
+  seatOf = [];
+  for(let i=0;i<n;i++){
+    players.push({name:NAMES[i], col:COLORS[i]});
+    seatOf.push(DEFAULT_ORDER[i]);
+  }
+  cur = 0;
+}
+
+/* ---------- 建 DOM ---------- */
+function buildSnaps(){
+  snapLayer.innerHTML = '';
+  snapEls = SNAPS.map((s,i)=>{
+    const d = document.createElement('div');
+    d.className = 'snap';
+    d.dataset.i = i;
+    d.style.left = s.x + '%';
+    d.style.top = s.y + '%';
+    snapLayer.appendChild(d);
+    return d;
+  });
+}
+
+function buildSeats(animate){
+  seatLayer.innerHTML = '';
+  seatEls = players.map((p,i)=>{
+    const el = document.createElement('button');
+    el.className = 'seat' + (animate ? ' enter' : '');
+    el.dataset.pid = i;
+    el.style.setProperty('--c', p.col.c);
+    el.style.setProperty('--d', p.col.d);
+    el.style.setProperty('--s', p.col.s);
+    el.innerHTML = `<span class="no">${i+1}</span><span class="nm">${p.name}</span>`;
+    el.addEventListener('pointerdown', e=>onDown(e, i));
+    seatLayer.appendChild(el);
+    return el;
+  });
+  layout(false);
+}
+
+/* ---------- 布局 ---------- */
+function rectOf(){ return table.getBoundingClientRect(); }
+
+function layout(animate = true){
+  players.forEach((p,i)=>{
+    const el = seatEls[i];
+    if(!el) return;
+    if(el.classList.contains('dragging')) return;
+    const s = SNAPS[seatOf[i]];
+    el.style.left = s.x + '%';
+    el.style.top  = s.y + '%';
+    el.style.setProperty('--rot', ROT[s.side] + 'deg');
+    el.classList.toggle('active', i === cur);
+  });
+  // 中央计时器跟随当前玩家
+  const side = SNAPS[seatOf[cur]].side;
+  stage.style.transform = `translate(-50%,-50%) rotate(${ROT[side]}deg)`;
+  // 当前玩家配色做强调
+  const p = players[cur];
+  table.style.setProperty('--accent', p.col.c);
+  table.style.setProperty('--accent-deep', p.col.d);
+  table.style.setProperty('--accent-soft', p.col.s);
+  syncDebug();
+}
+
+function syncDebug(){
+  const elState = document.getElementById('dbgState');
+  if(!elState) return;
+  const s = SNAPS[seatOf[cur]];
+  document.getElementById('dbgCur').textContent = `${players[cur].name} (${cur+1}/${players.length})`;
+  document.getElementById('dbgRot').textContent = ROT[s.side] + '°';
+  const map = document.getElementById('dbgMap');
+  map.querySelectorAll('.m-point').forEach(n=>n.remove());
+  players.forEach((p,i)=>{
+    const sn = SNAPS[seatOf[i]];
+    const d = document.createElement('div');
+    d.className = 'm-point' + (i===cur ? ' on' : '');
+    d.style.left = sn.x + '%';
+    d.style.top = sn.y + '%';
+    d.textContent = i+1;
+    map.appendChild(d);
+  });
+  const tb = document.getElementById('dbgSeats');
+  tb.innerHTML = players.map((p,i)=>{
+    const sn = SNAPS[seatOf[i]];
+    return `<tr class="${i===cur?'on':''}">
+      <td>${i+1}</td>
+      <td><span class="pdot" style="background:${p.col.c}"></span>${p.name}</td>
+      <td>snap ${seatOf[i]}</td>
+      <td>${ROT[sn.side]}°</td>
+      <td>${i===cur?'当前':'等待'}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ---------- 拖动 ---------- */
+function onDown(e, pid){
+  if(drag) return;
+  e.preventDefault();
+  const el = seatEls[pid];
+  const er = el.getBoundingClientRect();
+  const r = rectOf();
+  drag = {
+    pid, el,
+    dx: e.clientX - (er.left + er.width/2),
+    dy: e.clientY - (er.top + er.height/2),
+    moved: false,
+    from: seatOf[pid],
+    startX: e.clientX,
+    startY: e.clientY
+  };
+  el.classList.add('dragging');
+  table.classList.add('dragging-mode');
+  el.setPointerCapture(e.pointerId);
+  moveSeat(e.clientX, e.clientY);
+  showGhost(drag.from);
+  paintSnaps();
+  log(`DRAG_START player=${pid+1} snap=${drag.from}`);
+
+  el.addEventListener('pointermove', onMove);
+  el.addEventListener('pointerup', onUp);
+  el.addEventListener('pointercancel', onUp);
+}
+
+function onMove(e){
+  if(!drag) return;
+  if(Math.abs(e.clientX-drag.startX) > 4 || Math.abs(e.clientY-drag.startY) > 4) drag.moved = true;
+  moveSeat(e.clientX, e.clientY);
+  paintSnaps();
+}
+
+function moveSeat(cx, cy){
+  const r = rectOf();
+  let x = cx - drag.dx - r.left;
+  let y = cy - drag.dy - r.top;
+  const pad = 56;
+  x = Math.max(pad, Math.min(r.width - pad, x));
+  y = Math.max(pad, Math.min(r.height - pad, y));
+  drag.el.style.left = (x / r.width * 100) + '%';
+  drag.el.style.top  = (y / r.height * 100) + '%';
+}
+
+function paintSnaps(){
+  if(!drag) return;
+  const el = drag.el;
+  const cx = parseFloat(el.style.left);
+  const cy = parseFloat(el.style.top);
+  const r = rectOf();
+  let best = -1, bestD = 1e9;
+  SNAPS.forEach((s,i)=>{
+    const dx = (cx - s.x) / 100 * r.width;
+    const dy = (cy - s.y) / 100 * r.height;
+    const d = Math.hypot(dx, dy);
+    if(d < bestD){ bestD = d; best = i; }
+    snapEls[i].classList.toggle('occupied', isOccupied(i, drag.pid));
+  });
+  snapEls.forEach((n,i)=>n.classList.toggle('near', i === best && bestD < 150));
+}
+
+function isOccupied(snapIdx, exceptPid){
+  return seatOf.some((s,i)=> s === snapIdx && i !== exceptPid);
+}
+
+function showGhost(snapIdx){
+  const s = SNAPS[snapIdx];
+  ghost.style.left = s.x + '%';
+  ghost.style.top = s.y + '%';
+  ghost.classList.add('show');
+}
+
+function onUp(e){
+  if(!drag) return;
+  const el = drag.el;
+  el.removeEventListener('pointermove', onMove);
+  el.removeEventListener('pointerup', onUp);
+  el.removeEventListener('pointercancel', onUp);
+
+  const cx = parseFloat(el.style.left);
+  const cy = parseFloat(el.style.top);
+  const r = rectOf();
+  let best = -1, bestD = 1e9;
+  SNAPS.forEach((s,i)=>{
+    const dx = (cx - s.x) / 100 * r.width;
+    const dy = (cy - s.y) / 100 * r.height;
+    const d = Math.hypot(dx, dy);
+    if(d < bestD){ bestD = d; best = i; }
+  });
+
+  const pid = drag.pid;
+  const wasMoved = drag.moved;
+  drag = null;
+
+  el.classList.remove('dragging');
+  table.classList.remove('dragging-mode');
+  ghost.classList.remove('show');
+  snapEls.forEach(n=>{ n.classList.remove('near'); n.classList.remove('occupied'); });
+
+  if(wasMoved && best >= 0 && bestD < 150){
+    placeSeat(pid, best);
+    log(`SNAP_DROP player=${pid+1} → snap ${best}`, 'ok');
+  } else if(!wasMoved){
+    // 单击座位 = 设为当前玩家
+    cur = pid;
+    log(`PLAYER_FOCUS idx=${pid}`, 'ok');
+  } else {
+    log(`DRAG_CANCEL player=${pid+1} return snap ${seatOf[pid]}`, 'warn');
+  }
+
+  // 下一帧恢复过渡后归位
+  requestAnimationFrame(()=>layout(true));
+}
+
+function placeSeat(pid, snapIdx){
+  const occupant = seatOf.findIndex((s,i)=> s === snapIdx && i !== pid);
+  const from = seatOf[pid];
+  if(occupant >= 0){
+    seatOf[occupant] = from;
+    log(`SWAP player=${pid+1} ↔ player=${occupant+1}`, 'warn');
+  }
+  seatOf[pid] = snapIdx;
+}
+
+/* ---------- 人数 ---------- */
+function setCount(n){
+  n = Math.max(2, Math.min(8, n));
+  const old = seatOf.slice();
+  const used = new Set();
+  const next = [];
+  for(let i=0;i<n;i++){
+    if(i < old.length && old[i] !== undefined){ next[i] = old[i]; used.add(old[i]); }
+    else next[i] = undefined;
+  }
+  for(let i=0;i<n;i++){
+    if(next[i] === undefined){
+      const s = DEFAULT_ORDER.find(x=>!used.has(x));
+      next[i] = s; used.add(s);
+    }
+  }
+  seatOf = next;
+  players = NAMES.slice(0,n).map((nm,i)=>({name:nm, col:COLORS[i]}));
+  count = n;
+  if(cur >= n) cur = 0;
+  document.getElementById('countVal').textContent = n;
+  document.getElementById('countDown').disabled = (n <= 2);
+  document.getElementById('countUp').disabled = (n >= 8);
+  buildSeats(true);
+  log(`SET_COUNT n=${n}`, 'ok');
+}
+
+/* ---------- 状态 ---------- */
+const ICON_PAUSE = '<rect x="7" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2"/>';
+const ICON_PLAY  = '<path d="M8 5.2v13.6L19 12z"/>';
+
+function setState(s){
+  table.dataset.state = s;
+  document.querySelectorAll('[data-state-btn]').forEach(b=>b.classList.toggle('on', b.dataset.stateBtn === s));
+  document.querySelectorAll('[data-dbg-state]').forEach(b=>b.classList.toggle('on', b.dataset.dbgState === s));
+  const el = document.getElementById('dbgState');
+  if(el) el.textContent = s.toUpperCase();
+  clockEl.textContent = (s === 'zeroed') ? '00:00' : clockText;
+  document.getElementById('btnPause').disabled = (s === 'zeroed');
+  document.getElementById('pauseIcon').innerHTML = (s === 'paused') ? ICON_PLAY : ICON_PAUSE;
+}
+
+/* ---------- 交互绑定 ---------- */
+document.getElementById('dial').addEventListener('click', ()=>{
+  cur = (cur + 1) % players.length;
+  layout(true);
+  if(table.dataset.state === 'zeroed') setState('running');
+  log(`NEXT player=${cur+1}`, 'ok');
+});
+document.getElementById('btnNext').addEventListener('click', ()=>{
+  cur = (cur + 1) % players.length; layout(true); log(`NEXT player=${cur+1}`, 'ok');
+});
+document.getElementById('btnPrev').addEventListener('click', ()=>{
+  cur = (cur - 1 + players.length) % players.length; layout(true); log(`PREV player=${cur+1}`, 'ok');
+});
+document.getElementById('btnPause').addEventListener('click', ()=>{
+  if(document.getElementById('btnPause').disabled) return;
+  setState(table.dataset.state === 'paused' ? 'running' : 'paused');
+});
+
+/* 位次按钮统一 */
+const seatLayerEl = seatLayer;
+seatLayerEl.addEventListener('click', e=>{
+  const b = e.target.closest('.seat');
+  if(!b) return;
+  // 单击已在上方处理（pointerup），这里仅阻止冒泡
+  e.stopPropagation();
+});
+
+/* ±秒（界面演示） */
+document.querySelectorAll('[data-delta]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const d = parseInt(btn.dataset.delta, 10);
+    const [m,s] = clockText.split(':').map(Number);
+    let t = m*60 + s + d;
+    if(t < 0) t = 0;
+    clockEl.textContent = String(Math.floor(t/60)).padStart(2,'0') + ':' + String(t%60).padStart(2,'0');
+    if(t === 0) setState('zeroed');
+    log(`ADJUST delta=${d}`, 'warn');
+  });
+});
+
+/* 设置 / 调试 */
+const scrim = document.getElementById('scrim');
+const drawer = document.getElementById('drawer');
+const dbg = document.getElementById('dbg');
+function openSetup(){ drawer.classList.add('show'); dbg.classList.remove('show'); scrim.classList.add('show'); }
+function openDbg(){ dbg.classList.add('show'); drawer.classList.remove('show'); scrim.classList.add('show'); }
+function closeAll(){ drawer.classList.remove('show'); dbg.classList.remove('show'); scrim.classList.remove('show'); }
+document.getElementById('btnSetup').addEventListener('click', openSetup);
+document.getElementById('btnDebug').addEventListener('click', openDbg);
+scrim.addEventListener('click', closeAll);
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', closeAll));
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeAll(); });
+
+/* 人数步进 */
+document.getElementById('countDown').addEventListener('click', ()=>setCount(count-1));
+document.getElementById('countUp').addEventListener('click', ()=>setCount(count+1));
+
+/* 大字号 */
+function toggleBig(){ table.classList.toggle('big'); }
+document.getElementById('swBigfont').addEventListener('click', e=>{ e.currentTarget.classList.toggle('on'); toggleBig(); });
+document.getElementById('btnBigfont').addEventListener('click', e=>{ toggleBig(); e.currentTarget.classList.toggle('on'); });
+
+/* 分段 / 芯片 / 模板 / 开关 演示 */
+document.querySelectorAll('.seg').forEach(seg=>{
+  seg.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      seg.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+    });
+  });
+});
+document.querySelectorAll('.chips').forEach(g=>{
+  g.querySelectorAll('.chip').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      g.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+    });
+  });
+});
+document.querySelectorAll('.tpl-list').forEach(g=>{
+  g.querySelectorAll('.tpl-item').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      g.querySelectorAll('.tpl-item').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+    });
+  });
+});
+document.querySelectorAll('.sw').forEach(sw=>{
+  if(sw.id === 'swBigfont') return;
+  sw.addEventListener('click', ()=>sw.classList.toggle('on'));
+});
+
+/* 事件日志 */
+function log(msg, kind){
+  const box = document.getElementById('dbgLog');
+  if(!box) return;
+  const t = '00:00.000';
+  const d = document.createElement('div');
+  d.innerHTML = `<span class="t">${t}</span><span class="ev ${kind||''}">${msg}</span>`;
+  box.prepend(d);
+  while(box.children.length > 12) box.lastChild.remove();
+}
+
+/* ---------- 启动 ---------- */
+initModel(4);
+buildSnaps();
+buildSeats(false);
+setState('running');
+
+window.addEventListener('resize', ()=>layout(false));
+
+/* 容器尺寸稳定后强制重排一次，避免首帧高度未定时算错位置 */
+requestAnimationFrame(()=>{ layout(false); requestAnimationFrame(()=>layout(false)); });
+window.addEventListener('load', ()=>layout(false));
+if(window.ResizeObserver){
+  new ResizeObserver(()=>{ if(!drag) layout(false); }).observe(table);
+}
+
+/* ---------- URL 参数（截图用） ---------- */
+const qs = location.search || (location.hash ? '?' + location.hash.slice(1) : '');
+const q = new URLSearchParams(qs);
+if(q.get('count')) setCount(parseInt(q.get('count'),10) || 4);
+if(q.get('cur')){
+  const c = parseInt(q.get('cur'),10);
+  if(!isNaN(c) && c >= 0 && c < players.length){ cur = c; layout(false); }
+}
+if(q.get('state')) setState(q.get('state'));
+if(q.get('font') === 'big') table.classList.add('big');
+if(q.get('view') === 'setup') openSetup();
+if(q.get('view') === 'debug') openDbg();
+
+/* 拖动演示态：用于截图展示“拖起 + 吸附高亮” */
+if(q.get('demo') === 'drag'){
+  const pid = 1;
+  const el = seatEls[pid];
+  const r = rectOf();
+  el.classList.add('dragging');
+  el.style.left = '47%';
+  el.style.top  = '41%';
+  table.classList.add('dragging-mode');
+  showGhost(seatOf[pid]);
+  const target = 4;
+  snapEls.forEach((n,i)=>{
+    n.classList.toggle('occupied', isOccupied(i, pid));
+    n.classList.toggle('near', i === target);
+  });
+  log('DRAG_START player=2 snap=4', 'warn');
+  log('SNAP_HOVER → snap 4', 'warn');
+}
+</script>
+</body>
+</html>
