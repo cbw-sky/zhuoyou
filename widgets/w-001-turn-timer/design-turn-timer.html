@@ -87,7 +87,7 @@ body::before{
   transition:opacity .2s ease, transform .24s var(--ease-pop), border-color .2s ease, box-shadow .24s ease, background .2s ease;
 }
 .table.dragging-mode .snap{opacity:.5}
-.table.dragging-mode .snap.off{opacity:0}
+.table.dragging-mode .snap.off{opacity:.26}
 .snap.near{
   opacity:1;border-style:solid;border-color:#b98a5e;
   background:rgba(255,246,230,.6);
@@ -570,7 +570,7 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
     <div class="sec">
       <div class="sec-label"><span>模板</span><em>打开时使用默认模板</em></div>
       <div class="tpl-list" id="tplList">
-        <button class="tpl-item on" data-mode="round" data-sec="60" data-count="4">
+        <button class="tpl-item on" data-mode="round" data-sec="30" data-count="4">
           <span class="t-ico">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
           </span>
@@ -781,7 +781,7 @@ const pauseIconEl = document.getElementById('pauseIcon');
 /* ---------- 配置 ---------- */
 const cfg = {
   mode: 'round',        // round | total
-  roundSec: 60,
+  roundSec: 30,
   totalSec: 600,
   clickMode: 'single',  // single | double
   bigFont: false,
@@ -1625,6 +1625,7 @@ if(q.get('probe') === 'setup'){
     document.title = `SETUP ${Math.round(b.left)}-${Math.round(b.right)} | TABLE ${Math.round(t.left)}-${Math.round(t.right)}`;
   }, 150);
 }
+if(q.get('snaps') === '1') table.classList.add('dragging-mode');
 if(q.get('audiocheck') === '1'){
   setTimeout(async ()=>{
     const sr = 22050;
