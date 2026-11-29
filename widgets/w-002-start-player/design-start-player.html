@@ -6,11 +6,12 @@
 <meta name="theme-color" content="#f0dfc8" />
 <title>W-002 随机起始玩家 · UI 设计稿</title>
 <!--
-  W-002 随机起始玩家 · 桌面浏览器 UI 设计稿 v2.3
-  默认：2–5 人同时按住中央方框，焦点视图只显示本轮目标秒数与填色方框；
-        开局即直接展示目标数字，玩家照着时长按，全部就位后倒数 5 秒统一计时；
-        按住时长最接近目标秒数的人为起始玩家。人数 6–8 时自动改为一人一次，
-        该模式保留玩家顺序、本轮目标与怎么玩说明。
+  W-002 随机起始玩家 · 桌面浏览器 UI 设计稿 v2.4
+  默认（2–5 人）：整屏只有一个方框 + 右上角设置入口，所有文字都在框内。
+        开始前框内上方小字「本轮目标 X 秒」、下方主行「已就位 k / N」；全部手指放好后
+        倒数 5 秒开始；开始后主行只写「心中默数到 X 秒松手」，不显示任何计时，
+        玩家心里默数；全部手指离开后统计并揭晓获胜玩家（只显示编号）。
+  人数 6–8 时改为一人一次，保留玩家顺序、目标与怎么玩说明。
   并列：只让并列玩家加赛，加赛同样是同时按住。适配桌面、平板竖版与手机。
   本页含可真实操作的多点触控计时与判定逻辑；调试窗口仅供调试，不属于玩法界面。
 -->
@@ -185,7 +186,7 @@ body::before{
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .q-meta{
-  flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--ink-3);
+  flex:0 0 auto;margin-left:auto;font-size:11.5px;font-weight:700;color:var(--ink-3);
   font-variant-numeric:tabular-nums;letter-spacing:.2px;white-space:nowrap;
 }
 .q-row.current{
@@ -214,29 +215,81 @@ body::before{
   min-width:0;min-height:0;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
 }
-/* 同时按住的专注视图：目标数字 + 方框 */
-.simul-target{display:none;flex-direction:column;align-items:center;gap:2px;color:var(--ink);line-height:1}
-.simul-target .st-label{font-size:13px;font-weight:700;letter-spacing:3px;color:var(--ink-2)}
-.simul-target .st-line{display:flex;align-items:flex-end;gap:6px}
-.simul-target .st-line b{
-  font-size:clamp(64px,10vh,112px);font-weight:800;letter-spacing:-3px;
-  line-height:.95;font-variant-numeric:tabular-nums;
+/* ============ 同时按住：沉浸式单方框 ============ */
+/* 整屏只保留一个方框 + 右上角一个设置入口，所有文字都在方框内 */
+.st-card.is-focus{padding:0}
+.st-card.is-focus .topbar{
+  position:absolute;top:16px;right:16px;z-index:9;
+  padding:0;border:0;justify-content:flex-end;
 }
-.simul-target .st-line em{font-size:22px;font-style:normal;font-weight:700;color:var(--ink-2);margin-bottom:8px}
-/* 专注模式隐藏所有非玩法面板，只留数字与方框 */
-.st-card.is-focus .arena{display:flex;align-items:center;justify-content:center;padding:0}
+.st-card.is-focus .topbar .tb-left,
+.st-card.is-focus .topbar .awake,
+.st-card.is-focus .topbar #btnDebug{display:none!important}
+.st-card.is-focus .tb-right{gap:0}
+.st-card.is-focus #btnSetup{
+  width:46px;height:46px;border-radius:14px;
+  background:rgba(255,255,255,.82);border-color:rgba(255,255,255,.9);
+  box-shadow:0 8px 18px -10px rgba(120,90,60,.6);
+}
 .st-card.is-focus .panel,
 .st-card.is-focus .foot,
-.st-card.is-focus .awake,
 .st-card.is-focus .mode-chip,
 .st-card.is-focus .tb-sub,
 .st-card.is-focus .pad-caption,
-.st-card.is-focus .pad-note{display:none!important}
-.st-card.is-focus .simul-target{display:flex}
-.st-card.is-focus .pad-wrap{gap:18px;width:100%;max-width:700px}
-.st-card.is-focus .hold-stage{width:min(100%,clamp(420px,58vh,620px))}
-.st-card.is-focus[data-phase="idle"] .pad-top,
-.st-card.is-focus[data-phase="idle"] .pad-sub{display:none}
+.st-card.is-focus .pad-note,
+.st-card.is-focus .again-btn{display:none!important}
+.st-card.is-focus .arena{display:flex;align-items:center;justify-content:center;padding:0}
+.st-card.is-focus .pad-wrap{
+  width:100%;height:100%;max-width:none;
+  display:flex;align-items:center;justify-content:center;gap:0;
+}
+.st-card.is-focus .hold-stage{width:min(92%,min(76vh,860px));aspect-ratio:1/1}
+.st-card.is-focus .pad-inner{display:none}
+/* 方框内排版 */
+.focus-inner{
+  position:relative;z-index:2;display:none;
+  flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  width:100%;height:100%;padding:min(9%,52px);text-align:center;
+  color:#3d2f26;pointer-events:none;
+}
+.st-card.is-focus .focus-inner{display:flex}
+.fi-target{
+  font-size:clamp(14px,1.7vh,17px);font-weight:700;letter-spacing:1.5px;
+  color:rgba(61,47,38,.55);
+}
+.fi-target b{
+  font-size:1.12em;font-weight:800;color:rgba(61,47,38,.8);
+  font-variant-numeric:tabular-nums;
+}
+.fi-main{
+  font-size:clamp(24px,3.6vh,34px);font-weight:800;letter-spacing:.4px;
+  line-height:1.35;color:#3d2f26;max-width:100%;
+}
+.fi-main b{
+  font-size:1.34em;letter-spacing:-1px;font-variant-numeric:tabular-nums;
+  vertical-align:-.05em;
+}
+.fi-sub{
+  display:none;font-size:clamp(13px,1.8vh,16px);font-weight:700;
+  letter-spacing:.3px;line-height:1.55;color:rgba(61,47,38,.62);
+}
+.fi-sub.show{display:block}
+.fi-again{
+  position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:7;
+  height:46px;padding:0 28px;border-radius:14px;border:0;cursor:pointer;font-family:inherit;
+  font-size:14px;font-weight:700;letter-spacing:.4px;color:#fff;
+  background:linear-gradient(180deg,#7c6a55,#655545);
+  box-shadow:0 10px 20px -12px rgba(80,62,44,.85);
+  animation:btnIn .3s var(--ease-pop) both;
+}
+.fi-again:active{transform:translateX(-50%) translateY(1px)}
+@media (max-width:640px){
+  .st-card.is-focus .hold-stage{width:min(94%,min(78vh,520px))}
+  .focus-inner{gap:12px;padding:18px}
+  .fi-target{font-size:13px;letter-spacing:1px}
+  .fi-main{font-size:clamp(20px,5.4vw,24px)}
+  .fi-sub{font-size:12.5px}
+}
 /* 同时按住时的正方形按压区：不再出现圆形，方形本身就是按钮 */
 .hold-stage{
   position:relative;width:min(100%,clamp(400px,52vh,540px));aspect-ratio:1/1;
@@ -696,22 +749,25 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
 
       <!-- 中央按住区域：同时按住时整个方框可放手指，一人一次只认圆形 -->
       <section class="pad-wrap">
-        <div class="simul-target" id="simulTarget">
-          <span class="st-label">本轮目标</span>
-          <span class="st-line"><b id="simulTargetNum">7</b><em>秒</em></span>
-        </div>
         <div class="hold-stage" id="holdStage">
           <button class="pad" id="pad" aria-label="按住计时">
             <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
               <circle class="ring-bg" cx="100" cy="100" r="92"></circle>
               <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="92"></circle>
             </svg>
+            <!-- 同时按住：所有文字都放在方框内 -->
+            <span class="focus-inner" id="focusInner">
+              <span class="fi-target" id="fiTarget">本轮目标 <b>7</b> 秒</span>
+              <span class="fi-main" id="fiMain">已就位 0 / 4</span>
+              <span class="fi-sub" id="fiSub"></span>
+            </span>
             <span class="pad-inner">
               <span class="pad-top" id="padTop">准备好了吗</span>
               <span class="pad-main" id="padMain">开始</span>
               <span class="pad-sub" id="padSub">全部按住后倒数 5 秒</span>
             </span>
           </button>
+          <button class="fi-again" id="fiAgain" hidden>再来一局</button>
           <span class="finger-layer" id="fingerLayer" aria-hidden="true"></span>
         </div>
         <div class="pad-caption"><span class="cur-dot" id="curDot"></span><span id="padCaption">待开始 · 共 4 位玩家</span></div>
@@ -936,9 +992,12 @@ const qNote     = document.getElementById('qNote');
 const targetCard= document.getElementById('targetCard');
 const targetNum = document.getElementById('targetNum');
 const targetUnit= document.getElementById('targetUnit');
-const simulTargetNum = document.getElementById('simulTargetNum');
-const tcState   = document.getElementById('tcState');
 const targetNote= document.getElementById('targetNote');
+const tcState   = document.getElementById('tcState');
+const fiTarget  = document.getElementById('fiTarget');
+const fiMain    = document.getElementById('fiMain');
+const fiSub     = document.getElementById('fiSub');
+const fiAgain   = document.getElementById('fiAgain');
 const awakeChip = document.getElementById('awakeChip');
 const awakeText = document.getElementById('awakeText');
 const footLeft  = document.getElementById('footLeft');
@@ -1013,11 +1072,43 @@ function renderAll(){
   card.style.setProperty('--pcs', col.s);
   renderMode();
   renderPad();
+  renderFocus();
   renderFingers();
   renderQueue();
   renderSide();
   renderFooter();
   syncDebug();
+}
+
+function renderFocus(){
+  if(!fiMain) return;
+  fiTarget.style.display = '';
+  fiSub.classList.remove('show');
+  fiSub.textContent = '';
+  const t = target == null ? '—' : target;
+  if(phase === 'idle' || phase === 'waiting'){
+    fiTarget.innerHTML = `本轮目标 <b>${t}</b> 秒`;
+    fiMain.textContent = `已就位 ${fingers.size} / ${expected()}`;
+  } else if(phase === 'countdown'){
+    fiTarget.innerHTML = `本轮目标 <b>${t}</b> 秒`;
+    fiMain.innerHTML = `准备开始 <b>${Math.max(1, Math.ceil(countdownRemain))}</b>`;
+  } else if(phase === 'holding'){
+    fiTarget.innerHTML = `本轮目标 <b>${t}</b> 秒`;
+    fiMain.textContent = `心中默数到 ${t} 秒松手`;
+  } else if(phase === 'reveal'){
+    fiTarget.innerHTML = `本轮目标 <b>${t}</b> 秒`;
+    if(winners.length > 1){
+      fiMain.textContent = '平局';
+      fiSub.textContent = winners.map(w=>`${w.i+1} 号`).join('、') + ' · 只让并列玩家加赛';
+    } else {
+      const res = results();
+      fiMain.textContent = `起始玩家 ${winnerIdx+1} 号`;
+      fiSub.textContent = `差 ${fmt(res.length ? res[0].diff : 0)} 秒`;
+    }
+    fiSub.classList.add('show');
+  }
+  fiAgain.hidden = !(mode === 'simul' && phase === 'reveal');
+  fiAgain.textContent = winners.length > 1 ? '并列加赛' : '再来一局';
 }
 
 function renderMode(){
@@ -1073,8 +1164,7 @@ function renderPad(){
     padSub.textContent = `松开即记录 · 已松 ${releasedCount()} / ${fingers.size}`;
     paintRing(elapsed / 10);
   } else if(phase === 'sequential'){
-    const p = players[cur];
-    padTop.textContent = `第 ${cur+1} 位 · ${p.name}`;
+    padTop.textContent = `第 ${cur+1} 位`;
     if(seqHolding){
       padMain.classList.add('is-time');
       padMain.textContent = fmt(elapsed);
@@ -1101,8 +1191,8 @@ function renderPad(){
     padTop.textContent = winners.length > 1 ? '并列' : '起始玩家';
     padMain.textContent = winners.length > 1 ? '平局' : `${winnerIdx + 1} 号`;
     padSub.textContent = winners.length > 1
-      ? winners.map(w=>players[w.i].name).join('、') + ' · 只让并列玩家加赛'
-      : players[winnerIdx].name;
+      ? winners.map(w=>`${w.i+1} 号`).join('、') + ' · 只让并列玩家加赛'
+      : `差 ${fmt(results().length ? results()[0].diff : 0)} 秒`;
     paintRing(0);
   }
 
@@ -1113,11 +1203,11 @@ function renderPad(){
   } else if(phase === 'holding'){
     padCaption.textContent = `同时计时中 · 已松开 ${releasedCount()} / ${fingers.size}`;
   } else if(phase === 'sequential'){
-    padCaption.textContent = `当前第 ${cur+1} 位 · ${players[cur].name}`;
+    padCaption.textContent = `当前第 ${cur+1} 位`;
   } else if(phase === 'reveal'){
     padCaption.textContent = winners.length > 1
       ? '并列 · 只让并列玩家加赛'
-      : `第 ${winnerIdx+1} 位 · ${players[winnerIdx].name}`;
+      : `第 ${winnerIdx+1} 位`;
   } else {
     padCaption.textContent = `待开始 · 共 ${count} 位玩家`;
   }
@@ -1138,6 +1228,7 @@ function renderPadLive(){
     padSub.textContent = `松开即记录 · 已松 ${releasedCount()} / ${fingers.size}`;
     padCaption.textContent = `同时计时中 · 已松开 ${releasedCount()} / ${fingers.size}`;
   }
+  renderFocus();
   syncDebugLive();
 }
 
@@ -1213,7 +1304,6 @@ function renderQueue(){
     return `<div class="${cls.join(' ')}" style="--rc:${p.col.c};--rcd:${p.col.d};--rcs:${p.col.s}">
       <span class="q-dot">${i+1}</span>
       ${isWinner ? CROWN : ''}
-      <span class="q-name">${p.name}</span>
       <span class="q-meta">${meta}</span>
     </div>`;
   }).join('');
@@ -1241,7 +1331,6 @@ function renderSide(){
   targetNote.textContent = phase === 'reveal'
     ? `本局目标 ${target} 秒 · 最接近者先手`
     : '看到数字后按住相应时长';
-  if(simulTargetNum) simulTargetNum.textContent = has ? String(target) : '—';
   awakeChip.classList.toggle('is-open', has);
   awakeText.textContent = has ? `目标 ${target} 秒` : '本轮目标';
 }
@@ -1815,7 +1904,7 @@ document.querySelectorAll('[data-dbg-state]').forEach(b=>{
 });
 
 /* ---------- 主界面按钮 ---------- */
-againBtn.addEventListener('click', ()=>{
+function againAction(){
   if(phase !== 'reveal') return;
   target = null;                 // 新一局重新抽数字
   if(winners.length > 1){
@@ -1824,7 +1913,9 @@ againBtn.addEventListener('click', ()=>{
   } else {
     beginRound(null);
   }
-});
+}
+againBtn.addEventListener('click', againAction);
+fiAgain.addEventListener('click', againAction);
 btnRestart.addEventListener('click', resetGame);
 
 /* ---------- 启动 ---------- */
