@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f0dfc8" />
+<link rel="icon" href="data:," />
+<title>W-003 掷骰子 · 桌游小工具</title>
+<!--
+  W-003 掷骰子 · 可交互页面
+  页面只有三个区域：左上返回、右上设置、铺满画面的掷骰区。
+  骰子渲染来自 @gnuton/css-dice-roller 0.8.5（MIT，见 ../../assets/dice-roller/license-dice-roller.txt）
+  单击一颗骰子重掷该颗；双击任意骰子全部重掷。
+-->
+<link rel="stylesheet" href="../../assets/dice-roller/style.css" />
+<style>
+:root{
+  --paper:#f1e5d3;
+  --card:#fffdf7;
+  --line:#e8d9c1;
+  --line-2:#f2e7d5;
+  --ink:#4a4137;
+  --ink-2:#8a7c6a;
+  --ink-3:#b4a591;
+  --accent:#e0a95f;
+  --accent-deep:#c98f43;
+  --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:var(--font);
+  color:var(--ink);
+  background:
+    radial-gradient(120% 85% at 50% -10%, #fff9ee 0%, #f2e2cc 42%, #e0c9aa 78%, #cdb08d 100%);
+  overflow:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    repeating-linear-gradient(91deg, rgba(146,106,64,.07) 0 1.5px, transparent 1.5px 9px),
+    repeating-linear-gradient(1deg, rgba(120,86,50,.04) 0 1px, transparent 1px 34px);
+  mask-image:radial-gradient(125% 100% at 50% 42%, transparent 38%, #000 100%);
+}
+
+/* ============ 唯一主区域：铺满画面的掷骰区 ============ */
+.stage{
+  position:fixed;inset:0;z-index:1;
+  display:flex;align-items:center;justify-content:center;
+  padding:84px 28px 44px;
+}
+.board{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:18px;max-width:100%;max-height:100%;
+  overflow:visible;
+}
+.board .dice-wrapper{margin:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.board .face-content{text-shadow:none;font-family:var(--font);font-weight:800}
+.board .face-shape{stroke-width:clamp(3px,calc(var(--dice-size) * .022),8px)}
+
+/* ============ 左上返回 / 右上设置 ============ */
+.corner{
+  position:fixed;z-index:20;top:18px;
+  width:48px;height:48px;border-radius:16px;
+  display:grid;place-items:center;
+  color:var(--ink-2);background:rgba(255,252,244,.92);
+  border:1.5px solid var(--line);
+  box-shadow:0 8px 20px -14px rgba(122,92,56,.8), inset 0 1px 0 #fff;
+  backdrop-filter:blur(6px);
+  cursor:pointer;text-decoration:none;
+  transition:transform .16s ease,border-color .2s ease,color .2s ease;
+}
+.corner:hover{transform:translateY(-1px);border-color:#e0cba6;color:var(--ink)}
+.corner:active{transform:translateY(0) scale(.98)}
+.corner svg{width:22px;height:22px}
+.corner.back{left:18px}
+.corner.gear{right:18px}
+
+/* ============ 设置面板 ============ */
+.overlay{position:fixed;inset:0;z-index:40;display:none}
+.overlay.is-open{display:block}
+.overlay-mask{
+  position:absolute;inset:0;background:rgba(58,46,34,.26);
+  backdrop-filter:blur(4px);
+}
+.sheet{
+  position:absolute;right:18px;top:78px;
+  width:min(348px,calc(100vw - 36px));
+  max-height:calc(100vh - 96px);overflow:auto;
+  background:#fffdf7;border:1.5px solid var(--line);
+  border-radius:24px;padding:18px 18px 16px;
+  box-shadow:0 30px 60px -24px rgba(70,50,30,.55);
+  animation:sheet-in .22s ease;
+}
+@keyframes sheet-in{0%{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:13px;border-bottom:1px solid var(--line-2)}
+.eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.8px;color:var(--ink-3)}
+.sheet-title{font-size:18px;font-weight:800;margin-top:4px}
+.x-btn{
+  width:32px;height:32px;flex:0 0 auto;border-radius:10px;
+  border:1.5px solid var(--line);background:#fffaf0;color:var(--ink-2);
+  font-size:18px;line-height:1;cursor:pointer;
+}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line-2)}
+.set-row:last-of-type{border-bottom:0}
+.set-label{font-size:13px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.set-label em{font-style:normal;font-weight:500;font-size:11px;color:var(--ink-3);margin-left:4px}
+.stepper{display:flex;align-items:center;overflow:hidden;border-radius:13px;background:#fdf8ee;border:1.5px solid var(--line)}
+.stepper button{
+  width:38px;height:38px;border:0;background:transparent;color:var(--ink-2);
+  font-size:20px;line-height:1;cursor:pointer;font-family:var(--font);
+  transition:background .16s ease,color .16s ease;
+}
+.stepper button:hover:not(:disabled){background:#f6ecd9;color:var(--ink)}
+.stepper button:disabled{opacity:.35;cursor:default}
+.stepper b{min-width:52px;text-align:center;font-size:19px;font-weight:800;line-height:38px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.faces{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.face-btn{
+  height:38px;border-radius:11px;cursor:pointer;padding:0;
+  font-family:var(--font);font-size:12.5px;font-weight:700;letter-spacing:.3px;
+  color:var(--ink-2);background:#fdf8ee;border:1.5px solid var(--line);
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+}
+.face-btn:hover:not(:disabled){border-color:#e0cba6;color:var(--ink)}
+.face-btn.is-active{
+  color:#fff;background:linear-gradient(180deg,var(--accent),var(--accent-deep));
+  border-color:var(--accent-deep);
+  box-shadow:0 8px 14px -10px rgba(190,135,60,.9), inset 0 1px 0 rgba(255,255,255,.4);
+}
+.face-btn:disabled{cursor:default;opacity:.6}
+.sheet-done{
+  margin-top:14px;width:100%;height:44px;border:0;border-radius:14px;cursor:pointer;
+  font-family:var(--font);font-size:15px;font-weight:800;letter-spacing:.5px;color:#fff;
+  background:linear-gradient(180deg,var(--accent),var(--accent-deep));
+  box-shadow:0 14px 22px -16px rgba(190,135,60,.95), inset 0 1px 0 rgba(255,255,255,.45);
+}
+.sheet-note{margin-top:10px;font-size:10.5px;line-height:1.5;color:var(--ink-3)}
+
+/* ============ 调试台（仅 ?view=debug，正常界面不出现） ============ */
+.dbg-sheet .dbg-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:13px 0}
+.dbg-grid div{background:#fdf8ee;border:1px solid var(--line-2);border-radius:12px;padding:9px 11px}
+.dbg-grid span{display:block;font-size:10.5px;color:var(--ink-3);letter-spacing:.4px}
+.dbg-grid b{display:block;font-size:15px;margin-top:3px}
+.dbg-last{background:#fdf8ee;border:1px solid var(--line-2);border-radius:12px;padding:10px 12px}
+.dbg-last span{font-size:10.5px;color:var(--ink-3);letter-spacing:.4px}
+.dbg-last p{margin:5px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2);word-break:break-all}
+.dbg-actions{display:flex;gap:8px;margin-top:12px}
+.dbg-btn{
+  flex:1;height:40px;border-radius:12px;cursor:pointer;font-family:var(--font);
+  font-size:13px;font-weight:700;color:var(--ink-2);background:#fdf8ee;
+  border:1.5px solid var(--line);
+}
+.dbg-btn.primary{color:#fff;background:linear-gradient(180deg,var(--accent),var(--accent-deep));border-color:var(--accent-deep)}
+.dbg-btn:disabled{opacity:.55;cursor:default}
+
+/* ============ 响应式 ============ */
+@media (max-width:640px){
+  .stage{padding:72px 16px 28px}
+  .board{gap:12px}
+  .corner{top:14px;width:44px;height:44px;border-radius:14px}
+  .corner.back{left:14px}
+  .corner.gear{right:14px}
+  .sheet{left:12px;right:12px;top:auto;bottom:12px;width:auto;max-height:calc(100dvh - 88px)}
+  .faces{gap:5px}
+  .face-btn{height:36px;font-size:12px}
+  .stepper button{width:36px;height:36px}
+  .stepper b{line-height:36px}
+}
+@media (max-height:520px) and (min-width:641px){
+  .stage{padding:66px 20px 16px}
+  .corner{top:10px;width:42px;height:42px}
+  .corner.back{left:10px}
+  .corner.gear{right:10px}
+  .sheet{top:10px;right:10px;max-height:calc(100vh - 20px)}
+}
+</style>
+</head>
+<body>
+<main class="stage" aria-label="掷骰区域">
+  <div class="board" id="diceBoard"></div>
+</main>
+
+<a class="corner back" href="../../design/design-shell.html" aria-label="返回启动页" title="返回启动页">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 5l-7 7 7 7"/>
+  </svg>
+</a>
+
+<button class="corner gear" id="btnSettings" type="button" aria-label="打开设置" title="设置">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3.2"/>
+    <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/>
+  </svg>
+</button>
+
+<!-- ============ 设置面板 ============ -->
+<div class="overlay" id="settings" aria-hidden="true">
+  <div class="overlay-mask" id="settingsMask"></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <header class="sheet-head">
+      <div>
+        <div class="eyebrow">W-003 · 掷骰子</div>
+        <div class="sheet-title" id="settingsTitle">设置</div>
+      </div>
+      <button class="x-btn" id="settingsClose" type="button" aria-label="关闭设置">×</button>
+    </header>
+
+    <div class="set-row">
+      <div class="set-label">人数 <em>每人一颗</em></div>
+      <div class="stepper">
+        <button id="btnMinus" type="button" aria-label="减少人数">−</button>
+        <b id="numPlayers" aria-live="polite">1</b>
+        <button id="btnPlus" type="button" aria-label="增加人数">+</button>
+      </div>
+    </div>
+
+    <div class="set-row">
+      <div class="set-label">骰子面数</div>
+      <div class="faces" id="faceGroup" role="group" aria-label="骰子面数">
+        <button class="face-btn" type="button" data-face="4">D4</button>
+        <button class="face-btn is-active" type="button" data-face="6">D6</button>
+        <button class="face-btn" type="button" data-face="8">D8</button>
+        <button class="face-btn" type="button" data-face="10">D10</button>
+        <button class="face-btn" type="button" data-face="12">D12</button>
+        <button class="face-btn" type="button" data-face="20">D20</button>
+      </div>
+    </div>
+
+    <button class="sheet-done" id="settingsDone" type="button">完成</button>
+    <p class="sheet-note">单击一颗骰子只重掷这一颗；双击任意骰子，全部重掷。</p>
+  </section>
+</div>
+
+<!-- ============ 调试台（仅开发查看，不在正常界面出现） ============ -->
+<div class="overlay" id="dbg" aria-hidden="true">
+  <div class="overlay-mask" id="dbgMask"></div>
+  <section class="sheet dbg-sheet" role="dialog" aria-modal="true" aria-labelledby="dbgTitle">
+    <header class="sheet-head">
+      <div>
+        <div class="eyebrow">Debug · W-003 · dice-roller</div>
+        <div class="sheet-title" id="dbgTitle">掷骰子 调试台</div>
+      </div>
+      <button class="x-btn" id="dbgClose" type="button" aria-label="关闭调试台">×</button>
+    </header>
+    <div class="dbg-grid">
+      <div><span>人数</span><b id="dbgPlayers">1</b></div>
+      <div><span>面数</span><b id="dbgFace">D6</b></div>
+      <div><span>骰子数量</span><b id="dbgDice">1</b></div>
+      <div><span>状态</span><b id="dbgState">待掷</b></div>
+    </div>
+    <div class="dbg-last">
+      <span>最近结果</span>
+      <p id="dbgLast">—</p>
+    </div>
+    <div class="dbg-actions">
+      <button class="dbg-btn primary" id="dbgRoll" type="button">全部重掷</button>
+      <button class="dbg-btn" id="dbgClose2" type="button">关闭</button>
+    </div>
+  </section>
+</div>
+
+<script src="../../assets/dice-roller/css-dice-roller.umd.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  var PLAYERS_MIN = 1;
+  var PLAYERS_MAX = 8;
+  var DICE_TYPES = [4, 6, 8, 10, 12, 20];
+
+  /* 与 W-001 回合倒计时同一套 8 色玩家配色 */
+  var PLAYER_COLORS = [
+    {c:'#ea9689', d:'#d98176', s:'#f9ded8'},
+    {c:'#87aedd', d:'#688fc4', s:'#dfe9f7'},
+    {c:'#88c6a3', d:'#66a884', s:'#dfeee6'},
+    {c:'#ecc566', d:'#cfa542', s:'#f9edcc'},
+    {c:'#a794cf', d:'#8773b5', s:'#e8e1f5'},
+    {c:'#e3a7b8', d:'#c2859a', s:'#f7e2e8'},
+    {c:'#f2a65a', d:'#d0843a', s:'#fbe3c9'},
+    {c:'#6bbbb0', d:'#4c9c91', s:'#d8eeea'}
+  ];
+  var NEUTRAL_DIE = {c:'#fffaf0', d:'#c9ad85', s:'#fffdf7'};
+  var SIZE_CAP = {1:320, 2:300, 3:280, 4:280, 5:250, 6:250, 7:220, 8:220};
+
+  var state = {
+    players: 1,
+    face: 6,
+    rolling: false,
+    last: []
+  };
+
+  /* 调试/截图可直接带参数：?players=8&face=20 */
+  var q = new URLSearchParams(location.search);
+  var qPlayers = parseInt(q.get('players'), 10);
+  var qFace = parseInt(q.get('face'), 10);
+  if (qPlayers >= PLAYERS_MIN && qPlayers <= PLAYERS_MAX) state.players = qPlayers;
+  if (DICE_TYPES.indexOf(qFace) >= 0) state.face = qFace;
+
+  var board = document.getElementById('diceBoard');
+  var stage = document.querySelector('.stage');
+  var currentDice = [];
+  var lastLayout = null;
+  var singleTimer = null;
+
+  var roller = new DiceRoller.DiceRoller(board, 160);
+  roller.updateSettings({
+    theme: 'theme-solid',
+    baseColor: '#fffaf0',
+    secondaryColor: '#c9ad85',
+    textColor: '#3f372e',
+    animation: 'standard',
+    layoutMode: 'grid',
+    speed: 1.1,
+    dragEnabled: false,
+    textScale: 1.12
+  });
+
+  /* 在铺满画面的骰子区里，选一组最不拥挤的排列，并放大到能放下的最大尺寸 */
+  function computeLayout(count){
+    var rect = stage.getBoundingClientRect();
+    var cs = getComputedStyle(stage);
+    var padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    var padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    var W = Math.max(160, rect.width - padX);
+    var H = Math.max(160, rect.height - padY);
+    var mobile = window.innerWidth <= 640;
+    var gap = mobile ? 12 : 18;
+    var best = null;
+
+    for (var cols = 1; cols <= count; cols++){
+      var rows = Math.ceil(count / cols);
+      var byW = (W - (cols - 1) * gap) / cols;
+      var byH = (H - (rows - 1) * gap) / rows;
+      var s = Math.min(byW, byH);
+      if (s <= 0) continue;
+      var score = s * (1 - 0.012 * Math.abs(cols - rows));
+      if (!best || score > best.score) best = {score: score, scale: s, cols: cols, gap: gap};
+    }
+
+    var cap = SIZE_CAP[count] || 220;
+    var scale = Math.max(48, Math.min(cap, Math.floor(best.scale * 0.98)));
+    return {scale: scale, cols: best.cols, gap: gap};
+  }
+
+  function applyLayout(layout){
+    board.style.gap = layout.gap + 'px';
+    board.style.maxWidth = (layout.cols * layout.scale + (layout.cols - 1) * layout.gap) + 'px';
+  }
+
+  function dieColorFor(index){
+    if (state.players <= 1) return NEUTRAL_DIE;
+    return PLAYER_COLORS[index % PLAYER_COLORS.length];
+  }
+
+  function applyDiceColors(dice){
+    for (var i = 0; i < dice.length; i++){
+      var col = dieColorFor(i);
+      var el = dice[i].element;
+      if (!el) continue;
+      el.style.setProperty('--dice-color', col.c);
+      el.style.setProperty('--dice-color-dark', col.d);
+      el.style.setProperty('--dice-color-bright', col.c);
+      el.style.setProperty('--dice-color-glow', col.c + '66');
+      el.style.setProperty('--dice-secondary-color', col.d);
+      el.style.setProperty('--dice-text-color', '#3f372e');
+    }
+  }
+
+  function buildDice(){
+    roller.clear();
+    var layout = computeLayout(state.players);
+    lastLayout = layout;
+    applyLayout(layout);
+    roller.updateSettings({ scale: layout.scale });
+    currentDice = roller.addDie('d' + state.face, state.players);
+    state.last = new Array(state.players).fill(null);
+    applyDiceColors(currentDice);
+    bindDice(currentDice);
+  }
+
+  function refreshLayout(){
+    var layout = computeLayout(state.players);
+    if (lastLayout && layout.scale === lastLayout.scale && layout.cols === lastLayout.cols){
+      return;
+    }
+    lastLayout = layout;
+    applyLayout(layout);
+    roller.updateSettings({ scale: layout.scale });
+    applyDiceColors(currentDice);
+  }
+
+  /* ---------- 点击骰子：单击单颗重掷，双击全部重掷 ---------- */
+  function bindDice(dice){
+    dice.forEach(function(die, index){
+      die.element.addEventListener('click', function(){
+        if (state.rolling) return;
+        if (singleTimer){
+          clearTimeout(singleTimer);
+          singleTimer = null;
+          rollAll();
+          return;
+        }
+        singleTimer = setTimeout(function(){
+          singleTimer = null;
+          rollOne(index);
+        }, 300);
+      });
+      die.element.addEventListener('dblclick', function(e){
+        e.preventDefault();
+        if (singleTimer){
+          clearTimeout(singleTimer);
+          singleTimer = null;
+        }
+        rollAll();
+      });
+    });
+  }
+
+  async function rollOne(index){
+    if (state.rolling || !currentDice[index]) return;
+    state.rolling = true;
+    syncSettings();
+    syncDebug();
+    try {
+      state.last[index] = await currentDice[index].roll();
+    } finally {
+      state.rolling = false;
+      syncSettings();
+      syncDebug();
+    }
+  }
+
+  async function rollAll(){
+    if (state.rolling || !currentDice.length) return;
+    state.rolling = true;
+    syncSettings();
+    syncDebug();
+    try {
+      state.last = (await roller.rollAll()).slice();
+    } finally {
+      state.rolling = false;
+      syncSettings();
+      syncDebug();
+    }
+  }
+
+  /* ---------- 设置面板 ---------- */
+  function syncSettings(){
+    document.getElementById('numPlayers').textContent = state.players;
+    var faceBtns = document.querySelectorAll('.face-btn');
+    for (var i = 0; i < faceBtns.length; i++){
+      var b = faceBtns[i];
+      var on = Number(b.getAttribute('data-face')) === state.face;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.disabled = state.rolling;
+    }
+    document.getElementById('btnMinus').disabled = state.rolling || state.players <= PLAYERS_MIN;
+    document.getElementById('btnPlus').disabled = state.rolling || state.players >= PLAYERS_MAX;
+  }
+
+  function changePlayers(delta){
+    if (state.rolling) return;
+    var next = state.players + delta;
+    if (next < PLAYERS_MIN || next > PLAYERS_MAX) return;
+    state.players = next;
+    buildDice();
+    syncSettings();
+    syncDebug();
+  }
+
+  function changeFace(face){
+    if (state.rolling || face === state.face || DICE_TYPES.indexOf(face) < 0) return;
+    state.face = face;
+    buildDice();
+    syncSettings();
+    syncDebug();
+  }
+
+  var settings = document.getElementById('settings');
+
+  function openSettings(){
+    settings.classList.add('is-open');
+    settings.setAttribute('aria-hidden', 'false');
+    syncSettings();
+  }
+  function closeSettings(){
+    settings.classList.remove('is-open');
+    settings.setAttribute('aria-hidden', 'true');
+  }
+
+  document.getElementById('btnSettings').addEventListener('click', openSettings);
+  document.getElementById('settingsClose').addEventListener('click', closeSettings);
+  document.getElementById('settingsDone').addEventListener('click', closeSettings);
+  document.getElementById('settingsMask').addEventListener('click', closeSettings);
+
+  document.getElementById('btnMinus').addEventListener('click', function(){ changePlayers(-1); });
+  document.getElementById('btnPlus').addEventListener('click', function(){ changePlayers(1); });
+  document.getElementById('faceGroup').addEventListener('click', function(e){
+    var btn = e.target.closest ? e.target.closest('.face-btn') : null;
+    if (!btn) return;
+    changeFace(Number(btn.getAttribute('data-face')));
+  });
+
+  /* ---------- 调试台 ---------- */
+  function syncDebug(){
+    var hasResult = state.last.some(function(v){ return v !== null; });
+    document.getElementById('dbgPlayers').textContent = state.players;
+    document.getElementById('dbgFace').textContent = 'D' + state.face;
+    document.getElementById('dbgDice').textContent = roller.getDiceCount();
+    document.getElementById('dbgState').textContent = state.rolling ? '投掷中' : (hasResult ? '已出结果' : '待掷');
+    document.getElementById('dbgLast').textContent = hasResult
+      ? state.last.map(function(v, i){ return '玩家' + (i + 1) + ' → ' + (v === null ? '—' : v); }).join(' · ')
+      : '—';
+    document.getElementById('dbgRoll').disabled = state.rolling;
+  }
+
+  var dbg = document.getElementById('dbg');
+  function openDebug(){
+    syncDebug();
+    dbg.classList.add('is-open');
+    dbg.setAttribute('aria-hidden', 'false');
+  }
+  function closeDebug(){
+    dbg.classList.remove('is-open');
+    dbg.setAttribute('aria-hidden', 'true');
+  }
+  document.getElementById('dbgClose').addEventListener('click', closeDebug);
+  document.getElementById('dbgClose2').addEventListener('click', closeDebug);
+  document.getElementById('dbgMask').addEventListener('click', closeDebug);
+  document.getElementById('dbgRoll').addEventListener('click', rollAll);
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape') return;
+    if (dbg.classList.contains('is-open')) closeDebug();
+    if (settings.classList.contains('is-open')) closeSettings();
+  });
+
+  if (new URLSearchParams(location.search).get('view') === 'debug') openDebug();
+
+  /* ---------- 自适应 ---------- */
+  var resizeTimer = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(refreshLayout, 150);
+  });
+
+  /* ---------- 初始化 ---------- */
+  buildDice();
+  syncSettings();
+  syncDebug();
+
+  // 供调试台/自动化核对使用的只读快照
+  window.__diceDebug = {
+    snapshot: function(){
+      return {
+        players: state.players,
+        face: state.face,
+        diceCount: roller.getDiceCount(),
+        rolling: state.rolling,
+        last: state.last.slice(),
+        scale: lastLayout ? lastLayout.scale : 0,
+        cols: lastLayout ? lastLayout.cols : 0
+      };
+    }
+  };
+})();
+</script>
+</body>
+</html>
