@@ -439,6 +439,24 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
   .seat .no{font-size:26px}
   .dial{--d:clamp(280px,62vw,400px)}
 }
+/* 手机竖屏专用：按钮收成圆下方一行，左右座位内收 */
+@media (max-width:640px) and (orientation:portrait){
+  .dial{--d:clamp(180px,50vw,250px)}
+  .clock{font-size:clamp(36px,12.8vw,54px)}
+  .side{top:74%;bottom:auto;transform:none;gap:10px}
+  .side.left,.side.right{flex-direction:row;gap:10px}
+  .side.left{left:auto;right:calc(50% + 10px)}
+  .side.right{left:calc(50% + 10px);right:auto}
+  .mini{width:48px;height:48px}
+  .mini svg{width:18px;height:18px}
+  .mini .lbl{font-size:12px}
+  .seat{--seat:56px}
+  .seat .no{font-size:20px}
+  .corner-back,.corner-setup{top:10px;width:40px;height:40px;border-radius:12px;border-color:#cfbb9d;box-shadow:0 4px 10px -3px rgba(120,90,60,.6)}
+  .corner-back{left:10px}
+  .corner-setup{left:58px;right:auto}
+  .corner-back svg,.corner-setup svg{width:18px;height:18px}
+}
 </style>
 </head>
 <body>
@@ -720,6 +738,24 @@ const SNAPS = [
 const ROT = {bottom:0, right:-90, top:180, left:90};
 const DEFAULT_ORDER = [0,4,1,5,2,6,3,7];
 
+/* 窄屏竖屏：按钮移到圆下方一行，左右座位内收，同一套索引语义 */
+const SNAPS_NARROW = [
+  {x:32, y:88, side:'bottom'}, // 0 下左
+  {x:68, y:88, side:'bottom'}, // 1 下右
+  {x:90, y:60, side:'right'},  // 2 右下
+  {x:90, y:30, side:'right'},  // 3 右上
+  {x:68, y:12, side:'top'},    // 4 上右
+  {x:32, y:12, side:'top'},    // 5 上左
+  {x:10, y:30, side:'left'},   // 6 左上
+  {x:10, y:60, side:'left'}    // 7 左下
+];
+function isNarrow(){
+  return window.innerWidth <= 640 && window.innerHeight > window.innerWidth;
+}
+function snapSet(){
+  return isNarrow() ? SNAPS_NARROW : SNAPS;
+}
+
 const COLORS = [
   {c:'#ea9689', d:'#d98176', s:'#f9ded8'},
   {c:'#87aedd', d:'#688fc4', s:'#dfe9f7'},
@@ -886,7 +922,8 @@ function initModel(n){
 /* ---------- 建 DOM ---------- */
 function buildSnaps(){
   snapLayer.innerHTML = '';
-  snapEls = SNAPS.map((s,i)=>{
+  const set = snapSet();
+  snapEls = set.map((s,i)=>{
     const d = document.createElement('div');
     d.className = 'snap';
     d.dataset.i = i;
@@ -921,13 +958,13 @@ function layout(){
     const el = seatEls[i];
     if(!el) return;
     if(el.classList.contains('dragging')) return;
-    const s = SNAPS[seatOf[i]];
+    const s = snapSet()[seatOf[i]];
     el.style.left = s.x + '%';
     el.style.top  = s.y + '%';
     el.style.setProperty('--rot', ROT[s.side] + 'deg');
     el.classList.toggle('active', i === cur);
   });
-  const side = SNAPS[seatOf[cur]].side;
+  const side = snapSet()[seatOf[cur]].side;
   stage.style.transform = `translate(-50%,-50%) rotate(${frozen ? ROT[side] : 0}deg)`;
   const p = players[cur];
   table.style.setProperty('--accent', p.col.c);
@@ -1193,7 +1230,7 @@ function paintSnaps(){
   const cy = parseFloat(el.style.top);
   const r = rectOf();
   let best = -1, bestD = 1e9;
-  SNAPS.forEach((s,i)=>{
+  snapSet().forEach((s,i)=>{
     if(!seatOf.includes(i)){ snapEls[i].classList.remove('occupied'); return; }
     const dx = (cx - s.x) / 100 * r.width;
     const dy = (cy - s.y) / 100 * r.height;
@@ -1212,7 +1249,7 @@ function isOccupied(snapIdx, exceptPid){
 }
 
 function showGhost(snapIdx){
-  const s = SNAPS[snapIdx];
+  const s = snapSet()[snapIdx];
   ghost.style.left = s.x + '%';
   ghost.style.top = s.y + '%';
   ghost.classList.add('show');
@@ -1229,7 +1266,7 @@ function onUp(e){
   const cy = parseFloat(el.style.top);
   const r = rectOf();
   let best = -1, bestD = 1e9;
-  SNAPS.forEach((s,i)=>{
+  snapSet().forEach((s,i)=>{
     if(!seatOf.includes(i)) return;
     const dx = (cx - s.x) / 100 * r.width;
     const dy = (cy - s.y) / 100 * r.height;
@@ -1275,13 +1312,13 @@ function syncDebug(){
   document.getElementById('dbgMode').textContent = cfg.mode.toUpperCase();
   document.getElementById('dbgCur').textContent = `${players[cur].name} (${cur+1}/${players.length})`;
   document.getElementById('dbgRemain').textContent = (remainingMs/1000).toFixed(1) + 's';
-  document.getElementById('dbgRot').textContent = ROT[SNAPS[seatOf[cur]].side] + '°';
+  document.getElementById('dbgRot').textContent = ROT[snapSet()[seatOf[cur]].side] + '°';
   document.getElementById('dbgSeatsN').textContent = players.length + ' / 8 · ' + (frozen ? 'LOCK' : 'SEAT');
 
   const map = document.getElementById('dbgMap');
   map.querySelectorAll('.m-point').forEach(n=>n.remove());
   players.forEach((p,i)=>{
-    const sn = SNAPS[seatOf[i]];
+    const sn = snapSet()[seatOf[i]];
     const d = document.createElement('div');
     d.className = 'm-point' + (i === cur ? ' on' : '');
     d.style.left = sn.x + '%';
@@ -1501,7 +1538,17 @@ setState('idle');
 renderClock();
 log('SESSION_START seats=4 snaps=8', 'ok');
 
-window.addEventListener('resize', ()=>layout());
+let lastNarrow = isNarrow();
+window.addEventListener('resize', ()=>{
+  const now = isNarrow();
+  if(now !== lastNarrow){
+    lastNarrow = now;
+    buildSnaps();
+    buildSeats(false);
+  } else {
+    layout();
+  }
+});
 requestAnimationFrame(()=>{ layout(); requestAnimationFrame(()=>layout()); });
 window.addEventListener('load', ()=>layout());
 if(window.ResizeObserver){
@@ -1548,6 +1595,13 @@ if(q.get('probe') === '1'){
     const tag = el ? (el.id || el.className || el.tagName) : 'null';
     document.title = 'PROBE:' + tag;
   }, 120);
+}
+if(q.get('probe') === 'setup'){
+  setTimeout(()=>{
+    const b = document.getElementById('btnSetup').getBoundingClientRect();
+    const t = table.getBoundingClientRect();
+    document.title = `SETUP ${Math.round(b.left)}-${Math.round(b.right)} | TABLE ${Math.round(t.left)}-${Math.round(t.right)}`;
+  }, 150);
 }
 const ct = q.get('clicktest');
 if(ct === '1') setTimeout(()=>dial.click(), 300);
