@@ -236,6 +236,19 @@ body::before{
 }
 .st-card.is-focus .hold-stage{width:min(92%,min(76vh,860px));aspect-ratio:1/1}
 .st-card.is-focus .pad-inner{display:none}
+/* 同时按住时的左上角返回：单击直接回启动页，不挡中央方框 */
+.focus-back{display:none}
+.st-card.is-focus .focus-back{
+  position:absolute;top:16px;left:16px;z-index:9;display:grid;
+  width:46px;height:46px;border-radius:14px;place-items:center;
+  color:var(--ink-3);text-decoration:none;
+  background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 8px 18px -10px rgba(120,90,60,.6);
+  transition:color .16s ease,background .16s ease,transform .14s ease;
+}
+.st-card.is-focus .focus-back:hover{color:var(--ink-2);background:#fff}
+.st-card.is-focus .focus-back:active{transform:scale(.95)}
+.focus-back svg{width:20px;height:20px}
 /* 方框内排版 */
 .focus-inner{
   position:relative;z-index:2;display:none;
@@ -680,6 +693,13 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
 <body>
 <div class="desk">
   <div class="st-card" id="card" data-phase="idle">
+
+    <!-- 同时按住：左上角返回，单击直接回启动页 -->
+    <a class="focus-back" id="focusBack" href="../../design/design-shell.html" title="返回启动页" aria-label="返回启动页">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.5 5.5 8 12l6.5 6.5"/>
+      </svg>
+    </a>
 
     <!-- 顶栏 -->
     <header class="topbar">
@@ -1156,15 +1176,16 @@ function renderPad(){
   } else if(phase === 'sequential'){
     padTop.textContent = `第 ${cur+1} 位`;
     if(seqHolding){
-      padMain.classList.add('is-time');
-      padMain.textContent = fmt(elapsed);
-      padSub.textContent = '松开停止';
-      paintRing(elapsed / 10);
+      /* 进行中不显示任何计时：只提示默数 */
+      padMain.classList.remove('is-time');
+      padMain.textContent = '默数';
+      padSub.textContent = '心中默数，松开停止';
+      paintRing(0);
     } else if(seqPause){
       padMain.classList.add('is-small');
       padMain.textContent = '准备';
       padSub.textContent = '稍候，马上到下一位';
-      paintRing(elapsed / 10);
+      paintRing(0);
     } else {
       padMain.textContent = '按住';
       padSub.textContent = '松开结束计时';
@@ -1280,7 +1301,7 @@ function renderQueue(){
     } else if(phase === 'holding'){
       meta = p.held != null ? `${fmt(p.held)} 秒` : (f && f.active ? '按住中' : '等待');
     } else if(phase === 'sequential'){
-      if(p.held != null) meta = `${fmt(p.held)} 秒`;
+      if(p.held != null) meta = '已完成';   // 全部按完才揭晓，进行中不显示时长
       else if(isCur) meta = seqHolding ? '按住中' : (seqPause ? '已记录' : '轮到你');
       else meta = '等待';
     } else {
@@ -1538,10 +1559,7 @@ function onPadDown(e){
 function seqTick(){
   if(phase !== 'sequential' || !seqHolding) return;
   elapsed = (performance.now() - holdStartAt) / 1000;
-  padMain.textContent = fmt(elapsed);
-  padMain.classList.add('is-time');
-  paintRing(elapsed / 10);
-  syncDebugLive();
+  syncDebugLive();          // 内部记录供调试，界面不显示
   raf = requestAnimationFrame(seqTick);
 }
 
@@ -1593,7 +1611,6 @@ function onPointerUp(e){
 
     players[cur].held = dur;
     elapsed = dur;
-    paintRing(dur / 10);
     seqPause = true;
     log(`HOLD_END player=${cur+1} held=${fmt(dur)}s`, 'ok');
     renderAll();

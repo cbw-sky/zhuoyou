@@ -123,7 +123,7 @@ body::before{
 
 .grid{
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-columns:repeat(3,minmax(0,1fr));
   grid-auto-rows:auto;
   gap:14px;
   flex:0 0 auto;
@@ -163,21 +163,6 @@ body::before{
   text-align:center;
 }
 
-/* 待加入占位卡（无文字，只有虚线加号） */
-.entry.is-empty{
-  justify-content:center;gap:0;
-  background:rgba(255,253,247,.42);
-  border:1.5px dashed #e3d4ba;
-  box-shadow:none;cursor:default;
-}
-.entry.is-empty:hover{transform:none;box-shadow:none;border-color:#e3d4ba}
-.e-plus{
-  width:44px;height:44px;border-radius:50%;
-  display:grid;place-items:center;color:var(--ink-3);
-  border:1.5px dashed #ddcab0;background:rgba(255,255,255,.6);
-}
-.e-plus svg{width:18px;height:18px}
-
 /* 底栏 */
 .hub-foot{
   position:relative;z-index:2;flex:0 0 auto;
@@ -208,8 +193,8 @@ body::before{
 
 /* ============ 响应式 ============ */
 @media (max-width:980px){
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .entry{min-height:172px}
+  .grid{gap:12px}
+  .entry{min-height:176px;padding:16px}
 }
 @media (max-width:640px){
   .desk{padding:10px}
@@ -219,11 +204,11 @@ body::before{
   .mode-chip{display:none}
   .awake{display:none}
   .hub{padding:18px 0 6px;justify-content:flex-start}
-  .grid{gap:11px}
-  .entry{min-height:132px;padding:13px;border-radius:22px;gap:12px}
-  .e-ico{width:52px;height:52px;border-radius:17px}
-  .e-ico svg{width:26px;height:26px}
-  .e-name{font-size:14px}
+  .grid{gap:9px}
+  .entry{min-height:116px;padding:10px;border-radius:20px;gap:10px}
+  .e-ico{width:46px;height:46px;border-radius:15px}
+  .e-ico svg{width:24px;height:24px}
+  .e-name{font-size:12.5px;letter-spacing:0}
   .hub-foot{flex-direction:column;align-items:flex-start;gap:4px;font-size:11px}
   .preview-bar{bottom:calc(6px + env(safe-area-inset-bottom));max-width:calc(100vw - 16px);gap:4px;padding:3px}
   .preview-bar a{padding:0 10px;font-size:10.5px;white-space:nowrap}
@@ -299,18 +284,6 @@ body::before{
           </span>
           <span class="e-name">掷骰子</span>
         </a>
-
-        <div class="entry is-empty" aria-hidden="true">
-          <span class="e-plus">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          </span>
-        </div>
-
-        <div class="entry is-empty" aria-hidden="true">
-          <span class="e-plus">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          </span>
-        </div>
       </div>
     </main>
 
