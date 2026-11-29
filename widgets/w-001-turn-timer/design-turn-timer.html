@@ -489,11 +489,11 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
       <button class="mini minus" data-delta="-5" title="减 5 秒"><span class="lbl">-5<em>s</em></span></button>
     </div>
 
-    <button class="corner-back" id="btnBack" title="返回开局">
+    <button class="corner-back" id="btnBack" title="返回启动页">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M10.5 6 4.5 12l6 6"/><path d="M4.5 12h8.5a6 6 0 0 1 6 6v1"/>
       </svg>
-      <span class="back-hint">返回开局</span>
+      <span class="back-hint">返回启动页</span>
     </button>
 
     <button class="corner-setup" id="btnSetup" title="设置" aria-label="设置">
@@ -1448,21 +1448,11 @@ function closeAll(){ drawer.classList.remove('show'); dbg.classList.remove('show
 /* ---------- 绑定 ---------- */
 document.getElementById('btnSetup').addEventListener('click', openSetup);
 
-/* 返回：单击即回到开局前，并给出可见反馈 */
+/* 返回：单击直接回启动页 */
 const btnBack = document.getElementById('btnBack');
-const backHint = btnBack.querySelector('.back-hint');
-function doBack(){
-  resetAll();
-  closeAll();
-  backHint.textContent = '已返回开局';
-  btnBack.classList.add('armed');
-  setTimeout(()=>{
-    btnBack.classList.remove('armed');
-    backHint.textContent = '返回开局';
-  }, 900);
-  log('BACK → pre-game, numbers follow seats', 'warn');
-}
-btnBack.addEventListener('click', doBack);
+btnBack.addEventListener('click', ()=>{
+  location.href = '../../design/design-shell.html';
+});
 scrim.addEventListener('click', closeAll);
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', closeAll));
 document.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeAll(); });
@@ -1665,6 +1655,7 @@ if(q.get('audiocheck') === '1'){
 const ct = q.get('clicktest');
 if(ct === '1') setTimeout(()=>dial.click(), 300);
 else if(ct === 'late') setTimeout(()=>dial.click(), 4200);
+else if(ct === 'back') setTimeout(()=>document.getElementById('btnBack').click(), 300);
 
 /* 拖动演示态：用于截图 */
 if(q.get('demo') === 'drag'){
