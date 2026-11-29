@@ -841,9 +841,40 @@ function tone(freq, dur, type, gain, slideTo){
   o.start(t); o.stop(t + dur + 0.04);
 }
 function playTick(){ tone(1180, 0.065, 'square', 0.04); }
+
+/* 柔和的钟状音：基频 + 轻微非整数泛音 */
+function scheduleBell(ctx, freq, t0, dur, vol, partials){
+  (partials || [[1,1],[2.01,0.30],[3.02,0.12]]).forEach(([m, amp])=>{
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(freq * m, t0);
+    const peak = Math.max(0.0003, vol * amp);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * (1 - (m - 1) * 0.1));
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.06);
+  });
+}
+/* 开始计时：一记短促明亮的“哒”（G5 + 泛音） */
+function scheduleStart(ctx, t0){
+  scheduleBell(ctx, 783.99, t0, 0.18, 0.15, [[1,1],[1.5,0.28]]);
+}
+/* 归零：两音上行柔和钟声（E5 → B5） */
+function scheduleZero(ctx, t0){
+  scheduleBell(ctx, 659.25, t0, 0.55, 0.15);
+  scheduleBell(ctx, 987.77, t0 + 0.17, 0.95, 0.17);
+}
+function playStart(){
+  if(!cfg.sound) return;
+  const ac = ensureAudio();
+  if(ac) scheduleStart(ac, ac.currentTime + 0.01);
+}
 function playZero(){
-  tone(880, 1.1, 'sine', 0.16, 330);
-  tone(590, 1.25, 'triangle', 0.06, 200);
+  if(!cfg.sound) return;
+  const ac = ensureAudio();
+  if(ac) scheduleZero(ac, ac.currentTime + 0.01);
 }
 
 /* ---------- 防锁屏 ---------- */
@@ -983,12 +1014,13 @@ function setState(s){
 }
 
 /* ---------- 计时引擎 ---------- */
-function start(){
+function start(chime){
   if(running) return;
   if(remainingMs <= 0) return;
   if(!frozen) freezeNumbers();
   ensureAudio();
   running = true;
+  if(chime) playStart();
   endAt = performance.now() + remainingMs;
   lastTickSec = -1;
   setState('running');
@@ -1053,7 +1085,7 @@ function loadPlayer(){
   renderClock();
 }
 
-function goNext(){
+function goNext(chime){
   syncStore();
   running = false;
   cancelAnimationFrame(rafId);
@@ -1062,7 +1094,7 @@ function goNext(){
   loadPlayer();
   layout();
   log(`NEXT player=${cur+1}`, 'ok');
-  if(remainingMs > 0) start();
+  if(remainingMs > 0) start(chime);
   else setState('zeroed');
 }
 
@@ -1122,10 +1154,10 @@ function onDial(){
   }
   const st = table.dataset.state;
   if(st === 'idle'){
-    start();
+    start(true);
     log('DIAL start first player', 'ok');
   } else {
-    goNext();
+    goNext(true);
   }
 }
 
@@ -1601,6 +1633,33 @@ if(q.get('probe') === 'setup'){
     const b = document.getElementById('btnSetup').getBoundingClientRect();
     const t = table.getBoundingClientRect();
     document.title = `SETUP ${Math.round(b.left)}-${Math.round(b.right)} | TABLE ${Math.round(t.left)}-${Math.round(t.right)}`;
+  }, 150);
+}
+if(q.get('audiocheck') === '1'){
+  setTimeout(async ()=>{
+    const sr = 22050;
+    const run = async (kind)=>{
+      const oc = new OfflineAudioContext(1, Math.ceil(sr * 1.5), sr);
+      if(kind === 'start') scheduleStart(oc, 0.01);
+      else scheduleZero(oc, 0.01);
+      const buf = await oc.startRendering();
+      const d = buf.getChannelData(0);
+      const seg = (a, b)=>{
+        const s = Math.max(0, Math.floor(a * sr)), e = Math.min(d.length, Math.floor(b * sr));
+        let peak = 0, sum = 0, zc = 0;
+        for(let i = s; i < e; i++){
+          const v = d[i], av = Math.abs(v);
+          if(av > peak) peak = av;
+          sum += v * v;
+          if(i > s && (d[i-1] < 0) !== (v < 0)) zc++;
+        }
+        const n = Math.max(1, e - s);
+        return Math.round(zc / (n / sr) / 2) + 'Hz rms=' + Math.sqrt(sum / n).toFixed(3) + ' pk=' + peak.toFixed(2);
+      };
+      return { first: seg(0, .15), second: seg(.18, .42), tail: seg(.45, .95) };
+    };
+    const out = { start: await run('start'), zero: await run('zero') };
+    document.title = 'AUDIO ' + JSON.stringify(out);
   }, 150);
 }
 const ct = q.get('clicktest');
