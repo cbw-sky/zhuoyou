@@ -595,7 +595,8 @@
     <b>精灵球数字</b>
     <button id="numStyleClose" type="button" aria-label="收起面板">×</button>
   </div>
-  <label class="ns-row"><span>描边粗细</span><input type="range" id="nsStroke" min="0" max="5" step="0.5" value="2"><output id="nsStrokeVal">2px</output></label>
+  <label class="ns-row"><span>字号</span><input type="range" id="nsSize" min="35" max="75" step="1" value="70"><output id="nsSizeVal">70%</output></label>
+  <label class="ns-row"><span>描边粗细</span><input type="range" id="nsStroke" min="0" max="5" step="0.5" value="2.5"><output id="nsStrokeVal">2.5px</output></label>
   <label class="ns-row"><span>文字描边色</span><input type="color" id="nsStrokeColor" value="#1a2130" disabled><span class="ns-follow"><input type="checkbox" id="nsFollow" checked>跟随球色</span></label>
   <label class="ns-row"><span>阴影模糊</span><input type="range" id="nsBlur" min="0" max="12" step="1" value="2"><output id="nsBlurVal">2px</output></label>
   <label class="ns-row"><span>阴影强度</span><input type="range" id="nsShadow" min="0" max="100" step="1" value="35"><output id="nsShadowVal">35%</output></label>
@@ -730,6 +731,8 @@
   var numStyleBtn = document.getElementById("numStyleBtn");
   var numStylePanel = document.getElementById("numStylePanel");
   var numStyleClose = document.getElementById("numStyleClose");
+  var nsSize = document.getElementById("nsSize");
+  var nsSizeVal = document.getElementById("nsSizeVal");
   var nsStroke = document.getElementById("nsStroke");
   var nsStrokeVal = document.getElementById("nsStrokeVal");
   var nsStrokeColor = document.getElementById("nsStrokeColor");
@@ -759,7 +762,7 @@
   var nsImgShadowBlurVal = document.getElementById("nsImgShadowBlurVal");
   var nsImgBlend = document.getElementById("nsImgBlend");
   var numStyle = {
-    size:60, stroke:2.5, follow:true, strokeColor:"#1a2130",
+    size:70, sizeTouched:false, stroke:2.5, follow:true, strokeColor:"#1a2130",
     blur:7, strength:63, shadowColor:"#000000",
     offsetX:0, offsetY:8,
     imgBlur:1.5, imgEdge:0, imgEdgeColor:"#5a6472", imgContrast:110, imgOpacity:74,
@@ -1386,6 +1389,8 @@
     table.style.setProperty("--ball-img-blend", numStyle.imgBlend);
     table.style.setProperty("--ball-img-opacity", numStyle.imgOpacity / 100);
 
+    nsSize.value = String(numStyle.size);
+    nsSizeVal.textContent = numStyle.size + "%";
     nsStroke.value = String(numStyle.stroke);
     nsStrokeVal.textContent = numStyle.stroke + "px";
     nsStrokeColor.value = numStyle.strokeColor;
@@ -1425,7 +1430,9 @@
     try {
       var saved = JSON.parse(localStorage.getItem(NUM_STYLE_KEY) || "null");
       if (saved && typeof saved === "object") {
-        numStyle.size = numOr(saved.size, 60, 35, 75);
+        numStyle.size = numOr(saved.size, 70, 35, 75);
+        numStyle.sizeTouched = saved.sizeTouched === true;
+        if (!numStyle.sizeTouched && numStyle.size === 60) numStyle.size = 70;
         numStyle.stroke = numOr(saved.stroke, 2.5, 0, 5);
         numStyle.follow = saved.follow !== false;
         numStyle.strokeColor = hexOr(saved.strokeColor, "#1a2130");
@@ -1446,6 +1453,12 @@
       }
     } catch (error) {}
 
+    nsSize.addEventListener("input", function(){
+      numStyle.size = Number(nsSize.value);
+      numStyle.sizeTouched = true;
+      applyNumStyle();
+      saveNumStyle();
+    });
     nsStroke.addEventListener("input", function(){
       numStyle.stroke = Number(nsStroke.value);
       applyNumStyle();
