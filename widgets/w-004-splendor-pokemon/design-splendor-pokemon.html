@@ -759,11 +759,11 @@
   var nsImgShadowBlurVal = document.getElementById("nsImgShadowBlurVal");
   var nsImgBlend = document.getElementById("nsImgBlend");
   var numStyle = {
-    size:60, stroke:2, follow:true, strokeColor:"#1a2130",
-    blur:2, strength:35, shadowColor:"#000000",
-    offsetX:0, offsetY:0,
-    imgBlur:0, imgEdge:0, imgEdgeColor:"#ffffff", imgContrast:100, imgOpacity:100,
-    imgShadowColor:"#000000", imgShadowStrength:60, imgShadowBlur:7, imgBlend:"normal"
+    size:60, stroke:2.5, follow:true, strokeColor:"#1a2130",
+    blur:7, strength:63, shadowColor:"#000000",
+    offsetX:0, offsetY:8,
+    imgBlur:1.5, imgEdge:0, imgEdgeColor:"#5a6472", imgContrast:110, imgOpacity:74,
+    imgShadowColor:"#566070", imgShadowStrength:100, imgShadowBlur:9, imgBlend:"overlay"
   };
 
   var evoBtn = document.getElementById("evoBtn");
@@ -1426,23 +1426,23 @@
       var saved = JSON.parse(localStorage.getItem(NUM_STYLE_KEY) || "null");
       if (saved && typeof saved === "object") {
         numStyle.size = numOr(saved.size, 60, 35, 75);
-        numStyle.stroke = numOr(saved.stroke, 2, 0, 5);
+        numStyle.stroke = numOr(saved.stroke, 2.5, 0, 5);
         numStyle.follow = saved.follow !== false;
         numStyle.strokeColor = hexOr(saved.strokeColor, "#1a2130");
-        numStyle.blur = numOr(saved.blur, 2, 0, 12);
-        numStyle.strength = numOr(saved.strength, 35, 0, 100);
+        numStyle.blur = numOr(saved.blur, 7, 0, 12);
+        numStyle.strength = numOr(saved.strength, 63, 0, 100);
         numStyle.shadowColor = hexOr(saved.shadowColor, "#000000");
         numStyle.offsetX = numOr(saved.offsetX, 0, -30, 30);
-        numStyle.offsetY = numOr(saved.offsetY, 0, -30, 30);
-        numStyle.imgBlur = numOr(saved.imgBlur, 0, 0, 6);
+        numStyle.offsetY = numOr(saved.offsetY, 8, -30, 30);
+        numStyle.imgBlur = numOr(saved.imgBlur, 1.5, 0, 6);
         numStyle.imgEdge = numOr(saved.imgEdge, 0, 0, 3);
-        numStyle.imgEdgeColor = hexOr(saved.imgEdgeColor, "#ffffff");
-        numStyle.imgContrast = numOr(saved.imgContrast, 100, 50, 200);
-        numStyle.imgOpacity = numOr(saved.imgOpacity, 100, 0, 100);
-        numStyle.imgShadowColor = hexOr(saved.imgShadowColor, "#000000");
-        numStyle.imgShadowStrength = numOr(saved.imgShadowStrength, 60, 0, 100);
-        numStyle.imgShadowBlur = numOr(saved.imgShadowBlur, 7, 0, 20);
-        numStyle.imgBlend = ["normal","multiply","screen","overlay","soft-light","hard-light","luminosity","difference"].indexOf(saved.imgBlend) >= 0 ? saved.imgBlend : "normal";
+        numStyle.imgEdgeColor = hexOr(saved.imgEdgeColor, "#5a6472");
+        numStyle.imgContrast = numOr(saved.imgContrast, 110, 50, 200);
+        numStyle.imgOpacity = numOr(saved.imgOpacity, 74, 0, 100);
+        numStyle.imgShadowColor = hexOr(saved.imgShadowColor, "#566070");
+        numStyle.imgShadowStrength = numOr(saved.imgShadowStrength, 100, 0, 100);
+        numStyle.imgShadowBlur = numOr(saved.imgShadowBlur, 9, 0, 20);
+        numStyle.imgBlend = ["normal","multiply","screen","overlay","soft-light","hard-light","luminosity","difference"].indexOf(saved.imgBlend) >= 0 ? saved.imgBlend : "overlay";
       }
     } catch (error) {}
 
