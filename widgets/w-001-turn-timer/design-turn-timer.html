@@ -699,7 +699,7 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
     <div class="dbg-card">
       <div class="dbg-card-title">事件日志</div>
       <div class="log" id="dbgLog">
-        <div><span class="t">00:00.000</span><span class="ev ok">SESSION_START seats=4 snaps=8</span></div>
+        <div><span class="t">00:00.000</span><span class="ev ok">SESSION_START seats=4 snaps=12</span></div>
       </div>
     </div>
 
@@ -724,31 +724,50 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
    - Wake Lock 防锁屏
    ============================================================ */
 
-/* 8 个吸附点：顺时针，从下边开始；side 决定朝向 */
-const SNAPS = [
-  {x:30, y:88, side:'bottom'}, // 0 下左
-  {x:70, y:88, side:'bottom'}, // 1 下右
-  {x:90, y:68, side:'right'},  // 2 右下
-  {x:90, y:32, side:'right'},  // 3 右上
-  {x:70, y:12, side:'top'},    // 4 上右
-  {x:30, y:12, side:'top'},    // 5 上左
-  {x:10, y:32, side:'left'},   // 6 左上
-  {x:10, y:68, side:'left'}    // 7 左下
-];
-const ROT = {bottom:0, right:-90, top:180, left:90};
-const DEFAULT_ORDER = [0,4,1,5,2,6,3,7];
+/* 每边吸附点数：只改这一个常量，坐标会自动均分生成（当前每边 3 个，共 12 个） */
+const PER_SIDE = 3;
 
-/* 窄屏竖屏：按钮移到圆下方一行，左右座位内收，同一套索引语义 */
-const SNAPS_NARROW = [
-  {x:32, y:88, side:'bottom'}, // 0 下左
-  {x:68, y:88, side:'bottom'}, // 1 下右
-  {x:90, y:60, side:'right'},  // 2 右下
-  {x:90, y:30, side:'right'},  // 3 右上
-  {x:68, y:12, side:'top'},    // 4 上右
-  {x:32, y:12, side:'top'},    // 5 上左
-  {x:10, y:30, side:'left'},   // 6 左上
-  {x:10, y:60, side:'left'}    // 7 左下
-];
+/* 按每边点数绕桌生成吸附点：下 → 右 → 上 → 左，每边沿顺时针方向均分。
+   第 i 个点落在该边 (i+1)/(PER_SIDE+1) 处（每边 3 个即 25% / 50% / 75%）。
+   insetX / insetY 为吸附点距左右 / 上下边缘的百分比。 */
+function buildSnapRing(perSide, insetX, insetY){
+  const at = k => (k + 1) / (perSide + 1) * 100;
+  const ring = [];
+  for(let i=0;i<perSide;i++){                        // 下边：左 → 右
+    ring.push({x: at(i), y: 100 - insetY, side:'bottom'});
+  }
+  for(let i=0;i<perSide;i++){                        // 右边：下 → 上
+    ring.push({x: 100 - insetX, y: 100 - at(i), side:'right'});
+  }
+  for(let i=0;i<perSide;i++){                        // 上边：右 → 左
+    ring.push({x: 100 - at(i), y: insetY, side:'top'});
+  }
+  for(let i=0;i<perSide;i++){                        // 左边：上 → 下
+    ring.push({x: insetX, y: at(i), side:'left'});
+  }
+  return ring;
+}
+const SNAPS = buildSnapRing(PER_SIDE, 10, 12);
+const ROT = {bottom:0, right:-90, top:180, left:90};
+
+/* 默认落座顺序：从整圈 4×PER_SIDE 个点里均匀取最多 8 个（每边 2 个时即原 0..7） */
+function buildDefaultOrder(perSide){
+  const total = perSide * 4;
+  const want = Math.min(8, total);
+  const order = [];
+  for(let k=0;k<want;k++){
+    const idx = Math.round(k * total / want) % total;
+    if(!order.includes(idx)) order.push(idx);
+  }
+  for(let i=0;i<total && order.length<want;i++){
+    if(!order.includes(i)) order.push(i);
+  }
+  return order;
+}
+const DEFAULT_ORDER = buildDefaultOrder(PER_SIDE);
+
+/* 窄屏竖屏：按钮移到圆下方一行，吸附点同套生成规则，同一套索引语义 */
+const SNAPS_NARROW = buildSnapRing(PER_SIDE, 10, 12);
 function isNarrow(){
   return window.innerWidth <= 640 && window.innerHeight > window.innerWidth;
 }
@@ -1263,7 +1282,6 @@ function paintSnaps(){
   const r = rectOf();
   let best = -1, bestD = 1e9;
   snapSet().forEach((s,i)=>{
-    if(!seatOf.includes(i)){ snapEls[i].classList.remove('occupied'); return; }
     const dx = (cx - s.x) / 100 * r.width;
     const dy = (cy - s.y) / 100 * r.height;
     const d = Math.hypot(dx, dy);
@@ -1299,7 +1317,6 @@ function onUp(e){
   const r = rectOf();
   let best = -1, bestD = 1e9;
   snapSet().forEach((s,i)=>{
-    if(!seatOf.includes(i)) return;
     const dx = (cx - s.x) / 100 * r.width;
     const dy = (cy - s.y) / 100 * r.height;
     const d = Math.hypot(dx, dy);
@@ -1334,6 +1351,7 @@ function placeSeat(pid, snapIdx){
     log(`SWAP player=${pid+1} ↔ player=${occupant+1}`, 'warn');
   }
   seatOf[pid] = snapIdx;
+  if(!frozen) computeSeatNos();
 }
 
 /* ---------- 调试面板 ---------- */
@@ -1558,7 +1576,7 @@ buildSeats(false);
 syncSetupUI();
 setState('idle');
 renderClock();
-log('SESSION_START seats=4 snaps=8', 'ok');
+log(`SESSION_START seats=4 snaps=${SNAPS.length}`, 'ok');
 
 let lastNarrow = isNarrow();
 window.addEventListener('resize', ()=>{
@@ -1663,8 +1681,8 @@ if(q.get('demo') === 'drag'){
   const pid = 1;
   const el = seatEls[pid];
   el.classList.add('dragging');
-  el.style.left = '70%';
-  el.style.top  = '74%';
+  el.style.left = '52%';
+  el.style.top  = '82%';
   table.classList.add('dragging-mode');
   showGhost(seatOf[pid]);
   const target = 1;
@@ -1673,8 +1691,8 @@ if(q.get('demo') === 'drag'){
     n.classList.toggle('occupied', isOccupied(i, pid));
     n.classList.toggle('near', i === target);
   });
-  log('DRAG_START player=2 snap=4', 'warn');
-  log('SNAP_HOVER → snap 3', 'warn');
+  log(`DRAG_START player=2 snap=${seatOf[pid]}`, 'warn');
+  log('SNAP_HOVER → snap 1', 'warn');
 }
 
 </script>

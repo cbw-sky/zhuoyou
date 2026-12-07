@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#0a0d24" />
+<title>璀璨宝石 · 宝可梦 · 计分与减免</title>
+<style>
+  :root{
+    --ink:#eef2ff;
+    --muted:#a9b4d8;
+    --faint:rgba(169,180,216,.6);
+    --line:rgba(150,170,255,.18);
+    --line-soft:rgba(150,170,255,.1);
+    --gold:#ffd479;
+    --gold-deep:#e7ad42;
+    --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    --num-font:"Bahnschrift","DIN Alternate","Century Gothic","Candara","Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:var(--font);
+    color:var(--ink);
+    background:#070a1a;
+    overflow:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-2;
+    background:url("../../assets/splendor-pokemon/desk-background.png") center/cover no-repeat;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(120% 92% at 50% 40%, transparent 40%, rgba(2,4,14,.62) 100%),
+      linear-gradient(180deg, rgba(6,8,24,.4) 0%, rgba(6,8,24,.52) 48%, rgba(4,6,18,.78) 100%);
+  }
+
+  .desk{
+    position:relative;z-index:1;
+    height:100vh;height:100dvh;
+    padding:20px 10px 18px;
+    display:flex;align-items:stretch;justify-content:center;
+  }
+
+  /* ==================== 大桌面 ==================== */
+  .table{
+    --card-w:min(440px, 30vw, calc(51vh - 19px));
+    --card-h:calc(var(--card-w) * .48);
+    --ball:calc(var(--card-w) * .1534);
+    position:relative;
+    width:min(1440px,100%);
+    flex:1 1 auto;min-width:0;min-height:0;
+    border-radius:34px;
+    background:
+      radial-gradient(86% 72% at 50% 46%, rgba(56,68,148,.16), transparent 72%),
+      linear-gradient(180deg, rgba(10,14,36,.4), rgba(6,9,24,.6));
+    border:1px solid rgba(160,185,255,.16);
+    box-shadow:
+      0 34px 80px -32px rgba(0,0,0,.92),
+      inset 0 1px 0 rgba(255,255,255,.06),
+      inset 0 0 0 1px rgba(120,145,255,.04);
+    backdrop-filter:blur(2px);
+    overflow:hidden;
+    user-select:none;
+  }
+
+  /* ==================== 吸附点 ==================== */
+  .snap-layer{position:absolute;inset:0;z-index:1;pointer-events:none}
+  .snap{
+    position:absolute;
+    width:8px;height:8px;
+    border-radius:50%;
+    border:1.5px solid transparent;
+    background:rgba(198,212,255,.4);
+    transform:translate(-50%,-50%);
+    opacity:.55;
+    transition:width .2s ease,height .2s ease,background .2s ease,border-color .2s ease,opacity .2s ease,box-shadow .2s ease;
+  }
+  .snap.occupied{opacity:0}
+  .table.dragging .snap{
+    width:80px;height:80px;
+    background:transparent;
+    border-color:rgba(180,200,255,.36);
+    opacity:.8;
+  }
+  .table.dragging .snap.occupied{opacity:.22}
+  .table.dragging .snap.near{
+    border-color:rgba(255,212,121,.9);
+    background:rgba(255,212,121,.1);
+    box-shadow:0 0 0 8px rgba(255,212,121,.08);
+    opacity:1;
+  }
+  .ghost{
+    position:absolute;z-index:3;
+    width:80px;height:80px;border-radius:50%;
+    transform:translate(-50%,-50%);
+    border:1.5px dashed rgba(255,212,121,.6);
+    opacity:0;pointer-events:none;
+    transition:opacity .18s ease;
+  }
+  .ghost.show{opacity:.8}
+
+  /* ==================== 桌面中央 ==================== */
+  .table-center{
+    position:absolute;left:50%;top:50%;z-index:2;
+    width:min(460px,44%);
+    transform:translate(-50%,-50%);
+    text-align:center;pointer-events:none;
+  }
+  .table-center h1{
+    margin:0;
+    font-size:clamp(15px,2.1vh,21px);
+    font-weight:700;letter-spacing:.18em;
+    color:rgba(234,240,255,.86);
+  }
+  .table-center p{
+    margin:9px 0 0;
+    font-size:10px;letter-spacing:.18em;
+    color:var(--faint);
+  }
+
+  /* ==================== 座位卡 ==================== */
+  .seat-layer{position:absolute;inset:0;z-index:4;pointer-events:none}
+  .seat-card{
+    position:absolute;
+    width:var(--card-w);
+    height:var(--card-h);
+    padding:calc(var(--card-w) * .042) calc(var(--card-w) * .042) calc(var(--card-w) * .028);
+    border-radius:calc(var(--card-w) * .0675);
+    background:
+      radial-gradient(130% 120% at 16% 0%, var(--pc-soft), transparent 62%),
+      linear-gradient(155deg, rgba(26,32,72,.46), rgba(8,12,32,.37));
+    border:2px solid var(--pc-line);
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,.25),
+      0 22px 40px -22px rgba(0,0,0,.92),
+      inset 0 1px 0 rgba(255,255,255,.13);
+    backdrop-filter:blur(3px) saturate(1.08);
+    color:var(--ink);
+    transform:translate(-50%,-50%) rotate(var(--rot,0deg));
+    transform-origin:center;
+    cursor:grab;
+    touch-action:none;
+    pointer-events:auto;
+    transition:
+      left .44s cubic-bezier(.22,1.16,.36,1),
+      top .44s cubic-bezier(.22,1.16,.36,1),
+      transform .44s cubic-bezier(.22,1.16,.36,1),
+      border-color .2s ease,
+      box-shadow .2s ease;
+  }
+  .seat-card::after{
+    content:"";position:absolute;left:0;top:12%;bottom:12%;
+    width:4px;border-radius:0 4px 4px 0;
+    background:var(--pc);
+    box-shadow:0 0 14px var(--pc),0 0 4px var(--pc);
+    pointer-events:none;
+  }
+  .seat-card:hover:not(.dragging){
+    border-color:rgba(195,210,255,.36);
+  }
+  .seat-card.dragging{
+    z-index:120;cursor:grabbing;
+    transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;
+    transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scale(1.04);
+    border-color:rgba(255,225,160,.55);
+    box-shadow:
+      0 30px 50px -20px rgba(0,0,0,.78),
+      0 0 0 7px rgba(255,255,255,.08);
+  }
+  .seat-card.enter{animation:cardIn .4s cubic-bezier(.22,1.16,.36,1) both}
+  @keyframes cardIn{
+    from{opacity:0;transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scale(.82)}
+    to{opacity:1}
+  }
+
+  .card-top{
+    display:flex;align-items:center;gap:calc(var(--card-w) * .0245);
+    min-width:0;
+    margin-bottom:calc(var(--card-w) * .010);
+  }
+  .p-dot{
+    width:calc(var(--card-w) * .0337);height:calc(var(--card-w) * .0337);flex:0 0 auto;border-radius:50%;
+    background:var(--pc);
+    box-shadow:0 0 10px var(--pc),0 0 0 3px rgba(0,0,0,.28);
+  }
+  .p-name{
+    flex:1;min-width:0;
+    padding:1px 0;
+    color:var(--pc);
+    font-family:var(--font);font-size:calc(var(--card-w) * .0521);font-weight:700;line-height:1.1;letter-spacing:.03em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    text-shadow:0 1px 6px rgba(0,0,0,.55);
+  }
+
+  /* 积分：+ / − 按钮与直接输入 */
+  .score-line{display:flex;align-items:center;gap:calc(var(--card-w) * .0215);margin-bottom:calc(var(--card-w) * .010)}
+  .score-step{
+    width:calc(var(--card-w) * .128);height:calc(var(--card-w) * .145);flex:0 0 auto;
+    display:grid;place-items:center;padding:0;
+    border-radius:calc(var(--card-w) * .0399);
+    border:1px solid rgba(165,185,255,.22);
+    background:rgba(255,255,255,.07);
+    color:#e6ebff;
+    font-family:var(--num-font);font-size:calc(var(--card-w) * .0805);line-height:1;
+    cursor:pointer;
+    transition:background .16s ease,border-color .16s ease,transform .12s ease;
+  }
+  .score-step:hover{background:rgba(255,255,255,.15);border-color:rgba(200,215,255,.4)}
+  .score-step:active{transform:scale(.93)}
+  .score{
+    flex:1;min-width:0;width:100%;
+    height:calc(var(--card-w) * .158);
+    padding:0;
+    border:0;background:transparent;
+    color:#f2f4fb;
+    font-family:var(--num-font);
+    font-size:calc(var(--card-w) * .158);font-weight:800;
+    line-height:1;letter-spacing:-.01em;text-align:center;
+    font-variant-numeric:tabular-nums;
+    outline:none;-moz-appearance:textfield;appearance:none;
+    text-shadow:0 2px 10px rgba(0,0,0,.45);
+  }
+  .score::-webkit-outer-spin-button,
+  .score::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .score:focus{text-shadow:0 0 18px rgba(170,195,255,.45)}
+
+  /* 五色减免：数字居中压在球面；单击球 +1，双击 −1 */
+  .bonus-strip{display:flex;gap:calc(var(--card-w) * .026)}
+  .ball{flex:1 1 0;min-width:0;display:flex;align-items:center}
+  .ball-art{position:relative;width:100%;aspect-ratio:1/1;cursor:pointer;transition:transform .12s ease,filter .12s ease}
+  .ball-art:hover{filter:brightness(1.08)}
+  .ball-art:active{transform:scale(.94)}
+  .ball-art img{
+    display:block;width:100%;height:100%;object-fit:contain;
+    filter:var(--ball-img-filter, drop-shadow(0 4px 7px rgba(0,0,0,.6)));
+    mix-blend-mode:var(--ball-img-blend, normal);
+    opacity:var(--ball-img-opacity,1);
+    pointer-events:none;
+  }
+  .ball-num{
+    position:absolute;inset:0;
+    display:grid;place-items:center;
+    font-family:var(--num-font);
+    font-size:calc(var(--ball) * var(--num-scale,.6));
+    font-weight:700;line-height:1;
+    letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;
+    color:var(--num,#fff);
+    -webkit-text-stroke:var(--num-stroke-w,2px) var(--num-stroke, var(--stroke, rgba(0,0,0,.6)));
+    text-shadow:0 1px var(--num-shadow-blur,2px) var(--num-shadow-color,rgba(0,0,0,.35));
+    transform:translate(var(--num-x,0), var(--num-y,0));
+    pointer-events:none;
+  }
+
+  /* 18 分高亮：只高亮该座位卡 */
+  .seat-card.reached{
+    border:3px solid #ffd479;
+    background:
+      radial-gradient(130% 130% at 50% 0%, rgba(255,199,80,.32), transparent 68%),
+      linear-gradient(155deg, rgba(86,68,30,.55), rgba(32,27,15,.5));
+    box-shadow:
+      0 0 0 3px rgba(255,212,121,.55),
+      0 0 0 9px rgba(255,196,80,.14),
+      0 0 42px rgba(255,190,70,.45),
+      0 24px 44px -18px rgba(0,0,0,.95),
+      inset 0 0 34px rgba(255,212,121,.14);
+    animation:reachedGlow 2.4s ease-in-out infinite;
+  }
+  .seat-card.reached .p-dot{background:#fff3cd;box-shadow:0 0 0 3px rgba(255,212,121,.18),0 0 18px rgba(255,212,121,.9)}
+  .seat-card.reached .p-name{color:#ffe6a8}
+  .seat-card.reached .score{color:#fff0c4;text-shadow:0 0 22px rgba(255,196,80,.7),0 2px 6px rgba(0,0,0,.6)}
+  .seat-card.reached::after{background:#ffe6a8;box-shadow:0 0 18px #ffd479,0 0 6px #ffd479}
+  @keyframes reachedGlow{
+    0%,100%{box-shadow:0 0 0 3px rgba(255,212,121,.55),0 0 0 9px rgba(255,196,80,.14),0 0 38px rgba(255,190,70,.4),0 24px 44px -18px rgba(0,0,0,.95),inset 0 0 34px rgba(255,212,121,.14)}
+    50%{box-shadow:0 0 0 3px rgba(255,225,160,.8),0 0 0 12px rgba(255,196,80,.2),0 0 58px rgba(255,200,80,.58),0 24px 44px -18px rgba(0,0,0,.95),inset 0 0 40px rgba(255,212,121,.22)}
+  }
+
+  /* ==================== 角落控件 ==================== */
+  .corner-btn{
+    width:44px;height:44px;padding:0;
+    display:grid;place-items:center;
+    border-radius:14px;
+    text-decoration:none;
+    color:#dfe6ff;
+    background:rgba(12,17,40,.66);
+    border:1px solid var(--line);
+    box-shadow:0 12px 26px -16px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.08);
+    cursor:pointer;
+    transition:background .18s ease,border-color .18s ease,color .18s ease,transform .14s ease;
+  }
+  .corner-btn:hover{background:rgba(30,38,80,.82);border-color:rgba(190,205,255,.36);transform:translateY(-1px)}
+  .corner-btn:active{transform:scale(.96)}
+  .corner-btn svg{width:20px;height:20px}
+  .corner-back{position:absolute;left:16px;top:16px;z-index:6}
+
+  .corner-top-right{
+    position:absolute;right:16px;top:16px;z-index:7;
+    display:flex;align-items:center;gap:8px;
+  }
+  .corner-count{
+    display:flex;align-items:center;gap:8px;
+    padding:5px 6px 5px 13px;
+    border-radius:999px;
+    background:rgba(10,14,34,.64);
+    border:1px solid var(--line);
+    box-shadow:0 12px 26px -16px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter:blur(8px);
+  }
+  .corner-count>span{font-size:10px;letter-spacing:.14em;color:var(--faint);white-space:nowrap}
+  .count-seg{display:flex;gap:2px}
+  .count-seg button{
+    width:30px;height:28px;padding:0;
+    border:0;border-radius:999px;
+    background:transparent;color:var(--muted);
+    font-family:var(--font);font-size:12px;font-weight:700;
+    cursor:pointer;
+    transition:background .16s ease,color .16s ease;
+  }
+  .count-seg button:hover{color:#fff;background:rgba(255,255,255,.09)}
+  .count-seg button.on{
+    color:#2b2618;
+    background:linear-gradient(180deg,#ffe6ae,var(--gold-deep));
+    box-shadow:0 4px 12px -4px rgba(231,173,66,.7);
+  }
+
+  .tool-btn{
+    color:#ffe2a1;
+    border-color:rgba(255,212,121,.4);
+    background:linear-gradient(180deg,rgba(44,40,28,.9),rgba(20,19,14,.94));
+  }
+  .tool-btn:hover{color:#fff0c8;border-color:rgba(255,212,121,.7);background:linear-gradient(180deg,rgba(56,50,34,.94),rgba(26,24,16,.96))}
+  .tool-btn[aria-expanded="true"]{
+    background:linear-gradient(180deg,#ffe6ae,var(--gold-deep));
+    border-color:#ffe9bd;
+    color:#2b2618;
+    box-shadow:0 12px 26px -12px rgba(231,173,66,.7),inset 0 1px 0 rgba(255,255,255,.5);
+  }
+
+  /* ==================== 规则 / 进化弹窗 ==================== */
+  .evo-layer,.rule-layer{
+    position:fixed;inset:0;z-index:200;
+    display:flex;align-items:center;justify-content:center;
+    padding:18px;
+    background:
+      radial-gradient(80% 70% at 50% 30%,rgba(38,44,96,.28),transparent 70%),
+      rgba(3,5,16,.82);
+    backdrop-filter:blur(10px);
+  }
+  .evo-panel,.rule-panel{
+    width:min(1180px,100%);
+    max-height:100%;
+    display:flex;flex-direction:column;
+    border-radius:26px;
+    background:linear-gradient(180deg,#131936,#090c20);
+    border:1px solid rgba(255,212,121,.28);
+    box-shadow:0 44px 90px -34px #000,inset 0 1px 0 rgba(255,255,255,.08);
+    overflow:hidden;
+  }
+  .rule-panel{width:min(1320px,100%)}
+  .evo-head,.rule-head{
+    flex:0 0 auto;
+    display:flex;align-items:center;gap:12px;
+    padding:14px 16px 14px 20px;
+    border-bottom:1px solid var(--line);
+  }
+  .evo-head h2,.rule-head h2{
+    display:flex;align-items:center;gap:8px;
+    margin:0;flex:1;
+    font-size:13.5px;font-weight:700;letter-spacing:.16em;color:#f1f4ff;
+  }
+  .evo-head h2::before,.rule-head h2::before{
+    content:"";width:6px;height:6px;border-radius:50%;
+    background:var(--gold);box-shadow:0 0 10px rgba(255,212,121,.72);
+  }
+  .evo-head span,.rule-head .rule-count{
+    font-size:10px;letter-spacing:.06em;color:var(--faint);
+    white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
+  .evo-close,.rule-close{
+    width:34px;height:34px;flex:0 0 auto;
+    display:grid;place-items:center;padding:0;
+    border-radius:11px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.05);
+    color:#dde4ff;
+    font-family:var(--font);font-size:20px;line-height:1;
+    cursor:pointer;
+    transition:background .16s ease,border-color .16s ease;
+  }
+  .evo-close:hover,.rule-close:hover{background:rgba(255,255,255,.12);border-color:rgba(200,215,255,.34)}
+  .evo-body,.rule-body{
+    flex:1;min-height:0;overflow:auto;
+    padding:14px;
+    background:
+      radial-gradient(90% 60% at 50% 0%,rgba(55,64,132,.2),transparent 70%),
+      #0a0e22;
+  }
+  .rule-body{display:flex;justify-content:center;align-items:flex-start}
+  .evo-body img,.rule-body img{
+    display:block;height:auto;
+    margin:0 auto;
+    border-radius:12px;
+    box-shadow:0 24px 54px -24px rgba(0,0,0,.95);
+  }
+  .evo-body img{width:min(1141px,100%)}
+  .rule-body img{width:min(1290px,100%);background:#fff}
+  .rule-foot{
+    flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;gap:14px;
+    padding:10px 16px 13px;
+    border-top:1px solid var(--line);
+  }
+  .rule-nav{
+    width:38px;height:38px;padding:0;
+    display:grid;place-items:center;
+    border-radius:50%;
+    border:1px solid rgba(165,185,255,.2);
+    background:rgba(255,255,255,.055);
+    color:#dfe6ff;
+    cursor:pointer;
+    transition:background .16s ease,border-color .16s ease,opacity .16s ease,transform .12s ease;
+  }
+  .rule-nav:hover:not(:disabled){background:rgba(255,255,255,.13);border-color:rgba(200,215,255,.38)}
+  .rule-nav:active:not(:disabled){transform:scale(.95)}
+  .rule-nav:disabled{opacity:.28;cursor:default}
+  .rule-nav svg{width:18px;height:18px}
+  .rule-page{
+    min-width:54px;text-align:center;
+    font-size:12px;font-weight:700;letter-spacing:.08em;color:#e4e9ff;
+    font-variant-numeric:tabular-nums;
+  }
+  body.evo-open,body.rule-open{overflow:hidden}
+
+  /* ==================== 球样式浮层 ==================== */
+  .num-style{
+    position:fixed;right:26px;top:88px;z-index:151;
+    width:276px;max-width:calc(100vw - 28px);
+    padding:10px 12px 12px;
+    border-radius:16px;
+    background:rgba(8,11,28,.97);
+    border:1px solid rgba(255,212,121,.3);
+    box-shadow:0 24px 50px -20px #000;
+    backdrop-filter:blur(10px);
+    color:#dfe6ff;
+    font-family:var(--font);font-size:11px;
+  }
+  .num-style-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .num-style-head b{flex:1;font-size:11px;letter-spacing:.12em;color:var(--gold)}
+  .num-style-head button{
+    width:22px;height:22px;padding:0;border:0;border-radius:6px;
+    background:rgba(255,255,255,.08);color:#dfe6ff;cursor:pointer;
+  }
+  .num-style-head button:hover{background:rgba(255,255,255,.16)}
+  .ns-row{display:flex;align-items:center;gap:8px;margin-top:7px}
+  .ns-row>span{flex:0 0 48px;color:#a9b4d8}
+  .ns-row input[type="range"]{flex:1;min-width:0;height:14px;accent-color:var(--gold);cursor:pointer}
+  .ns-row output{flex:0 0 38px;text-align:right;color:#fff0c8;font-variant-numeric:tabular-nums}
+  .ns-row input[type="color"]{
+    flex:0 0 36px;width:36px;height:24px;padding:0;
+    border:1px solid rgba(255,212,121,.32);border-radius:6px;
+    background:transparent;cursor:pointer;
+  }
+  .ns-row input[type="color"]:disabled{opacity:.35;cursor:default}
+  .ns-row select{
+    flex:1;min-width:0;height:24px;padding:0 6px;
+    border:1px solid rgba(255,212,121,.32);border-radius:6px;
+    background:rgba(20,24,44,.9);color:#dfe6ff;
+    font-family:var(--font);font-size:11px;cursor:pointer;
+  }
+  .ns-follow{display:flex;align-items:center;gap:4px;color:#a9b4d8;font-size:10px;white-space:nowrap;cursor:pointer}
+  .ns-follow input{accent-color:var(--gold);cursor:pointer}
+  .ns-sub{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,212,121,.16);color:var(--gold);font-size:10px;letter-spacing:.12em}
+  @media (max-width:900px){
+    .num-style{right:22px;top:78px}
+  }
+  @media (max-width:640px){
+    .num-style{right:19px;top:70px;width:252px}
+  }
+
+  /* ==================== 调试台（仅 ?view=debug） ==================== */
+  .debug{
+    position:fixed;left:14px;top:72px;z-index:260;
+    width:266px;max-width:calc(100vw - 28px);
+    border-radius:16px;
+    background:rgba(8,11,28,.96);
+    border:1px solid rgba(154,174,255,.28);
+    box-shadow:0 24px 50px -20px #000;
+    color:#dfe6ff;
+    font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+    font-size:10.5px;line-height:1.6;
+    overflow:hidden;
+  }
+  .debug-head{display:flex;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid rgba(154,174,255,.16)}
+  .debug-head b{flex:1;font-size:10px;letter-spacing:.12em;color:#ffd479}
+  .debug-head button{width:22px;height:22px;padding:0;border:0;border-radius:6px;background:rgba(255,255,255,.08);color:#dfe6ff;cursor:pointer}
+  .debug-body{padding:9px 11px;white-space:pre-wrap;max-height:190px;overflow:auto;color:#b9c4e6}
+  .debug-actions{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px 10px;border-top:1px solid rgba(154,174,255,.12)}
+  .debug-actions button{height:24px;padding:0 8px;border-radius:7px;border:1px solid rgba(154,174,255,.22);background:rgba(255,255,255,.06);color:#dfe6ff;font-family:inherit;font-size:10px;cursor:pointer}
+  .debug-actions button:hover{background:rgba(255,255,255,.13)}
+
+  /* ==================== 响应式 ==================== */
+  @media (max-width:900px){
+    .desk{padding:14px 14px 12px}
+    .table{border-radius:26px}
+    .table-center{width:min(360px,52%)}
+    .corner-btn{width:40px;height:40px;border-radius:12px}
+    .corner-back{left:12px;top:12px}
+    .corner-top-right{right:12px;top:12px;gap:6px}
+    .corner-count{padding:4px 5px 4px 11px}
+    .evo-layer,.rule-layer{padding:12px}
+    .evo-panel,.rule-panel{border-radius:20px}
+  }
+  @media (max-width:640px){
+    .desk{padding:9px 9px 8px}
+    .table{border-radius:20px}
+    .table-center{width:min(220px,60%);opacity:.72}
+    .table-center h1{font-size:12px;letter-spacing:.14em}
+    .table-center p{display:none}
+    .corner-btn{width:36px;height:36px;border-radius:11px}
+    .corner-btn svg{width:17px;height:17px}
+    .corner-back{left:9px;top:9px}
+    .corner-top-right{right:9px;top:9px;gap:5px}
+    .corner-count{padding:3px 4px 3px 9px;gap:6px}
+    .corner-count>span{display:none}
+    .count-seg button{width:26px;height:25px;font-size:11px}
+    .evo-head,.rule-head{padding:10px 11px 10px 13px}
+    .evo-head span{display:none}
+    .rule-body,.evo-body{padding:8px}
+    .rule-body img,.evo-body img{border-radius:9px}
+    .rule-foot{padding:8px 12px 10px;gap:12px}
+    .evo-layer,.rule-layer{padding:8px}
+  }
+</style>
+</head>
+<body>
+
+<div class="desk">
+  <main class="table" id="table" aria-label="璀璨宝石宝可梦桌面">
+    <div class="snap-layer" id="snapLayer"></div>
+
+    <div class="table-center" aria-hidden="true">
+      <h1>璀璨宝石 · 宝可梦</h1>
+      <p>积分与减免速记 · 达到 18 分高亮</p>
+    </div>
+
+    <div class="ghost" id="ghost"></div>
+    <div class="seat-layer" id="seatLayer"></div>
+
+    <a class="corner-btn corner-back" href="../../design/design-shell.html" aria-label="返回启动页">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 5l-7 7 7 7"/>
+      </svg>
+    </a>
+
+    <div class="corner-top-right">
+      <div class="corner-count">
+        <span>人数</span>
+        <div class="count-seg" id="countSeg" role="group" aria-label="玩家人数">
+          <button type="button" data-n="2" class="on" aria-pressed="true">2</button>
+          <button type="button" data-n="3" aria-pressed="false">3</button>
+          <button type="button" data-n="4" aria-pressed="false">4</button>
+        </div>
+      </div>
+      <button class="corner-btn tool-btn" id="rulesBtn" type="button" title="游戏规则" aria-label="打开游戏规则" aria-expanded="false" aria-controls="ruleLayer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 6.2C9.8 4.5 6.7 4.2 4 5.1v13.2c2.7-.9 5.8-.6 8 1.1 2.2-1.7 5.3-2 8-1.1V5.1c-2.7-.9-5.8-.6-8 1.1z"/>
+          <path d="M12 6.2v13.2"/>
+        </svg>
+      </button>
+      <button class="corner-btn tool-btn" id="evoBtn" type="button" title="进化路线" aria-label="打开进化路线" aria-expanded="false" aria-controls="evoLayer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="5.6" r="1.9"/>
+          <circle cx="18" cy="5.6" r="1.9"/>
+          <circle cx="12" cy="18.4" r="1.9"/>
+          <path d="M7.5 7.1 11 16.4"/>
+          <path d="M16.5 7.1 13 16.4"/>
+        </svg>
+      </button>
+      <button class="corner-btn tool-btn" id="numStyleBtn" type="button" title="精灵球样式" aria-label="打开精灵球样式面板" aria-expanded="false" aria-controls="numStylePanel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7h9"/><circle cx="16.5" cy="7" r="2.2"/><path d="M18.7 7H20"/>
+          <path d="M4 17h2.5"/><circle cx="9.5" cy="17" r="2.2"/><path d="M11.7 17H20"/>
+        </svg>
+      </button>
+    </div>
+  </main>
+</div>
+
+<div class="num-style" id="numStylePanel" role="dialog" aria-label="精灵球样式" hidden>
+  <div class="num-style-head">
+    <b>精灵球数字</b>
+    <button id="numStyleClose" type="button" aria-label="收起面板">×</button>
+  </div>
+  <label class="ns-row"><span>描边粗细</span><input type="range" id="nsStroke" min="0" max="5" step="0.5" value="2"><output id="nsStrokeVal">2px</output></label>
+  <label class="ns-row"><span>文字描边色</span><input type="color" id="nsStrokeColor" value="#1a2130" disabled><span class="ns-follow"><input type="checkbox" id="nsFollow" checked>跟随球色</span></label>
+  <label class="ns-row"><span>阴影模糊</span><input type="range" id="nsBlur" min="0" max="12" step="1" value="2"><output id="nsBlurVal">2px</output></label>
+  <label class="ns-row"><span>阴影强度</span><input type="range" id="nsShadow" min="0" max="100" step="1" value="35"><output id="nsShadowVal">35%</output></label>
+  <label class="ns-row"><span>阴影颜色</span><input type="color" id="nsShadowColor" value="#000000"></label>
+  <label class="ns-row"><span>水平偏移</span><input type="range" id="nsOffsetX" min="-30" max="30" step="1" value="0"><output id="nsOffsetXVal">0%</output></label>
+  <label class="ns-row"><span>垂直偏移</span><input type="range" id="nsOffsetY" min="-30" max="30" step="1" value="0"><output id="nsOffsetYVal">0%</output></label>
+  <div class="ns-sub">球图片</div>
+  <label class="ns-row"><span>模糊</span><input type="range" id="nsImgBlur" min="0" max="6" step="0.5" value="0"><output id="nsImgBlurVal">0px</output></label>
+  <label class="ns-row"><span>描边宽度</span><input type="range" id="nsImgEdge" min="0" max="3" step="0.5" value="0"><output id="nsImgEdgeVal">0px</output></label>
+  <label class="ns-row"><span>描边颜色</span><input type="color" id="nsImgEdgeColor" value="#ffffff"></label>
+  <label class="ns-row"><span>对比度</span><input type="range" id="nsImgContrast" min="50" max="200" step="5" value="100"><output id="nsImgContrastVal">100%</output></label>
+  <label class="ns-row"><span>不透明度</span><input type="range" id="nsImgOpacity" min="0" max="100" step="1" value="100"><output id="nsImgOpacityVal">100%</output></label>
+  <label class="ns-row"><span>阴影颜色</span><input type="color" id="nsImgShadowColor" value="#000000"></label>
+  <label class="ns-row"><span>阴影强度</span><input type="range" id="nsImgShadowStrength" min="0" max="100" step="1" value="60"><output id="nsImgShadowStrengthVal">60%</output></label>
+  <label class="ns-row"><span>阴影模糊</span><input type="range" id="nsImgShadowBlur" min="0" max="20" step="1" value="7"><output id="nsImgShadowBlurVal">7px</output></label>
+  <label class="ns-row"><span>混合模式</span>
+    <select id="nsImgBlend">
+      <option value="normal">normal</option>
+      <option value="multiply">multiply</option>
+      <option value="screen">screen</option>
+      <option value="overlay">overlay</option>
+      <option value="soft-light">soft-light</option>
+      <option value="hard-light">hard-light</option>
+      <option value="luminosity">luminosity</option>
+      <option value="difference">difference</option>
+    </select>
+  </label>
+</div>
+
+<div class="evo-layer" id="evoLayer" role="dialog" aria-modal="true" aria-labelledby="evoTitle" hidden>
+  <div class="evo-panel">
+    <div class="evo-head">
+      <h2 id="evoTitle">进化路线</h2>
+      <span>原图展示 · 可滚动查看</span>
+      <button class="evo-close" id="evoClose" type="button" aria-label="关闭进化路线">×</button>
+    </div>
+    <div class="evo-body">
+      <img src="../../assets/splendor-pokemon/evolution-chart.jpg" alt="璀璨宝石宝可梦进化路线图">
+    </div>
+  </div>
+</div>
+
+<div class="rule-layer" id="ruleLayer" role="dialog" aria-modal="true" aria-labelledby="ruleTitle" hidden>
+  <div class="rule-panel">
+    <div class="rule-head">
+      <h2 id="ruleTitle">游戏规则</h2>
+      <span class="rule-count">共 3 页 · 可翻看</span>
+      <button class="rule-close" id="ruleClose" type="button" aria-label="关闭游戏规则">×</button>
+    </div>
+    <div class="rule-body">
+      <img id="ruleImage" src="../../assets/splendor-pokemon/rules-1.jpeg" alt="游戏规则第 1 页">
+    </div>
+    <div class="rule-foot">
+      <button class="rule-nav" id="rulePrev" type="button" aria-label="上一页">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <span class="rule-page" id="rulePage">1 / 3</span>
+      <button class="rule-nav" id="ruleNext" type="button" aria-label="下一页">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<aside class="debug" id="debugPanel" hidden>
+  <div class="debug-head">
+    <b>W-004 DEBUG</b>
+    <button id="dbgClose" type="button" aria-label="关闭调试台">×</button>
+  </div>
+  <div class="debug-body" id="dbgBody"></div>
+  <div class="debug-actions">
+    <button type="button" data-dbg-count="2">2 人</button>
+    <button type="button" data-dbg-count="3">3 人</button>
+    <button type="button" data-dbg-count="4">4 人</button>
+    <button type="button" id="dbgZero">积分归零</button>
+    <button type="button" id="dbgBonusZero">减免归零</button>
+  </div>
+</aside>
+
+<script>
+(function(){
+  "use strict";
+
+  var PLAYER_COLORS = [
+    { c:"#ea9689", line:"rgba(234,150,137,.55)", soft:"rgba(234,150,137,.2)" },
+    { c:"#87aedd", line:"rgba(135,174,221,.55)", soft:"rgba(135,174,221,.2)" },
+    { c:"#88c6a3", line:"rgba(136,198,163,.55)", soft:"rgba(136,198,163,.2)" },
+    { c:"#ecc566", line:"rgba(236,197,102,.55)", soft:"rgba(236,197,102,.2)" }
+  ];
+  var MAX_SCORE = 99;
+  var MAX_BONUS = 9;
+  var REACHED_SCORE = 18;
+
+  /* 座位：四边各 3 个吸附点，共 12 个；索引顺序 下 → 右 → 上 → 左（同 W-001） */
+  var PER_SIDE = 3;
+  var SEAT_INSET_X = 10;
+  var SEAT_INSET_Y = 12;
+  var SEAT_ROT = { bottom:0, right:-90, top:180, left:90 };
+  var SEAT_ORDER = [1,4,7,10,0,3,6,9,2,5,8,11];
+  var DRAG_RADIUS = 190;
+
+  var BALLS = [
+    { key:"red",    name:"红球", sub:"精灵球",   img:"ball-red.png",    num:"#ffe9e6", stroke:"rgba(122,20,16,.85)" },
+    { key:"blue",   name:"蓝球", sub:"超级球",   img:"ball-blue.png",   num:"#e6f4ff", stroke:"rgba(11,61,115,.85)" },
+    { key:"black",  name:"黑球", sub:"高级球",   img:"ball-black.png",  num:"#e8eef8", stroke:"rgba(14,20,34,.9)" },
+    { key:"pink",   name:"粉球", sub:"治愈球",   img:"ball-pink.png",   num:"#ffe9f5", stroke:"rgba(122,26,79,.85)" },
+    { key:"yellow", name:"黄球", sub:"快速球",   img:"ball-yellow.png", num:"#fff7dc", stroke:"rgba(107,74,0,.85)" }
+  ];
+
+  var players = [
+    { name:"玩家 1", score:0, bonus:{ red:0, blue:0, black:0, pink:0, yellow:0 } },
+    { name:"玩家 2", score:0, bonus:{ red:0, blue:0, black:0, pink:0, yellow:0 } },
+    { name:"玩家 3", score:0, bonus:{ red:0, blue:0, black:0, pink:0, yellow:0 } },
+    { name:"玩家 4", score:0, bonus:{ red:0, blue:0, black:0, pink:0, yellow:0 } }
+  ];
+
+  var playerCount = 2;
+  var cards = [];
+  var seatEls = [];
+  var seatOf = [1,4,7,10];
+  var seatNos = {};
+  var snapEls = [];
+  var drag = null;
+
+  var table = document.getElementById("table");
+  var seatLayer = document.getElementById("seatLayer");
+  var snapLayer = document.getElementById("snapLayer");
+  var ghost = document.getElementById("ghost");
+  var countSeg = document.getElementById("countSeg");
+
+  var NUM_STYLE_KEY = "w004-ball-num-style";
+  var numStyleBtn = document.getElementById("numStyleBtn");
+  var numStylePanel = document.getElementById("numStylePanel");
+  var numStyleClose = document.getElementById("numStyleClose");
+  var nsStroke = document.getElementById("nsStroke");
+  var nsStrokeVal = document.getElementById("nsStrokeVal");
+  var nsStrokeColor = document.getElementById("nsStrokeColor");
+  var nsFollow = document.getElementById("nsFollow");
+  var nsBlur = document.getElementById("nsBlur");
+  var nsBlurVal = document.getElementById("nsBlurVal");
+  var nsShadow = document.getElementById("nsShadow");
+  var nsShadowVal = document.getElementById("nsShadowVal");
+  var nsShadowColor = document.getElementById("nsShadowColor");
+  var nsOffsetX = document.getElementById("nsOffsetX");
+  var nsOffsetXVal = document.getElementById("nsOffsetXVal");
+  var nsOffsetY = document.getElementById("nsOffsetY");
+  var nsOffsetYVal = document.getElementById("nsOffsetYVal");
+  var nsImgBlur = document.getElementById("nsImgBlur");
+  var nsImgBlurVal = document.getElementById("nsImgBlurVal");
+  var nsImgEdge = document.getElementById("nsImgEdge");
+  var nsImgEdgeVal = document.getElementById("nsImgEdgeVal");
+  var nsImgEdgeColor = document.getElementById("nsImgEdgeColor");
+  var nsImgContrast = document.getElementById("nsImgContrast");
+  var nsImgContrastVal = document.getElementById("nsImgContrastVal");
+  var nsImgOpacity = document.getElementById("nsImgOpacity");
+  var nsImgOpacityVal = document.getElementById("nsImgOpacityVal");
+  var nsImgShadowColor = document.getElementById("nsImgShadowColor");
+  var nsImgShadowStrength = document.getElementById("nsImgShadowStrength");
+  var nsImgShadowStrengthVal = document.getElementById("nsImgShadowStrengthVal");
+  var nsImgShadowBlur = document.getElementById("nsImgShadowBlur");
+  var nsImgShadowBlurVal = document.getElementById("nsImgShadowBlurVal");
+  var nsImgBlend = document.getElementById("nsImgBlend");
+  var numStyle = {
+    size:60, stroke:2, follow:true, strokeColor:"#1a2130",
+    blur:2, strength:35, shadowColor:"#000000",
+    offsetX:0, offsetY:0,
+    imgBlur:0, imgEdge:0, imgEdgeColor:"#ffffff", imgContrast:100, imgOpacity:100,
+    imgShadowColor:"#000000", imgShadowStrength:60, imgShadowBlur:7, imgBlend:"normal"
+  };
+
+  var evoBtn = document.getElementById("evoBtn");
+  var evoLayer = document.getElementById("evoLayer");
+  var evoClose = document.getElementById("evoClose");
+  var evoOpen = false;
+
+  var RULE_IMAGES = ["rules-1.jpeg","rules-2.jpeg","rules-3.jpeg"];
+  var rulesBtn = document.getElementById("rulesBtn");
+  var ruleLayer = document.getElementById("ruleLayer");
+  var ruleClose = document.getElementById("ruleClose");
+  var ruleImage = document.getElementById("ruleImage");
+  var rulePrev = document.getElementById("rulePrev");
+  var ruleNext = document.getElementById("ruleNext");
+  var rulePage = document.getElementById("rulePage");
+  var ruleBody = ruleLayer.querySelector(".rule-body");
+  var ruleIndex = 0;
+  var ruleOpen = false;
+
+  var debugPanel = document.getElementById("debugPanel");
+  var dbgBody = document.getElementById("dbgBody");
+  var debugEnabled = new URLSearchParams(window.location.search).get("view") === "debug";
+
+  function clamp(value, min, max){
+    return Math.min(max, Math.max(min, value));
+  }
+
+  /* ---------- 吸附点 ---------- */
+  function buildSnapRing(perSide, insetX, insetY){
+    var atEdge = function(k){ return (k + 1) / (perSide + 1) * 100; };   // 短边 25% / 50% / 75%
+    var atLong = function(k){ return 33.5 + k * 16.5; };                 // 长边 33.5% / 50% / 66.5%
+    var ring = [];
+    var i;
+    for (i = 0; i < perSide; i++) ring.push({ x: atLong(i), y: 100 - insetY, side:"bottom" });
+    for (i = 0; i < perSide; i++) ring.push({ x: 100 - insetX, y: 100 - atEdge(i), side:"right" });
+    for (i = 0; i < perSide; i++) ring.push({ x: 100 - atLong(i), y: insetY, side:"top" });
+    for (i = 0; i < perSide; i++) ring.push({ x: insetX, y: atEdge(i), side:"left" });
+    return ring;
+  }
+  var SEAT_SNAPS = buildSnapRing(PER_SIDE, SEAT_INSET_X, SEAT_INSET_Y);
+
+  /* ---------- 建座位卡 ---------- */
+  function buildCards(){
+    players.forEach(function(player, index){
+      var card = document.createElement("article");
+      card.className = "seat-card";
+      card.dataset.pid = String(index);
+      card.style.setProperty("--pc", PLAYER_COLORS[index].c);
+      card.style.setProperty("--pc-line", PLAYER_COLORS[index].line);
+      card.style.setProperty("--pc-soft", PLAYER_COLORS[index].soft);
+
+      var top = document.createElement("div");
+      top.className = "card-top";
+
+      var dot = document.createElement("span");
+      dot.className = "p-dot";
+
+      var name = document.createElement("div");
+      name.className = "p-name";
+      name.textContent = player.name;
+
+      top.appendChild(dot);
+      top.appendChild(name);
+
+      var scoreLine = document.createElement("div");
+      scoreLine.className = "score-line";
+
+      var minus = document.createElement("button");
+      minus.className = "score-step";
+      minus.type = "button";
+      minus.textContent = "−";
+      minus.setAttribute("aria-label", "玩家 " + (index + 1) + " 减 1 分");
+
+      var score = document.createElement("input");
+      score.className = "score";
+      score.type = "text";
+      score.inputMode = "numeric";
+      score.maxLength = 2;
+      score.autocomplete = "off";
+      score.value = "0";
+      score.setAttribute("aria-label", "玩家 " + (index + 1) + " 积分");
+
+      var plus = document.createElement("button");
+      plus.className = "score-step";
+      plus.type = "button";
+      plus.textContent = "+";
+      plus.setAttribute("aria-label", "玩家 " + (index + 1) + " 加 1 分");
+
+      scoreLine.appendChild(minus);
+      scoreLine.appendChild(score);
+      scoreLine.appendChild(plus);
+
+      var strip = document.createElement("div");
+      strip.className = "bonus-strip";
+      var ballRefs = {};
+
+      BALLS.forEach(function(ball){
+        var cell = document.createElement("div");
+        cell.className = "ball";
+
+        var art = document.createElement("div");
+        art.className = "ball-art";
+        art.style.setProperty("--num", ball.num);
+        art.style.setProperty("--stroke", ball.stroke);
+
+        var img = document.createElement("img");
+        img.src = "../../assets/splendor-pokemon/" + ball.img;
+        img.alt = ball.name + "图标";
+        img.draggable = false;
+
+        var num = document.createElement("span");
+        num.className = "ball-num";
+        num.textContent = "0";
+
+        art.appendChild(img);
+        art.appendChild(num);
+
+        cell.appendChild(art);
+        strip.appendChild(cell);
+
+        ballRefs[ball.key] = { num:num };
+
+        var bonusTimer = null;
+        art.setAttribute("role", "button");
+        art.setAttribute("aria-label", "玩家 " + (index + 1) + " " + ball.name + "减免，单击加 1，双击减 1");
+        art.addEventListener("click", function(){
+          if (bonusTimer) clearTimeout(bonusTimer);
+          bonusTimer = setTimeout(function(){
+            bonusTimer = null;
+            playBallSound(1);
+            stepBonus(index, ball.key, 1);
+          }, 250);
+        });
+        art.addEventListener("dblclick", function(){
+          if (bonusTimer) { clearTimeout(bonusTimer); bonusTimer = null; }
+          playBallSound(-1);
+          stepBonus(index, ball.key, -1);
+        });
+      });
+
+      card.appendChild(top);
+      card.appendChild(scoreLine);
+      card.appendChild(strip);
+
+      minus.addEventListener("click", function(){
+        playScoreSound(-1);
+        setScore(index, players[index].score - 1);
+      });
+      plus.addEventListener("click", function(){
+        playScoreSound(1);
+        setScore(index, players[index].score + 1);
+      });
+
+      score.addEventListener("input", function(){
+        var digits = score.value.replace(/\D/g, "").slice(0, 2);
+        if (digits !== score.value) score.value = digits;
+        if (digits === "") {
+          players[index].score = 0;
+          applyReached(index);
+          return;
+        }
+        var next = parseInt(digits, 10);
+        players[index].score = clamp(next, 0, MAX_SCORE);
+        applyReached(index);
+      });
+      score.addEventListener("blur", function(){
+        setScore(index, players[index].score);
+      });
+      score.addEventListener("keydown", function(event){
+        if (event.key === "Enter") score.blur();
+      });
+
+      card.addEventListener("pointerdown", function(event){ onDown(event, index); });
+
+      seatLayer.appendChild(card);
+      seatEls.push(card);
+      cards.push({ card:card, name:name, score:score, balls:ballRefs });
+
+      BALLS.forEach(function(ball){ setBonus(index, ball.key, 0); });
+    });
+  }
+
+  /* ---------- 分数 ---------- */
+  var reached18Played = [false, false, false, false];
+  var audioCtx = null;
+
+  function ensureAudio(){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playTone(freq, delay, duration, volume, type){
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var start = ctx.currentTime + delay;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(volume, start + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + duration + 0.02);
+  }
+
+  function playScoreSound(delta){
+    if (delta > 0) {
+      playTone(760, 0, 0.055, 0.05, "triangle");
+      playTone(1020, 0.045, 0.05, 0.032, "triangle");
+    } else {
+      playTone(540, 0, 0.055, 0.05, "triangle");
+      playTone(400, 0.045, 0.06, 0.032, "triangle");
+    }
+  }
+
+  function playReachedSound(){
+    playTone(880, 0, 0.09, 0.045, "sine");
+    playTone(1108.7, 0.075, 0.11, 0.04, "sine");
+    playTone(1318.5, 0.16, 0.16, 0.034, "sine");
+  }
+
+  function playBallSound(delta){
+    if (delta > 0) {
+      playTone(1320, 0, 0.03, 0.028, "sine");
+    } else {
+      playTone(880, 0, 0.03, 0.026, "sine");
+    }
+  }
+
+  function setScore(index, value){
+    var next = clamp(Math.round(value), 0, MAX_SCORE);
+    players[index].score = next;
+    cards[index].score.value = String(next);
+    applyReached(index);
+  }
+
+  function applyReached(index){
+    var reached = players[index].score >= REACHED_SCORE;
+    cards[index].card.classList.toggle("reached", reached);
+    if (reached && !reached18Played[index]) {
+      reached18Played[index] = true;
+      playReachedSound();
+    }
+    syncDebug();
+  }
+
+  /* ---------- 减免 ---------- */
+  function setBonus(index, key, value){
+    var next = clamp(Math.round(value), 0, MAX_BONUS);
+    players[index].bonus[key] = next;
+    cards[index].balls[key].num.textContent = String(next);
+    syncDebug();
+  }
+
+  function stepBonus(index, key, delta){
+    var current = players[index].bonus[key];
+    var next = current + delta;
+    if (next > MAX_BONUS) next = 0;
+    if (next < 0) next = MAX_BONUS;
+    setBonus(index, key, next);
+  }
+
+  /* ---------- 座位编号 ---------- */
+  function computeSeatNos(){
+    var used = [];
+    for (var i = 0; i < playerCount; i++) {
+      if (used.indexOf(seatOf[i]) < 0) used.push(seatOf[i]);
+    }
+    used.sort(function(a, b){ return a - b; });
+    seatNos = {};
+    used.forEach(function(snap, index){ seatNos[snap] = index + 1; });
+  }
+
+  function normalizeSeats(){
+    var seen = {};
+    for (var i = 0; i < playerCount; i++) {
+      var snap = seatOf[i];
+      if (snap === undefined || seen[snap]) {
+        snap = SEAT_ORDER.find(function(point){ return !seen[point]; });
+        seatOf[i] = snap;
+      }
+      seen[snap] = true;
+    }
+  }
+
+  function updateSeatMeta(){
+    players.forEach(function(player, index){
+      var el = seatEls[index];
+      if (!el) return;
+      var no = seatNos[seatOf[index]];
+      var text = player.name + (no ? " · 座位 " + no : "");
+      el.title = text;
+      el.setAttribute("aria-label", text + "，可拖动换座");
+    });
+  }
+
+  function layoutCards(){
+    computeSeatNos();
+    players.forEach(function(player, index){
+      var el = seatEls[index];
+      if (!el) return;
+      el.hidden = index >= playerCount;
+      if (el.classList.contains("dragging")) return;
+      var snap = SEAT_SNAPS[seatOf[index]];
+      el.style.left = snap.x + "%";
+      el.style.top = snap.y + "%";
+      el.style.setProperty("--rot", SEAT_ROT[snap.side] + "deg");
+    });
+    updateSeatMeta();
+    syncDebug();
+  }
+
+  function buildSnaps(){
+    snapLayer.innerHTML = "";
+    snapEls = SEAT_SNAPS.map(function(snap, index){
+      var point = document.createElement("div");
+      point.className = "snap";
+      point.dataset.i = String(index);
+      point.style.left = snap.x + "%";
+      point.style.top = snap.y + "%";
+      snapLayer.appendChild(point);
+      return point;
+    });
+  }
+
+  /* ---------- 拖动 ---------- */
+  function tableRect(){
+    return table.getBoundingClientRect();
+  }
+
+  function isOccupied(snapIdx, exceptPid){
+    for (var i = 0; i < playerCount; i++) {
+      if (i !== exceptPid && seatOf[i] === snapIdx) return true;
+    }
+    return false;
+  }
+
+  function showGhost(snapIdx){
+    var snap = SEAT_SNAPS[snapIdx];
+    ghost.style.left = snap.x + "%";
+    ghost.style.top = snap.y + "%";
+    ghost.classList.add("show");
+  }
+
+  function moveSeat(clientX, clientY){
+    var rect = tableRect();
+    var x = clientX - drag.dx - rect.left;
+    var y = clientY - drag.dy - rect.top;
+    var pad = 120;
+    x = Math.max(pad, Math.min(rect.width - pad, x));
+    y = Math.max(pad, Math.min(rect.height - pad, y));
+    drag.el.style.left = (x / rect.width * 100) + "%";
+    drag.el.style.top = (y / rect.height * 100) + "%";
+  }
+
+  function nearestSnap(){
+    var rect = tableRect();
+    var cx = parseFloat(drag.el.style.left);
+    var cy = parseFloat(drag.el.style.top);
+    var best = -1;
+    var bestD = Infinity;
+    SEAT_SNAPS.forEach(function(snap, index){
+      var dx = (cx - snap.x) / 100 * rect.width;
+      var dy = (cy - snap.y) / 100 * rect.height;
+      var distance = Math.sqrt(dx * dx + dy * dy);
+      if (distance < bestD) {
+        bestD = distance;
+        best = index;
+      }
+    });
+    return { index:best, distance:bestD };
+  }
+
+  function paintSnaps(){
+    if (!drag) return;
+    var hit = nearestSnap();
+    SEAT_SNAPS.forEach(function(snap, index){
+      snapEls[index].classList.toggle("occupied", isOccupied(index, drag.pid));
+      snapEls[index].classList.toggle("near", index === hit.index && hit.distance < DRAG_RADIUS);
+    });
+  }
+
+  function onDown(event, pid){
+    if (drag) return;
+    if (event.target.closest("input,button,a,.ball-art")) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    event.preventDefault();
+
+    var el = seatEls[pid];
+    var rect = el.getBoundingClientRect();
+    drag = {
+      pid: pid,
+      el: el,
+      dx: event.clientX - (rect.left + rect.width / 2),
+      dy: event.clientY - (rect.top + rect.height / 2),
+      moved: false,
+      from: seatOf[pid],
+      startX: event.clientX,
+      startY: event.clientY
+    };
+    el.classList.add("dragging");
+    table.classList.add("dragging");
+    try { el.setPointerCapture(event.pointerId); } catch (error) {}
+    moveSeat(event.clientX, event.clientY);
+    showGhost(drag.from);
+    paintSnaps();
+
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
+  }
+
+  function onMove(event){
+    if (!drag) return;
+    if (Math.abs(event.clientX - drag.startX) > 4 || Math.abs(event.clientY - drag.startY) > 4) {
+      drag.moved = true;
+    }
+    moveSeat(event.clientX, event.clientY);
+    paintSnaps();
+  }
+
+  function onUp(){
+    if (!drag) return;
+    var el = drag.el;
+    el.removeEventListener("pointermove", onMove);
+    el.removeEventListener("pointerup", onUp);
+    el.removeEventListener("pointercancel", onUp);
+
+    var hit = nearestSnap();
+    var pid = drag.pid;
+    var wasMoved = drag.moved;
+    drag = null;
+
+    el.classList.remove("dragging");
+    table.classList.remove("dragging");
+    ghost.classList.remove("show");
+    snapEls.forEach(function(point){ point.classList.remove("near"); point.classList.remove("occupied"); });
+
+    if (wasMoved && hit.index >= 0 && hit.distance < DRAG_RADIUS) {
+      placeSeat(pid, hit.index);
+    }
+    requestAnimationFrame(layoutCards);
+  }
+
+  function placeSeat(pid, snapIdx){
+    var occupant = -1;
+    for (var i = 0; i < playerCount; i++) {
+      if (i !== pid && seatOf[i] === snapIdx) {
+        occupant = i;
+        break;
+      }
+    }
+    var from = seatOf[pid];
+    if (occupant >= 0) seatOf[occupant] = from;
+    seatOf[pid] = snapIdx;
+    layoutCards();
+  }
+
+  /* ---------- 人数 ---------- */
+  function setPlayerCount(count){
+    playerCount = count;
+    Array.prototype.forEach.call(countSeg.children, function(button){
+      var on = Number(button.dataset.n) === count;
+      button.classList.toggle("on", on);
+      button.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    normalizeSeats();
+    layoutCards();
+  }
+
+  /* ---------- 调试 ---------- */
+  function syncDebug(){
+    if (!debugEnabled || debugPanel.hidden) return;
+    var lines = ["人数: " + playerCount];
+    players.forEach(function(player, index){
+      lines.push(
+        "P" + (index + 1) + " " + player.name +
+        " | " + player.score + " 分" +
+        " | 座位 " + (seatNos[seatOf[index]] || "-") +
+        " | 点位 " + seatOf[index] +
+        " | " + (index < playerCount ? "启用" : "隐藏")
+      );
+      lines.push("   减免 " + BALLS.map(function(ball){
+        return ball.name + " " + player.bonus[ball.key];
+      }).join(" "));
+    });
+    dbgBody.textContent = lines.join("\n");
+  }
+
+  /* ---------- 弹窗 ---------- */
+  function setEvo(open){
+    if (open && ruleOpen) setRule(false);
+    evoOpen = open;
+    document.body.classList.toggle("evo-open", open);
+    evoLayer.hidden = !open;
+    evoBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) evoClose.focus();
+    else evoBtn.focus();
+  }
+
+  function renderRule(){
+    ruleImage.src = "../../assets/splendor-pokemon/" + RULE_IMAGES[ruleIndex];
+    ruleImage.alt = "游戏规则第 " + (ruleIndex + 1) + " 页";
+    rulePage.textContent = (ruleIndex + 1) + " / " + RULE_IMAGES.length;
+    rulePrev.disabled = ruleIndex <= 0;
+    ruleNext.disabled = ruleIndex >= RULE_IMAGES.length - 1;
+  }
+
+  function setRule(open){
+    if (open && evoOpen) setEvo(false);
+    ruleOpen = open;
+    document.body.classList.toggle("rule-open", open);
+    ruleLayer.hidden = !open;
+    rulesBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      renderRule();
+      ruleBody.scrollTop = 0;
+      ruleClose.focus();
+    } else {
+      rulesBtn.focus();
+    }
+  }
+
+  function stepRule(delta){
+    var next = clamp(ruleIndex + delta, 0, RULE_IMAGES.length - 1);
+    if (next === ruleIndex) return;
+    ruleIndex = next;
+    renderRule();
+    ruleBody.scrollTop = 0;
+  }
+
+  countSeg.addEventListener("click", function(event){
+    var button = event.target.closest("button[data-n]");
+    if (!button) return;
+    setPlayerCount(Number(button.dataset.n));
+  });
+
+  evoBtn.addEventListener("click", function(){ setEvo(!evoOpen); });
+  evoClose.addEventListener("click", function(){ setEvo(false); });
+  evoLayer.addEventListener("click", function(event){
+    if (event.target === evoLayer) setEvo(false);
+  });
+
+  rulesBtn.addEventListener("click", function(){ setRule(!ruleOpen); });
+  ruleClose.addEventListener("click", function(){ setRule(false); });
+  ruleLayer.addEventListener("click", function(event){
+    if (event.target === ruleLayer) setRule(false);
+  });
+  rulePrev.addEventListener("click", function(){ stepRule(-1); });
+  ruleNext.addEventListener("click", function(){ stepRule(1); });
+
+  document.addEventListener("keydown", function(event){
+    if (event.key === "Escape") {
+      if (ruleOpen) setRule(false);
+      else if (evoOpen) setEvo(false);
+      else if (!numStylePanel.hidden) {
+        numStylePanel.hidden = true;
+        numStyleBtn.setAttribute("aria-expanded", "false");
+      }
+      return;
+    }
+    if (ruleOpen && event.key === "ArrowLeft") stepRule(-1);
+    if (ruleOpen && event.key === "ArrowRight") stepRule(1);
+  });
+
+  window.addEventListener("resize", function(){
+    if (!drag) layoutCards();
+  });
+
+  /* ---------- 精灵球数字样式 ---------- */
+  function hexToRgba(hex, alpha){
+    var h = hex.replace("#", "");
+    var r = parseInt(h.slice(0, 2), 16);
+    var g = parseInt(h.slice(2, 4), 16);
+    var b = parseInt(h.slice(4, 6), 16);
+    return "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
+  }
+
+  function numOr(value, fallback, min, max){
+    var n = Number(value);
+    if (!isFinite(n)) return fallback;
+    return clamp(n, min, max);
+  }
+
+  function hexOr(value, fallback){
+    return (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) ? value : fallback;
+  }
+
+  function ballImgFilter(){
+    var parts = [];
+    if (numStyle.imgBlur > 0) parts.push("blur(" + numStyle.imgBlur + "px)");
+    if (numStyle.imgContrast !== 100) parts.push("contrast(" + numStyle.imgContrast + "%)");
+    if (numStyle.imgEdge > 0) {
+      var e = numStyle.imgEdge;
+      var c = numStyle.imgEdgeColor;
+      [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].forEach(function(dir){
+        parts.push("drop-shadow(" + (dir[0] * e) + "px " + (dir[1] * e) + "px 0 " + c + ")");
+      });
+    }
+    parts.push("drop-shadow(0 4px " + numStyle.imgShadowBlur + "px " + hexToRgba(numStyle.imgShadowColor, numStyle.imgShadowStrength / 100) + ")");
+    return parts.join(" ");
+  }
+
+  function applyNumStyle(){
+    table.style.setProperty("--num-scale", numStyle.size / 100);
+    table.style.setProperty("--num-stroke-w", numStyle.stroke + "px");
+    if (numStyle.follow) table.style.removeProperty("--num-stroke");
+    else table.style.setProperty("--num-stroke", numStyle.strokeColor);
+    table.style.setProperty("--num-shadow-blur", numStyle.blur + "px");
+    table.style.setProperty("--num-shadow-color", hexToRgba(numStyle.shadowColor, numStyle.strength / 100));
+    table.style.setProperty("--num-x", numStyle.offsetX + "%");
+    table.style.setProperty("--num-y", numStyle.offsetY + "%");
+    table.style.setProperty("--ball-img-filter", ballImgFilter());
+    table.style.setProperty("--ball-img-blend", numStyle.imgBlend);
+    table.style.setProperty("--ball-img-opacity", numStyle.imgOpacity / 100);
+
+    nsStroke.value = String(numStyle.stroke);
+    nsStrokeVal.textContent = numStyle.stroke + "px";
+    nsStrokeColor.value = numStyle.strokeColor;
+    nsStrokeColor.disabled = numStyle.follow;
+    nsFollow.checked = numStyle.follow;
+    nsBlur.value = String(numStyle.blur);
+    nsBlurVal.textContent = numStyle.blur + "px";
+    nsShadow.value = String(numStyle.strength);
+    nsShadowVal.textContent = numStyle.strength + "%";
+    nsShadowColor.value = numStyle.shadowColor;
+    nsOffsetX.value = String(numStyle.offsetX);
+    nsOffsetXVal.textContent = numStyle.offsetX + "%";
+    nsOffsetY.value = String(numStyle.offsetY);
+    nsOffsetYVal.textContent = numStyle.offsetY + "%";
+    nsImgBlur.value = String(numStyle.imgBlur);
+    nsImgBlurVal.textContent = numStyle.imgBlur + "px";
+    nsImgEdge.value = String(numStyle.imgEdge);
+    nsImgEdgeVal.textContent = numStyle.imgEdge + "px";
+    nsImgEdgeColor.value = numStyle.imgEdgeColor;
+    nsImgContrast.value = String(numStyle.imgContrast);
+    nsImgContrastVal.textContent = numStyle.imgContrast + "%";
+    nsImgOpacity.value = String(numStyle.imgOpacity);
+    nsImgOpacityVal.textContent = numStyle.imgOpacity + "%";
+    nsImgShadowColor.value = numStyle.imgShadowColor;
+    nsImgShadowStrength.value = String(numStyle.imgShadowStrength);
+    nsImgShadowStrengthVal.textContent = numStyle.imgShadowStrength + "%";
+    nsImgShadowBlur.value = String(numStyle.imgShadowBlur);
+    nsImgShadowBlurVal.textContent = numStyle.imgShadowBlur + "px";
+    nsImgBlend.value = numStyle.imgBlend;
+  }
+
+  function saveNumStyle(){
+    try { localStorage.setItem(NUM_STYLE_KEY, JSON.stringify(numStyle)); } catch (error) {}
+  }
+
+  function initNumStyle(){
+    try {
+      var saved = JSON.parse(localStorage.getItem(NUM_STYLE_KEY) || "null");
+      if (saved && typeof saved === "object") {
+        numStyle.size = numOr(saved.size, 60, 35, 75);
+        numStyle.stroke = numOr(saved.stroke, 2, 0, 5);
+        numStyle.follow = saved.follow !== false;
+        numStyle.strokeColor = hexOr(saved.strokeColor, "#1a2130");
+        numStyle.blur = numOr(saved.blur, 2, 0, 12);
+        numStyle.strength = numOr(saved.strength, 35, 0, 100);
+        numStyle.shadowColor = hexOr(saved.shadowColor, "#000000");
+        numStyle.offsetX = numOr(saved.offsetX, 0, -30, 30);
+        numStyle.offsetY = numOr(saved.offsetY, 0, -30, 30);
+        numStyle.imgBlur = numOr(saved.imgBlur, 0, 0, 6);
+        numStyle.imgEdge = numOr(saved.imgEdge, 0, 0, 3);
+        numStyle.imgEdgeColor = hexOr(saved.imgEdgeColor, "#ffffff");
+        numStyle.imgContrast = numOr(saved.imgContrast, 100, 50, 200);
+        numStyle.imgOpacity = numOr(saved.imgOpacity, 100, 0, 100);
+        numStyle.imgShadowColor = hexOr(saved.imgShadowColor, "#000000");
+        numStyle.imgShadowStrength = numOr(saved.imgShadowStrength, 60, 0, 100);
+        numStyle.imgShadowBlur = numOr(saved.imgShadowBlur, 7, 0, 20);
+        numStyle.imgBlend = ["normal","multiply","screen","overlay","soft-light","hard-light","luminosity","difference"].indexOf(saved.imgBlend) >= 0 ? saved.imgBlend : "normal";
+      }
+    } catch (error) {}
+
+    nsStroke.addEventListener("input", function(){
+      numStyle.stroke = Number(nsStroke.value);
+      applyNumStyle();
+      saveNumStyle();
+    });
+    nsFollow.addEventListener("change", function(){
+      numStyle.follow = nsFollow.checked;
+      applyNumStyle();
+      saveNumStyle();
+    });
+    nsStrokeColor.addEventListener("input", function(){
+      numStyle.strokeColor = nsStrokeColor.value;
+      applyNumStyle();
+      saveNumStyle();
+    });
+    nsBlur.addEventListener("input", function(){
+      numStyle.blur = Number(nsBlur.value);
+      applyNumStyle();
+      saveNumStyle();
+    });
+    nsShadow.addEventListener("input", function(){
+      numStyle.strength = Number(nsShadow.value);
+      applyNumStyle();
+      saveNumStyle();
+    });
+    nsShadowColor.addEventListener("input", function(){
+      numStyle.shadowColor = nsShadowColor.value;
+      applyNumStyle();
+      saveNumStyle();
+    });
+    nsOffsetX.addEventListener("input", function(){
+      numStyle.offsetX = Number(nsOffsetX.value);
+      applyNumStyle();
+      saveNumStyle();
+    });
+    nsOffsetY.addEventListener("input", function(){
+      numStyle.offsetY = Number(nsOffsetY.value);
+      applyNumStyle();
+      saveNumStyle();
+    });
+    nsImgBlur.addEventListener("input", function(){
+      numStyle.imgBlur = Number(nsImgBlur.value);
+      applyNumStyle();
+      saveNumStyle();
+    });
+    nsImgEdge.addEventListener("input", function(){
+      numStyle.imgEdge = Number(nsImgEdge.value);
+      applyNumStyle();
+      saveNumStyle();
+    });
+    nsImgEdgeColor.addEventListener("input", function(){
+      numStyle.imgEdgeColor = nsImgEdgeColor.value;
+      applyNumStyle();
+      saveNumStyle();
+    });
+    nsImgContrast.addEventListener("input", function(){
+      numStyle.imgContrast = Number(nsImgContrast.value);
+      applyNumStyle();
+      saveNumStyle();
+    });
+    nsImgOpacity.addEventListener("input", function(){
+      numStyle.imgOpacity = Number(nsImgOpacity.value);
+      applyNumStyle();
+      saveNumStyle();
+    });
+    nsImgShadowColor.addEventListener("input", function(){
+      numStyle.imgShadowColor = nsImgShadowColor.value;
+      applyNumStyle();
+      saveNumStyle();
+    });
+    nsImgShadowStrength.addEventListener("input", function(){
+      numStyle.imgShadowStrength = Number(nsImgShadowStrength.value);
+      applyNumStyle();
+      saveNumStyle();
+    });
+    nsImgShadowBlur.addEventListener("input", function(){
+      numStyle.imgShadowBlur = Number(nsImgShadowBlur.value);
+      applyNumStyle();
+      saveNumStyle();
+    });
+    nsImgBlend.addEventListener("change", function(){
+      numStyle.imgBlend = nsImgBlend.value;
+      applyNumStyle();
+      saveNumStyle();
+    });
+
+    numStyleBtn.addEventListener("click", function(){
+      var willOpen = numStylePanel.hidden;
+      numStylePanel.hidden = !willOpen;
+      numStyleBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+    numStyleClose.addEventListener("click", function(){
+      numStylePanel.hidden = true;
+      numStyleBtn.setAttribute("aria-expanded", "false");
+    });
+
+    applyNumStyle();
+  }
+
+  buildSnaps();
+  buildCards();
+  setPlayerCount(2);
+  initNumStyle();
+
+  if (debugEnabled) {
+    debugPanel.hidden = false;
+    document.getElementById("dbgClose").addEventListener("click", function(){
+      debugPanel.hidden = true;
+    });
+    Array.prototype.forEach.call(debugPanel.querySelectorAll("[data-dbg-count]"), function(button){
+      button.addEventListener("click", function(){
+        setPlayerCount(Number(button.dataset.dbgCount));
+      });
+    });
+    document.getElementById("dbgZero").addEventListener("click", function(){
+      players.forEach(function(player, index){
+        player.score = 0;
+        cards[index].score.value = "0";
+        applyReached(index);
+      });
+    });
+    document.getElementById("dbgBonusZero").addEventListener("click", function(){
+      players.forEach(function(player, index){
+        BALLS.forEach(function(ball){ setBonus(index, ball.key, 0); });
+      });
+    });
+    syncDebug();
+  }
+})();
+</script>
+</body>
+</html>
