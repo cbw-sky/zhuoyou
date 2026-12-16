@@ -459,47 +459,15 @@ body.table-mode .mj{border:0;border-radius:0;padding:18px}
 }
 .hub-stage.fill.on{pointer-events:auto}
 .hub-stage.fill .hub-tip{font-size:.95cqh;line-height:1.25;padding:0 .4cqw}
-/* 两颗空白骰子：没点之前只有空白骰面，点完才出点数 */
-.dice-pair{
-  display:flex;align-items:center;justify-content:center;gap:2%;
-  width:100%;height:100%;cursor:pointer;
+/* 骰子：直接用掷骰小工具那套 3D 骰子（六面拼接），这里只当容器 */
+.dice-host{
+  flex:1 1 auto;min-height:0;width:100%;
+  display:flex;align-items:center;justify-content:center;gap:6%;cursor:pointer;
 }
-.dice-pair{perspective:640px}
-.dice-pair.rolling .die{animation:dieTumble .78s cubic-bezier(.22,.78,.24,1) both;will-change:transform}
-.dice-pair.rolling .die:nth-child(2){animation-delay:.05s}
-@keyframes dieTumble{
-  0%{transform:translate3d(0,0,0) rotate3d(1,.55,.25,0deg) scale(1)}
-  22%{transform:translate3d(0,-24%,0) rotate3d(1,.55,.25,190deg) scale(1.08)}
-  48%{transform:translate3d(0,7%,0) rotate3d(.75,-1,.4,340deg) scale(.97)}
-  72%{transform:translate3d(0,-9%,0) rotate3d(.3,1,.15,500deg) scale(1.03)}
-  100%{transform:translate3d(0,0,0) rotate3d(0,1,0,720deg) scale(1)}
-}
+.dice-host .dice-wrapper{margin:0;animation:none;flex:0 0 auto}
+.dice-host .face-content{text-shadow:none;font-family:var(--font);font-weight:800}
 .all-last-img.out{animation:alOut .7s ease-in both}
 @keyframes alOut{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
-@keyframes dieShake{
-  0%{transform:rotate(-8deg) translateY(-4%)}
-  50%{transform:rotate(7deg) translateY(3%)}
-  100%{transform:rotate(-8deg) translateY(-4%)}
-}
-.die{
-  position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
-  width:46%;aspect-ratio:1;border-radius:16%;
-  background:linear-gradient(158deg,#fffdf6,#efe4cd 62%,#e2d3b6);
-  border:1px solid #b6a586;
-  box-shadow:0 8px 18px -8px rgba(0,0,0,.8), inset 0 1px 0 #fff, inset 0 -2px 4px rgba(140,118,84,.35);
-}
-.die span{
-  place-self:center;width:56%;aspect-ratio:1;border-radius:50%;visibility:hidden;
-  background:radial-gradient(circle at 34% 30%,#565663,#1b1b22);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.32);
-}
-.die[data-v="1"] span:nth-child(5),
-.die[data-v="2"] span:nth-child(1),.die[data-v="2"] span:nth-child(9),
-.die[data-v="3"] span:nth-child(1),.die[data-v="3"] span:nth-child(5),.die[data-v="3"] span:nth-child(9),
-.die[data-v="4"] span:nth-child(1),.die[data-v="4"] span:nth-child(3),.die[data-v="4"] span:nth-child(7),.die[data-v="4"] span:nth-child(9),
-.die[data-v="5"] span:nth-child(1),.die[data-v="5"] span:nth-child(3),.die[data-v="5"] span:nth-child(5),.die[data-v="5"] span:nth-child(7),.die[data-v="5"] span:nth-child(9),
-.die[data-v="6"] span:nth-child(1),.die[data-v="6"] span:nth-child(3),.die[data-v="6"] span:nth-child(4),
-.die[data-v="6"] span:nth-child(6),.die[data-v="6"] span:nth-child(7),.die[data-v="6"] span:nth-child(9){visibility:visible}
 /* 定庄转盘：转到谁谁做东 */
 .wheel-wrap{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:78%}
 .wheel-disc{
@@ -1219,8 +1187,6 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .seat-ring{position:absolute;inset:0;border-radius:.5cqw;pointer-events:none;z-index:3;box-shadow:inset 0 0 0 .3cqw var(--pc,#e9c26a),0 0 1.1cqw var(--pc,#e9c26a)}
 .wind-badge{width:100%;height:100%;filter:drop-shadow(0 0 .45cqw var(--pc,#e9c26a))}
 .wind-badge .baked-img{width:100%;height:100%;object-fit:contain}
-.dice-pair.blank .die{position:relative}
-.dice-pair.blank .die::after{content:'';position:absolute;inset:0;margin:auto;width:22%;height:22%;border-radius:50%;background:radial-gradient(circle at 35% 32%,#5b4526,#2f2213 72%);box-shadow:inset 0 -.12cqh .18cqh rgba(255,255,255,.28)}
 </style>
 </head>
 <body>
@@ -1543,7 +1509,6 @@ function startGame() {
    ① 整局开始 → 中央转盘转起来，停在谁那就谁做东（不再掷骰定庄）；
    ② 之后每一小局开始 → 骰子框里先摆两颗空白骰子（不写点数），玩家点一下才滚出点数定开门，
       出完点数才算真正开局（牌山按开门侧就位）。 */
-const PIPS = '<span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>';
 let wheelTimer = 0;
 
 function beginDeal() {
@@ -1587,14 +1552,32 @@ function renderDealStage() {
     }).join('');
     stage.innerHTML = `<div class="wheel-wrap"><div class="wheel-disc" id="wheelDisc" style="transform:rotate(0deg);background:conic-gradient(${stops.join(',')})">${labels}</div><i class="wheel-needle"></i></div><div class="hub-tip" id="dealTip"></div>`;
   } else {
-    const blank = !(d.phase === 'marking' && d.dice && d.dice.length === 2);
-    const vals = blank ? [0, 0] : d.dice;
-    stage.innerHTML = `<div class="dice-pair${d.phase === 'roll' ? ' rolling' : ''}${blank ? ' blank' : ''}" id="dicePair" onclick="onDealDiceClick()">`
-      + `<i class="die" id="die0" data-v="${vals[0]}">${PIPS}</i>`
-      + `<i class="die" id="die1" data-v="${vals[1]}">${PIPS}</i></div>`
+    stage.innerHTML = `<div class="dice-host" id="diceHost" onclick="onDealDiceClick()"></div>`
       + `<div class="hub-tip" id="dealTip"></div>`;
+    mountDealDice();
   }
   updateDealTip();
+}
+
+/* 骰子：直接用掷骰小工具（W-003）的 3D 骰子，参数与那边一致（象牙白面 + 深墨字） */
+let dealRoller = null;
+function mountDealDice() {
+  const host = $('#diceHost');
+  if (!host || !window.DiceRoller) return;
+  const d = S.deal || {};
+  const vals = (d.phase === 'marking' && d.dice && d.dice.length === 2) ? d.dice : null;
+  const r = host.getBoundingClientRect();
+  /* 库里骰子边长只有 --dice-size 的一半，按槽位折算出「两颗并排刚好放下」的尺寸 */
+  const size = (r.width > 20 && r.height > 20)
+    ? clamp(Math.floor(Math.min(r.width * 0.64, r.height * 1.35)), 40, 190)
+    : 150;
+  dealRoller = new DiceRoller.DiceRoller(host, size);
+  dealRoller.updateSettings({
+    theme: 'theme-solid', baseColor: '#fffdf6', secondaryColor: '#b6a586', textColor: '#3f372e',
+    animation: 'standard', layoutMode: 'grid', speed: 0.95, dragEnabled: false, textScale: 1.05
+  });
+  const dice = dealRoller.addDie('d6', 2);
+  if (vals) dice.forEach((die, i) => die.setResult(vals[i]));
 }
 
 function updateDealTip() {
@@ -1678,17 +1661,18 @@ async function rollDealD6() {
   d.busy = true;
   d.phase = 'roll';
   playSfx('roll', .62);
-  const pair = $('#dicePair');
-  if (pair) pair.classList.add('rolling');
   updateDealTip();
-  await sleep(640);
+  let a = rnd(1, 6), b = rnd(1, 6);
+  if (dealRoller) {
+    try {
+      const r = await dealRoller.rollAll();
+      if (Array.isArray(r) && r.length === 2) { a = r[0]; b = r[1]; }
+    } catch (e) { /* 动画失败就退回随机数 */ }
+  } else {
+    await sleep(640);
+  }
   if (S.deal !== d) return;
-  const a = rnd(1, 6), b = rnd(1, 6);
   d.dice = [a, b];
-  if (pair) pair.classList.remove('rolling');
-  const d0 = $('#die0'), d1 = $('#die1');
-  if (d0) d0.dataset.v = String(a);
-  if (d1) d1.dataset.v = String(b);
   playSfx('pai', .5);
   const sumv = a + b;
   const n = playerCount();
