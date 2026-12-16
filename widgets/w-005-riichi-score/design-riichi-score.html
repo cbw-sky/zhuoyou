@@ -798,6 +798,14 @@ body.finish-mode .screen{padding:8px;display:flex;align-items:center;justify-con
 .fan-wrap img{display:block;width:100%;height:auto;border-radius:10px}
 .fan-wrap.open{max-height:none}
 .fan-toggle{align-self:center}
+/* 滚动条统一成「细金条」：去掉系统白底轨道与上下箭头（弹层自身与弹层内任何可滚区，含番种表框） */
+.score-sheet,.score-sheet *{scrollbar-width:thin;scrollbar-color:rgba(233,194,106,.55) transparent}
+.score-sheet::-webkit-scrollbar,.score-sheet *::-webkit-scrollbar{width:8px;height:8px}
+.score-sheet::-webkit-scrollbar-track,.score-sheet *::-webkit-scrollbar-track{background:transparent;border:0}
+.score-sheet::-webkit-scrollbar-thumb,.score-sheet *::-webkit-scrollbar-thumb{border:0;border-radius:999px;background:linear-gradient(180deg,rgba(233,194,106,.92),rgba(224,138,30,.85))}
+.score-sheet::-webkit-scrollbar-thumb:hover,.score-sheet *::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#ffe0a0,#ffb435)}
+.score-sheet::-webkit-scrollbar-button,.score-sheet *::-webkit-scrollbar-button{display:none}
+.score-sheet::-webkit-scrollbar-corner,.score-sheet *::-webkit-scrollbar-corner{background:transparent}
 /* 牌面统一走 mjpface_default 位图 */
 .tiles{display:flex;gap:5px;flex-wrap:wrap;min-height:64px;align-items:center}
 .tiles.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
@@ -1354,7 +1362,8 @@ const S = {
   lastScore: null,
   lastDraw: null,
   finished: null,
-  rounds: 'hanchan'      /* single 一局 / tonpu 东风 / hanchan 半庄（建房界面传入） */
+  rounds: 'hanchan',     /* single 一局 / tonpu 东风 / hanchan 半庄（建房页传入） */
+  detail: 'std'          /* std 标准（转盘定庄、每局点骰子开门）/ fast 快速（自动定庄开门，建房页传入） */
 };
 
 function playerCount() { return S.mode === 3 ? 3 : 4; }
@@ -1495,6 +1504,14 @@ function beginDeal() {
   if (!S.players.length) { toast('还没有牌局，请先创建'); return; }
   S.opening = null;                       /* 重开一局：局名/本场/王牌/宝牌区先收起 */
   if (!S.dealerDecided) {
+    if (S.detail === 'fast') {          /* 快速：不转转盘，直接定庄并自动开门（点数照样随机） */
+      S.dealerIndex = rnd(0, playerCount() - 1);
+      S.dealerDecided = true;
+      S.deal = newDeal('dice');
+      renderTable();
+      setTimeout(() => { if (S.deal && S.deal.phase === 'dice') rollDealD6(); }, 80);
+      return;
+    }
     S.deal = newDeal('wheel');
     renderTable();
     spinDealWheel();
@@ -1671,7 +1688,7 @@ async function rollDealD6() {
   toast(`骰子 ${a} + ${b} = ${sumv}；开门 ${playerName(openPlayer)} 第 ${S.opening.stacks} 幢`);
   /* 点数出完 → 牌山按开门侧就位（王牌 7 幢、杠 3 幢、宝牌区一起换边），骰子留一会儿再收 */
   renderTable();
-  await sleep(1600);
+  await sleep(S.detail === 'fast' ? 240 : 1600);
   if (S.deal !== d) return;
   d.phase = 'done';
   renderTable();
@@ -4530,8 +4547,12 @@ function watchLayout() {
 async function init() {
   initDebug();
   initFelt();
-  applyRoomParams();
-  if (!S.players.length) startGame();     /* 旧建房表单已删除：进页直接开一桌，建房走 room 页 */
+  const roomArg = applyRoomParams();
+  /* 没带建房参数（直接打开本页）→ 先去建房页选比赛/局数；不再按四麻半庄写死开桌 */
+  if (!S.players.length) {
+    if (!roomArg) { location.replace('design-riichi-room.html'); return; }
+    startGame();
+  }
   await loadEditorLayout();
   updateChrome();
   render();
@@ -4549,15 +4570,20 @@ async function init() {
 function applyRoomParams() {
   try {
     const q = new URLSearchParams(location.search);
-    if (q.get('players') === '3') S.mode = 3;
     const r = q.get('rounds');
     if (r === 'single' || r === 'tonpu' || r === 'hanchan') S.rounds = r;
+    if (q.get('players') === '3') S.mode = 3;
+    else if (q.get('players') === '4') S.mode = 4;
     const st = parseInt(q.get('start'), 10);
     if (st >= 10000 && st <= 100000) S.startScore = st;
     const nr = q.get('north');
     if (nr === 'nuki' || nr === 'guest' || nr === 'yakuhai') S.northRule = nr;
+    const dt = q.get('detail');
+    if (dt === 'fast' || dt === 'std') S.detail = dt;
     if (q.get('open') === '1') startGame();
+    return ['players', 'rounds', 'start', 'north', 'detail', 'open'].some(k => q.has(k));
   } catch (e) { }
+  return false;
 }
 window.__riichi = {
   S, get draft() { return draft; }, get drawDraft() { return drawDraft; }, render, startGame, beginDeal, resetDeal, rollDealDealer, rollDealD20: rollDealDealer, rollDealD6,
