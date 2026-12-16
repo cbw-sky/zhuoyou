@@ -1162,6 +1162,18 @@ body .empty{color:#8ea5c2}
 /* 数字框自带的上下箭头去掉，加减统一用两侧按钮 */
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
+/* ---- R8：all last 贴图 / 桌面座位配色 / 骰子未掷态 ---- */
+.all-last-img{pointer-events:none;animation:alIn .45s ease-out both;filter:drop-shadow(0 8px 18px rgba(0,0,0,.55))}
+.all-last-img .baked-img{width:100%;height:100%;object-fit:contain}
+@keyframes alIn{0%{opacity:0;transform:scale(.94)}100%{opacity:1;transform:scale(1)}}
+.seat-dot{width:.55cqw;height:.55cqw;border-radius:50%;background:var(--pc,#e9c26a);box-shadow:0 0 .6cqw var(--pc,#e9c26a);flex:0 0 auto}
+.seat-name{color:var(--pc,#fff)}
+.seat-name .s-dealer{color:#fff;background:rgba(0,0,0,.55);border-radius:.25cqw;padding:0 .18cqw}
+.seat-ring{position:absolute;inset:0;border-radius:.5cqw;pointer-events:none;z-index:3;box-shadow:inset 0 0 0 .3cqw var(--pc,#e9c26a),0 0 1.1cqw var(--pc,#e9c26a)}
+.wind-badge{width:100%;height:100%;filter:drop-shadow(0 0 .45cqw var(--pc,#e9c26a))}
+.wind-badge .baked-img{width:100%;height:100%;object-fit:contain}
+.dice-pair.blank .die{position:relative}
+.dice-pair.blank .die::after{content:'?';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:5.4cqh;font-weight:900;color:#9a7b46;text-shadow:0 1px 0 #fff,0 3px 6px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -1361,6 +1373,8 @@ function roundLabel() { return `${roundWindName()}${['一', '二', '三', '四']
 /* 局名与场风拆开：局名单独一块（东一场），本场/供托单独一块（本场 0 · 供托 0） */
 function honbaLabel() { return `本场 ${S.honba}`; }
 function playerName(i) { return (S.players[i] && S.players[i].name) || `玩家${i + 1}`; }
+/* 四家固定配色：金 / 青 / 粉 / 蓝，弹窗按钮与桌面座位共用同一套 */
+const SEAT_COL = ['#e9c26a', '#7fc8b3', '#cf98a0', '#8fa8d8'];
 
 function resetGameState() {
   S.players = [];
@@ -1520,8 +1534,9 @@ function renderDealStage() {
     }).join('');
     stage.innerHTML = `<div class="wheel-wrap"><div class="wheel-disc" id="wheelDisc" style="transform:rotate(0deg);background:conic-gradient(${stops.join(',')})">${labels}</div><i class="wheel-needle"></i></div><div class="hub-tip" id="dealTip"></div>`;
   } else {
-    const vals = (d.phase === 'marking' && d.dice && d.dice.length === 2) ? d.dice : [0, 0];
-    stage.innerHTML = `<div class="dice-pair${d.phase === 'roll' ? ' rolling' : ''}" id="dicePair" onclick="onDealDiceClick()">`
+    const blank = !(d.phase === 'marking' && d.dice && d.dice.length === 2);
+    const vals = blank ? [0, 0] : d.dice;
+    stage.innerHTML = `<div class="dice-pair${d.phase === 'roll' ? ' rolling' : ''}${blank ? ' blank' : ''}" id="dicePair" onclick="onDealDiceClick()">`
       + `<i class="die" id="die0" data-v="${vals[0]}">${PIPS}</i>`
       + `<i class="die" id="die1" data-v="${vals[1]}">${PIPS}</i></div>`
       + `<div class="hub-tip" id="dealTip"></div>`;
@@ -1919,6 +1934,12 @@ function slotBox(id, cls, inner) {
   if (!s || s.hidden) return '';
   return slotWrap(s, cls, inner);
 }
+/* 强制渲染：布局里标了 hidden 的槽位（例如 all last 贴图）也按它的原位/原尺寸摆出来 */
+function slotForce(id, cls, inner) {
+  ensureLayout();
+  const s = LAYOUT.slots[id];
+  return s ? slotWrap(s, cls, inner) : '';
+}
 
 /* 牌山：四条槽位的坐标/尺寸/角度/显隐全部来自 ui-layout.json（本轮 400×40、中心距桌心 230、
    角度 0/180/90/270、每面 17 幢）；页面不再写死牌带坐标。 */
@@ -2053,7 +2074,7 @@ function bakedSeatName(i) {
   if (!p) return '';
   /* 名牌只留名字与庄标（立直状态由四边的立直棒表示，不再在名牌里加字） */
   const tags = isDealer(i) ? '<span class="s-dealer">庄</span>' : '';
-  return slotBox(`name_${SEAT_KEY[i]}`, 'txtslot', `<div class="seat-name" style="font-size:1.02cqw">${esc(p.name)}${tags}</div>`);
+  return slotBox(`name_${SEAT_KEY[i]}`, 'txtslot', `<div class="seat-name" style="font-size:1.02cqw;--pc:${SEAT_COL[i % 4]}"><i class="seat-dot"></i>${esc(p.name)}${tags}</div>`);
 }
 function bakedSeatScore(i) {
   const p = S.players[i];
@@ -2069,7 +2090,8 @@ function bakedSeatScore(i) {
   const dh = Math.min(bh * 0.55, bw / (len * 0.675));
   /* 四家共用同一套分数条底图：优先本槽贴图，没有就借用「下家」那张，保证四份一致 */
   const src = bakedTex(id) || bakedTex('score_b', UI_CROP + 'score_bar.png');
-  return slotBox(id, '', `<div class="texfill" style="background:url('${src}') center/100% 100% no-repeat;filter:drop-shadow(0 4px 7px rgba(0,0,0,.5))"></div>`
+  return slotBox(id, '', `<div class="seat-ring" style="--pc:${SEAT_COL[i % 4]}"></div>`
+    + `<div class="texfill" style="background:url('${src}') center/100% 100% no-repeat;filter:drop-shadow(0 4px 7px rgba(0,0,0,.5))"></div>`
     + `<div class="baked-digits" style="height:${(dh / BAKED.stage[1] * 100).toFixed(3)}cqh">${digitRun(p.score)}</div>`);
 }
 /* 记分数字：麻将参考\ui 的 记分数字0..9.png，逐位拼；按槽位可视宽高等比缩放，框内居中不超框 */
@@ -2117,7 +2139,7 @@ function bakedCenterSlots() {
     const id = pair[0], def = pair[1];
     const w = seatWindOf(i) || def;
     const src = (w === def) ? bakedTex(id, A(UI_C2 + WFACE[def] + '.png')) : A(UI_C2 + (WFACE[w] || 'wind_e') + '.png');
-    h += slotBox(id, 'imgslot', `<img class="baked-img" src="${src}" alt="${seatWindName(i)}家" />`);
+    h += slotBox(id, 'imgslot', `<div class="wind-badge" style="--pc:${SEAT_COL[i % 4]}"><img class="baked-img" src="${src}" alt="${seatWindName(i)}家" /></div>`);
   });
   /* 流局键只在四家各自槽位（ryukyoku_b/r/t/l）出现，中央这个多余的不再渲染 */
   const tipc = bakedTex('cmxkv8uh1ho');
@@ -2174,7 +2196,7 @@ function seatWindSlot(s, seat, n) {
   const def = defs[seat] || 'z1';
   const w = seatWindOf(seat) || def;
   const src = (w === def) ? (s.tex || A(UI_C2 + WFACE[def] + '.png')) : A(UI_C2 + (WFACE[w] || 'wind_e') + '.png');
-  return `<img class="baked-img" src="${src}" alt="${seatWindName(seat)}家" />`;
+  return `<div class="wind-badge" style="--pc:${SEAT_COL[seat % 4]}"><img class="baked-img" src="${src}" alt="${seatWindName(seat)}家" /></div>`;
 }
 function slotContent(s, n) {
   const nm = s.name || '';
@@ -2188,7 +2210,9 @@ function slotContent(s, n) {
   }
   if (nm.indexOf('分数条') >= 0 || /^score_/.test(id)) {
     if (seat >= n) return '';
-    return s.tex ? `<div class="texfill" style="background:url('${s.tex}') center/100% 100% no-repeat;filter:drop-shadow(0 4px 7px rgba(0,0,0,.5))"></div>` : '';
+    if (!s.tex) return '';
+    return `<div class="seat-ring" style="--pc:${SEAT_COL[seat % 4]}"></div>`
+      + `<div class="texfill" style="background:url('${s.tex}') center/100% 100% no-repeat;filter:drop-shadow(0 4px 7px rgba(0,0,0,.5))"></div>`;
   }
   if (nm.indexOf('名牌') >= 0 || /^name_/.test(id)) {
     if (seat >= n) return '';
@@ -2196,7 +2220,7 @@ function slotContent(s, n) {
     if (!p) return '';
     const tags = isDealer(seat) ? '<span class="s-dealer">庄</span>' : '';
     const plate = s.tex ? `<div class="texfill" style="background:url('${s.tex}') center/100% 100% no-repeat;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))"></div>` : '';
-    return `${plate}<div class="seat-name" style="font-size:1.02cqw">${esc(p.name)}${tags}</div>`;
+    return `${plate}<div class="seat-name" style="font-size:1.02cqw;--pc:${SEAT_COL[seat % 4]}"><i class="seat-dot"></i>${esc(p.name)}${tags}</div>`;
   }
   if (nm.indexOf('自摸') >= 0 || /^tsumo_/.test(id)) return seat < n ? seatButton(s, 'tsumo', seat) : '';
   if (nm.indexOf('胡牌') >= 0 || /^ron_/.test(id)) return seat < n ? seatButton(s, 'ron', seat) : '';
@@ -2232,7 +2256,7 @@ function slotContent(s, n) {
     if (!(S.opening && deal.phase !== 'marking')) return '';
     return `<div class="slot-text" style="font-size:1.02cqw">${honbaLabel()}</div>`;
   }
-  /* ALL LAST 只在最后一场由 #allLastBanner 出场，牌桌上不再常驻这张大字图 */
+  /* ALL LAST 贴图是 hidden 模板槽，由 renderTable 在最后一场按槽位铺出来，这里不重复 */
   if (nm.indexOf('all last') >= 0) return '';
   /* 其余纯贴图槽位：有图就铺，没图留空（MISSING_TEX 里能查到） */
   if (s.tex) return `<img class="baked-img" src="${s.tex}" alt="" />`;
@@ -2252,6 +2276,15 @@ function renderTable() {
     if (s.group === '牌山' || /^wall_/.test(id)) { html.push(wallSlotHtml(s)); return; }
     html.push(slotWrap(s, '', slotContent(s, n)));
   });
+  /* 最后一场：用用户摆好的 all last 贴图（hidden 模板槽，按它自己的位置/尺寸铺） */
+  if (isAllLast()) {
+    const ph = (S.deal || newDeal('idle')).phase;
+    if (ph !== 'dice' && ph !== 'roll' && ph !== 'marking') {
+      const als = LAYOUT.slots['cmxksm0b1an'];
+      /* 槽位自身 z=23，会被中央场风板(25)与局名(36)盖住，这里抬到 41 才看得全；位置/尺寸仍用槽位原值 */
+      if (als && als.tex) html.push(slotWrap(Object.assign({}, als, { z: 41 }), 'all-last-img', `<img class="baked-img" src="${als.tex}" alt="ALL LAST" />`));
+    }
+  }
   $('#screen').innerHTML = `<section class="tablecard"><div class="mj baked" id="mjStage" style="--sw:${LAYOUT.stage[0]};--sh:${LAYOUT.stage[1]}">${html.join('')}</div></section>`;
   renderDealStage();
 }
@@ -3299,8 +3332,7 @@ function renderScoreSheet() {
     if (ad != null) draft.dora = ad;
   }
   const n = playerCount();
-  /* 和牌者不再在弹窗里选：谁按的「胡了」就记谁，这里只用于给放铳者按钮上色 */
-  const SEAT_COL = ['#e9c26a', '#7fc8b3', '#cf98a0', '#8fa8d8'];
+  /* 和牌者不再在弹窗里选：谁按的「胡了」就记谁；放铳者/听牌按钮用全局 SEAT_COL 上色 */
   const handTiles = draft.tiles.map((t, i) => `<span class="tile selectable ${draft.winIdx === i ? 'win' : ''} ${isRedTile(t) ? 'red' : ''}" onclick="openTileSheet('hand',${i})" title="${esc(tileName(t))}">${tileImg(t)}<button class="tile-del" onclick="event.stopPropagation();removeHandTile(${i})" aria-label="删除">×</button></span>`).join('');
   const pickerList = tilePickerList();
   const picker = pickerList.map(t => {
@@ -3551,7 +3583,8 @@ function confirmScore() {
   delta[winner] += kyotakuBonus;
   S.players.forEach((p, i) => p.score = before[i] + delta[i]);
   S.kyotaku = 0;
-  S.honba = 0;
+  /* 本场按日麻规则：和了后本场归零，庄家和了连庄则下一局本场 +1 */
+  S.honba = isDealer(winner) ? 1 : 0;
   S.players.forEach(p => p.riichi = false);
 
   /* 牌局记录只留「第几局 · 谁赢 · 各家加减多少」，和牌方式/番符/宝牌/放铳者都不记 */
@@ -3622,16 +3655,11 @@ function isAllLast() {
   const lastWind = S.rounds === 'tonpu' ? 'z1' : 'z2';
   return S.roundWind === lastWind && S.kyoku === maxKyoku();
 }
+/* 最后一场不再画文字横幅：贴图由 bakedCenterSlots 按 ui-layout.json 的槽位摆出来 */
 function playAllLast() {
   const old = document.getElementById('allLastBanner');
   if (old) old.remove();
-  const el = document.createElement('div');
-  el.id = 'allLastBanner';
-  el.className = 'all-last';
-  el.innerHTML = '<span class="al-en">ALL LAST</span><b>最后一场 · ' + roundLabel() + '</b>';
-  document.body.appendChild(el);
-  setTimeout(() => el.classList.add('out'), 1600);
-  setTimeout(() => el.remove(), 2400);
+  playSfx('pai', .5);
 }
 
 /* ---------------------------- 结算动画 ---------------------------- */
@@ -3703,7 +3731,7 @@ function renderDrawSheet() {
     ['nagashi', '流局满贯', '幺九振切，按满贯结算；不计罚符'],
     ['abort', '途中流局', S.mode === 3 ? '九种九牌 / 四杠散了（雀魂三麻无四家立直）' : '九种九牌 / 四杠散了 / 四家立直 / 四风连打']
   ];
-  const tenpaiRows = Array.from({ length: n }, (_, i) => `<button class="btn ${drawDraft.tenpai[i] ? 'on' : ''}" onclick="toggleTenpai(${i})">${esc(playerName(i))} · ${drawDraft.tenpai[i] ? '听牌' : '未听牌'}</button>`).join('');
+  const tenpaiRows = Array.from({ length: n }, (_, i) => `<button class="btn pbtn ${drawDraft.tenpai[i] ? 'on' : ''}" style="--pc:${SEAT_COL[i % 4]}" onclick="toggleTenpai(${i})">${seatWindName(i)} · ${esc(playerName(i))} · ${drawDraft.tenpai[i] ? '听牌' : '未听牌'}</button>`).join('');
   const winnerRows = Array.from({ length: n }, (_, i) => `<button class="btn ${drawDraft.winner === i ? 'on' : ''}" onclick="drawDraft.winner=${i};renderDrawSheet()">${esc(playerName(i))}</button>`).join('');
   const abortOptions = S.mode === 3 ? ['九种九牌', '四杠散了'] : ['九种九牌', '四杠散了', '四家立直', '四风连打'];
   if (!abortOptions.includes(drawDraft.abort)) drawDraft.abort = abortOptions[0];
