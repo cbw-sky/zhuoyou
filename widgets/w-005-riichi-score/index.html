@@ -2336,8 +2336,9 @@ function renderTable() {
     if (ph !== 'dice' && ph !== 'roll' && ph !== 'marking') {
       const als = LAYOUT.slots['cmxksm0b1an'];
       /* 槽位自身 z=23，会被中央场风板(25)与局名(36)盖住，这里抬到 41 才看得全；位置/尺寸仍用槽位原值 */
-      if (als && als.tex) {
-        /* 只亮 2.4 秒再淡出；换局（场次+本场变化）重新计时，重进最后一场会再播一次 */
+      /* 一局档只有这一场，不播 ALL LAST（用户定：一局不用显示）；东风/半庄照旧只亮 2.4 秒再淡出 */
+      if (als && als.tex && S.rounds !== 'single') {
+        /* 换局（场风+场次+本场变化）重新计时，重进最后一场会再播一次 */
         const k = S.roundWind + '-' + S.kyoku + '-' + S.honba;
         if (S.alKey !== k) { S.alKey = k; S.alAt = Date.now(); }
         const passed = Date.now() - (S.alAt || 0);
