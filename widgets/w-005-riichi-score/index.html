@@ -1159,6 +1159,9 @@ body .empty{color:#8ea5c2}
 .btn.pbtn{box-shadow:inset 4px 0 0 var(--pc,#e9c26a)}
 .btn.pbtn.on{box-shadow:inset 4px 0 0 var(--pc,#e9c26a),inset 0 0 0 2px var(--pc,#e9c26a)}
 .thumb.wide{max-height:46vh;object-fit:contain;background:#0b1c33}
+/* 数字框自带的上下箭头去掉，加减统一用两侧按钮 */
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
 </style>
 </head>
 <body>
