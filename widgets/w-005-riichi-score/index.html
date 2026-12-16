@@ -1144,6 +1144,21 @@ body .empty{color:#8ea5c2}
   .finish-hist summary{font-size:10px}
   .fin-list{width:50%;gap:.4cqw}
 }
+/* ---- R7：结算卡深色皮肤、玩家色条、识别原图整张显示 ---- */
+.anim-card{background:linear-gradient(180deg,#13294a 0%,#0a1930 100%);border:1.5px solid rgba(233,194,106,.5);color:#eaf1ff;box-shadow:0 40px 80px -30px rgba(0,0,0,.85)}
+.anim-title{color:#f3dfa8}
+.anim-sub{color:#9fc0e4}
+.anim-row{background:rgba(8,20,38,.6);border-color:rgba(120,160,220,.28)}
+.anim-row .nm{color:#eaf1ff}
+.anim-row .v{font-size:21px;color:#f3dfa8}
+.anim-row .after{font-size:12px;color:#9fc0e4;font-weight:900}
+.anim-row .after.plus{color:#8fe0b4}
+.anim-row .after.minus{color:#f4a7a1}
+.anim-row.win{background:rgba(127,200,179,.18);border-color:rgba(233,194,106,.55)}
+.anim-row .h-ico{background:rgba(233,194,106,.16);color:#f3dfa8}
+.btn.pbtn{box-shadow:inset 4px 0 0 var(--pc,#e9c26a)}
+.btn.pbtn.on{box-shadow:inset 4px 0 0 var(--pc,#e9c26a),inset 0 0 0 2px var(--pc,#e9c26a)}
+.thumb.wide{max-height:46vh;object-fit:contain;background:#0b1c33}
 </style>
 </head>
 <body>
@@ -2986,6 +3001,8 @@ function stepDraftNum(key, d) {
   const cur = Number(draft[key] || 0);
   const max = key === 'nuki' ? 4 : 99;
   setDraftNum(key, Math.max(0, Math.min(max, cur + d)));
+  /* setDraftNum 只重算结果、不重画，加减号改完必须重画这一页，输入框才跟着变 */
+  renderScoreSheet();
 }
 function setAkaOv(v) { draft.akaOv = Math.max(0, Math.min(4, Number(v) || 0)); renderScoreSheet(); }
 function setWindOv(kind, w) {
@@ -3279,8 +3296,8 @@ function renderScoreSheet() {
     if (ad != null) draft.dora = ad;
   }
   const n = playerCount();
-  const winnerBtns = Array.from({ length: n }, (_, i) => `<button class="btn ${draft.winner === i ? 'on' : ''}" onclick="setWinner(${i})">${esc(playerName(i))}</button>`).join('');
-  const seat = seatWindOf(draft.winner);
+  /* 和牌者不再在弹窗里选：谁按的「胡了」就记谁，这里只用于给放铳者按钮上色 */
+  const SEAT_COL = ['#e9c26a', '#7fc8b3', '#cf98a0', '#8fa8d8'];
   const handTiles = draft.tiles.map((t, i) => `<span class="tile selectable ${draft.winIdx === i ? 'win' : ''} ${isRedTile(t) ? 'red' : ''}" onclick="openTileSheet('hand',${i})" title="${esc(tileName(t))}">${tileImg(t)}<button class="tile-del" onclick="event.stopPropagation();removeHandTile(${i})" aria-label="删除">×</button></span>`).join('');
   const pickerList = tilePickerList();
   const picker = pickerList.map(t => {
@@ -3299,7 +3316,7 @@ function renderScoreSheet() {
     ? `<button class="btn ${draft.sub === 'normal' ? 'on' : ''}" onclick="setSub('normal')">普通自摸</button><button class="btn ${draft.sub === 'rinshan' ? 'on' : ''}" onclick="setSub('rinshan')">岭上开花自摸</button>`
     : `<button class="btn ${draft.sub === 'normal' ? 'on' : ''}" onclick="setSub('normal')">普通荣和</button><button class="btn ${draft.sub === 'chankan' ? 'on' : ''}" onclick="setSub('chankan')">抢杠荣和</button>${S.mode === 3 ? `<button class="btn ${draft.sub === 'nuki' ? 'on' : ''}" onclick="setSub('nuki')">拔北抢和</button>` : ''}`;
   const discarderBtns = Array.from({ length: n }, (_, i) => i !== draft.winner
-    ? `<button class="btn ${draft.discarder === i ? 'on' : ''}" onclick="setDiscarder(${i})">${esc(playerName(i))}</button>` : '').join('');
+    ? `<button class="btn pbtn ${draft.discarder === i ? 'on' : ''}" style="--pc:${SEAT_COL[i % 4]}" onclick="setDiscarder(${i})">${seatWindName(i)} · ${esc(playerName(i))}</button>` : '').join('');
   const rec = S.recognition;
   const recDot = rec.status === 'ok' ? 'ok' : rec.status === 'error' ? 'err' : rec.status === 'loading' ? 'warn' : '';
   const recText = rec.status === 'loading' ? '正在加载模型 / 识别…' : rec.status === 'ok' ? `识别到 手牌 ${rec.zones ? rec.zones.hand : rec.detections.length} 张${rec.zones && rec.zones.melds.length ? ` · 副露 ${rec.zones.melds.length} 组${rec.zones.melds.filter(m => m && m.kan).length ? `（含 ${rec.zones.melds.filter(m => m && m.kan).length} 杠）` : ''}` : ''}${rec.zones && rec.zones.winTile ? ` · 和牌张 ${tileName(rec.zones.winTile)}` : ''}，可逐张修正` : rec.status === 'error' ? rec.message : '拍照或选图后自动识别；不拍照也可以手动录牌。';
@@ -3317,12 +3334,8 @@ function renderScoreSheet() {
     : '<span class="muted">还没选：点下面牌库里的那张牌</span>';
   const pageHand = `
       <div class="sec">
-        <h3><em>1</em>和牌者</h3>
-        <div class="seg">${winnerBtns}</div>
-        <div class="muted" style="margin-top:6px">当前：${esc(playerName(draft.winner))} · ${seatWindName(draft.winner)}家 · 场风${roundWindName()} · ${isDealer(draft.winner) ? '庄家' : '闲家'}</div>
-      </div>
-      <div class="sec">
-        <h3><em>2</em>${draft.manual ? '番数 / 符数 / 和牌张' : '手牌 / 和牌张'}</h3>
+        <h3><em>1</em>${draft.manual ? '番数 / 符数 / 和牌张' : '手牌 / 和牌张'}</h3>
+        <div class="muted" style="margin-bottom:6px">${esc(playerName(draft.winner))} · ${seatWindName(draft.winner)}家 · 场风${roundWindName()} · ${isDealer(draft.winner) ? '庄家' : '闲家'}</div>
         <div class="seg">
           <button class="btn ${!draft.manual ? 'on' : ''}" onclick="setManualMode(false)">手牌算分</button>
           <button class="btn ${draft.manual ? 'on' : ''}" onclick="setManualMode(true)">手动番符</button>
@@ -3344,7 +3357,7 @@ function renderScoreSheet() {
                 <button class="btn small" onclick="recognizeCurrentPhoto()" ${rec.image ? '' : 'disabled'}>重新识别</button>
               </div>
             </div>
-            ${rec.image ? `<div class="thumbs" style="margin-top:8px"><img class="thumb" id="recogPreview" src="${rec.preview || rec.image}" alt="手牌照片" /><div class="muted">${rec.status === 'ok' ? `置信度阈值 ${rec.threshold.toFixed(2)}` : '照片已载入'}</div></div>` : ''}
+            ${rec.image ? `<div class="thumbs" style="margin-top:8px"><img class="thumb wide" id="recogPreview" src="${rec.preview || rec.image}" alt="手牌照片" /><div class="muted">${rec.status === 'ok' ? `置信度阈值 ${rec.threshold.toFixed(2)}` : '照片已载入'}</div></div>` : ''}
           </div>
           <div class="row between" style="margin-top:8px"><div class="muted">点任一张牌可替换 / 删除 / 设为和牌张；识别结果只是初值</div>${tileCountHint()}</div>
           <div class="tiles" style="min-height:58px;margin-top:5px">${handTiles || '<span class="muted">尚未录入手牌</span>'}</div>
@@ -3359,59 +3372,47 @@ function renderScoreSheet() {
       </div>`;
   const pageMethod = `
       <div class="sec">
-        <h3><em>3</em>和牌方式</h3>
+        <h3><em>2</em>和牌方式</h3>
         <div class="seg">${methodBtns}</div>
         <div class="seg" style="margin-top:7px">${subBtns}</div>
         ${draft.winMethod === 'ron' ? `<div class="picker-label">放铳者（荣和必选）</div><div class="seg">${discarderBtns}</div>` : `<div class="muted" style="margin-top:7px">自摸不选择放铳者；岭上开花按自摸处理。</div>`}
       </div>`;
-  const stepField = (key, label, val, min, max) => `<div class="field lockable${unlocked[key] ? ' open' : ''}">
+  const stepField = (key, label, val, min, max) => `<div class="field">
             <label>${label}</label>
-            <div class="lockwrap">
-              <div class="stepper">
-                <button class="btn sbtn" onclick="stepDraftNum('${key}',-1)">−</button>
-                <input type="number" min="${min}" max="${max}" value="${val}" oninput="setDraftNum('${key}',this.value)" />
-                <button class="btn sbtn" onclick="stepDraftNum('${key}',1)">+</button>
-              </div>
-              <div class="lockmask" onpointerdown="holdUnlock(event,'${key}')" onpointerup="cancelHold()" onpointerleave="cancelHold()"></div>
+            <div class="stepper">
+              <button class="btn sbtn" onclick="stepDraftNum('${key}',-1)">−</button>
+              <input type="number" min="${min}" max="${max}" value="${val}" oninput="setDraftNum('${key}',this.value)" />
+              <button class="btn sbtn" onclick="stepDraftNum('${key}',1)">+</button>
             </div>
           </div>`;
   const pageCond = `
       <div class="sec">
-        <h3><em>4</em>条件</h3>
+        <h3><em>3</em>条件</h3>
         <div class="row between" style="margin:2px 0 4px"><div class="muted">番种与符的对照表（1番~双倍役满）</div><button class="btn small" onclick="openFanTable(0)">番种表</button></div>
         <div class="grid2">
-          <div class="field lockable${unlocked.wind ? ' open' : ''}"><label>场风 / 自风</label>
-            <div class="lockwrap">
-              ${unlocked.wind ? `<div class="stepper">
-                <select onchange="setWindOv('round',this.value)" style="flex:1 1 auto">${['东', '南'].map(w => `<option ${roundWindName() === w ? 'selected' : ''}>${w}</option>`).join('')}</select>
-                <select onchange="setWindOv('seat',this.value)" style="flex:1 1 auto">${['东', '南', '西', '北'].map(w => `<option ${seatWindName(draft.winner) === w ? 'selected' : ''}>${w}</option>`).join('')}</select>
-              </div>` : `<input value="${roundWindName()}场 · ${seatWindName(draft.winner)}家" disabled />`}
-              <div class="lockmask" onpointerdown="holdUnlock(event,'wind')" onpointerup="cancelHold()" onpointerleave="cancelHold()"></div>
+          <div class="field"><label>场风 / 自风</label>
+            <div class="stepper">
+              <select onchange="setWindOv('round',this.value)" style="flex:1 1 auto">${['东', '南'].map(w => `<option ${roundWindName() === w ? 'selected' : ''}>${w}</option>`).join('')}</select>
+              <select onchange="setWindOv('seat',this.value)" style="flex:1 1 auto">${['东', '南', '西', '北'].map(w => `<option ${seatWindName(draft.winner) === w ? 'selected' : ''}>${w}</option>`).join('')}</select>
             </div></div>
           <div class="field"><label>立直（自动，可修正）</label>
             <button class="btn ${draft.riichi ? 'on' : ''}" onclick="toggleDraftRiichi(${draft.riichi ? 0 : 1})">${draft.riichi ? '立直 · 已计 1 番' : '未立直'}</button></div>
-          ${draft.manual ? '' : `<div class="field"><label>宝牌数量</label>
-            <div class="lockwrap">
-              <div class="stepper"><button class="btn sbtn" onclick="stepDraftNum('dora',-1)">−</button><input type="number" min="0" max="20" value="${draft.dora}" oninput="setDraftNum('dora',this.value)" /><button class="btn sbtn" onclick="stepDraftNum('dora',1)">+</button></div>
-            </div></div>
-          <div class="field lockable${unlocked.aka ? ' open' : ''}"><label>赤 5${unlocked.aka ? '' : '（自动计数）'}</label>
-            <div class="lockwrap">
-              ${unlocked.aka ? `<div class="stepper"><button class="btn sbtn" onclick="stepDraftNum('akaOv',-1)">−</button><input type="number" min="0" max="4" value="${draft.akaOv != null ? draft.akaOv : draft.tiles.filter(isRedTile).length}" oninput="setAkaOv(this.value)" /><button class="btn sbtn" onclick="stepDraftNum('akaOv',1)">+</button></div>`
-              : `<input value="${draft.tiles.filter(isRedTile).length} 张，每张 1 番" disabled />`}
-              <div class="lockmask" onpointerdown="holdUnlock(event,'aka')" onpointerup="cancelHold()" onpointerleave="cancelHold()"></div>
-            </div></div>
-          ${S.mode === 3 && S.northRule === 'nuki' ? stepField('nuki', '拔北数量（三麻）', draft.nuki, 0, 4) : ''}
-          <div class="field"><label>海底 / 河底</label>
-            <button class="btn ${draft.haitei ? 'on' : ''}" onclick="toggleHaitei(${draft.haitei ? 0 : 1})">${draft.haitei ? '最后一张 · 已计 1 番' : '不是最后一张'}</button></div>`}
           ${stepField('honba', '本场', draft.honba, 0, 99)}
           ${stepField('kyotaku', '供托 / 立直棒', draft.kyotaku, 0, 99)}
+          ${draft.manual ? '' : `<div class="field"><label>宝牌数量</label>
+            <div class="stepper"><button class="btn sbtn" onclick="stepDraftNum('dora',-1)">−</button><input type="number" min="0" max="20" value="${draft.dora}" oninput="setDraftNum('dora',this.value)" /><button class="btn sbtn" onclick="stepDraftNum('dora',1)">+</button></div></div>
+          <div class="field"><label>赤 5（自动计数，可改）</label>
+            <div class="stepper"><button class="btn sbtn" onclick="stepDraftNum('akaOv',-1)">−</button><input type="number" min="0" max="4" value="${draft.akaOv != null ? draft.akaOv : draft.tiles.filter(isRedTile).length}" oninput="setAkaOv(this.value)" /><button class="btn sbtn" onclick="stepDraftNum('akaOv',1)">+</button></div></div>
+          <div class="field"><label>海底 / 河底</label>
+            <button class="btn ${draft.haitei ? 'on' : ''}" onclick="toggleHaitei(${draft.haitei ? 0 : 1})">${draft.haitei ? '最后一张 · 已计 1 番' : '不是最后一张'}</button></div>
+          ${S.mode === 3 && S.northRule === 'nuki' ? stepField('nuki', '拔北数量（三麻）', draft.nuki, 0, 4) : ''}`}
         </div>
         ${!draft.manual && S.opening && S.opening.doraIndicators && S.opening.doraIndicators.filter(Boolean).length ? `<div class="muted" style="margin-top:7px">已录入 ${S.opening.doraIndicators.filter(Boolean).length} 张宝牌指示牌 → 宝牌 ${[...new Set(S.opening.doraIndicators.filter(Boolean).map(t => tileName(doraTileOf(t))))].map(esc).join('、')}；按当前手牌自动统计 ${draft.dora} 张，无需手填。</div>` : ''}
         <div class="muted" style="margin-top:7px">${draft.manual ? '手动模式：番数已包含宝牌/赤宝牌；点数按自摸/荣和、三麻自摸损、本场与供托自动计算。' : `识别层把赤 5（红 5 条 / 5 万 / 5 筒）一律读成普通 5；手动在牌库点选红 5 时按赤宝牌 +${draft.tiles.filter(isRedTile).length} 番计（宝牌不计起和番）。`}</div>
       </div>`;
   const pageScore = `
       <div class="sec res-page">
-        <h3><em>5</em>算分</h3>
+        <h3><em>4</em>算分</h3>
         <div class="res-block" id="scoreResult"></div>
       </div>`;
   const pageHtml = page === 'method' ? pageMethod : page === 'cond' ? pageCond : page === 'score' ? pageScore : pageHand;
@@ -3498,23 +3499,6 @@ function refreshScoreResult() {
     ...best.yakuman.map(y => `<div class="res-row"><span>${esc(y.name)}</span><b>${y.mult > 1 ? '×' + y.mult : '役满'}</b></div>`),
     ...best.yaku.map(y => `<div class="res-row"><span>${esc(y.name)}</span><b>${y.han ? y.han + ' 番' : '—'}</b></div>`)
   ].join('') || `<div class="res-row"><span>无役种</span><b>—</b></div>`;
-  const honbaAdd = pts.honbaAdd * draft.honba;
-  const payRows = [];
-  /* 收支只列真正受影响的人：自摸＝在场每家，荣和＝放铳者与和牌者 */
-  if (draft.winMethod === 'ron') {
-    const total = pts.ron + honbaAdd;
-    payRows.push(`<div class="res-row"><span>${esc(playerName(draft.discarder))}</span><b class="neg">−${fmt(total)}</b></div>`);
-    payRows.push(`<div class="res-row"><span>${esc(playerName(draft.winner))}</span><b class="pos">+${fmt(total + draft.kyotaku * 1000)}</b></div>`);
-  } else {
-    const others = currentPlayers().map((p, i) => i).filter(i => i !== draft.winner);
-    /* 自摸每家付多少只看“和牌者是不是庄家”：庄家自摸三家各付庄价；闲家自摸只有庄家付庄价、其余付闲价 */
-    const dealerWin = isDealer(draft.winner);
-    others.forEach(i => {
-      const amt = (dealerWin || isDealer(i) ? pts.dealerPay : pts.childPay) + honbaAdd;
-      payRows.push(`<div class="res-row"><span>${esc(playerName(i))}</span><b class="neg">−${fmt(amt)}</b></div>`);
-    });
-    payRows.push(`<div class="res-row"><span>${esc(playerName(draft.winner))}</span><b class="pos">+${fmt(pts.total)}</b></div>`);
-  }
   if (res.noYaku) {
     box.innerHTML = `<div class="warn-box">${esc(res.reason)}</div>
       <div class="res-box">
@@ -3526,7 +3510,6 @@ function refreshScoreResult() {
     box.innerHTML = `<div class="res-box">
       <div class="res-head">${esc(headMain)}${headSub ? `<span class="res-head-sub">${esc(headSub)}</span>` : ''}</div>
       <div class="res-sec">${yakuRows}</div>
-      <div class="res-sec res-pay">${payRows.join('')}</div>
     </div>`;
     if (btn) btn.disabled = false;
   }
@@ -3577,7 +3560,7 @@ function confirmScore() {
   /* 任一家分数变成负数（被飞）→ 本局结算后直接结束牌局，不进下一局 */
   if (bustedSeats().length) finishByBust();
   else if (!isDealer(winner)) advanceKyoku(true);
-  else { /* 庄家连庄，局数不变 */ }
+  else resetNextDeal();   /* 庄家连庄：局数不变，但也要把下一局的骰子摆出来 */
   S.lastScore = { before, after: S.players.map(p => p.score), delta, winner, payers, kyotakuBonus, winds };
   closeSheet();
   if (S.screen === 'finished') { try { render(); } catch (e) { } }   /* 被飞：先落到终局页，动画只是盖在上面 */
@@ -3587,13 +3570,14 @@ function confirmScore() {
   }, `${playerName(winner)} ${draftMethodLabel()}`);
 }
 
+/* 下一局开局：不再要求先点「开始」，直接把两颗空白骰子摆出来，点骰子就开局 */
+function resetNextDeal() { S.opening = null; S.deal = newDeal('dice'); }
 function advanceKyoku(rotate) {
-  if (!rotate) return;
   const n = playerCount();
+  S.opening = null;
+  if (rotate) {
   S.dealerIndex = (S.dealerIndex + 1) % n;
   S.kyoku += 1;
-  S.opening = null;
-  S.deal = newDeal('idle');
   if (S.kyoku > maxKyoku()) {
     if (S.rounds === 'single') {
       const arr0 = currentPlayers().map((p, i) => ({ name: p.name, score: p.score, seat: i, wind: seatWindName(i) }));
@@ -3620,6 +3604,10 @@ function advanceKyoku(rotate) {
       S.finished = arr; S.screen = 'finished';
     }
   }
+  }
+  if (S.screen === 'finished') return;
+  /* 下一局直接摆骰子（含庄家连庄），不再停在「开始」 */
+  S.deal = newDeal('dice');
   /* 最后一场（半庄的南四场 / 东风战的东四场）：换场时先做出场动画并停留 */
   if (isAllLast()) playAllLast();
 }
@@ -3653,8 +3641,8 @@ function showScoreAnimation(after, label) {
     return `<div class="anim-row ${i === ls.winner ? 'win' : ''}">
       <div class="h-ico">${esc((ls.winds && ls.winds[i]) || WIND[seatWindOf(i)] || '—')}</div>
       <div class="nm">${esc(p.name)}</div>
-      <div class="v ${cls}" id="animv${i}">${d > 0 ? '+' : d < 0 ? '−' : ''}0</div>
-      <div class="after" id="anima${i}">${fmt(ls.before[i])}</div>
+      <div class="v" id="anima${i}">${fmt(ls.before[i])}</div>
+      <div class="after ${cls}" id="animv${i}">${d > 0 ? '+' : d < 0 ? '−' : ''}0</div>
     </div>`;
   }).join('');
   const subText = label || `${playerName(ls.winner)} 和牌`;
@@ -3670,7 +3658,10 @@ function showScoreAnimation(after, label) {
       const d = ls.delta[i];
       const v = Math.round(d * e);
       const el = $('#animv' + i);
-      if (el) el.textContent = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('zh-CN');
+      if (el) {
+        el.textContent = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('zh-CN');
+        el.className = 'after ' + (v > 0 ? 'plus' : v < 0 ? 'minus' : '');
+      }
       const ae = $('#anima' + i);
       if (ae) ae.textContent = fmt(ls.before[i] + v);
     });
