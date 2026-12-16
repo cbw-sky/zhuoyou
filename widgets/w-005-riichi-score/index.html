@@ -1173,7 +1173,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .wind-badge{width:100%;height:100%;filter:drop-shadow(0 0 .45cqw var(--pc,#e9c26a))}
 .wind-badge .baked-img{width:100%;height:100%;object-fit:contain}
 .dice-pair.blank .die{position:relative}
-.dice-pair.blank .die::after{content:'?';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:5.4cqh;font-weight:900;color:#9a7b46;text-shadow:0 1px 0 #fff,0 3px 6px rgba(0,0,0,.35)}
+.dice-pair.blank .die::after{content:'';position:absolute;inset:0;margin:auto;width:22%;height:22%;border-radius:50%;background:radial-gradient(circle at 35% 32%,#5b4526,#2f2213 72%);box-shadow:inset 0 -.12cqh .18cqh rgba(255,255,255,.28)}
 </style>
 </head>
 <body>
@@ -3732,7 +3732,7 @@ function renderDrawSheet() {
     ['abort', '途中流局', S.mode === 3 ? '九种九牌 / 四杠散了（雀魂三麻无四家立直）' : '九种九牌 / 四杠散了 / 四家立直 / 四风连打']
   ];
   const tenpaiRows = Array.from({ length: n }, (_, i) => `<button class="btn pbtn ${drawDraft.tenpai[i] ? 'on' : ''}" style="--pc:${SEAT_COL[i % 4]}" onclick="toggleTenpai(${i})">${seatWindName(i)} · ${esc(playerName(i))} · ${drawDraft.tenpai[i] ? '听牌' : '未听牌'}</button>`).join('');
-  const winnerRows = Array.from({ length: n }, (_, i) => `<button class="btn ${drawDraft.winner === i ? 'on' : ''}" onclick="drawDraft.winner=${i};renderDrawSheet()">${esc(playerName(i))}</button>`).join('');
+  const winnerRows = Array.from({ length: n }, (_, i) => `<button class="btn pbtn ${drawDraft.winner === i ? 'on' : ''}" style="--pc:${SEAT_COL[i % 4]}" onclick="drawDraft.winner=${i};renderDrawSheet()">${seatWindName(i)} · ${esc(playerName(i))}</button>`).join('');
   const abortOptions = S.mode === 3 ? ['九种九牌', '四杠散了'] : ['九种九牌', '四杠散了', '四家立直', '四风连打'];
   if (!abortOptions.includes(drawDraft.abort)) drawDraft.abort = abortOptions[0];
   const abortRows = abortOptions.map(x => `<button class="btn ${drawDraft.abort === x ? 'on' : ''}" onclick="drawDraft.abort='${x}';renderDrawSheet()">${x}</button>`).join('');
