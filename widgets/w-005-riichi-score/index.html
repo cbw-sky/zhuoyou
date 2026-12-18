@@ -2095,8 +2095,7 @@ function wallInner(s) {
          指示牌不再画在牌山格位上（会跨两面墙、侧墙还要转 90°），只留高亮，牌面统一走桌心下方的宝牌托盘 */
       if (off < 7) {
         cls += ' dead';
-        if (off < 5) cls += ' dora-hit';
-        else cls += ' kanpos';
+        if (off >= 5) cls += ' kanpos';
       }
     }
     /* 一幢只露上面那一张牌背 */
