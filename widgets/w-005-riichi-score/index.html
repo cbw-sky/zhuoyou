@@ -4475,7 +4475,7 @@ async function recognizeCurrentPhoto() {
       + (res.melds.length ? ` · 副露 ${res.melds.length} 组${kanCount ? `（含 ${kanCount} 杠）` : ''}` : '')
       + (res.win ? ` · 横置胡牌张 ${tileName(res.win.tile)}` : '')
       + (res.anomaly ? `；注意：${res.anomaly}` : '')
-      + '；识别结果只是初值，点任一张牌可替换 / 删除，副露可点开换一组。';
+      + '；识别结果只是初值：轻点手牌换这张、长按手牌删除，副露在副露区直接放。';
     if (dets.length && draft) {
       draft.tiles = S.recognition.tiles.slice();
       draft.winTile = res.win ? res.win.tile : (draft.tiles[draft.tiles.length - 1] || null);
