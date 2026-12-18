@@ -1980,6 +1980,14 @@ const WALL_RING = { x: 645, y: 194, size: 630, thick: 56 };
 /* 座位与角度对应：0°→下、270°→右、180°→上、90°→左（与 playerZone.angles 一致） */
 function seatFromRot(rot) {
   const d = ((Math.round(+rot || 0) % 360) + 360) % 360;
+  /* 三麻只有下 / 右 / 左三个座位（上侧那一面没有人家，牌山也只是布局留下的装饰）：
+     上侧槽位给一个不存在的座位号（9），slotContent 里 seat >= n 会直接不画，
+     避免三麻把第 4 家的分数条画在顶上、把第 3 家的分数画在右上角；左侧才是第 3 家 */
+  if (playerCount() === 3) {
+    if (d === 180) return 9;
+    if (d === 90) return 2;
+    return d === 270 ? 1 : 0;
+  }
   return d === 270 ? 1 : d === 180 ? 2 : d === 90 ? 3 : 0;
 }
 /* 牌山：四麻每面 17 幢（三麻 18 幢），一幢只露上面那一张牌背。
