@@ -428,11 +428,14 @@ body::before{
 /* 多点触摸点：按下时显示玩家编号与配色，松开变淡，揭晓时获胜者高亮 */
 .finger-layer{position:absolute;inset:0;z-index:4;pointer-events:none}
 .finger-dot{
-  position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;
+  position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
   display:grid;place-items:center;
-  font-size:13px;font-weight:800;line-height:1;color:#3f2f26;
-  background:var(--fc,#f9ded8);border:2px solid var(--fd,#d98176);
-  box-shadow:0 4px 10px -4px rgba(90,60,40,.5), 0 0 0 3px rgba(255,255,255,.32);
+  font-size:15px;font-weight:800;line-height:1;color:#3f2f26;
+  background:var(--fc,#f9ded8);border:3px solid var(--fk,#d98176);
+  box-shadow:
+    0 0 0 2px rgba(255,255,255,.95),
+    0 6px 16px -6px rgba(90,60,40,.62),
+    0 0 16px 3px var(--fg,rgba(234,150,137,.5));
   transition:opacity .2s ease,transform .2s var(--ease-pop),box-shadow .2s ease;
 }
 .finger-dot.done{opacity:.4}
@@ -1286,7 +1289,7 @@ function renderFingers(){
     if(!f.active) cls.push('done');
     if(dim) cls.push('is-dim');
     if(win) cls.push('win');
-    html.push(`<span class="${cls.join(' ')}" style="left:${f.x.toFixed(2)}%;top:${f.y.toFixed(2)}%;--fc:${p.col.s};--fd:${p.col.c}">
+    html.push(`<span class="${cls.join(' ')}" style="left:${f.x.toFixed(2)}%;top:${f.y.toFixed(2)}%;--fc:${p.col.s};--fd:${p.col.c};--fk:${p.col.d};--fg:${p.col.c}80">
       ${win ? `<span class="fcrown">${CROWN_SVG}</span>` : ''}
       ${f.idx + 1}
     </span>`);
