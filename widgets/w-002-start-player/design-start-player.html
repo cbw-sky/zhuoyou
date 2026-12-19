@@ -6,10 +6,11 @@
 <meta name="theme-color" content="#f0dfc8" />
 <title>W-002 随机起始玩家 · UI 设计稿</title>
 <!--
-  W-002 随机起始玩家 · 桌面浏览器 UI 设计稿 v2.4
-  默认（2–5 人）：整屏只有一个方框 + 右上角设置入口，所有文字都在框内。
-        开始前框内上方小字「本轮目标 X 秒」、下方主行「已就位 k / N」；全部手指放好后
-        倒数 5 秒开始；开始后主行只写「心中默数到 X 秒松手」，不显示任何计时，
+  W-002 随机起始玩家 · 桌面浏览器 UI 设计稿 v2.5
+  默认 3 人（可在设置里改 2–8 人）。默认（2–5 人）：整屏就是按钮，不再是一个居中的方框；
+        按住区铺满全屏（100vw × 100dvh），点屏幕任意位置都能触发，玩家按压点落在哪就显示在哪，
+        不受居中约束。屏内上方小字「本轮目标 X 秒」、下方主行「已就位 k / N」；全部手指放好后
+        倒数 3 秒开始；开始后主行只写「心中默数到 X 秒松手」，不显示任何计时，
         玩家心里默数；全部手指离开后统计并揭晓获胜玩家（只显示编号）。
   人数 6–8 时改为一人一次，保留玩家顺序、目标与怎么玩说明。
   并列：只让并列玩家加赛，加赛同样是同时按住。适配桌面、平板竖版与手机。
@@ -234,8 +235,35 @@ body::before{
   width:100%;height:100%;max-width:none;
   display:flex;align-items:center;justify-content:center;gap:0;
 }
-.st-card.is-focus .hold-stage{width:min(92%,min(76vh,860px));aspect-ratio:1/1}
+/* 全屏按压区：整屏仍是命中区（点哪儿都能触发、整屏都能摆玩家点），
+   视觉上是一块留了呼吸位、四角圆角的按键盘 */
+.st-card.is-focus .hold-stage{
+  position:fixed;inset:0;z-index:1;
+  width:100vw;height:100dvh;max-width:none;
+  aspect-ratio:auto;border-radius:0;overflow:hidden;
+  --pad-gap:clamp(10px,1.7vh,18px);
+}
 .st-card.is-focus .pad-inner{display:none}
+.st-card.is-focus .hold-stage.is-square .pad,
+.st-card.is-focus .hold-stage.is-square .pad.is-holding{
+  position:absolute;inset:var(--pad-gap);
+  width:auto;height:auto;aspect-ratio:auto;border-radius:clamp(26px,4.2vh,42px);
+}
+.st-card.is-focus .hold-stage.is-square .pad{
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.28),
+    inset 0 -80px 140px -60px rgba(80,40,26,.12);
+}
+.st-card.is-focus .hold-stage.is-square .pad.is-holding{
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.34),
+    inset 0 0 0 14px rgba(255,255,255,.18),
+    inset 0 -80px 140px -60px rgba(80,40,26,.14);
+}
+.st-card.is-focus .pad,
+.st-card.is-focus .pad:hover,
+.st-card.is-focus .pad:active,
+.st-card.is-focus .pad.is-holding{transform:none}
 /* 同时按住时的左上角返回：单击直接回启动页，不挡中央方框 */
 .focus-back{display:none}
 .st-card.is-focus .focus-back{
@@ -288,7 +316,6 @@ body::before{
 }
 .fi-again:active{transform:translateX(-50%) translateY(1px)}
 @media (max-width:640px){
-  .st-card.is-focus .hold-stage{width:min(94%,min(78vh,520px))}
   .focus-inner{gap:12px;padding:18px}
   .fi-target{font-size:13px;letter-spacing:1px}
   .fi-main{font-size:clamp(20px,5.4vw,24px)}
@@ -434,7 +461,7 @@ body::before{
 }
 .finger-dot .fcrown{position:absolute;top:-17px;left:50%;transform:translateX(-50%);color:#c99a2e}
 .finger-dot .fcrown svg{width:16px;height:16px}
-/* 5 秒倒计时 */
+/* 3 秒倒计时 */
 .pad.is-countdown{transform:scale(.99)}
 .pad.is-countdown .ring-fg{transition:stroke-dashoffset .18s linear}
 .pad.is-countdown .pad-main{animation:cdPulse 1s ease-in-out infinite}
@@ -525,11 +552,11 @@ body::before{
   position:fixed;z-index:21;top:0;right:0;height:100%;width:min(452px,92vw);
   background:linear-gradient(180deg,#fffdf8,#fdf6ea);
   border-left:1px solid #efe1cc;border-radius:30px 0 0 30px;
-  box-shadow:-30px 0 70px -30px rgba(100,74,44,.5);
   transform:translateX(103%);transition:transform .32s cubic-bezier(.3,.9,.35,1);
   display:flex;flex-direction:column;
 }
-.drawer.show{transform:translateX(0)}
+/* 抽屉收起时不投影：否则影子会漏到全屏按压区的右边缘（实测右侧约 50px 暗带） */
+.drawer.show{transform:translateX(0);box-shadow:-30px 0 70px -30px rgba(100,74,44,.5)}
 .dr-head{flex:0 0 auto;padding:20px 24px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line-2)}
 .dr-title{font-size:19px;font-weight:700;letter-spacing:.4px}
 .dr-sub{font-size:12px;color:var(--ink-3);margin-top:4px;letter-spacing:.3px}
@@ -580,10 +607,10 @@ body::before{
   background:#241f1a;color:#ded7ca;
   transform:translateX(103%);transition:transform .3s cubic-bezier(.3,.9,.35,1);
   display:flex;flex-direction:column;
-  box-shadow:-30px 0 80px -30px rgba(0,0,0,.7);
   font-family:"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
 }
-.dbg.show{transform:translateX(0)}
+/* 同上：调试台收起时不投影，避免右边缘暗带 */
+.dbg.show{transform:translateX(0);box-shadow:-30px 0 80px -30px rgba(0,0,0,.7)}
 .dbg-head{flex:0 0 auto;padding:16px 20px;display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid #3d362d;background:#2b2520}
 .dbg-eyebrow{font-size:10.5px;letter-spacing:2px;color:#928b7a;text-transform:uppercase}
 .dbg-title{font-size:16px;font-weight:700;margin-top:6px;color:#f5f0e6;letter-spacing:.5px}
@@ -752,9 +779,9 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
 
       <!-- 玩家顺序 -->
       <section class="panel queue">
-        <div class="p-head"><span>玩家顺序</span><em id="qCount">4 位</em></div>
+        <div class="p-head"><span>玩家顺序</span><em id="qCount">3 位</em></div>
         <div class="q-list" id="qList"></div>
-        <div class="q-note" id="qNote">全部玩家按在中央方框内，放满后倒数 5 秒</div>
+        <div class="q-note" id="qNote">全部玩家按在屏幕任意位置，放满后倒数 3 秒</div>
       </section>
 
       <!-- 中央按住区域：同时按住时整个方框可放手指，一人一次只认圆形 -->
@@ -767,20 +794,20 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
             </svg>
             <!-- 同时按住：所有文字都放在方框内 -->
             <span class="focus-inner" id="focusInner">
-              <span class="fi-target" id="fiTarget">本轮目标 <b>7</b> 秒</span>
-              <span class="fi-main" id="fiMain">已就位 0 / 4</span>
+              <span class="fi-target" id="fiTarget">本轮目标 <b>5</b> 秒</span>
+              <span class="fi-main" id="fiMain">已就位 0 / 3</span>
               <span class="fi-sub" id="fiSub"></span>
             </span>
             <span class="pad-inner">
               <span class="pad-top" id="padTop">准备好了吗</span>
               <span class="pad-main" id="padMain">开始</span>
-              <span class="pad-sub" id="padSub">全部按住后倒数 5 秒</span>
+              <span class="pad-sub" id="padSub">全部按住后倒数 3 秒</span>
             </span>
           </button>
           <button class="fi-again" id="fiAgain" hidden>再来一局</button>
           <span class="finger-layer" id="fingerLayer" aria-hidden="true"></span>
         </div>
-        <div class="pad-caption"><span class="cur-dot" id="curDot"></span><span id="padCaption">待开始 · 共 4 位玩家</span></div>
+        <div class="pad-caption"><span class="cur-dot" id="curDot"></span><span id="padCaption">待开始 · 共 3 位玩家</span></div>
         <button class="again-btn" id="againBtn" hidden>再来一局</button>
         <div class="pad-note" id="padNote"></div>
       </section>
@@ -790,7 +817,7 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
         <div class="side-plain">
           <div class="target-card" id="targetCard">
             <div class="tc-head"><span>本轮目标</span><em id="tcState">已抽取</em></div>
-            <div class="tc-main"><span id="targetNum">7</span><em id="targetUnit">秒</em></div>
+            <div class="tc-main"><span id="targetNum">5</span><em id="targetUnit">秒</em></div>
             <div class="tc-note" id="targetNote">看到数字后按住相应时长</div>
           </div>
           <div class="how-card">
@@ -808,10 +835,10 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
 
     <!-- 底栏 -->
     <footer class="foot">
-      <span id="footLeft">共 <b>4</b> 位玩家 · 目标范围 3–10 秒</span>
+      <span id="footLeft">共 <b>3</b> 位玩家 · 目标范围 3–6 秒</span>
       <span class="foot-right">
         <button class="link-btn" id="btnRestart" hidden>重新开始</button>
-        <span id="footRight">点击中央开始</span>
+        <span id="footRight">点击屏幕任意位置开始</span>
       </span>
     </footer>
   </div>
@@ -838,7 +865,7 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
         <button class="step-btn" id="countDown" title="减少">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
         </button>
-        <div class="step-val"><span id="countVal">4</span><em>位</em></div>
+        <div class="step-val"><span id="countVal">3</span><em>位</em></div>
         <button class="step-btn" id="countUp" title="增加">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         </button>
@@ -898,7 +925,7 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
         <div><small>MODE</small><b id="dbgMode">SIMUL</b></div>
         <div><small>TARGET</small><b id="dbgTarget">—</b></div>
         <div><small>ROUND</small><b id="dbgRound">全体</b></div>
-        <div><small>FINGERS</small><b id="dbgFingers">0 / 4</b></div>
+        <div><small>FINGERS</small><b id="dbgFingers">0 / 3</b></div>
         <div><small>HELD</small><b id="dbgHeld">0.00 s</b></div>
       </div>
       <div class="dbg-note">目标秒数会直接展示在玩法界面，这里同步显示当前值。</div>
@@ -915,7 +942,7 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
     <div class="dbg-card">
       <div class="dbg-card-title">控制</div>
       <div class="dbg-input">
-        <input id="dbgTargetInput" type="number" min="3" max="10" step="1" value="7" aria-label="强制目标秒数" />
+        <input id="dbgTargetInput" type="number" min="3" max="6" step="1" value="5" aria-label="强制目标秒数" />
         <button id="dbgApply">强制目标</button>
         <button id="dbgDraw">重抽</button>
       </div>
@@ -950,9 +977,10 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
 <script>
 /* ============================================================
    W-002 随机起始玩家 · 可操作设计稿 v2
-   - 2–5 人：全部按住 → 5 秒倒数 → 统一计时 → 同时松开
+   - 2–5 人：全部按住 → 3 秒倒数 → 统一计时 → 同时松开
    - 6–8 人：自动改为一人一次（依次按住）
-   - 目标：3–10 整数秒，抽到后只在内存保存，揭晓前不渲染
+   - 目标：2–5 人（同时按住）落在 3–6 整数秒，6–8 人（一人一次）落在 3–5 整数秒；
+           抽到后只在内存保存，揭晓前不渲染
    - 并列：只让并列玩家加赛，加赛仍为同时按住
    ============================================================ */
 
@@ -972,12 +1000,13 @@ const RING_C = 2 * Math.PI * 92;
 const MIN_HOLD = 0.4;        // 一人一次：低于 0.4 秒视为误触，不计成绩
 const TIE_EPS = 0.005;       // 与界面显示精度一致，避免“显示相同却判出胜负”
 const SIMUL_MAX = 5;         // 2–5 人同时按住；6 人及以上改一人一次
-const COUNTDOWN_SEC = 5;     // 就位后的准备倒数
+const COUNTDOWN_SEC = 3;     // 就位后的准备倒数
 const CROWN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17.5h16M4.6 8.4l3.7 2.4 3.7-5 3.7 5 3.7-2.4-1.7 7.6H6.3L4.6 8.4Z"/></svg>';
 const CROWN = `<span class="q-crown">${CROWN_SVG}</span>`;
+/* 演示用玩家点：默认铺到整屏，不再挤在正中央 */
 const DEMO_POS = [
-  {x:50,y:18},{x:18,y:44},{x:82,y:44},{x:30,y:80},{x:70,y:80},
-  {x:50,y:52},{x:18,y:62},{x:82,y:62}
+  {x:12,y:14},{x:86,y:18},{x:16,y:84},{x:82,y:80},{x:50,y:8},
+  {x:7,y:50},{x:93,y:52},{x:50,y:94}
 ];
 /* 方形四角位置：用于演示整块方形都能按 */
 const SPREAD_POS = [
@@ -1020,7 +1049,7 @@ const tbSub     = document.getElementById('tbSub');
 const modeRo    = document.getElementById('modeRo');
 const modeRoBadge = document.getElementById('modeRoBadge');
 
-let count = 4;
+let count = 3;
 let players = [];
 let phase = 'idle';        // idle | waiting | countdown | holding | sequential | reveal
 let mode = 'simul';        // simul 同时按住 | seq 一人一次
@@ -1064,7 +1093,8 @@ function results(){
 }
 function activeCount(){ let n = 0; fingers.forEach(f=>{ if(f.active) n++; }); return n; }
 function releasedCount(){ let n = 0; fingers.forEach(f=>{ if(!f.active) n++; }); return n; }
-function drawTarget(){ return 3 + Math.floor(Math.random() * 8); }
+/* 目标秒数：同时按住（2–5 人）落在 3–6 秒；一人一次（6–8 人）落在 3–5 秒 */
+function drawTarget(m){ return 3 + Math.floor(Math.random() * ((m || mode) === 'seq' ? 3 : 4)); }
 function modePreview(){ return count <= SIMUL_MAX ? 'simul' : 'seq'; }
 function winnerColor(){
   if(phase === 'reveal' && winnerIdx != null) return players[winnerIdx].col;
@@ -1131,7 +1161,7 @@ function renderMode(){
   modeChip.classList.toggle('tie', tie);
   modeChip.classList.toggle('simul', !seq && !tie);
   modeChipText.textContent = label;
-  tbSub.textContent = seq ? '依次按住中央圆，松手停止计时' : '全部按在方框内，倒数 5 秒后统一计时';
+  tbSub.textContent = seq ? '依次按住中央圆，松手停止计时' : `全部按在屏幕任意位置，倒数 ${COUNTDOWN_SEC} 秒后统一计时`;
   if(modeRo) modeRoBadge.textContent = label;
 }
 
@@ -1148,14 +1178,14 @@ function renderPad(){
   if(phase === 'idle'){
     padTop.textContent = '准备好了吗';
     padMain.textContent = '开始';
-    padSub.textContent = modePreview() === 'simul' ? '点击方框开始' : '6 人以上自动一人一次';
+    padSub.textContent = modePreview() === 'simul' ? '点击屏幕任意位置开始' : '6 人以上自动一人一次';
     paintRing(0);
   } else if(phase === 'waiting'){
     const need = expected();
     padTop.textContent = '全部就位';
     padMain.classList.add('is-small');
     padMain.textContent = `${fingers.size} / ${need}`;
-    padSub.textContent = '手指按在方框内，别松开';
+    padSub.textContent = '手指按在屏幕上，别松开';
     paintRing(need ? fingers.size / need : 0);
     if(performance.now() < hintUntil){
       padSub.textContent = '有手指离开，请全部重新按住';
@@ -1172,7 +1202,7 @@ function renderPad(){
     padMain.classList.add('is-time');
     padMain.textContent = fmt(elapsed);
     padSub.textContent = `松开即记录 · 已松 ${releasedCount()} / ${fingers.size}`;
-    paintRing(elapsed / 10);
+    paintRing(elapsed / 6);
   } else if(phase === 'sequential'){
     padTop.textContent = `第 ${cur+1} 位`;
     if(seqHolding){
@@ -1208,7 +1238,7 @@ function renderPad(){
   }
 
   if(phase === 'waiting'){
-    padCaption.textContent = `已就位 ${fingers.size} / ${expected()} · 放满后倒数 5 秒`;
+    padCaption.textContent = `已就位 ${fingers.size} / ${expected()} · 放满后倒数 ${COUNTDOWN_SEC} 秒`;
   } else if(phase === 'countdown'){
     padCaption.textContent = `倒数 ${Math.max(1, Math.ceil(countdownRemain))} 秒 · 统一开始计时`;
   } else if(phase === 'holding'){
@@ -1235,7 +1265,7 @@ function renderPadLive(){
     padCaption.textContent = `倒数 ${Math.max(1, Math.ceil(countdownRemain))} 秒 · 统一开始计时`;
   } else if(phase === 'holding'){
     padMain.textContent = fmt(elapsed);
-    paintRing(elapsed / 10);
+    paintRing(elapsed / 6);
     padSub.textContent = `松开即记录 · 已松 ${releasedCount()} / ${fingers.size}`;
     padCaption.textContent = `同时计时中 · 已松开 ${releasedCount()} / ${fingers.size}`;
   }
@@ -1328,7 +1358,7 @@ function renderQueue(){
     qNote.textContent = round
       ? '并列加赛 · 仅并列玩家参与，全部同时按住'
       : mode === 'simul'
-        ? '全部玩家按在中央方框内，放满后倒数 5 秒'
+        ? `全部玩家按在屏幕任意位置，放满后倒数 ${COUNTDOWN_SEC} 秒`
         : '按顺序轮流按住中央圆，松手停止';
   }
 }
@@ -1353,7 +1383,7 @@ function renderFooter(){
     footRight.textContent = `点击开始 · ${modePreview() === 'simul' ? '同时按住' : '一人一次'}`;
   } else if(phase === 'waiting'){
     footLeft.innerHTML = `已就位 <b>${fingers.size}</b> / ${expected()} 位 · 每人一根手指`;
-    footRight.textContent = '全部按住后倒数 5 秒';
+    footRight.textContent = `全部按住后倒数 ${COUNTDOWN_SEC} 秒`;
   } else if(phase === 'countdown'){
     footLeft.innerHTML = `倒数 <b>${Math.max(1, Math.ceil(countdownRemain))}</b> 秒 · 统一开始计时`;
     footRight.textContent = '手指保持按住';
@@ -1385,15 +1415,15 @@ function beginRound(participantIdxs, forced){
   round = participantIdxs ? participantIdxs.slice() : null;
   const ps = participants();
   players.forEach(p=>{ p.held = null; });
-  /* 数字从一开始就展示：已有目标沿用，否则抽一个；forced 用于调试 */
-  if(Number.isInteger(forced) && forced >= 3 && forced <= 10) target = forced;
-  else if(target == null) target = drawTarget();
+  mode = round ? 'simul' : (count <= SIMUL_MAX ? 'simul' : 'seq');
+  /* 数字从一开始就展示：已有目标沿用，否则按当前模式抽一个；forced 用于调试 */
+  if(Number.isInteger(forced) && forced >= 3 && forced <= 6) target = forced;
+  else if(target == null) target = drawTarget(mode);
   winnerIdx = null; winners = [];
   elapsed = 0;
   fingers.clear();
   seqQueue = []; seqStep = 0; seqPause = false; seqHolding = false;
   warnUntil = 0; hintUntil = 0;
-  mode = round ? 'simul' : (count <= SIMUL_MAX ? 'simul' : 'seq');
   if(mode === 'simul'){
     phase = 'waiting';
   } else {
@@ -1409,7 +1439,7 @@ function beginRound(participantIdxs, forced){
 }
 function startGame(){ beginRound(null); }
 
-/* 手指放满：进入 5 秒倒数，目标数字已提前展示 */
+/* 手指放满：进入 3 秒倒数，目标数字已提前展示 */
 function startCountdown(){
   if(phase !== 'waiting') return;
   phase = 'countdown';
@@ -1483,7 +1513,7 @@ function resetGame(){
   demo = false;
   phase = 'idle';
   mode = modePreview();
-  target = drawTarget();
+  target = drawTarget(mode);
   round = null;
   cur = 0; elapsed = 0;
   seqQueue = []; seqStep = 0; seqPause = false; seqHolding = false;
@@ -1747,7 +1777,7 @@ function simulateReveal(){
   stopTimers();
   if(phase === 'reveal') phase = 'waiting';
   const ps = participants();
-  if(target == null) target = 7;
+  if(target == null) target = 5;
   players.forEach(p=>{ p.held = null; });
   ps.forEach((idx, k)=>{
     players[idx].held = Math.max(0.6, Math.round((target + SAMPLE_OFFSET[k % SAMPLE_OFFSET.length]) * 100) / 100);
@@ -1762,7 +1792,7 @@ function simulateTie(){
   stopTimers();
   if(phase === 'reveal') phase = 'waiting';
   const ps = participants();
-  if(target == null) target = 7;
+  if(target == null) target = 5;
   players.forEach(p=>{ p.held = null; });
   ps.forEach((idx, k)=>{
     /* 前两位制造并列（差 0.80），其余明显更远 */
@@ -1811,7 +1841,7 @@ swSound.addEventListener('click', ()=>{
 /* ---------- 调试控制 ---------- */
 document.getElementById('dbgApply').addEventListener('click', ()=>{
   const v = parseInt(document.getElementById('dbgTargetInput').value, 10);
-  if(!(v >= 3 && v <= 10)) return;
+  if(!(v >= 3 && v <= 6)) return;
   beginRound(round, v);
   log(`TARGET_FORCE ${v}`, 'warn');
 });
@@ -1845,10 +1875,10 @@ function demoWaiting(){
   log('DEMO waiting', 'warn');
 }
 function demoCountdown(){
-  beginRound(null, 7);
+  beginRound(null, 5);
   if(phase === 'sequential'){ round = null; mode = 'simul'; }
   phase = 'countdown';
-  target = 7;
+  target = 5;
   countdownRemain = 3;
   countdownEndAt = performance.now() + 3000;
   demoFingers(expected());
@@ -1857,10 +1887,10 @@ function demoCountdown(){
   log('DEMO countdown remain=3', 'warn');
 }
 function demoHolding(){
-  beginRound(null, 7);
+  beginRound(null, 5);
   if(phase === 'sequential'){ round = null; mode = 'simul'; }
   phase = 'holding';
-  target = 7;
+  target = 5;
   demoFingers(expected());
   let first = true;
   fingers.forEach(f=>{
@@ -1872,10 +1902,10 @@ function demoHolding(){
   log('DEMO holding held=4.28 released=1', 'warn');
 }
 function demoSequential(){
-  beginRound(null, 7);
+  beginRound(null, 4);
   mode = 'seq';
   phase = 'sequential';
-  target = 7;
+  target = 4;
   if(!seqQueue.length){ seqQueue = participants().slice(); seqStep = 0; }
   cur = seqQueue[0];
   seqHolding = false; seqPause = false; elapsed = 0;
@@ -1915,7 +1945,7 @@ btnRestart.addEventListener('click', resetGame);
 buildPlayers(count);
 target = drawTarget();
 renderAll();
-log('SESSION_START players=4 mode=simul', 'ok');
+log('SESSION_START players=3 mode=simul', 'ok');
 
 window.addEventListener('resize', ()=>{ /* 布局由 CSS 负责，无需重算坐标 */ });
 
@@ -1929,7 +1959,7 @@ window.addEventListener('resize', ()=>{ /* 布局由 CSS 负责，无需重算�
 
   let forced = null;
   const tn = parseInt(q.get('target'), 10);
-  if(tn >= 3 && tn <= 10){
+  if(tn >= 3 && tn <= 6){
     forced = tn;
     document.getElementById('dbgTargetInput').value = String(tn);
   }
@@ -1943,19 +1973,19 @@ window.addEventListener('resize', ()=>{ /* 布局由 CSS 负责，无需重算�
     demo = true;
     renderAll();
   } else if(s === 'countdown'){
-    beginRound(null, forced || 7);
+    beginRound(null, forced || 4);
     if(phase === 'sequential'){ round = null; mode = 'simul'; }
     phase = 'countdown';
-    target = forced || 7;
+    target = forced || 4;
     countdownRemain = Math.max(1, Math.min(COUNTDOWN_SEC, parseFloat(q.get('remain')) || 3));
     demoFingers(expected(), spread);
     demo = true;
     renderAll();
   } else if(s === 'holding'){
-    beginRound(null, forced || 7);
+    beginRound(null, forced || 4);
     if(phase === 'sequential'){ round = null; mode = 'simul'; }
     phase = 'holding';
-    target = forced || 7;
+    target = forced || 4;
     demoFingers(expected(), spread);
     elapsed = parseFloat(q.get('held')) || 4.28;
     const rel = Math.max(0, Math.min(fingers.size, parseInt(q.get('released'), 10) || 0));
