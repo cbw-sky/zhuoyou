@@ -1238,9 +1238,28 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .seat-ring{position:absolute;inset:0;border-radius:.5cqw;pointer-events:none;z-index:3;box-shadow:inset 0 0 0 .3cqw var(--pc,#e9c26a),0 0 1.1cqw var(--pc,#e9c26a)}
 .wind-badge{width:100%;height:100%;filter:drop-shadow(0 0 .45cqw var(--pc,#e9c26a))}
 .wind-badge .baked-img{width:100%;height:100%;object-fit:contain}
+/* 竖屏不再硬塞缩放：整页只提示「请横屏使用」，牌桌与浮动键都不画，避免缩成中间一条 */
+.rotate-tip{display:none}
+@media (orientation:portrait){
+  .rotate-tip{display:flex;position:fixed;inset:0;z-index:9990;align-items:center;justify-content:center;padding:22px;background:rgba(8,18,33,.94)}
+  .rotate-card{width:min(360px,100%);background:#fffdf7;border:1.5px solid #e8d9c1;border-radius:26px;
+    box-shadow:0 40px 80px -30px rgba(70,50,30,.6);padding:22px 18px;text-align:center;color:#4a4137}
+  .rotate-card .rt-ico{width:64px;height:64px;margin:0 auto 12px;border-radius:18px;border:1.5px solid #e8d9c1;background:#fffaf0;display:grid;place-items:center}
+  .rotate-card .rt-ico svg{width:34px;height:34px;stroke:#5b4a33;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .rotate-card h3{margin:0 0 8px;font-size:18px;font-weight:900;color:#4a4137}
+  .rotate-card p{margin:0;font-size:13px;line-height:1.75;color:#8a7c6a}
+  body.table-mode .tablecard,body.table-mode .float-btns{display:none}
+}
 </style>
 </head>
 <body>
+<div class="rotate-tip" id="rotateTip" role="alertdialog" aria-label="请横屏使用">
+  <div class="rotate-card">
+    <div class="rt-ico"><svg viewBox="0 0 24 24"><rect x="7.5" y="3" width="9" height="18" rx="2.2"/><path d="M4 10a9 9 0 0 0 1.6 7.2"/><path d="M4 7v3h3"/></svg></div>
+    <h3>请横屏使用</h3>
+    <p>牌桌按横屏排版，竖着拿会缩成中间一条、按键小到点不准。把手机横过来即可照常开局与记分。</p>
+  </div>
+</div>
 <div id="buildTag" style="position:fixed;left:8px;bottom:8px;z-index:9999;pointer-events:none;
   font:700 11px/1.3 Consolas,monospace;color:#ffe7ad;background:rgba(6,20,14,.82);
   border:1px solid rgba(255,222,150,.45);border-radius:6px;padding:2px 7px">build</div>
@@ -3711,6 +3730,8 @@ function renderScoreSheet() {
           </div>`;
   const doraIndsAll = (S.opening && S.opening.doraIndicators || []).filter(Boolean);
   const kanNow = draft.melds.filter(m => m.type === 'quad').length;
+  /* 立直要求门前清：只要有吃/碰/明杠，立直这一番不算（暗杠仍是门前清） */
+  const openMeld = draft.melds.some(m => m.open);
   const pageCond = `
       <div class="sec">
         <h3><em>3</em>条件</h3>
@@ -3722,7 +3743,7 @@ function renderScoreSheet() {
               <select onchange="setWindOv('seat',this.value)" style="flex:1 1 auto">${['东', '南', '西', '北'].map(w => `<option ${seatWindName(draft.winner) === w ? 'selected' : ''}>${w}</option>`).join('')}</select>
             </div></div>
           <div class="field"><label>立直</label>
-            <button class="btn ${draft.riichi ? 'on' : ''}" onclick="toggleDraftRiichi(${draft.riichi ? 0 : 1})">${draft.riichi ? '立直了 · 已加 1 番' : '没立直'}</button></div>
+            <button class="btn ${draft.riichi ? 'on' : ''}" onclick="toggleDraftRiichi(${draft.riichi ? 0 : 1})">${draft.riichi ? (openMeld ? '立直了 · 有副露不算这番' : '立直了 · 已加 1 番') : (openMeld ? '副露手不能立直' : '没立直')}</button></div>
           <div class="field"><label>一发</label>
             <button class="btn ${draft.ippatsu ? 'on' : ''}" ${draft.riichi ? '' : 'disabled'} onclick="toggleDraftIppatsu(${draft.ippatsu ? 0 : 1})">${draft.ippatsu ? '一圈内胡的 · 已加 1 番' : (draft.riichi ? '不是一发 · 点一下加上' : '要先立直')}</button></div>
           ${stepField('honba', '本场', draft.honba, 0, 99)}
