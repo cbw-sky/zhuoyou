@@ -186,17 +186,6 @@
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     text-shadow:0 1px 6px rgba(0,0,0,.55);
   }
-  .p-step{
-    flex:0 0 auto;
-    padding:calc(var(--card-w) * .008) calc(var(--card-w) * .017);
-    border-radius:999px;
-    border:1px solid rgba(255,212,121,.32);
-    background:rgba(255,212,121,.1);
-    color:#ffe2a1;
-    font-family:var(--num-font);font-size:calc(var(--card-w) * .0338);font-weight:700;line-height:1;
-    letter-spacing:.02em;white-space:nowrap;
-  }
-
   /* 积分：+ / − 按钮与直接输入 */
   .score-line{display:flex;align-items:center;gap:calc(var(--card-w) * .0215)}
   .score-step{
@@ -247,7 +236,6 @@
   .seat-card.reached .p-name{color:#ffe6a8}
   .seat-card.reached .score{color:#fff0c4;text-shadow:0 0 22px rgba(255,196,80,.7),0 2px 6px rgba(0,0,0,.6)}
   .seat-card.reached::after{background:#ffe6a8;box-shadow:0 0 18px #ffd479,0 0 6px #ffd479}
-  .seat-card.reached .p-step{border-color:rgba(255,226,161,.6);background:rgba(255,212,121,.18);color:#fff0c8}
   @keyframes reachedGlow{
     0%,100%{box-shadow:0 0 0 3px rgba(255,212,121,.55),0 0 0 9px rgba(255,196,80,.14),0 0 38px rgba(255,190,70,.4),0 24px 44px -18px rgba(0,0,0,.95),inset 0 0 34px rgba(255,212,121,.14)}
     50%{box-shadow:0 0 0 3px rgba(255,225,160,.8),0 0 0 12px rgba(255,196,80,.2),0 0 58px rgba(255,200,80,.58),0 24px 44px -18px rgba(0,0,0,.95),inset 0 0 40px rgba(255,212,121,.22)}
@@ -335,6 +323,11 @@
   }
   .setting-head button:hover{background:rgba(255,255,255,.16)}
   .setting-label{margin-top:9px;font-size:10px;letter-spacing:.12em;color:var(--gold)}
+  .setting-label b{
+    margin-left:5px;
+    color:#fff0c8;
+    font-family:var(--num-font);font-size:12px;letter-spacing:0;
+  }
   .step-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
   .step-chips button{
     flex:1 1 0;min-width:46px;height:30px;padding:0;
@@ -440,8 +433,8 @@
     <button id="settingClose" type="button" aria-label="收起设定">×</button>
   </div>
 
-  <div class="setting-label">点一下加多少</div>
-  <div class="step-chips" id="stepChips" role="group" aria-label="加分模板">
+  <div class="setting-label">全场加分步长 <b id="stepNow">+1</b></div>
+  <div class="step-chips" id="stepChips" role="group" aria-label="全场加分步长">
     <button type="button" data-step="1" class="on">1</button>
     <button type="button" data-step="10">10</button>
     <button type="button" data-step="50">50</button>
@@ -453,6 +446,7 @@
     <input type="text" id="customStep" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="自己填 1 – 9999">
     <button type="button" id="customApply">用这个</button>
   </div>
+  <p class="setting-hint">全场只有这一份步长，改一次所有人都按它加减；座位卡上没有单独的步长。</p>
 
   <div class="setting-label">高亮分数</div>
   <div class="setting-row">
@@ -528,6 +522,7 @@
   var customStep = document.getElementById("customStep");
   var customApply = document.getElementById("customApply");
   var thresholdInput = document.getElementById("thresholdInput");
+  var stepNow = document.getElementById("stepNow");
 
   function clamp(value, min, max){
     return Math.min(max, Math.max(min, value));
@@ -578,13 +573,8 @@
       name.className = "p-name";
       name.textContent = player.name;
 
-      var stepChip = document.createElement("span");
-      stepChip.className = "p-step";
-      stepChip.textContent = "+1";
-
       top.appendChild(dot);
       top.appendChild(name);
-      top.appendChild(stepChip);
 
       var scoreLine = document.createElement("div");
       scoreLine.className = "score-line";
@@ -648,7 +638,7 @@
 
       seatLayer.appendChild(card);
       seatEls.push(card);
-      cards.push({ card:card, name:name, score:score, stepChip:stepChip, plus:plus, minus:minus });
+      cards.push({ card:card, name:name, score:score, plus:plus, minus:minus });
     });
   }
 
@@ -717,11 +707,13 @@
   }
 
   function updateStepUI(){
-    cards.forEach(function(card){
-      card.stepChip.textContent = "+" + step;
-      card.plus.setAttribute("aria-label", "加 " + step + " 分");
-      card.minus.setAttribute("aria-label", "减 " + step + " 分");
+    stepNow.textContent = "+" + step;
+    cards.forEach(function(card, index){
+      card.plus.setAttribute("aria-label", "玩家 " + (index + 1) + " 加 " + step + " 分");
+      card.minus.setAttribute("aria-label", "玩家 " + (index + 1) + " 减 " + step + " 分");
     });
+    settingBtn.title = "设定（全场加 " + step + "）";
+    settingBtn.setAttribute("aria-label", "打开设定，全场加分步长 " + step);
     Array.prototype.forEach.call(stepChips.children, function(button){
       var on = Number(button.dataset.step) === step;
       button.classList.toggle("on", on);
