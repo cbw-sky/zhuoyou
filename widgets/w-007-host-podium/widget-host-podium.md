@@ -406,3 +406,13 @@ window.HOST_PODIUM_DATA = {
 - `bgm/xbw2.mp3`（90.044 秒 / 3,602,058 字节 / 320 kbps）：发言阶段（`xtalk`）。
 - 两首 `loop = true`；阿瓦隆仍用 `1-1.mp3`（开局到中期）/ `2-1.mp3`（后期），互不串用。
 - 实测：切到瞎掰王身份段后 `cur=track3`、`src=xbw1.mp3`、`loop=true`、volume 0.25（人声在播时 = 0.35×0.25 上浮中）。
+
+### 17. 线上复验（v7/v8，2026-12-20 21:0x）
+
+- 提交：`26902f3`（W-007 v7/v8），已推送 main。线上地址不变：https://cbw-sky.github.io/zhuoyou/widgets/w-007-host-podium/design-host-podium.html
+- 线上复验 `.tmp/w007r11-online.mjs`：**14/14 PASS**（`w007r11-online-result.json`）
+  - 线上 4 个音频目录文件全部 200：`bgm/1-1.mp3`、`bgm/2-1.mp3`、`bgm/xbw1.mp3`、`bgm/xbw2.mp3`、`audio/L099.mp3`、`audio/L103.mp3`、`audio/manifest.json`。
+  - 开场 T00→T01 自动接；点一次「下一步」后进 T34（界面层显示「开局 · T34 / 听双方获胜条件 / 下一段：获胜条件 · 无猎手」）。
+  - 瞎掰王面板显示「第 1 轮 · 教学模式」，三档玩法与「本轮教学/播报」都在；七个 X 段（X01T/X01B/X02T/X02B/X02E/X03T/X03B）在线可读；BGM 槽位 `xbw1.mp3 / xbw2.mp3`（track3/track4）。
+  - 1024×768 横放不溢出；线上无脚本报错。
+- 线上截图：`w007live_wincond_1194x834.png`、`w007live_game_1194x834.png`、`w007live_config_1024x768.png`、`w007live_xia_panel_1194x834.png`。
