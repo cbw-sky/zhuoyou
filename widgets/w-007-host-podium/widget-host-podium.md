@@ -416,3 +416,19 @@ window.HOST_PODIUM_DATA = {
   - 瞎掰王面板显示「第 1 轮 · 教学模式」，三档玩法与「本轮教学/播报」都在；七个 X 段（X01T/X01B/X02T/X02B/X02E/X03T/X03B）在线可读；BGM 槽位 `xbw1.mp3 / xbw2.mp3`（track3/track4）。
   - 1024×768 横放不溢出；线上无脚本报错。
 - 线上截图：`w007live_wincond_1194x834.png`、`w007live_game_1194x834.png`、`w007live_config_1024x768.png`、`w007live_xia_panel_1194x834.png`。
+
+## 十八、v9 记录（2026-12-20 · 配色统一 / 三档口吻 / 上一步 / 去重 / 阵营说明 / 瞎掰王多轮 / 音频释放 / 导演剪辑版口径更正）
+
+- **配色**：`applyTheme()` 固定 `data-theme="avalon"`，瞎掰王不再用奶油纸；本地实测 body 主题 `avalon`、`--ink=#f4ead8`。
+- **三档口吻（两个游戏通用）**：`S.modeSet` = newbie（全程教学）/ normal（首轮教学，第 2 轮起播报，默认）/ veteran（全程播报）；`modeFor(round)` 统一算，`S.modeRound` 是「本轮临时指定」，换轮自动清空。阿瓦隆里「教学」＝念规则提醒，「播报」＝跳过提示句（`segLineIds` 不再拼 tip）。
+- **模式位置**：建房页只留「默认口吻」，游戏界面在「下一段」右侧常驻「本轮口吻：教学 / 播报」两个按钮（`data-moderound`）。
+- **BGM**：默认 `bgmCap=0.7`（滑条 70%）；`pagehide` / `beforeunload` / `visibilitychange` 三条离开路径调 `killAllAudio()`：暂停全部音轨、清 src、换 `data:,` 释放；`S.killed` 守卫让 `bgmApply` / `playLine` 不再把 src 加回来。实测 kill 后 `auPaused=true, anyPlaying=false, trackPaused=true, auSrc=data:,`。
+- **上一步**：`S.hist` 记录访问过的段，`goPrev()` 回上一段重播（`S.noHist` 防止重复入栈），不动轮次 / 口吻 / 台账。实测 T01 点「上一步」回到 T00、`round` 仍为 1。
+- **台词去重**：按钮「播放本句」→「播放」；删掉 T30（与 T34 重复的「领袖全邪恶」特例），该句只在开场 T34 出现一次；T02 / T15 / T11 等 7 条与台词重复的 tip 清空；实测全套 95 条音频无完全重复句，「不在队伍里」×1、「领袖都是邪恶方」×1。
+- **获胜条件**：T34 先讲阵营（正义方=亚瑟这边、蓝色；邪恶方=莫德雷德这边、红色），再讲双方胜利条件，含「每个任务的领袖都是邪恶方时正义方直接获胜」。
+- **瞎掰王**：建房页不再出现人数控件（`data-count` 数为 0，`S.count=null`）；一轮 X03 播完 → `xiaRound+1`、`modeRound` 清空、1.4 秒后同界面自动接下一轮 X01，BGM 不断（实测第 2 轮 `cur=X01B`、BGM `track3` 未暂停）。
+- **跳过卡死**：`#cdSkip` 原来写死 `loadSeg('X03')`（段号已不存在）→ 改成 `loadSeg('X02E')` 再进 X03；实测点「跳过」进 X02E 正常。
+- **返回**：`#backBtn` 在 `run/cd` 时 `preventDefault` 并回配置层（保留 game / 口吻 / 轮次），只有配置层才跳启动页。
+- **导演剪辑版（口径更正）**：按 RulesPal 的官方 FAQ，DC 里**正义方三胜直接获胜、不触发猎杀**（勘误「三胜仍要猎杀」明确不适用 DC）；猎杀只在三败后的最终任务；盲眼杀手 4–10 人全在场；角色由全桌挑选；10 人为 5 正 5 邪、需要 3 张爪牙。数据表已改：`required[10].minion=3`、`loyal-servant=3`；页面加 `huntAfterWin()`，DC 三胜走 T23 而不是 T24。
+  - 仍缺（页面标「未冻结」）：DC 逐人数角色表原文、DC 专属任务人数、DC 第 4 轮双失败是否沿用。试过的源：BGG filepage/thread（403）、Indie Boards & Cards 官网、Dropbox 勘误 PDF（已删）、punchboardgame、comonox、kakuzetsu、bodoge.hooby、nastol、thegioiboardgame、rulespal。
+- 实测：`.tmp/w007r15-verify.mjs` **17/17 PASS**（`w007r15-result.json`、`w007r15.out.txt`），截图 `w007r15_*`。
