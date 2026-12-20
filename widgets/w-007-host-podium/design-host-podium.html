@@ -1022,7 +1022,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 
   function panelHtml() {
     if (!hasStep('roles')) {
-      var md = xiaModeFor(S.xiaRound), teach = md === 'teach';
+      var md = modeFor(S.xiaRound), teach = md === 'teach';
       var pre = teach ? 'T' : 'B';
       return '<div class="pick">'
         + '<div class="pick-t">瞎掰王 · 第 ' + S.xiaRound + ' 轮 · ' + (teach ? '教学模式' : '播报模式') + '</div>'
