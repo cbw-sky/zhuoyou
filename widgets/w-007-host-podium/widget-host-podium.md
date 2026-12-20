@@ -306,8 +306,19 @@ window.HOST_PODIUM_DATA = {
 
 - X02 原来在句间烘了 20 秒静默（`p:[20]`），会和「看答案倒计时」重复计一次，改成 `p:[0]`：两句连读，等答案交给 10/20/30 秒倒计时。音频不变，无需重合成。
 - 逐句音频（manifest 实测）与句间停顿（`F:\ai\zhuoyou\.tmp\w007xia-gaps.json`，浏览器实读 `window.__w007Log`）：
-  - X01：L073 7.632 s → 停 **12.2 s**（看身份牌）→ L074 6.600 s → 停 **4.1 s**（分身份）→ L075 3.360 s → 连读 0.1 s → L076 3.552 s（规则提醒）
+  - X01：L073 7.632 s → 停 **12.1 s**（看身份牌）→ L074 6.600 s → 停 **4.1 s**（分身份）→ L075 3.360 s → 连读 0.1 s → L076 3.552 s（规则提醒）
   - X02：L077 9.168 s → L078 3.024 s（连读）→ L079 4.248 s（规则提醒）→ 进倒计时
   - X03：L080 7.416 s → L081 7.200 s → L082 6.576 s → L083 4.704 s，全部连读 0.1 s
 - 倒计时三档实测：10 秒档 10.0 s、20 秒档 20.0 s、30 秒档 30.0 s 到点自动进 X03；三档都在剩 5 秒时依次播 `C5/C4/C3/C2/C1`；点「提前结束」直接进 X03 且 `cdLeft=0` 不残留计时。
 - 音色维持 `zh-CN-XiaoxiaoNeural`、speed 1、pitch 1（与阿瓦隆的 `zh-CN-XiaoyanNeural` speed 0.9 分开）。
+
+### 14.6 上线与线上复验（2026-12-20 17:5x）
+
+- 提交：`275b827`（W-007 主持台 v6），已推送到 `github.com/cbw-sky/zhuoyou` 的 main（第一次 push 报 `Recv failure: Connection was reset`，第二次成功）。
+- 线上地址：https://cbw-sky.github.io/zhuoyou/widgets/w-007-host-podium/design-host-podium.html
+- 线上复验 `F:\ai\zhuoyou\.tmp\w007r11-online.mjs`：**10/10 PASS**（结果 `w007r11-online-result.json`、日志 `w007r11-online.out.txt`）：
+  - 页面 5.1 秒加载完，标题「主持台 · W-007」；线上两首 BGM（4,622,244 B / 3,602,058 B）与音频 L001/L073/L084、manifest 全部 HTTP 200。
+  - 线上 4 人角色表只剩 `apprentice / lunatic / mutineer` 3 个替换位；8 人 18 个（含 7 人起的捣乱者、亚瑟）；导演剪辑版 6 人可开、盲眼猎手在基础位；开场 T00 播完自动接 T01；游戏界面层 `mode=run`、`下一段：闭眼握拳`、配置项隐藏；BGM `cur=track1`、`loop=true`、播报中 volume 0.188；1024×768 不溢出；无脚本报错。
+- 线上截图：`w007live_config_1194x834.png`、`w007live_game_1194x834.png`、`w007live_config_1024x768.png`（`F:\ai\zhuoyou\.screenshots\`）。
+- 另做了一次字节级核对（`curl` 取线上文件对 SHA256）：`design-host-podium.html` AF1945E15A2F、`data/host-podium-data.js` 6CF511FC775C、`audio/lines.js` EEAA7DEF9D1F、`audio/manifest.json` D767F1DAAF7A、`audio/L073.mp3` 72835D6AD2F3、`bgm/1-1.mp3` DA009EC8E1E7、`bgm/2-1.mp3` 28C03DF0DEC2 —— 与本地工作区逐字节相同，线上跑的就是被测的这份构建。
+- 过程备注：本机 Chrome 在默认命令沙箱里连 `example.com` 都取不到 DOM（无出网），线上复验必须在非沙箱模式跑；另外 `audio/C5.mp3` 这类名字不存在是正常的——读秒音频文件名是 `L084–L088.mp3`，`C5` 只是段号。
