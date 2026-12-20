@@ -1,0 +1,2797 @@
+{
+  "version": "2026-12-20-v4",
+  "scriptVersion": "v3 台词 + v4 逐句音频（停顿由页面按人数插）",
+  "engine": {
+    "endpoint": "https://tts.xtp.cc.cd/v1/audio/speech",
+    "page": "https://uooo.pages.dev/gj/tts",
+    "voices": {
+      "avalon": {
+        "voice": "zh-CN-XiaoyanNeural",
+        "label": "晓颜（专业女声）",
+        "speed": 0.9,
+        "pitch": 1
+      },
+      "xiabaiwang": {
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "label": "晓晓（多风格 · 最热门）",
+        "speed": 1,
+        "pitch": 1
+      }
+    },
+    "format": "mp3（接口直接返回 audio/mpeg）",
+    "noBreak": "mp3 不再包含 <break>：句间静默由页面按人数插入",
+    "countdownTrim": "倒数五条裁到 1.0 秒"
+  },
+  "pause": {
+    "gap": {
+      "4": 2.5,
+      "5": 2.5,
+      "6": 3,
+      "7": 3.5,
+      "8": 4,
+      "9": 4,
+      "10": 4
+    },
+    "special": {
+      "openToReveal": 4.5,
+      "preFinal": 5
+    }
+  },
+  "lines": [
+    {
+      "id": "L001",
+      "file": "L001.mp3",
+      "duration": 3.432,
+      "size": 20592,
+      "chars": 10,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "open",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "圆桌已就位，灯火已点亮。"
+    },
+    {
+      "id": "L002",
+      "file": "L002.mp3",
+      "duration": 3.672,
+      "size": 22032,
+      "chars": 10,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "open",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "亚瑟的传说，从今夜开始。"
+    },
+    {
+      "id": "L003",
+      "file": "L003.mp3",
+      "duration": 6.384,
+      "size": 38304,
+      "chars": 24,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "open",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请大家看自己的角色牌，记住自己的阵营，只看自己那一张。"
+    },
+    {
+      "id": "L004",
+      "file": "L004.mp3",
+      "duration": 8.424,
+      "size": 50544,
+      "chars": 31,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "open",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "教士和亚瑟这类角色，开局就会拿到一条信息，看清后记住，不用告诉任何人。"
+    },
+    {
+      "id": "L005",
+      "file": "L005.mp3",
+      "duration": 5.28,
+      "size": 31680,
+      "chars": 18,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "open",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "都看清之后，所有人准备闭眼，进入揭露阶段。"
+    },
+    {
+      "id": "L006",
+      "file": "L006.mp3",
+      "duration": 5.592,
+      "size": 33552,
+      "chars": 19,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "open",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，角色牌只看自己那一张，不要摊在桌上。"
+    },
+    {
+      "id": "L007",
+      "file": "L007.mp3",
+      "duration": 3.528,
+      "size": 21168,
+      "chars": 10,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "reveal",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "所有人闭眼，并伸出拳头。"
+    },
+    {
+      "id": "L008",
+      "file": "L008.mp3",
+      "duration": 5.472,
+      "size": 32832,
+      "chars": 19,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "reveal",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，这一步所有人都要闭眼，拳头保持伸出。"
+    },
+    {
+      "id": "L009",
+      "file": "L009.mp3",
+      "duration": 6.288,
+      "size": 37728,
+      "chars": 25,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "hunter",
+      "phase": "reveal",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请盲眼杀手竖起大拇指，好让莫德雷德的爪牙知道你在这里。"
+    },
+    {
+      "id": "L010",
+      "file": "L010.mp3",
+      "duration": 4.704,
+      "size": 28224,
+      "chars": 14,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "hunter",
+      "phase": "reveal",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，盲眼杀手只举拇指，不睁眼。"
+    },
+    {
+      "id": "L011",
+      "file": "L011.mp3",
+      "duration": 9.384,
+      "size": 56304,
+      "chars": 34,
+      "players": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "count6",
+      "phase": "reveal",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请莫德雷德的爪牙和摩根勒菲睁开眼睛，确认彼此是谁。幻形妖不参与，别跟着睁眼。"
+    },
+    {
+      "id": "L012",
+      "file": "L012.mp3",
+      "duration": 4.68,
+      "size": 28080,
+      "chars": 14,
+      "players": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "count6",
+      "phase": "reveal",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，幻形妖不参与互认，不睁眼。"
+    },
+    {
+      "id": "L013",
+      "file": "L013.mp3",
+      "duration": 4.584,
+      "size": 27504,
+      "chars": 17,
+      "players": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "count6",
+      "phase": "reveal",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请莫德雷德的爪牙和摩根勒菲闭上眼睛。"
+    },
+    {
+      "id": "L014",
+      "file": "L014.mp3",
+      "duration": 4.896,
+      "size": 29376,
+      "chars": 16,
+      "players": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "hunter6",
+      "phase": "reveal",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "盲眼杀手把大拇指收回，重新握好拳头。"
+    },
+    {
+      "id": "L015",
+      "file": "L015.mp3",
+      "duration": 5.616,
+      "size": 33696,
+      "chars": 21,
+      "players": [
+        4,
+        5
+      ],
+      "when": "count45",
+      "phase": "reveal",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请王储竖起大拇指，好让摩根勒菲待会知道你是谁。"
+    },
+    {
+      "id": "L016",
+      "file": "L016.mp3",
+      "duration": 4.752,
+      "size": 28512,
+      "chars": 16,
+      "players": [
+        4,
+        5
+      ],
+      "when": "count45",
+      "phase": "reveal",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，只有 4 到 5 人局有王储这一步。"
+    },
+    {
+      "id": "L017",
+      "file": "L017.mp3",
+      "duration": 4.56,
+      "size": 27360,
+      "chars": 15,
+      "players": [
+        4,
+        5
+      ],
+      "when": "count45",
+      "phase": "reveal",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请摩根勒菲睁开眼睛，确认王储是谁。"
+    },
+    {
+      "id": "L018",
+      "file": "L018.mp3",
+      "duration": 4.848,
+      "size": 29088,
+      "chars": 15,
+      "players": [
+        4,
+        5
+      ],
+      "when": "count45",
+      "phase": "reveal",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，王储不知道其他邪恶方是谁。"
+    },
+    {
+      "id": "L019",
+      "file": "L019.mp3",
+      "duration": 4.608,
+      "size": 27648,
+      "chars": 15,
+      "players": [
+        4,
+        5
+      ],
+      "when": "count45",
+      "phase": "reveal",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请王储把大拇指收回，重新握好拳头。"
+    },
+    {
+      "id": "L020",
+      "file": "L020.mp3",
+      "duration": 2.928,
+      "size": 17568,
+      "chars": 9,
+      "players": [
+        4,
+        5
+      ],
+      "when": "count45",
+      "phase": "reveal",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请摩根勒菲闭上眼睛。"
+    },
+    {
+      "id": "L021",
+      "file": "L021.mp3",
+      "duration": 2.736,
+      "size": 16416,
+      "chars": 8,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "reveal",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请所有人睁开眼睛。"
+    },
+    {
+      "id": "L022",
+      "file": "L022.mp3",
+      "duration": 4.92,
+      "size": 29520,
+      "chars": 16,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "reveal",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，睁眼以后不再讨论刚才谁动过。"
+    },
+    {
+      "id": "L023",
+      "file": "L023.mp3",
+      "duration": 9.048,
+      "size": 54288,
+      "chars": 34,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "现在进入队伍编成阶段。请领袖按屏幕上的本轮人数指定队员，可以把自己算进去。"
+    },
+    {
+      "id": "L024",
+      "file": "L024.mp3",
+      "duration": 6.12,
+      "size": 36720,
+      "chars": 23,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "选完队伍，还要给一名玩家放魔法指示物，也可以给自己。"
+    },
+    {
+      "id": "L025",
+      "file": "L025.mp3",
+      "duration": 4.272,
+      "size": 25632,
+      "chars": 14,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，领袖可以把自己选进队伍。"
+    },
+    {
+      "id": "L026",
+      "file": "L026.mp3",
+      "duration": 11.88,
+      "size": 71280,
+      "chars": 46,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "被放了魔法指示物的玩家，本轮不能打失败牌。摩根勒菲可以无视这条；青年刚好相反，被放了指示物必须打失败。"
+    },
+    {
+      "id": "L027",
+      "file": "L027.mp3",
+      "duration": 7.8,
+      "size": 46800,
+      "chars": 28,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，持有魔法指示物的玩家只能打成功牌，摩根勒菲和青年例外。"
+    },
+    {
+      "id": "L028",
+      "file": "L028.mp3",
+      "duration": 8.112,
+      "size": 48672,
+      "chars": 28,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请每位队员拿一张成功牌和一张失败牌，暗中选一张，扣在自己面前。"
+    },
+    {
+      "id": "L029",
+      "file": "L029.mp3",
+      "duration": 6.36,
+      "size": 38160,
+      "chars": 24,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "正义方默认只能打成功；邪恶方可以自由选择成功或失败。"
+    },
+    {
+      "id": "L030",
+      "file": "L030.mp3",
+      "duration": 4.152,
+      "size": 24912,
+      "chars": 13,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，邪恶方也可以打成功牌。"
+    },
+    {
+      "id": "L031",
+      "file": "L031.mp3",
+      "duration": 7.152,
+      "size": 42912,
+      "chars": 27,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请领袖收齐任务牌，交给两名不在队伍里的玩家洗匀，再当众翻开。"
+    },
+    {
+      "id": "L032",
+      "file": "L032.mp3",
+      "duration": 5.28,
+      "size": 31680,
+      "chars": 20,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，洗牌的两名玩家要包含不在队伍里的人。"
+    },
+    {
+      "id": "L033",
+      "file": "L033.mp3",
+      "duration": 7.296,
+      "size": 43776,
+      "chars": 26,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "全部都是成功牌，这个任务成功；出现一张失败牌，这个任务失败。"
+    },
+    {
+      "id": "L034",
+      "file": "L034.mp3",
+      "duration": 6.24,
+      "size": 37440,
+      "chars": 21,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，任务成功放蓝色计分标志，任务失败放红色。"
+    },
+    {
+      "id": "L035",
+      "file": "L035.mp3",
+      "duration": 9.624,
+      "size": 57744,
+      "chars": 35,
+      "players": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "doubleFail",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "本次是第四次任务，需要至少两张失败牌才算失败；只有一张失败牌，任务仍然算成功。"
+    },
+    {
+      "id": "L036",
+      "file": "L036.mp3",
+      "duration": 5.016,
+      "size": 30096,
+      "chars": 17,
+      "players": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "doubleFail",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，这条只用于 7 人以上局的第 4 轮。"
+    },
+    {
+      "id": "L037",
+      "file": "L037.mp3",
+      "duration": 7.08,
+      "size": 42480,
+      "chars": 29,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请大家一起核对任务结果，然后把计分标志放到版图上对应的任务格。"
+    },
+    {
+      "id": "L038",
+      "file": "L038.mp3",
+      "duration": 4.104,
+      "size": 24624,
+      "chars": 13,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，每次都要当众核对比分。"
+    },
+    {
+      "id": "L039",
+      "file": "L039.mp3",
+      "duration": 10.176,
+      "size": 61056,
+      "chars": 40,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请领袖指定下一位领袖。不能选已经有退伍领袖标记或护身符的玩家，每位玩家只能当一次领袖。"
+    },
+    {
+      "id": "L040",
+      "file": "L040.mp3",
+      "duration": 5.76,
+      "size": 34560,
+      "chars": 21,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "新领袖拿走领袖指示物，同时拿一个退伍领袖标记。"
+    },
+    {
+      "id": "L041",
+      "file": "L041.mp3",
+      "duration": 7.152,
+      "size": 42912,
+      "chars": 25,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，换领袖时领袖指示物和退伍领袖标记要一起交出去。"
+    },
+    {
+      "id": "L042",
+      "file": "L042.mp3",
+      "duration": 13.344,
+      "size": 80064,
+      "chars": 53,
+      "players": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "amulet",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "本轮结束后要放护身符。请现任领袖选一名玩家拿护身符，不能选刚指定的下任领袖，也不能选已经有护身符或退伍标记的玩家。"
+    },
+    {
+      "id": "L043",
+      "file": "L043.mp3",
+      "duration": 8.016,
+      "size": 48096,
+      "chars": 27,
+      "players": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "amulet",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，护身符数量按人数固定：6 人 1 个，7 人 2 个，8 人以上 3 个。"
+    },
+    {
+      "id": "L044",
+      "file": "L044.mp3",
+      "duration": 9.72,
+      "size": 58320,
+      "chars": 39,
+      "players": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "amulet",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "护身符持有者在下一轮开始前，秘密查验一名没拿过护身符、也没被护身符查过的玩家的阵营。"
+    },
+    {
+      "id": "L045",
+      "file": "L045.mp3",
+      "duration": 9.96,
+      "size": 59760,
+      "chars": 38,
+      "players": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "amulet",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "被查的人挑一张忠诚牌递过去，查看结果只记在护身符卡上，查过谁在桌上划掉，不公布结果。"
+    },
+    {
+      "id": "L046",
+      "file": "L046.mp3",
+      "duration": 7.488,
+      "size": 44928,
+      "chars": 28,
+      "players": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "amulet",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，被查验过的人放褪色护身符标记，同一个人不能被查第二次。"
+    },
+    {
+      "id": "L047",
+      "file": "L047.mp3",
+      "duration": 7.536,
+      "size": 45216,
+      "chars": 25,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "过渡结束。请新领袖准备下一轮的队伍，从队伍编成重新开始。"
+    },
+    {
+      "id": "L048",
+      "file": "L048.mp3",
+      "duration": 6.096,
+      "size": 36576,
+      "chars": 22,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "quest",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，换领袖之前先把本轮的标记和护身符处理完。"
+    },
+    {
+      "id": "L049",
+      "file": "L049.mp3",
+      "duration": 8.136,
+      "size": 48816,
+      "chars": 29,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "win3nohunter",
+      "phase": "final",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "正义方已经完成三个任务。请大家一起确认结果：正义方获胜，本局结束。"
+    },
+    {
+      "id": "L050",
+      "file": "L050.mp3",
+      "duration": 5.688,
+      "size": 34128,
+      "chars": 18,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "win3nohunter",
+      "phase": "final",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，没有盲眼杀手时，三次成功就是终局。"
+    },
+    {
+      "id": "L051",
+      "file": "L051.mp3",
+      "duration": 10.608,
+      "size": 63648,
+      "chars": 38,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "win3hunter",
+      "phase": "final",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "正义方完成三个任务。本局有盲眼杀手，按官方勘误，直接进入猎杀，不讨论，也不进行最后机会。"
+    },
+    {
+      "id": "L052",
+      "file": "L052.mp3",
+      "duration": 6.12,
+      "size": 36720,
+      "chars": 20,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "win3hunter",
+      "phase": "final",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，使用盲眼杀手时，三次成功后先进行猎杀。"
+    },
+    {
+      "id": "L053",
+      "file": "L053.mp3",
+      "duration": 6.096,
+      "size": 36576,
+      "chars": 25,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "evil3",
+      "phase": "final",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "邪恶方已经造成足够多的任务失败，本局进入最终任务阶段。"
+    },
+    {
+      "id": "L054",
+      "file": "L054.mp3",
+      "duration": 7.584,
+      "size": 45504,
+      "chars": 29,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "evil3",
+      "phase": "final",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "所有人开始五分钟自由讨论，讨论莫德雷德的爪牙是谁，时间到立刻停。"
+    },
+    {
+      "id": "L055",
+      "file": "L055.mp3",
+      "duration": 4.968,
+      "size": 29808,
+      "chars": 16,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "evil3",
+      "phase": "final",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，五分钟讨论时间到点立即停止。"
+    },
+    {
+      "id": "L056",
+      "file": "L056.mp3",
+      "duration": 7.68,
+      "size": 46080,
+      "chars": 29,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "evil3hunter",
+      "phase": "final",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "盲眼杀手，如果你想跳过正义方的最后机会并展开猎杀，现在就行动吧。"
+    },
+    {
+      "id": "L057",
+      "file": "L057.mp3",
+      "duration": 5.112,
+      "size": 30672,
+      "chars": 17,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "evil3hunter",
+      "phase": "final",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，盲眼杀手不行动就视为放弃猎杀。"
+    },
+    {
+      "id": "L058",
+      "file": "L058.mp3",
+      "duration": 11.568,
+      "size": 69408,
+      "chars": 38,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "lastchance",
+      "phase": "final",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请所有人做好准备。数到三的时候，每个人同时用手指向两位你认为是邪恶方的玩家。一、二、三。"
+    },
+    {
+      "id": "L059",
+      "file": "L059.mp3",
+      "duration": 4.128,
+      "size": 24768,
+      "chars": 13,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "lastchance",
+      "phase": "final",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，每个人同时指两名玩家。"
+    },
+    {
+      "id": "L060",
+      "file": "L060.mp3",
+      "duration": 7.416,
+      "size": 44496,
+      "chars": 27,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "lastchance",
+      "phase": "final",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "莫德雷德的爪牙们，请把你们的手放下。现在只有正义方还举着手。"
+    },
+    {
+      "id": "L061",
+      "file": "L061.mp3",
+      "duration": 4.272,
+      "size": 25632,
+      "chars": 13,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "lastchance",
+      "phase": "final",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，降手之后不再更改指认。"
+    },
+    {
+      "id": "L062",
+      "file": "L062.mp3",
+      "duration": 11.04,
+      "size": 66240,
+      "chars": 44,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "lastchance",
+      "phase": "final",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请大家一起核对台上的指认：所有邪恶方都被指到，而且没有指向任何正义方，正义方获胜；否则邪恶方获胜。"
+    },
+    {
+      "id": "L063",
+      "file": "L063.mp3",
+      "duration": 7.296,
+      "size": 43776,
+      "chars": 27,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "lastchance",
+      "phase": "final",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，判定条件是指认覆盖全部邪恶方，且没有指向任何正义方。"
+    },
+    {
+      "id": "L064",
+      "file": "L064.mp3",
+      "duration": 11.136,
+      "size": 66816,
+      "chars": 45,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "lastchance",
+      "phase": "final",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "还有一个特例要确认：如果本局每一个任务的领袖都是邪恶方，那么无论刚才指认结果如何，正义方直接获胜。"
+    },
+    {
+      "id": "L065",
+      "file": "L065.mp3",
+      "duration": 6.576,
+      "size": 39456,
+      "chars": 23,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "lastchance",
+      "phase": "final",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，每个任务的领袖都是邪恶方时，正义方直接获胜。"
+    },
+    {
+      "id": "L066",
+      "file": "L066.mp3",
+      "duration": 5.832,
+      "size": 34992,
+      "chars": 22,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "hunt",
+      "phase": "hunt",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "盲眼杀手公开身份，现在说出两位正义方玩家的角色。"
+    },
+    {
+      "id": "L067",
+      "file": "L067.mp3",
+      "duration": 8.4,
+      "size": 50400,
+      "chars": 25,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "hunt",
+      "phase": "hunt",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "本局有教士，教士必须是其中之一；公爵、大公、学徒都按忠臣算。"
+    },
+    {
+      "id": "L068",
+      "file": "L068.mp3",
+      "duration": 5.136,
+      "size": 30816,
+      "chars": 16,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "hunt",
+      "phase": "hunt",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，猎杀要说角色名，不是说座位号。"
+    },
+    {
+      "id": "L069",
+      "file": "L069.mp3",
+      "duration": 9.552,
+      "size": 57312,
+      "chars": 33,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "hunt",
+      "phase": "hunt",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "两位都说对，邪恶方获胜；只要错一个，正义方获胜。猎杀结束后不再进行最后机会。"
+    },
+    {
+      "id": "L070",
+      "file": "L070.mp3",
+      "duration": 4.968,
+      "size": 29808,
+      "chars": 17,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "hunt",
+      "phase": "hunt",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "请注意，猎杀期间只有盲眼杀手可以说话。"
+    },
+    {
+      "id": "L071",
+      "file": "L071.mp3",
+      "duration": 5.496,
+      "size": 32976,
+      "chars": 19,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "end",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "圆桌的迷雾散去，圣剑与传说见证今夜的选择。"
+    },
+    {
+      "id": "L072",
+      "file": "L072.mp3",
+      "duration": 4.32,
+      "size": 25920,
+      "chars": 15,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "end",
+      "voice": "zh-CN-XiaoyanNeural",
+      "voiceLabel": "晓颜（专业女声）",
+      "speed": 0.9,
+      "pitch": 1,
+      "text": "愿下一次集结，仍有人记得这段故事。"
+    },
+    {
+      "id": "L073",
+      "file": "L073.mp3",
+      "duration": 7.632,
+      "size": 45792,
+      "chars": 32,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "xia",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "voiceLabel": "晓晓（多风格 · 最热门）",
+      "speed": 1,
+      "pitch": 1,
+      "text": "请每个人确认自己的身份。大聪明请亮明身份，你是这一轮唯一负责判断的人。"
+    },
+    {
+      "id": "L074",
+      "file": "L074.mp3",
+      "duration": 6.6,
+      "size": 39600,
+      "chars": 26,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "xia",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "voiceLabel": "晓晓（多风格 · 最热门）",
+      "speed": 1,
+      "pitch": 1,
+      "text": "其余玩家中，有一位老实人，他知道正确答案；剩下的，都是瞎掰人。"
+    },
+    {
+      "id": "L075",
+      "file": "L075.mp3",
+      "duration": 3.36,
+      "size": 20160,
+      "chars": 13,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "xia",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "voiceLabel": "晓晓（多风格 · 最热门）",
+      "speed": 1,
+      "pitch": 1,
+      "text": "看清身份后，不要向任何人透露。"
+    },
+    {
+      "id": "L076",
+      "file": "L076.mp3",
+      "duration": 3.552,
+      "size": 21312,
+      "chars": 13,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "xia",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "voiceLabel": "晓晓（多风格 · 最热门）",
+      "speed": 1,
+      "pitch": 1,
+      "text": "请注意，身份牌只看自己那一张。"
+    },
+    {
+      "id": "L077",
+      "file": "L077.mp3",
+      "duration": 9.168,
+      "size": 55008,
+      "chars": 34,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "xia",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "voiceLabel": "晓晓（多风格 · 最热门）",
+      "speed": 1,
+      "pitch": 1,
+      "text": "现在请所有人闭眼。老实人，请睁开眼睛，查看题目背后的正确答案。记住它，然后闭眼。"
+    },
+    {
+      "id": "L078",
+      "file": "L078.mp3",
+      "duration": 3.024,
+      "size": 18144,
+      "chars": 11,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "xia",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "voiceLabel": "晓晓（多风格 · 最热门）",
+      "speed": 1,
+      "pitch": 1,
+      "text": "其他人保持闭眼，不要偷看。"
+    },
+    {
+      "id": "L079",
+      "file": "L079.mp3",
+      "duration": 4.248,
+      "size": 25488,
+      "chars": 17,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "xia",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "voiceLabel": "晓晓（多风格 · 最热门）",
+      "speed": 1,
+      "pitch": 1,
+      "text": "请注意，只有老实人睁眼，答案不要念出来。"
+    },
+    {
+      "id": "L080",
+      "file": "L080.mp3",
+      "duration": 7.416,
+      "size": 44496,
+      "chars": 28,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "xia",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "voiceLabel": "晓晓（多风格 · 最热门）",
+      "speed": 1,
+      "pitch": 1,
+      "text": "所有人睁眼。现在进入发言阶段。请每位玩家依次描述这个词的含义。"
+    },
+    {
+      "id": "L081",
+      "file": "L081.mp3",
+      "duration": 7.2,
+      "size": 43200,
+      "chars": 29,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "xia",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "voiceLabel": "晓晓（多风格 · 最热门）",
+      "speed": 1,
+      "pitch": 1,
+      "text": "老实人，如实说出你看到的答案。瞎掰人，编一个听起来足够合理的解释。"
+    },
+    {
+      "id": "L082",
+      "file": "L082.mp3",
+      "duration": 6.576,
+      "size": 39456,
+      "chars": 29,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "xia",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "voiceLabel": "晓晓（多风格 · 最热门）",
+      "speed": 1,
+      "pitch": 1,
+      "text": "大聪明，听清楚每个人的说法，你可以提问，也可以使用你手里的质疑牌。"
+    },
+    {
+      "id": "L083",
+      "file": "L083.mp3",
+      "duration": 4.704,
+      "size": 28224,
+      "chars": 17,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "xia",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "voiceLabel": "晓晓（多风格 · 最热门）",
+      "speed": 1,
+      "pitch": 1,
+      "text": "请注意，瞎掰人的解释要像真的，不要太短。"
+    },
+    {
+      "id": "L084",
+      "file": "L084.mp3",
+      "duration": 1,
+      "size": 6572,
+      "chars": 1,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "count",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "voiceLabel": "晓晓（多风格 · 最热门）",
+      "speed": 1,
+      "pitch": 1,
+      "text": "五"
+    },
+    {
+      "id": "L085",
+      "file": "L085.mp3",
+      "duration": 1,
+      "size": 6572,
+      "chars": 1,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "count",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "voiceLabel": "晓晓（多风格 · 最热门）",
+      "speed": 1,
+      "pitch": 1,
+      "text": "四"
+    },
+    {
+      "id": "L086",
+      "file": "L086.mp3",
+      "duration": 1,
+      "size": 6572,
+      "chars": 1,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "count",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "voiceLabel": "晓晓（多风格 · 最热门）",
+      "speed": 1,
+      "pitch": 1,
+      "text": "三"
+    },
+    {
+      "id": "L087",
+      "file": "L087.mp3",
+      "duration": 1,
+      "size": 6572,
+      "chars": 1,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "count",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "voiceLabel": "晓晓（多风格 · 最热门）",
+      "speed": 1,
+      "pitch": 1,
+      "text": "二"
+    },
+    {
+      "id": "L088",
+      "file": "L088.mp3",
+      "duration": 1,
+      "size": 6572,
+      "chars": 1,
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "phase": "count",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "voiceLabel": "晓晓（多风格 · 最热门）",
+      "speed": 1,
+      "pitch": 1,
+      "text": "一"
+    }
+  ],
+  "segments": [
+    {
+      "id": "T00",
+      "phase": "open",
+      "label": "圆桌开局",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L001",
+        "L002"
+      ],
+      "tipId": null
+    },
+    {
+      "id": "T01",
+      "phase": "open",
+      "label": "开局确认",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L003",
+        "L004",
+        "L005"
+      ],
+      "tipId": "L006"
+    },
+    {
+      "id": "T02",
+      "phase": "reveal",
+      "label": "闭眼握拳",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L007"
+      ],
+      "tipId": "L008"
+    },
+    {
+      "id": "T03",
+      "phase": "reveal",
+      "label": "杀手竖拇指",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "hunter",
+      "lineIds": [
+        "L009"
+      ],
+      "tipId": "L010"
+    },
+    {
+      "id": "T04",
+      "phase": "reveal",
+      "label": "爪牙睁眼",
+      "players": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "count6",
+      "lineIds": [
+        "L011"
+      ],
+      "tipId": "L012"
+    },
+    {
+      "id": "T05",
+      "phase": "reveal",
+      "label": "爪牙闭眼",
+      "players": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "count6",
+      "lineIds": [
+        "L013"
+      ],
+      "tipId": null
+    },
+    {
+      "id": "T06",
+      "phase": "reveal",
+      "label": "收回拇指",
+      "players": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "hunter6",
+      "lineIds": [
+        "L014"
+      ],
+      "tipId": null
+    },
+    {
+      "id": "T07",
+      "phase": "reveal",
+      "label": "王储竖拇指",
+      "players": [
+        4,
+        5
+      ],
+      "when": "count45",
+      "lineIds": [
+        "L015"
+      ],
+      "tipId": "L016"
+    },
+    {
+      "id": "T08",
+      "phase": "reveal",
+      "label": "摩根认王储",
+      "players": [
+        4,
+        5
+      ],
+      "when": "count45",
+      "lineIds": [
+        "L017"
+      ],
+      "tipId": "L018"
+    },
+    {
+      "id": "T09",
+      "phase": "reveal",
+      "label": "王储收拇指",
+      "players": [
+        4,
+        5
+      ],
+      "when": "count45",
+      "lineIds": [
+        "L019"
+      ],
+      "tipId": null
+    },
+    {
+      "id": "T10",
+      "phase": "reveal",
+      "label": "摩根闭眼",
+      "players": [
+        4,
+        5
+      ],
+      "when": "count45",
+      "lineIds": [
+        "L020"
+      ],
+      "tipId": null
+    },
+    {
+      "id": "T11",
+      "phase": "reveal",
+      "label": "全体睁眼",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L021"
+      ],
+      "tipId": "L022"
+    },
+    {
+      "id": "T12",
+      "phase": "quest",
+      "label": "队伍编成",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L023",
+        "L024"
+      ],
+      "tipId": "L025"
+    },
+    {
+      "id": "T13",
+      "phase": "quest",
+      "label": "魔法指示物",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L026"
+      ],
+      "tipId": "L027"
+    },
+    {
+      "id": "T14",
+      "phase": "quest",
+      "label": "出牌",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L028",
+        "L029"
+      ],
+      "tipId": "L030"
+    },
+    {
+      "id": "T15",
+      "phase": "quest",
+      "label": "收牌公开",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L031"
+      ],
+      "tipId": "L032"
+    },
+    {
+      "id": "T16",
+      "phase": "quest",
+      "label": "任务判定",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L033"
+      ],
+      "tipId": "L034"
+    },
+    {
+      "id": "T17",
+      "phase": "quest",
+      "label": "双失败（7+第4轮）",
+      "players": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "doubleFail",
+      "lineIds": [
+        "L035"
+      ],
+      "tipId": "L036"
+    },
+    {
+      "id": "T18",
+      "phase": "quest",
+      "label": "记分",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L037"
+      ],
+      "tipId": "L038"
+    },
+    {
+      "id": "T19",
+      "phase": "quest",
+      "label": "下任领袖",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L039",
+        "L040"
+      ],
+      "tipId": "L041"
+    },
+    {
+      "id": "T20",
+      "phase": "quest",
+      "label": "护身符发放",
+      "players": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "amulet",
+      "lineIds": [
+        "L042"
+      ],
+      "tipId": "L043"
+    },
+    {
+      "id": "T21",
+      "phase": "quest",
+      "label": "护身符查验",
+      "players": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "amulet",
+      "lineIds": [
+        "L044",
+        "L045"
+      ],
+      "tipId": "L046"
+    },
+    {
+      "id": "T22",
+      "phase": "quest",
+      "label": "下一轮",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L047"
+      ],
+      "tipId": "L048"
+    },
+    {
+      "id": "T23",
+      "phase": "final",
+      "label": "正义方三胜",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "win3nohunter",
+      "lineIds": [
+        "L049"
+      ],
+      "tipId": "L050"
+    },
+    {
+      "id": "T24",
+      "phase": "final",
+      "label": "三胜后猎杀",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "win3hunter",
+      "lineIds": [
+        "L051"
+      ],
+      "tipId": "L052"
+    },
+    {
+      "id": "T25",
+      "phase": "final",
+      "label": "进入最终任务",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "evil3",
+      "lineIds": [
+        "L053",
+        "L054"
+      ],
+      "tipId": "L055"
+    },
+    {
+      "id": "T26",
+      "phase": "final",
+      "label": "猎杀问句",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "evil3hunter",
+      "lineIds": [
+        "L056"
+      ],
+      "tipId": "L057"
+    },
+    {
+      "id": "T27",
+      "phase": "final",
+      "label": "最后机会指认",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "lastchance",
+      "lineIds": [
+        "L058"
+      ],
+      "tipId": "L059"
+    },
+    {
+      "id": "T28",
+      "phase": "final",
+      "label": "爪牙放手",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "lastchance",
+      "lineIds": [
+        "L060"
+      ],
+      "tipId": "L061"
+    },
+    {
+      "id": "T29",
+      "phase": "final",
+      "label": "宣布胜利方",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "lastchance",
+      "lineIds": [
+        "L062"
+      ],
+      "tipId": "L063"
+    },
+    {
+      "id": "T30",
+      "phase": "final",
+      "label": "领袖全邪恶特例",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "lastchance",
+      "lineIds": [
+        "L064"
+      ],
+      "tipId": "L065"
+    },
+    {
+      "id": "T31",
+      "phase": "hunt",
+      "label": "发动猎杀",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "hunt",
+      "lineIds": [
+        "L066",
+        "L067"
+      ],
+      "tipId": "L068"
+    },
+    {
+      "id": "T32",
+      "phase": "hunt",
+      "label": "猎杀判定",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "hunt",
+      "lineIds": [
+        "L069"
+      ],
+      "tipId": "L070"
+    },
+    {
+      "id": "T33",
+      "phase": "end",
+      "label": "收场",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L071",
+        "L072"
+      ],
+      "tipId": null
+    },
+    {
+      "id": "X01",
+      "phase": "xia",
+      "label": "身份确认",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L073",
+        "L074",
+        "L075"
+      ],
+      "tipId": "L076"
+    },
+    {
+      "id": "X02",
+      "phase": "xia",
+      "label": "老实人看答案",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L077",
+        "L078"
+      ],
+      "tipId": "L079"
+    },
+    {
+      "id": "X03",
+      "phase": "xia",
+      "label": "发言阶段",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L080",
+        "L081",
+        "L082"
+      ],
+      "tipId": "L083"
+    },
+    {
+      "id": "C5",
+      "phase": "count",
+      "label": "五",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L084"
+      ],
+      "tipId": null
+    },
+    {
+      "id": "C4",
+      "phase": "count",
+      "label": "四",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L085"
+      ],
+      "tipId": null
+    },
+    {
+      "id": "C3",
+      "phase": "count",
+      "label": "三",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L086"
+      ],
+      "tipId": null
+    },
+    {
+      "id": "C2",
+      "phase": "count",
+      "label": "二",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L087"
+      ],
+      "tipId": null
+    },
+    {
+      "id": "C1",
+      "phase": "count",
+      "label": "一",
+      "players": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "when": "",
+      "lineIds": [
+        "L088"
+      ],
+      "tipId": null
+    }
+  ],
+  "count": 88,
+  "totalDuration": 543.68,
+  "totalSize": 3264940
+}

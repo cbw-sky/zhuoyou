@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#1a1f27" />
+<title>主持台 · W-007</title>
+<!--
+  W-007 主持台
+  定位：线下桌游「主持人照着念」的选词台。选游戏 → 选板子 → 选人数 → 勾角色 → 校验 → 按阶段播主持词。
+  主持词是预合成的本地 mp3（audio/T00–T33.mp3），页面只播本地文件，不联网、不放视频。
+  台词按官方规则重写：说明书正文（.tmp/quest/quest_zh.txt 五～七）+ 规则核准 §二、§4 + 角色配置对照表。
+  配色：阿瓦隆走夜色圆桌（暗石板 + 暗金铜 + 朱红 + 暖白），瞎掰王保留原来的暖奶油纸感，两者互不串色。
+-->
+<style>
+:root{
+  --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+}
+/* 阿瓦隆2：夜色圆桌 —— 暗石板底、暗金与铜色描边、朱红点缀、暖白字 */
+body[data-theme="avalon"]{
+  --page:radial-gradient(120% 78% at 50% -10%, #262d38 0%, #1b212a 38%, #151a21 72%, #0f1318 100%);
+  --glow:radial-gradient(52% 40% at 50% -2%, rgba(214,158,86,.16), transparent 72%);
+  --app:linear-gradient(168deg,#242b34 0%,#1e242c 48%,#191f26 100%);
+  --app-border:rgba(201,162,92,.30);
+  --app-shadow:0 34px 74px -22px rgba(0,0,0,.78),0 0 0 1px rgba(201,162,92,.10) inset,0 1px 0 rgba(255,255,255,.05) inset;
+  --texture:repeating-linear-gradient(93deg, rgba(201,162,92,.05) 0 1px, transparent 1px 11px),repeating-linear-gradient(1deg, rgba(255,255,255,.016) 0 1px, transparent 1px 42px);
+  --ink:#f4ead8; --ink-2:#c6b7a0; --ink-3:#8e8272;
+  --panel:#1e242c; --panel-border:rgba(201,162,92,.20); --panel-line:rgba(255,255,255,.06);
+  --gold:#c9a25c; --copper:#a9713f; --gold-soft:rgba(201,162,92,.13); --gold-line:rgba(201,162,92,.34);
+  --accent:#c2503a; --accent-deep:#98362a; --accent-text:#ffe1cd;
+  --chip-bg:#262d37; --chip-border:rgba(255,255,255,.08);
+  --chip-on:linear-gradient(180deg,#8f3527,#6d2a1f); --chip-on-border:rgba(201,162,92,.56); --chip-on-text:#ffe2cd;
+  --req-bg:#232a33; --req-border:rgba(201,162,92,.18); --req-text:#ddd0bb;
+  --cnt-bg:rgba(201,162,92,.16); --cnt-text:#e6c489; --min-bg:rgba(255,255,255,.06); --min-text:#a99b86;
+  --good:#7fae94; --evil:#d0684f; --pending:#c9a25c;
+  --ok-bg:rgba(80,140,105,.15); --ok-border:rgba(127,174,148,.45); --ok-text:#cfe6d6;
+  --bad-bg:rgba(168,58,42,.16); --bad-border:rgba(208,104,79,.45); --bad-text:#f3c8bc;
+  --pend-bg:rgba(201,162,92,.13); --pend-border:rgba(201,162,92,.40); --pend-text:#eed6a6;
+  --pill-bg:rgba(255,255,255,.06); --pill-border:rgba(255,255,255,.09);
+  --btn:linear-gradient(180deg,#c2503a,#8f3225); --btn-text:#fff2e4;
+  --btn-shadow:0 16px 28px -18px rgba(194,80,58,.95),0 0 0 1px rgba(201,162,92,.35) inset,0 1px 0 rgba(255,255,255,.16) inset;
+  --seek-track:rgba(255,255,255,.09); --seek-fill:linear-gradient(90deg,#a9713f,#d8b070);
+  --player-bg:#1a2029; --player-border:rgba(201,162,92,.22);
+  --note:#d7b177; --scroll:#3d4551; --empty-ink:#8e8272;
+}
+/* 瞎掰王：原暖奶油纸感，不跟阿瓦隆串色 */
+body[data-theme="cream"]{
+  --page:radial-gradient(130% 80% at 50% -10%, #fff9ee 0%, #f0dfc8 42%, #ddc5a6 78%, #c9ab88 100%);
+  --glow:radial-gradient(52% 40% at 50% -2%, rgba(255,255,255,.5), transparent 72%);
+  --app:radial-gradient(90% 60% at 50% 0%, #fffdf8 0%, #fffbf2 55%, #fdf7ec 100%);
+  --app-border:rgba(255,255,255,.9);
+  --app-shadow:0 34px 70px -18px rgba(122,92,56,.34),0 10px 24px -12px rgba(122,92,56,.22),inset 0 1px 0 #fff,inset 0 0 0 1px rgba(232,217,193,.55);
+  --texture:repeating-linear-gradient(91deg, rgba(146,106,64,.075) 0 1.5px, transparent 1.5px 9px),repeating-linear-gradient(1deg, rgba(120,86,50,.045) 0 1px, transparent 1px 34px);
+  --ink:#4a4137; --ink-2:#8a7c6a; --ink-3:#b4a591;
+  --panel:#fffdf7; --panel-border:#f2e7d5; --panel-line:#f2e7d5;
+  --gold:#a9752c; --copper:#8a6a3e; --gold-soft:#fdf0d6; --gold-line:#f3e1bb;
+  --accent:#ea9689; --accent-deep:#d98176; --accent-text:#7d4038;
+  --chip-bg:#fffdf8; --chip-border:#f2e7d5;
+  --chip-on:linear-gradient(180deg,#ffe6e0,#fbd3cb); --chip-on-border:#f0bdb2; --chip-on-text:#7d4038;
+  --req-bg:#faf4e9; --req-border:#f0e2ca; --req-text:#6a5c49;
+  --cnt-bg:#fdf0d6; --cnt-text:#8a6a3e; --min-bg:#f8f1e4; --min-text:#a2937d;
+  --good:#7cb894; --evil:#d98a80; --pending:#d5ac63;
+  --ok-bg:#eaf5ed; --ok-border:#cfe5d6; --ok-text:#2f6a48;
+  --bad-bg:#fbebe8; --bad-border:#f1cdc6; --bad-text:#a2463d;
+  --pend-bg:#fdf2dc; --pend-border:#f0dcb4; --pend-text:#8c6420;
+  --pill-bg:rgba(255,255,255,.72); --pill-border:rgba(0,0,0,.05);
+  --btn:linear-gradient(180deg,#ea9689,#d98176); --btn-text:#fff;
+  --btn-shadow:0 14px 24px -16px rgba(200,110,95,.95),inset 0 1px 0 rgba(255,255,255,.45);
+  --seek-track:rgba(120,86,50,.14); --seek-fill:linear-gradient(90deg,#d98176,#ea9689);
+  --player-bg:#fbf5ea; --player-border:#f0e2ca;
+  --note:#a9752c; --scroll:#e3d3ba; --empty-ink:#b4a591;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;font-family:var(--font);color:var(--ink);background:var(--page);
+  overflow:hidden;transition:background .35s ease,color .35s ease;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:var(--texture);mask-image:radial-gradient(125% 100% at 50% 42%, transparent 38%, #000 100%)}
+body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-events:none;z-index:0;background:var(--glow)}
+.desk{position:relative;z-index:1;height:100%;display:flex;align-items:center;justify-content:center;padding:18px}
+.app{
+  position:relative;width:min(1180px,100%);height:100%;max-height:calc(100vh - 36px);
+  background:var(--app);border:1px solid var(--app-border);border-radius:30px;box-shadow:var(--app-shadow);
+  padding:18px 24px 16px;display:flex;flex-direction:column;gap:12px;overflow:hidden;
+  transition:background .35s ease,border-color .35s ease;
+}
+/* ===== 顶栏 ===== */
+.topbar{display:flex;align-items:center;gap:14px;flex:0 0 auto;padding-bottom:12px;border-bottom:1px solid var(--panel-line)}
+.back{
+  width:38px;height:38px;flex:0 0 auto;border-radius:13px;display:grid;place-items:center;
+  color:var(--ink-2);text-decoration:none;background:var(--chip-bg);border:1.5px solid var(--chip-border);
+  transition:transform .15s ease,border-color .2s ease,color .2s ease;
+}
+.back:hover{transform:translateX(-2px);border-color:var(--gold-line);color:var(--ink)}
+.tb-title{font-size:17px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:9px}
+.tb-title em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--gold);background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:999px;padding:3px 10px}
+.tb-sub{font-size:11.5px;color:var(--ink-3);margin-top:4px;letter-spacing:.3px}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.stage-chip{
+  display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:11px;
+  font-size:12px;font-weight:700;letter-spacing:.3px;color:var(--gold);
+  background:var(--gold-soft);border:1.5px solid var(--gold-line);font-variant-numeric:tabular-nums;
+}
+.stage-chip i{font-style:normal;font-size:10px;font-weight:700;color:var(--ink-3);letter-spacing:.5px}
+
+/* ===== 步骤区 ===== */
+.steps{flex:0 0 auto;display:flex;flex-direction:column;gap:9px}
+.step{display:flex;align-items:center;gap:10px;min-width:0}
+.step-label{flex:0 0 auto;width:66px;font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.6px;text-align:right;padding-right:2px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;min-width:0}
+.chip{
+  appearance:none;font-family:inherit;cursor:pointer;
+  height:34px;padding:0 14px;border-radius:11px;font-size:13px;font-weight:600;letter-spacing:.2px;
+  color:var(--ink-2);background:var(--chip-bg);border:1.5px solid var(--chip-border);
+  transition:transform .13s ease,background .18s ease,border-color .18s ease,color .18s ease;
+  text-decoration:none;display:inline-flex;align-items:center;
+}
+.chip:hover{transform:translateY(-1px);border-color:var(--gold-line)}
+.chip[aria-pressed="true"]{color:var(--chip-on-text);background:var(--chip-on);border-color:var(--chip-on-border);box-shadow:0 8px 16px -12px rgba(0,0,0,.6)}
+.chip small{font-size:10.5px;font-weight:600;opacity:.75;margin-left:6px}
+.chip[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+
+/* ===== 主体两栏 ===== */
+.body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:14px}
+.panel{background:var(--panel);border:1.5px solid var(--panel-border);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;min-height:0;overflow:hidden;transition:background .35s ease,border-color .35s ease}
+.panel-head{display:flex;align-items:baseline;gap:8px;flex:0 0 auto;margin-bottom:10px}
+.panel-head b{font-size:13.5px;letter-spacing:.3px}
+.panel-head span{font-size:11px;color:var(--ink-3);letter-spacing:.3px}
+.scroll{overflow:auto;min-height:0;padding-right:4px}
+.scroll::-webkit-scrollbar,.seqbox::-webkit-scrollbar{width:6px}
+.scroll::-webkit-scrollbar-thumb,.seqbox::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:99px}
+
+.group{margin-bottom:14px}
+.group-title{font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.6px;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.group-title i{font-style:normal;font-size:10.5px;font-weight:600;color:var(--ink-3);background:var(--gold-soft);border-radius:999px;padding:1px 7px}
+.req-list{display:flex;flex-wrap:wrap;gap:7px}
+.req{display:flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:12px;background:var(--req-bg);border:1.5px solid var(--req-border);font-size:12.5px;font-weight:600;color:var(--req-text)}
+.req .cnt{font-size:11.5px;font-weight:700;color:var(--cnt-text);background:var(--cnt-bg);border-radius:7px;padding:1px 6px}
+.req .dot,.opt .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.req .dot.good,.opt .dot.good{background:var(--good)}
+.req .dot.evil,.opt .dot.evil{background:var(--evil)}
+.req .dot.pending,.opt .dot.pending{background:var(--pending)}
+.req.is-empty{opacity:.5;text-decoration:line-through}
+.req .tag{font-size:10.5px;font-weight:600;color:var(--note)}
+
+.opts{display:flex;flex-wrap:wrap;gap:7px}
+.opt{
+  appearance:none;font-family:inherit;cursor:pointer;text-align:left;display:flex;align-items:center;gap:7px;
+  min-height:36px;padding:5px 11px;border-radius:12px;font-size:12.5px;font-weight:600;
+  color:var(--ink-2);background:var(--chip-bg);border:1.5px solid var(--chip-border);
+  transition:transform .13s ease,border-color .18s ease,background .18s ease;
+}
+.opt:hover{transform:translateY(-1px);border-color:var(--gold-line)}
+.opt .min{font-size:10.5px;font-weight:600;color:var(--min-text);background:var(--min-bg);border-radius:6px;padding:1px 5px}
+.opt .flag{font-size:10px;font-weight:700;color:var(--pend-text);background:var(--pend-bg);border:1px solid var(--pend-border);border-radius:6px;padding:1px 5px}
+.opt[aria-pressed="true"]{color:var(--chip-on-text);background:var(--chip-on);border-color:var(--chip-on-border);box-shadow:0 8px 16px -12px rgba(0,0,0,.6)}
+.opt[disabled]{opacity:.42;cursor:not-allowed;transform:none}
+.footnote{font-size:11.5px;line-height:1.6;color:var(--ink-3);margin-top:10px}
+.footnote b{color:var(--note);font-weight:700}
+
+/* ===== 校验区 ===== */
+.verdict{border-radius:16px;padding:11px 13px;font-size:12.5px;line-height:1.7;border:1.5px solid;flex:0 0 auto}
+.verdict[data-ok="1"]{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok-text)}
+.verdict[data-ok="0"]{background:var(--bad-bg);border-color:var(--bad-border);color:var(--bad-text)}
+.verdict[data-ok="2"]{background:var(--pend-bg);border-color:var(--pend-border);color:var(--pend-text)}
+.verdict-t{font-size:13px;font-weight:700;letter-spacing:.2px;margin-bottom:4px}
+.verdict ul{margin:0;padding-left:16px}
+.verdict li{margin:2px 0}
+.tally{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}
+.pill{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--pill-bg);border:1px solid var(--pill-border);color:var(--ink-2)}
+.pill.g{color:var(--good)}
+.pill.e{color:var(--evil)}
+
+/* ===== 台账 ===== */
+.ledger{flex:0 0 auto;margin-top:10px;border-top:1px solid var(--panel-line);padding-top:9px}
+.ledger-head{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.4px;margin-bottom:7px}
+.ledger-head b{color:var(--ink);font-size:12.5px}
+.ledger-head .sp{margin-left:auto;font-weight:600;color:var(--ink-3);letter-spacing:.2px}
+.seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.seat{display:flex;align-items:center;gap:4px;background:var(--req-bg);border:1px solid var(--req-border);border-radius:9px;padding:3px 5px 3px 7px}
+.seat b{font-size:11px;font-weight:700;color:var(--ink-2);min-width:20px;font-variant-numeric:tabular-nums}
+.mk{appearance:none;font-family:inherit;cursor:pointer;width:19px;height:19px;border-radius:5px;font-size:10px;font-weight:700;line-height:1;color:var(--ink-3);background:transparent;border:1px solid var(--panel-line);padding:0}
+.mk[aria-pressed="true"]{color:#2a2118;background:var(--gold);border-color:var(--gold)}
+.ld{appearance:none;font-family:inherit;cursor:pointer;height:19px;padding:0 6px;border-radius:5px;font-size:10px;font-weight:700;color:var(--ink-3);background:transparent;border:1px solid var(--panel-line)}
+.ld[aria-pressed="true"]{color:var(--chip-on-text);background:var(--chip-on);border-color:var(--chip-on-border)}
+.ld[disabled]{opacity:.35;cursor:not-allowed}
+
+/* ===== 播放区 ===== */
+.playbox{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:9px;margin-top:12px;overflow:hidden}
+.play-btn{
+  appearance:none;font-family:inherit;cursor:pointer;flex:0 0 auto;height:44px;border-radius:14px;border:none;
+  color:var(--btn-text);font-size:14.5px;font-weight:700;letter-spacing:.5px;background:var(--btn);box-shadow:var(--btn-shadow);
+  transition:transform .14s ease,box-shadow .2s ease,filter .2s ease;
+}
+.play-btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.play-btn:active{transform:translateY(0) scale(.995)}
+.play-btn[disabled]{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;filter:none}
+.pctrl{display:flex;gap:8px;align-items:stretch;flex:0 0 auto}
+.pctrl .play-btn{flex:1 1 auto}
+.mini{appearance:none;font-family:inherit;cursor:pointer;flex:0 0 auto;padding:0 11px;border-radius:12px;font-size:12px;font-weight:600;color:var(--ink-2);background:var(--chip-bg);border:1.5px solid var(--chip-border);transition:transform .13s ease,border-color .18s ease,color .18s ease}
+.mini:hover{transform:translateY(-1px);border-color:var(--gold-line);color:var(--ink)}
+.mini[disabled]{opacity:.38;cursor:not-allowed;transform:none}
+.player{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;background:var(--player-bg);border:1.5px solid var(--player-border);border-radius:16px;padding:11px 12px;overflow:hidden}
+.phead{display:flex;align-items:baseline;gap:9px;flex:0 0 auto}
+.pid{font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--gold);background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:6px;padding:1px 7px;font-variant-numeric:tabular-nums}
+.plabel{font-size:13px;font-weight:700;color:var(--ink);letter-spacing:.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptime{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.seek{flex:0 0 auto;height:6px;border-radius:99px;background:var(--seek-track);overflow:hidden;cursor:pointer}
+.seek i{display:block;height:100%;width:0%;border-radius:99px;background:var(--seek-fill);transition:width .2s linear}
+.line-text{flex:0 0 auto;font-size:13px;line-height:1.65;color:var(--ink);letter-spacing:.2px}
+.line-text.gap{color:var(--ink-3);font-size:12px;font-style:normal}
+.line-no{flex:0 0 auto;font-size:10.5px;color:var(--ink-3);letter-spacing:.3px;font-variant-numeric:tabular-nums}
+.tip-line.err{background:var(--bad-bg);border-left-color:var(--bad-border);color:var(--bad-text)}
+.tip-line.err b{color:var(--bad-text)}
+.tip-line{flex:0 0 auto;font-size:11.5px;line-height:1.55;color:var(--ink-2);background:var(--gold-soft);border-left:2px solid var(--gold);border-radius:0 8px 8px 0;padding:6px 9px}
+.tip-line b{color:var(--note);font-weight:700;margin-right:4px}
+.route{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;padding-right:4px}
+.sq{appearance:none;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;height:25px;padding:0 8px;border-radius:8px;font-size:11px;font-weight:600;color:var(--ink-3);background:transparent;border:1px solid var(--panel-line);transition:color .16s ease,border-color .16s ease,background .16s ease}
+.sq b{font-weight:700;font-size:10px;color:var(--gold);font-variant-numeric:tabular-nums}
+.sq:hover{color:var(--ink);border-color:var(--gold-line)}
+.sq[aria-pressed="true"]{color:var(--chip-on-text);background:var(--chip-on);border-color:var(--chip-on-border)}
+.sq[aria-pressed="true"] b{color:var(--accent-text)}
+.sq.done{opacity:.55}
+
+/* 选择面板 */
+.pick{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.cd-wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.cd-num{font-size:52px;font-weight:800;letter-spacing:1px;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.05}
+.cd-num.hot{color:var(--accent)}
+.cd-label{font-size:12px;color:var(--ink-3);letter-spacing:.3px}
+.cd-bar{width:min(260px,80%);height:6px;border-radius:99px;background:var(--seek-track);overflow:hidden;margin-top:6px}
+.cd-bar i{display:block;height:100%;background:var(--seek-fill);border-radius:99px;transition:width 1s linear}
+.pick-t{font-size:13.5px;font-weight:700;color:var(--ink);letter-spacing:.2px}
+.pick-sub{font-size:11.5px;color:var(--ink-3);line-height:1.6}
+.pick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.pick-btn{
+  appearance:none;font-family:inherit;cursor:pointer;text-align:left;padding:9px 11px;border-radius:12px;
+  background:var(--chip-bg);border:1.5px solid var(--chip-border);color:var(--ink);
+  transition:transform .13s ease,border-color .18s ease;
+}
+.pick-btn:hover{transform:translateY(-1px);border-color:var(--gold-line)}
+.pick-btn b{display:block;font-size:12.5px;font-weight:700;letter-spacing:.2px}
+.pick-btn span{display:block;font-size:10.5px;color:var(--ink-3);margin-top:3px;letter-spacing:.2px}
+.pick-btn.go{grid-column:1 / -1;background:var(--btn);border-color:transparent;color:var(--btn-text);box-shadow:var(--btn-shadow)}
+.pick-btn.go span{color:rgba(255,255,255,.72)}
+.empty-note{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px;color:var(--empty-ink);font-size:12.5px;line-height:1.7}
+.empty-note b{font-size:13.5px;color:var(--note);font-weight:700}
+.src-line{font-size:11px;color:var(--ink-3);letter-spacing:.2px;word-break:break-all;flex:0 0 auto}
+
+@media (max-width:900px){
+  .body{grid-template-columns:minmax(0,1fr)}
+  .app{max-height:none;height:calc(100vh - 24px);padding:14px 14px 12px;border-radius:24px}
+  .desk{padding:10px}
+  .step{align-items:flex-start}
+  .step-label{width:56px;padding-top:8px}
+}
+@media (max-width:640px){
+  .tb-title em{display:none}
+  .tb-sub{display:none}
+  .stage-chip{height:30px;font-size:11px;padding:0 9px}
+  .chip{height:32px;padding:0 11px;font-size:12px}
+  .req,.opt{min-height:34px;font-size:12px}
+}
+</style>
+</head>
+<body data-theme="avalon">
+<div class="desk">
+  <div class="app">
+    <header class="topbar">
+      <a class="back" href="../../design/design-shell.html" aria-label="返回启动页">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg>
+      </a>
+      <div>
+        <div class="tb-title">主持台 <em>W-007</em></div>
+        <div class="tb-sub">选游戏 → 选板子 → 选人数 → 勾角色 → 看校验 → 按阶段播主持词</div>
+      </div>
+      <div class="tb-right">
+        <span class="stage-chip" id="stageChip"><i>阶段</i>开场 · 第 1 轮</span>
+        <a class="chip" href="../../design/design-shell.html">返回首页</a>
+      </div>
+    </header>
+
+    <section class="steps" id="steps"></section>
+
+    <main class="body">
+      <section class="panel" id="rolesPanel">
+        <div class="panel-head"><b>角色表</b><span id="rolesHint"></span></div>
+        <div class="scroll" id="rolesBody"></div>
+      </section>
+      <section class="panel" id="verdictPanel">
+        <div class="panel-head"><b>能不能开</b><span>实时校验</span></div>
+        <div id="verdict"></div>
+        <div class="ledger" id="ledger"></div>
+        <div class="playbox" id="playbox"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<audio id="au" preload="metadata"></audio>
+<audio id="cd" preload="auto"></audio>
+
+<script src="data/host-podium-data.js"></script>
+<script src="audio/lines.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var D = window.HOST_PODIUM_DATA;
+  if (!D || !D.games || !D.games.length) {
+    document.getElementById('steps').textContent = '数据文件没加载出来：data/host-podium-data.js';
+    return;
+  }
+  var A = D.audio || { dir: 'audio/', segments: [], phaseLabels: {} };
+  var SG = {};
+  for (var si = 0; si < (A.segments || []).length; si++) SG[A.segments[si].id] = A.segments[si];
+  var au = document.getElementById('au');
+
+  var S = {
+    gameId: D.games[0].id, boardId: null, count: null, picked: {},
+    mode: 'panel',        // 'panel' 选择面板 / 'run' 正在走某一段
+    curId: null, playing: false,
+    round: 1, leader: 1, good: 0, bad: 0,
+    marks: {},            // 座位号 → {vet, amu, chk}
+    wait: null,           // 'judge' 等记分 / 'hunt' 等猎杀决定
+    cdTotal: (A.countdown && A.countdown.def) || 20,  // 看答案倒计时总秒数
+    cdLeft: 0, cdTimer: null,
+    lines: null, lineIdx: 0, curLine: null, started: false,
+    gapTimer: null, gapLeft: 0, err: null, lastPhase: null
+  };
+
+  function meta(id) { return D.roleMeta[id] || { zh: id, camp: 'pending' }; }
+  function game() { for (var i = 0; i < D.games.length; i++) if (D.games[i].id === S.gameId) return D.games[i]; return null; }
+  function boards() { var g = game(); return (g && g.boards) || []; }
+  function board() { var bs = boards(); for (var i = 0; i < bs.length; i++) if (bs[i].id === S.boardId) return bs[i]; return null; }
+  function hasStep(name) { var g = game(); return !!g && g.flow.indexOf(name) >= 0; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function pickedList() { var out = []; for (var k in S.picked) if (S.picked[k]) out.push(k); return out.sort(); }
+
+  /* ---------- 计算与校验 ----------
+   * 配比表、补位思路抄自 AlexLomm/avalon-engine（MIT）：
+   *   src/configs/level-presets.config.ts、src/roles-assigner.ts（generateRoles）
+   * 这里把「补满」反过来做：可选角色必须顶掉一个忠臣或爪牙，顶不动就判非法。
+   */
+  function compute() {
+    var g = game(), b = board();
+    var res = { ok: false, kind: 'bad', title: '', lines: [], good: 0, evil: 0, needGood: 0, needEvil: 0, total: 0, needTotal: 0 };
+
+    if (!g) return res;
+
+    if (!hasStep('roles')) {
+      res.ok = true; res.kind = 'ok';
+      res.title = '这游戏不用选人数和角色';
+      res.lines.push('点下面的按钮直接播主持词。');
+      return res;
+    }
+
+    if (!b) { res.kind = 'pending'; res.title = '还没选板子'; res.lines.push('先在上面选一个板子（角色表版本）。'); return res; }
+    if (b.pending) { res.kind = 'pending'; res.title = '这版角色表还没核清'; res.lines.push(b.pendingReason || '待核'); return res; }
+
+    var req = (b && b.required && b.required[S.count]) || {};
+    var picked = pickedList();
+    var i, id, m;
+
+    var needGood = 0, needEvil = 0;
+    for (id in req) { m = meta(id); if (m.camp === 'good') needGood += req[id]; else if (m.camp === 'evil') needEvil += req[id]; }
+    var good = needGood, evil = needEvil;
+
+    var slotGood = req['loyal-servant'] || 0;
+    var slotEvil = req['minion'] || 0;
+    var usedGood = 0, usedEvil = 0, pendingPicked = [], minBad = [];
+
+    for (i = 0; i < picked.length; i++) {
+      id = picked[i]; m = meta(id);
+      if (m.pendingReview) { pendingPicked.push(m.zh); continue; }
+      if (m.camp === 'good') { good += 1; usedGood += 1; }
+      else if (m.camp === 'evil') { evil += 1; usedEvil += 1; }
+      if (m.min && S.count && S.count < m.min) minBad.push(m.zh + '（要 ' + m.min + ' 人起）');
+    }
+
+    res.good = good; res.evil = evil; res.needGood = needGood; res.needEvil = needEvil;
+    res.total = good + evil; res.needTotal = needGood + needEvil;
+
+    if (!req || !Object.keys(req).length) {
+      res.kind = 'pending'; res.title = S.count ? (S.count + ' 人这格还没填') : '还没选人数';
+      res.lines.push('数据文件里这套板子没有这个人数，待核。');
+      return res;
+    }
+
+    var bad = [];
+    if (pendingPicked.length) bad.push('这些角色标了「待核」，暂时不能选：' + pendingPicked.join('、'));
+    if (minBad.length) bad.push('人数不够带上这些角色：' + minBad.join('、'));
+    if (usedGood > slotGood) {
+      bad.push(slotGood === 0
+        ? '好人位不够：这局好人里没有忠臣位可以顶（都是固定角色），你现在多塞了 ' + (usedGood - slotGood) + ' 个好人可选角色。'
+        : '好人位不够：这局的忠臣只有 ' + slotGood + ' 个位置（可选角色要顶掉忠臣），你现在多塞了 ' + (usedGood - slotGood) + ' 个好人角色。');
+    }
+    if (usedEvil > slotEvil) {
+      bad.push(slotEvil === 0
+        ? '坏人位不够：这局坏人里没有爪牙位可以顶（摩根勒菲、王储这类是固定角色），你现在多塞了 ' + (usedEvil - slotEvil) + ' 个坏人可选角色。'
+        : '坏人位不够：这局的爪牙只有 ' + slotEvil + ' 个位置（可选角色要顶掉爪牙），你现在多塞了 ' + (usedEvil - slotEvil) + ' 个坏人角色。');
+    }
+    if (evil !== needEvil || good !== needGood) {
+      var diff = [];
+      if (good !== needGood) diff.push('好人' + (good > needGood ? '多 ' + (good - needGood) : '少 ' + (needGood - good)) + ' 个');
+      if (evil !== needEvil) diff.push('坏人' + (evil > needEvil ? '超 ' + (evil - needEvil) : '少 ' + (needEvil - evil)) + ' 个');
+      bad.push(S.count + ' 人必须 ' + needGood + ' 好 ' + needEvil + ' 坏，你现在选了 ' + good + ' 好 ' + evil + ' 坏（' + diff.join('、') + '）。');
+    }
+    if (!req.morgan && hasStep('roles')) bad.push('少了摩根勒菲：这名角色每局必须有。');
+
+    if (bad.length) {
+      res.title = '这个组合开不了';
+      for (i = 0; i < bad.length; i++) res.lines.push(bad[i]);
+      res.ok = false; res.kind = 'bad';
+      return res;
+    }
+
+    res.ok = true; res.kind = 'ok';
+    res.title = '可以开：' + S.count + ' 人，' + good + ' 好 ' + evil + ' 坏';
+    res.lines.push('必选角色齐了，可选角色也没超出位置。');
+    return res;
+  }
+
+  /* ---------- 局内状态判定 ---------- */
+  function inLineup(id) {
+    var b = board();
+    if (b && b.required && b.required[S.count] && b.required[S.count][id]) return true;
+    return !!S.picked[id];
+  }
+  function hunterInPlay() { return inLineup('blind-hunter'); }
+  function maxFail() { return S.count === 4 ? 2 : 3; }
+  function amuletRound() {
+    var list = (A.amuletRounds || {})[S.count] || [];
+    return list.indexOf(S.round) >= 0;
+  }
+  function mark(seat) { return S.marks[seat] || (S.marks[seat] = { vet: false, amu: false, chk: false }); }
+  function leaderLocked(seat) { var m = mark(seat); return m.vet || m.amu; }
+
+  /* ---------- 段落序列 ---------- */
+  function revealSeq() {
+    if (S.count >= 6) {
+      var a = ['T02'];
+      if (hunterInPlay()) a.push('T03');
+      a.push('T04', 'T05');
+      if (hunterInPlay()) a.push('T06');
+      a.push('T11');
+      return a;
+    }
+    return ['T02', 'T07', 'T08', 'T09', 'T10', 'T11'];
+  }
+
+  // 下一步该播哪段（返回 id / 'panel' / 'end'）
+  function nextFrom(cur) {
+    if (cur === null) return 'T00';
+    switch (cur) {
+      case 'T00': return 'T01';
+      case 'T01': return 'panel';
+      case 'T11': return 'T12';
+      case 'T12': return 'T13';
+      case 'T13': return 'T14';
+      case 'T14': return 'T15';
+      case 'T15': return 'T16';
+      case 'T16': return doubleFail() ? 'T17' : 'T18';
+      case 'T17': return 'T18';
+      case 'T18': return 'judge';
+      case 'T19': return amuletRound() ? 'T20' : 'T22';
+      case 'T20': return 'T21';
+      case 'T21': return 'T22';
+      case 'T22': return 'T12';
+      case 'T23': return 'T33';
+      case 'T24': return 'T31';
+      case 'T25': return hunterInPlay() ? 'T26' : 'T27';
+      case 'T26': return 'hunt';       // 等主持人点「发动猎杀 / 放弃」
+      case 'T27': return 'T28';
+      case 'T28': return 'T29';
+      case 'T29': return 'T30';
+      case 'T30': return 'T33';
+      case 'T31': return 'T32';
+      case 'T32': return 'T33';
+      case 'T33': return 'end';
+      case 'X01': return 'X02';
+      case 'X02': return 'countdown';
+      case 'X03': return 'panel';
+      default: return revealNext(cur);
+    }
+  }
+  function revealNext(cur) {
+    var seq = revealSeq();
+    var i = seq.indexOf(cur);
+    if (i < 0) return 'end';
+    return i < seq.length - 1 ? seq[i + 1] : 'T12';
+  }
+  function doubleFail() { return S.count >= 7 && S.round === 4; }
+
+  function stageOf(id) {
+    var seg = SG[id];
+    var p = seg ? seg.phase : 'open';
+    var labels = A.phaseLabels || {};
+    return labels[p] || p;
+  }
+  function stageLabel() {
+    if (S.mode === 'cd') return '看答案倒计时 · ' + Math.max(0, S.cdLeft) + ' 秒';
+    if (!hasStep('roles')) return S.mode === 'panel' ? '待选步骤' : (stageOf(S.curId) + ' · 第 ' + S.round + ' 轮');
+    if (S.mode === 'panel') return '待选阶段 · 第 ' + S.round + ' 轮';
+    return stageOf(S.curId) + ' · 第 ' + S.round + ' 轮';
+  }
+
+  /* ---------- 看答案倒计时（瞎掰王） ---------- */
+  function stopCd() {
+    if (S.cdTimer) { clearInterval(S.cdTimer); S.cdTimer = null; }
+    S.cdLeft = 0;
+    var c = document.getElementById('cd');
+    if (c) { c.pause(); c.removeAttribute('src'); c.load(); }
+  }
+  function playCdTick(n) {
+    var c = document.getElementById('cd');
+    if (!c) return;
+    c.src = (A.dir || 'audio/') + 'C' + n + '.mp3';
+    c.play().catch(function () {});
+  }
+  function startCd() {
+    stopCd();
+    au.pause();
+    S.mode = 'cd';
+    S.cdLeft = S.cdTotal;
+    renderPlayer();
+    renderStage();
+    S.cdTimer = setInterval(function () {
+      S.cdLeft -= 1;
+      if (S.cdLeft >= 1 && S.cdLeft <= 5) playCdTick(S.cdLeft);
+      if (S.cdLeft <= 0) { stopCd(); loadSeg('X03', true); return; }
+      renderPlayer();
+      renderStage();
+    }, 1000);
+  }
+
+  /* ---------- 播放（逐句 mp3 + 页面插静默） ---------- */
+  var LN = window.W007_LINES || { lines: {}, segments: {}, byText: {}, pause: { gap: {}, special: {} } };
+  function segLineIds(id) { var s = LN.segments[id]; if (!s) return []; var a = s.ids.slice(); if (s.tip) a.push(s.tip); return a; }
+  function gapSec() { var g = (LN.pause && LN.pause.gap) || {}; return g[S.count] || g[8] || 3; }
+  function specialSec(nextId) {
+    var sp = (LN.pause && LN.pause.special) || {};
+    var prev = S.lastPhase, next = SG[nextId] ? SG[nextId].phase : null;
+    if (prev === 'open' && next === 'reveal') return sp.openToReveal || 0;
+    if (next === 'final' && prev !== 'final') return sp.preFinal || 0;
+    return 0;
+  }
+  function setGap(sec, after) {
+    clearTimeout(S.gapTimer);
+    S.gapLeft = sec;
+    renderPlayer();
+    S.gapTimer = setTimeout(function () { S.gapTimer = null; S.gapLeft = 0; after(); }, sec * 1000);
+  }
+  function audioMissing(id) { S.err = id; S.playing = false; renderPlayer(); }
+  function playLine(i) {
+    var ids = S.lines;
+    if (!ids || i >= ids.length) { finishSegment(); return; }
+    var lid = ids[i], l = LN.lines[lid];
+    S.lineIdx = i; S.curLine = lid; S.err = null; S.started = true;
+    (window.__w007Log = window.__w007Log || []).push({ line: lid, seg: S.curId, at: Date.now(), gap: gapSec() });
+    if (!l) { audioMissing(lid); return; }
+    au.src = (A.dir || 'audio/') + l.f;
+    au.currentTime = 0;
+    S.playing = true;
+    renderPlayer();
+    au.play().catch(function () { S.playing = false; renderPlayer(); });
+  }
+  function finishSegment() {
+    S.playing = false;
+    S.doneSeg = true;
+    if (S.curId === 'T00') { beginSegment('T01', true); return; }
+    if (S.curId === 'T01') { S.mode = 'panel'; S.curId = null; S.lines = null; renderPlayer(); renderStage(); return; }
+    if (S.curId === 'X02') { startCd(); return; }
+    if (S.curId === 'X03') { S.mode = 'panel'; S.curId = null; S.lines = null; renderPlayer(); renderStage(); return; }
+    renderPlayer();
+  }
+  function beginSegment(id, autoplay) {
+    var seg = SG[id];
+    if (!seg) return;
+    var wait = specialSec(id);
+    S.curId = id; S.mode = 'run'; S.wait = null; S.err = null; S.doneSeg = false;
+    S.lastPhase = seg.phase;
+    S.lines = segLineIds(id);
+    S.lineIdx = 0;
+    S.started = false;
+    renderStage();
+    if (wait > 0) {
+      S.playing = false;
+      setGap(wait, function () { if (autoplay) playLine(0); else renderPlayer(); });
+      return;
+    }
+    if (autoplay) playLine(0); else renderPlayer();
+  }
+  function loadSeg(id, autoplay) { beginSegment(id, autoplay); }
+  function stopAudio() {
+    stopCd();
+    clearTimeout(S.gapTimer); S.gapTimer = null; S.gapLeft = 0;
+    au.pause(); au.removeAttribute('src'); au.load();
+    S.curId = null; S.playing = false; S.mode = 'panel'; S.wait = null;
+    S.lines = null; S.lineIdx = 0; S.curLine = null; S.err = null;
+  }
+
+  function goNext() {
+    if (S.mode === 'panel') { startRun(defaultStart()); return; }
+    if (S.mode === 'cd') { return; }
+    if (S.gapTimer) {   // 正在插静默：点下一步 = 跳过静默、直接播本段第一句，不跳段
+      clearTimeout(S.gapTimer); S.gapTimer = null; S.gapLeft = 0;
+      playLine(S.started ? S.lineIdx + 1 : 0);
+      return;
+    }
+    var nx = nextFrom(S.curId);
+    if (nx === 'panel') { stopCd(); S.mode = 'panel'; S.wait = null; au.pause(); renderPlayer(); renderStage(); return; }
+    if (nx === 'end') { stopCd(); S.mode = 'panel'; S.wait = null; S.curId = null; renderPlayer(); renderStage(); return; }
+    if (nx === 'countdown') { startCd(); return; }
+    if (nx === 'judge' || nx === 'hunt') { S.wait = nx; renderPlayer(); return; }
+    loadSeg(nx, true);
+  }
+  function defaultStart() { return hasStep('roles') ? 'T00' : 'X01'; }
+
+  function beginQuestRound() { S.wait = null; S.round = Math.max(1, S.round); loadSeg('T12', true); }
+
+  function startRun(id) {
+    if (!compute().ok) return;
+    S.mode = 'run';
+    S.wait = null;
+    loadSeg(id || defaultStart(), true);
+  }
+
+  function jump(kind) {
+    if (!compute().ok) return;
+    if (kind === 'reveal') { S.mode = 'run'; loadSeg(revealSeq()[0], true); return; }
+    if (kind === 'quest') { beginQuestRound(); return; }
+    if (kind === 'judge') { S.mode = 'run'; loadSeg('T16', true); return; }
+    if (kind === 'transition') { S.mode = 'run'; loadSeg('T19', true); return; }
+    if (kind === 'final') { S.mode = 'run'; loadSeg(S.good >= 3 ? (hunterInPlay() ? 'T24' : 'T23') : 'T25', true); return; }
+    if (kind === 'hunt') { S.mode = 'run'; loadSeg('T31', true); return; }
+  }
+
+  function afterJudge(ok) {
+    if (ok) S.good += 1; else S.bad += 1;
+    S.wait = null;
+    if (S.good >= 3) { loadSeg(hunterInPlay() ? 'T24' : 'T23', true); return; }
+    if (S.bad >= maxFail()) { loadSeg('T25', true); return; }
+    loadSeg('T19', true);
+  }
+
+  function afterHuntChoice(launch) {
+    S.wait = null;
+    loadSeg(launch ? 'T31' : 'T27', true);
+  }
+
+  function leaveRound() {
+    var m = mark(S.leader);
+    m.vet = true;
+    S.round += 1;
+    S.wait = null;
+    renderLedger();
+  }
+
+  /* ---------- 渲染 ---------- */
+  function fmt(sec) {
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function applyTheme() {
+    var theme = S.gameId === 'quest' ? 'avalon' : 'cream';
+    document.body.dataset.theme = theme;
+    var mc = document.querySelector('meta[name="theme-color"]');
+    if (mc) mc.setAttribute('content', theme === 'avalon' ? '#1a1f27' : '#f0dfc8');
+  }
+
+  function renderSteps() {
+    var g = game();
+    var html = '';
+    html += '<div class="step"><div class="step-label">游戏</div><div class="chips">';
+    for (var i = 0; i < D.games.length; i++) {
+      var it = D.games[i];
+      html += '<button class="chip" data-game="' + it.id + '" aria-pressed="' + (it.id === S.gameId) + '">' + esc(it.name) + '<small>' + esc(it.meta || '') + '</small></button>';
+    }
+    html += '</div></div>';
+
+    if (hasStep('roles') && boards().length) {
+      html += '<div class="step"><div class="step-label">板子</div><div class="chips">';
+      var bs = boards();
+      for (var k = 0; k < bs.length; k++) {
+        var b = bs[k];
+        html += '<button class="chip" data-board="' + b.id + '" aria-pressed="' + (b.id === S.boardId) + '">' + esc(b.name) + (b.pending ? '<small>待核</small>' : '') + '</button>';
+      }
+      html += '</div></div>';
+    }
+
+    if (hasStep('count') && g.counts && g.counts.length) {
+      html += '<div class="step"><div class="step-label">人数</div><div class="chips">';
+      for (var c = 0; c < g.counts.length; c++) {
+        var n = g.counts[c];
+        html += '<button class="chip" data-count="' + n + '" aria-pressed="' + (n === S.count) + '">' + n + ' 人</button>';
+      }
+      html += '</div></div>';
+    }
+
+    if (!hasStep('roles')) {
+      var cdChoices = (A.countdown && A.countdown.choices) || [10, 20, 30];
+      html += '<div class="step"><div class="step-label">倒计时</div><div class="chips">';
+      for (var d = 0; d < cdChoices.length; d++) {
+        html += '<button class="chip" data-cd="' + cdChoices[d] + '" aria-pressed="' + (cdChoices[d] === S.cdTotal) + '">' + cdChoices[d] + ' 秒<small>老实人看答案</small></button>';
+      }
+      html += '</div></div>';
+    }
+    document.getElementById('steps').innerHTML = html;
+  }
+
+  function renderRoles() {
+    var panel = document.getElementById('rolesPanel');
+    if (!hasStep('roles')) { panel.style.display = 'none'; return; }
+    panel.style.display = '';
+
+    var b = board();
+    var hint = document.getElementById('rolesHint');
+    var body = document.getElementById('rolesBody');
+
+    if (!b) { hint.textContent = ''; body.innerHTML = '<div class="footnote">先选板子。</div>'; return; }
+    hint.textContent = b.desc || '';
+    if (b.pending) {
+      body.innerHTML = '<div class="verdict" data-ok="2"><div class="verdict-t">' + esc(b.name) + '：待核</div><ul><li>' + esc(b.pendingReason) + '</li></ul></div>';
+      return;
+    }
+    if (!S.count) { body.innerHTML = '<div class="footnote">先选人数。</div>'; return; }
+
+    var req = b.required[S.count] || {};
+    var html = '';
+    html += '<div class="group"><div class="group-title">必须上场 <i>按人数固定</i></div><div class="req-list">';
+    var loyalLeft = req['loyal-servant'] || 0;
+    var minionLeft = req['minion'] || 0;
+    var picked = pickedList();
+    for (var i = 0; i < picked.length; i++) {
+      if (picked[i] === 'loyal-servant') loyalLeft -= 1;
+      if (picked[i] === 'minion') minionLeft -= 1;
+    }
+    for (var id in req) {
+      var m = meta(id);
+      var show = req[id], empty = false;
+      if (id === 'loyal-servant') { show = Math.max(loyalLeft, 0); empty = show === 0; }
+      if (id === 'minion') { show = Math.max(minionLeft, 0); empty = show === 0; }
+      var dot = m.camp === 'good' ? 'good' : (m.camp === 'evil' ? 'evil' : 'pending');
+      html += '<span class="req' + (empty ? ' is-empty' : '') + '"><span class="dot ' + dot + '"></span>' + esc(m.zh) + '<span class="cnt">×' + (empty ? 0 : show) + '</span>' + (empty ? '<span class="tag">已被替换</span>' : '') + '</span>';
+    }
+    html += '</div></div>';
+
+    if (b.fixed) {
+      html += '<div class="group"><div class="group-title">可选角色 <i>这套是官方整包，不能勾</i></div><div class="footnote">这套配置是官方「推荐可选角色」整包，人数与好坏总数按原表固定，没有可替换的位置。</div></div>';
+    } else if (b.optional && b.optional.length) {
+      html += '<div class="group"><div class="group-title">可选角色 <i>勾一个 = 顶掉一个忠臣/爪牙</i></div><div class="opts">';
+      for (var k = 0; k < b.optional.length; k++) {
+        var oid = b.optional[k];
+        if (req[oid]) continue;
+        var om = meta(oid);
+        var dis = false, why = [];
+        if (om.min && S.count < om.min) { dis = true; why.push('要 ' + om.min + ' 人起'); }
+        if (om.pendingReview) { dis = true; why.push('待核'); }
+        var dotc = om.camp === 'good' ? 'good' : (om.camp === 'evil' ? 'evil' : 'pending');
+        var tip = om.zh + (om.note ? '：' + om.note : '') + (om.source ? '｜来源：' + om.source : '') + (om.conflict ? '｜冲突：' + om.conflict : '') + (why.length ? '｜' + why.join('、') : '');
+        html += '<button class="opt" data-optional="' + oid + '" aria-pressed="' + !!S.picked[oid] + '"' + (dis ? ' disabled' : '') + ' title="' + esc(tip) + '">'
+          + '<span class="dot ' + dotc + '"></span>' + esc(om.zh)
+          + (om.min ? '<span class="min">' + om.min + '人起</span>' : '')
+          + (om.pendingReview ? '<span class="flag">待核</span>' : '')
+          + '</button>';
+      }
+      html += '</div></div>';
+    }
+
+    var notes = [];
+    if (b.notes && b.notes[S.count]) notes.push('<div class="footnote"><b>口径冲突：</b>' + esc(b.notes[S.count]) + '</div>');
+    if (b.footnotes) for (var f = 0; f < b.footnotes.length; f++) notes.push('<div class="footnote">' + esc(b.footnotes[f]) + '</div>');
+    html += notes.join('');
+    body.innerHTML = html;
+  }
+
+  function renderVerdict() {
+    var r = compute();
+    var v = document.getElementById('verdict');
+    var cls = r.kind === 'ok' ? '1' : (r.kind === 'pending' ? '2' : '0');
+    var html = '<div class="verdict" data-ok="' + cls + '"><div class="verdict-t">' + esc(r.title) + '</div>';
+    if (r.lines.length) {
+      html += '<ul>';
+      for (var i = 0; i < r.lines.length; i++) html += '<li>' + esc(r.lines[i]) + '</li>';
+      html += '</ul>';
+    }
+    if (r.kind !== 'pending' && S.count) {
+      html += '<div class="tally"><span class="pill">需要 ' + r.needGood + ' 好 ' + r.needEvil + ' 坏</span><span class="pill g">现在 ' + r.good + ' 好</span><span class="pill e">' + r.evil + ' 坏</span></div>';
+    }
+    html += '</div>';
+    v.innerHTML = html;
+  }
+
+  function renderStage() {
+    var el = document.getElementById('stageChip');
+    if (el) el.innerHTML = '<i>阶段</i>' + esc(stageLabel());
+  }
+
+  function renderLedger() {
+    var box = document.getElementById('ledger');
+    if (!hasStep('roles') || !S.count) { box.innerHTML = ''; return; }
+    var seats = '';
+    for (var i = 1; i <= S.count; i++) {
+      var m = mark(i);
+      var locked = m.vet || m.amu;
+      seats += '<div class="seat"><b>P' + i + '</b>'
+        + '<button class="mk" data-mark="vet" data-seat="' + i + '" aria-pressed="' + m.vet + '" title="退伍领袖标记">退</button>'
+        + '<button class="mk" data-mark="amu" data-seat="' + i + '" aria-pressed="' + m.amu + '" title="持有护身符">护</button>'
+        + '<button class="mk" data-mark="chk" data-seat="' + i + '" aria-pressed="' + m.chk + '" title="已被护身符查验">查</button>'
+        + '<button class="ld" data-leader="' + i + '" aria-pressed="' + (S.leader === i) + '"' + (locked && S.leader !== i ? ' disabled' : '') + ' title="' + (locked && S.leader !== i ? '有退伍或护身符标记，不能再当领袖' : '指定为当前领袖') + '">领袖</button>'
+        + '</div>';
+    }
+    box.innerHTML = '<div class="ledger-head"><b>本局台账</b><span>第 ' + S.round + ' 轮 · 领袖 P' + S.leader + '</span>'
+      + '<span class="sp">比分 ' + S.good + ' 好 / ' + S.bad + ' 坏（终局 ' + (S.count === 4 ? '2' : '3') + ' 负）</span></div>'
+      + '<div class="seats">' + seats + '</div>';
+  }
+
+  function panelHtml() {
+    if (!hasStep('roles')) {
+      return '<div class="pick">'
+        + '<div class="pick-t">瞎掰王：三步走完一轮</div>'
+        + '<div class="pick-sub">身份确认 → 老实人看答案（倒计时） → 发言阶段。点哪段就从哪段开始，跳过去的不补播。</div>'
+        + '<div class="pick-grid">'
+        + '<button class="pick-btn go" data-start="1"><b>播开场</b><span>X01 身份确认</span></button>'
+        + '<button class="pick-btn" data-track="X01"><b>身份确认</b><span>X01 · 大聪明亮明身份</span></button>'
+        + '<button class="pick-btn" data-track="X02"><b>老实人看答案</b><span>X02 · 播完自动开始倒计时</span></button>'
+        + '<button class="pick-btn" data-track="X03"><b>发言阶段</b><span>X03</span></button>'
+        + '</div></div>'
+        + '<div class="src-line">倒计时 ' + S.cdTotal + ' 秒 · 剩 5 秒开始读秒 · ' + esc(A.dir || 'audio/') + '</div>';
+    }
+    return '<div class="pick">'
+      + '<div class="pick-t">开场播完了，接下来走哪一步？</div>'
+      + '<div class="pick-sub">点「继续」按规则顺序走；也可以直接跳阶段——跳过去的段落不会补播。</div>'
+      + '<div class="pick-grid">'
+      + '<button class="pick-btn go" data-start="1"><b>播开场</b><span>T00 → T01，播完停回这里</span></button>'
+      + '<button class="pick-btn" data-continue="1"><b>继续走流程</b><span>' + (S.count >= 6 ? '从揭露开始（6 人以上：爪牙与摩根互认）' : '从揭露开始（4–5 人：王储举拇指）') + '</span></button>'
+      + '<button class="pick-btn" data-jump="reveal"><b>揭露</b><span>闭眼 → 认人 → 睁眼</span></button>'
+      + '<button class="pick-btn" data-jump="quest"><b>组队</b><span>编队 + 魔法指示物</span></button>'
+      + '<button class="pick-btn" data-jump="judge"><b>任务结算</b><span>判定 + 记分</span></button>'
+      + '<button class="pick-btn" data-jump="transition"><b>过渡与护身符</b><span>换领袖 + 发护身符</span></button>'
+      + '<button class="pick-btn" data-jump="final"><b>终局</b><span>讨论 → 猎杀 / 最后机会</span></button>'
+      + '<button class="pick-btn" data-jump="hunt"><b>猎杀</b><span>盲眼杀手说两名正义方</span></button>'
+      + '</div></div>';
+  }
+
+  function routeHtml() {
+    var stage = S.curId ? SG[S.curId].phase : null;
+    var ids = [];
+    if (stage === 'reveal') ids = revealSeq();
+    else if (stage === 'xia') ids = ['X01', 'X02', 'X03'];
+    else {
+      for (var i = 0; i < (A.segments || []).length; i++) {
+        var seg = A.segments[i];
+        if (seg.phase === stage && seg.phase !== 'count') ids.push(seg.id);
+      }
+    }
+    var html = '';
+    for (var k = 0; k < ids.length; k++) {
+      var id = ids[k], t = SG[id];
+      if (!t) continue;
+      html += '<button class="sq" data-track="' + id + '" aria-pressed="' + (id === S.curId) + '" title="' + esc(t.label) + '"><b>' + id + '</b>' + esc(t.label) + '</button>';
+    }
+    return html;
+  }
+
+  function cdHtml() {
+    var left = Math.max(0, S.cdLeft);
+    var pct = S.cdTotal ? (left / S.cdTotal) * 100 : 0;
+    return '<div class="player">'
+      + '<div class="cd-wrap"><div class="cd-num' + (left <= 5 ? ' hot' : '') + '">' + left + '</div>'
+      + '<div class="cd-label">老实人看答案倒计时 · 剩 5 秒开始读秒</div>'
+      + '<div class="cd-bar"><i style="width:' + pct + '%"></i></div></div>'
+      + '<div class="pctrl"><button class="mini" id="cdSkip" style="flex:1 1 0">提前结束，进发言</button>'
+      + '<button class="mini" id="cdReplay" style="flex:1 1 0">重播 X02</button></div></div>'
+      + '<div class="src-line">倒计时 ' + S.cdTotal + ' 秒</div>';
+  }
+
+  function renderPlayer() {
+    var box = document.getElementById('playbox');
+    var r = compute();
+
+    if (!r.ok) {
+      box.innerHTML = '<button class="play-btn" id="playBtn" disabled>校验通过才能播</button>'
+        + '<div class="player"><div class="empty-note"><b>还播不了</b><span>上面把配置改到能开，这里才会出主持词。</span></div></div>';
+      return;
+    }
+
+    if (S.mode === 'cd') { box.innerHTML = cdHtml(); return; }
+
+    if (S.mode === 'panel') {
+      box.innerHTML = panelHtml()
+        + (hasStep('roles') ? '<div class="src-line">' + esc(A.voiceLabel || '') + ' · speed ' + (A.speed || 1) + ' · 本地 ' + (A.dir || 'audio/') + ' · 共 ' + (A.segments || []).length + ' 段</div>' : '');
+      return;
+    }
+
+    var seg = SG[S.curId] || { label: '', tip: '' };
+    var total = (S.lines || []).length;
+    var lineNo = total ? Math.min(S.lineIdx + 1, total) : 0;
+    var l = S.curLine ? LN.lines[S.curLine] : null;
+    var btnText = S.err ? '重试' : (S.gapTimer ? '跳过静默' : (S.playing ? '暂停' : '继续播'));
+
+    var html = '<div class="pctrl">'
+      + '<button class="mini" id="panelBtn">选下一步</button>'
+      + '<button class="play-btn" id="playBtn">' + btnText + '</button>'
+      + '<button class="mini" id="nextBtn">下一步</button>'
+      + '</div>';
+
+    html += '<div class="player">'
+      + '<div class="phead"><span class="pid">' + (S.curId || '') + '</span><span class="plabel">' + esc(seg.label) + '</span>'
+      + '<span class="ptime" id="pTime"></span></div>'
+      + '<div class="seek" id="seek"><i id="seekFill"></i></div>';
+
+    if (S.err) html += '<div class="tip-line err"><b>这条音频没找到</b>' + esc(S.err) + ' · ' + esc((LN.lines[S.err] && LN.lines[S.err].f) || '') + '</div>';
+    else if (S.gapTimer) html += '<div class="line-text gap">句间静默 ' + S.gapLeft + ' 秒（' + S.count + ' 人局节奏）</div>';
+    else if (l) html += '<div class="line-text">' + esc(l.t) + '</div>';
+
+    if (total) html += '<div class="line-no">第 ' + lineNo + ' / ' + total + ' 句 · 句间静默 ' + gapSec() + ' 秒</div>';
+
+    if (seg.tip) html += '<div class="tip-line"><b>规则提醒</b>' + esc(seg.tip) + '</div>';
+
+    if (S.wait === 'judge') {
+      html += '<div class="pctrl"><button class="mini" id="judgeOk" style="flex:1 1 0">任务成功</button><button class="mini" id="judgeBad" style="flex:1 1 0">任务失败</button></div>';
+    } else if (S.wait === 'hunt') {
+      html += '<div class="pctrl"><button class="mini" id="huntYes" style="flex:1 1 0">发动猎杀</button><button class="mini" id="huntNo" style="flex:1 1 0">放弃猎杀</button></div>';
+    } else if (S.curId === 'T22') {
+      html += '<div class="pctrl"><button class="mini" id="nextRound" style="flex:1 1 0">换领袖，进第 ' + (S.round + 1) + ' 轮</button></div>';
+    }
+
+    html += '<div class="route">' + routeHtml() + '</div></div>';
+    box.innerHTML = html;
+    syncTime();
+  }
+
+  function syncTime() {
+    var el = document.getElementById('pTime');
+    if (!el) return;
+    if (S.gapTimer) { el.textContent = '静默 ' + S.gapLeft + 's'; return; }
+    var d = au.duration || 0;
+    el.textContent = fmt(au.currentTime) + ' / ' + fmt(d);
+    var fill = document.getElementById('seekFill');
+    if (fill && d) fill.style.width = Math.max(0, Math.min(100, (au.currentTime / d) * 100)) + '%';
+  }
+
+  /* ---------- 音频事件 ---------- */
+  au.addEventListener('timeupdate', syncTime);
+  au.addEventListener('ended', function () {
+    S.playing = false;
+    if (!S.lines) return;
+    if (S.lineIdx < S.lines.length - 1) {
+      setGap(gapSec(), function () { playLine(S.lineIdx + 1); });
+      return;
+    }
+    finishSegment();
+  });
+  au.addEventListener('error', function () {
+    if (S.mode === 'run' && S.curLine) audioMissing(S.curLine);
+  });
+  au.addEventListener('play', function () { S.playing = true; });
+  au.addEventListener('pause', function () { S.playing = false; });
+
+  /* ---------- 交互 ---------- */
+  function resetRun() {
+    stopAudio();
+    S.round = 1; S.good = 0; S.bad = 0; S.leader = 1; S.marks = {};
+    render();
+  }
+
+  document.getElementById('steps').addEventListener('click', function (e) {
+    var t = e.target.closest('button.chip');
+    if (!t) return;
+    if (t.dataset.game) {
+      if (S.gameId === t.dataset.game) return;
+      S.gameId = t.dataset.game; S.picked = {};
+      var bs = boards();
+      S.boardId = bs.length ? bs[0].id : null;
+      var g = game();
+      S.count = (hasStep('count') && g.counts && g.counts.length) ? g.counts[1] : null;
+      resetRun();
+      return;
+    }
+    if (t.dataset.board) {
+      if (S.boardId === t.dataset.board) return;
+      S.boardId = t.dataset.board; S.picked = {}; resetRun(); return;
+    }
+    if (t.dataset.count) {
+      var n = parseInt(t.dataset.count, 10);
+      if (S.count === n) return;
+      S.count = n; S.picked = {}; resetRun(); return;
+    }
+    if (t.dataset.cd) {
+      var cdv = parseInt(t.dataset.cd, 10);
+      if (S.cdTotal === cdv) return;
+      S.cdTotal = cdv;
+      renderSteps();
+      if (S.mode === 'cd') startCd();
+      return;
+    }
+  });
+
+  document.getElementById('rolesBody').addEventListener('click', function (e) {
+    var t = e.target.closest('button.opt');
+    if (!t || t.disabled) return;
+    var id = t.dataset.optional;
+    S.picked[id] = !S.picked[id];
+    resetRun();
+  });
+
+  document.getElementById('ledger').addEventListener('click', function (e) {
+    var mk = e.target.closest('button.mk');
+    if (mk) {
+      var m = mark(parseInt(mk.dataset.seat, 10));
+      m[mk.dataset.mark] = !m[mk.dataset.mark];
+      renderLedger();
+      return;
+    }
+    var ld = e.target.closest('button.ld');
+    if (ld && !ld.disabled) {
+      var seat = parseInt(ld.dataset.leader, 10);
+      if (seat !== S.leader) {
+        mark(S.leader).vet = true;   // 上一任领袖离任，自动打退伍标记
+        S.leader = seat;
+      }
+      renderLedger();
+      renderStage();
+    }
+  });
+
+  document.getElementById('playbox').addEventListener('click', function (e) {
+    var t = e.target.closest('button');
+    if (t && !t.disabled) {
+      if (t.id === 'playBtn') {
+        if (S.mode === 'panel') startRun(defaultStart());
+        else if (S.err) playLine(S.lineIdx);
+        else if (S.gapTimer) {
+          clearTimeout(S.gapTimer); S.gapTimer = null; S.gapLeft = 0;
+          playLine(S.started ? S.lineIdx + 1 : 0);
+        } else if (au.paused) au.play().then(function () { S.playing = true; renderPlayer(); }).catch(function () {});
+        else { au.pause(); renderPlayer(); }
+        return;
+      }
+      if (t.id === 'nextBtn') { goNext(); return; }
+      if (t.id === 'cdSkip') { stopCd(); loadSeg('X03', true); return; }
+      if (t.id === 'cdReplay') { stopCd(); loadSeg('X02', true); return; }
+      if (t.id === 'panelBtn') { stopCd(); au.pause(); S.mode = 'panel'; S.wait = null; renderPlayer(); renderStage(); return; }
+      if (t.id === 'nextRound') { leaveRound(); beginQuestRound(); return; }
+      if (t.id === 'judgeOk') { afterJudge(true); return; }
+      if (t.id === 'judgeBad') { afterJudge(false); return; }
+      if (t.id === 'huntYes') { afterHuntChoice(true); return; }
+      if (t.id === 'huntNo') { afterHuntChoice(false); return; }
+      if (t.dataset.continue) { startRun(revealSeq()[0]); return; }
+      if (t.dataset.start) { startRun(defaultStart()); return; }
+      if (t.dataset.jump) { jump(t.dataset.jump); return; }
+      if (t.dataset.track) { loadSeg(t.dataset.track, true); return; }
+    }
+    var seek = e.target.closest('#seek');
+    if (seek && au.duration) {
+      var rect = seek.getBoundingClientRect();
+      var p = (e.clientX - rect.left) / rect.width;
+      au.currentTime = Math.max(0, Math.min(au.duration, p * au.duration));
+    }
+  });
+
+  function render() {
+    applyTheme();
+    renderSteps();
+    renderRoles();
+    renderVerdict();
+    renderLedger();
+    renderPlayer();
+    renderStage();
+  }
+
+  (function init() {
+    var g = game();
+    var bs = boards();
+    S.boardId = bs.length ? bs[0].id : null;
+    S.count = (hasStep('count') && g.counts && g.counts.length) ? g.counts[1] : null;
+    window.__w007 = S;   // 只给自动化实测读状态用
+    render();
+  })();
+})();
+</script>
+</body>
+</html>
