@@ -432,3 +432,14 @@ window.HOST_PODIUM_DATA = {
 - **导演剪辑版（口径更正）**：按 RulesPal 的官方 FAQ，DC 里**正义方三胜直接获胜、不触发猎杀**（勘误「三胜仍要猎杀」明确不适用 DC）；猎杀只在三败后的最终任务；盲眼杀手 4–10 人全在场；角色由全桌挑选；10 人为 5 正 5 邪、需要 3 张爪牙。数据表已改：`required[10].minion=3`、`loyal-servant=3`；页面加 `huntAfterWin()`，DC 三胜走 T23 而不是 T24。
   - 仍缺（页面标「未冻结」）：DC 逐人数角色表原文、DC 专属任务人数、DC 第 4 轮双失败是否沿用。试过的源：BGG filepage/thread（403）、Indie Boards & Cards 官网、Dropbox 勘误 PDF（已删）、punchboardgame、comonox、kakuzetsu、bodoge.hooby、nastol、thegioiboardgame、rulespal。
 - 实测：`.tmp/w007r15-verify.mjs` **17/17 PASS**（`w007r15-result.json`、`w007r15.out.txt`），截图 `w007r15_*`。
+
+### 19. v9 线上复验（2026-12-20 22:1x）
+
+- 提交：`e1f6d48`（v9 主体）、`e5e651b`（修 `xiaModeFor` 残留引用导致瞎掰王面板报错），已推送 main。
+- 线上：https://cbw-sky.github.io/zhuoyou/widgets/w-007-host-podium/design-host-podium.html
+- `.tmp/w007r16-online.mjs` **11/11 PASS**：
+  - 线上 `theme=avalon`、`--ink=#f4ead8`；阿瓦隆建房页三档口吻 + 人数 7 档；BGM `bgmCap=0.7`。
+  - 数据里 T34–T38、X01T/X01B/X02E 都在、没有 T30；T34 首句音频 `L007.mp3` 线上 200。
+  - 开场 T00→T01 自动接；游戏界面有「上一步」「播放/暂停」「本轮口吻：教学/播报」；点「上一步」回 T00；点「返回」回配置页且人数仍是 6。
+  - 瞎掰王没有人数控件（`data-count`=0），面板显示「第 1 轮 · 教学模式」。
+- 线上截图：`w007live9_config_1194x834.png`、`w007live9_game_1194x834.png`、`w007live9_xia_panel_1194x834.png`。
