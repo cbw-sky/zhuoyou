@@ -579,10 +579,17 @@ body.table-mode .mj{border:0;border-radius:0;padding:18px}
   background:url('../../assets/riichi-score/ui/user/live/btn-off.png') center/100% 100% no-repeat;
   border-color:transparent;color:#d8e6f8;text-shadow:0 1px 2px rgba(0,0,0,.7);
 }
-.sheet .seg .btn.on{
-  background-image:url('../../assets/riichi-score/ui/user/live/btn-on.png');
-  border-color:transparent;color:#3d2606;font-weight:900;text-shadow:0 1px 0 rgba(255,255,255,.45);
-  box-shadow:0 0 12px rgba(232,180,93,.5);
+.sheet .seg .btn.on,.sheet .field .btn.on{
+  /* 选中态：不整块变黄，只在原底图上加描边与外发光，颜色仍按各家/原色走 */
+  background-image:url('../../assets/riichi-score/ui/user/live/btn-off.png');
+  border-color:transparent;color:#ffe8b4;font-weight:900;
+  text-shadow:0 1px 2px rgba(0,0,0,.8);
+  box-shadow:inset 0 0 0 2px rgba(255,214,130,.95),0 0 12px rgba(232,180,93,.45);
+}
+.sheet .seg .btn.pbtn.on{
+  /* 放铳者这类按家上色的按钮：保留该家本来颜色，只当作描边 */
+  color:#ffe8b4;
+  box-shadow:inset 4px 0 0 var(--pc,#e9c26a),inset 0 0 0 2px var(--pc,#e9c26a),0 0 12px rgba(232,180,93,.35);
 }
 .sheet .btn-ok{border:0;background:none;padding:0;min-height:0;display:grid;place-items:center;flex:1 1 170px}
 .sheet .btn-ok img{height:54px;width:auto;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
@@ -848,6 +855,7 @@ body.finish-mode .screen{padding:8px;display:flex;align-items:center;justify-con
 .meld-row{display:flex;gap:6px;align-items:center;min-height:54px;overflow-x:auto;overflow-y:hidden;padding:2px 0;margin-top:4px}
 .meld-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border:1px solid rgba(255,220,150,.45);border-radius:10px;background:rgba(10,24,44,.55);flex:0 0 auto;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease}
 .meld-chip .ml{font-size:11px;font-weight:900;color:#ffe8b0;white-space:nowrap}
+.meld-chip .ml-alt{font-size:10px;font-weight:800;color:#9fd8ff;white-space:nowrap;border:1px dashed rgba(159,216,255,.65);border-radius:7px;padding:1px 4px;cursor:pointer}
 .meld-chip.quad .ml{color:#9ff0c8}
 .meld-chip.holding{transform:scale(1.06);border-color:#ff7a63;box-shadow:0 0 0 2px rgba(255,122,99,.9),0 0 14px rgba(255,90,60,.55)}
 /* 吃 / 碰 / 杠 三个投放区：只做判定，牌库的牌拖进来或点进来，凑够一副就自动上推 */
@@ -1061,7 +1069,7 @@ body.finish-mode #tipBtn{display:none}
 .dora-tile:hover img{outline:1px solid #ffe8aa}
 /* 宝牌指示牌托盘：固定在桌心下方一条横带，5 格＝宝牌 + 每杠各 1 张。
    永远一行、不跨牌山、不旋转，避免「面对面 / 两个牌山都显示」；不占牌山格位，牌山照旧可以点。 */
-.dora-hud{position:absolute;left:50%;top:67.2%;transform:translateX(-50%);z-index:36;display:flex;align-items:center;gap:.25cqw;padding:.22cqw .4cqw;border:1px solid rgba(255,214,130,.55);border-radius:9px;background:rgba(14,26,20,.74);box-shadow:0 4px 10px rgba(0,0,0,.55)}
+.dora-hud{position:absolute;left:50%;top:27.5%;transform:translateX(-50%);z-index:36;display:flex;align-items:center;gap:.25cqw;padding:.22cqw .4cqw;border:1px solid rgba(255,214,130,.55);border-radius:9px;background:rgba(14,26,20,.74);box-shadow:0 4px 10px rgba(0,0,0,.55)}
 .dora-hud .dora-cap{width:2.6cqw;font-size:.78cqw;line-height:1.2}
 .dora-hud .dora-row{gap:.18cqw;height:auto}
 .dora-hud .dora-tile{height:6.1cqh}
@@ -1757,7 +1765,7 @@ async function rollDealD6() {
   d.phase = 'marking';
   updateDealTip();
   toast(`骰子 ${a} + ${b} = ${sumv}；开门 ${playerName(openPlayer)} 第 ${S.opening.stacks} 幢`);
-  /* 点数出完 → 牌山按开门侧就位（王牌 7 幢、杠 3 幢、宝牌区一起换边），骰子留一会儿再收 */
+  /* 点数出完 → 牌山按开门侧就位（王牌 7 幢＝宝牌区 5 幢 ＋ 杠牌堆 2 幢，一起换边），骰子留一会儿再收 */
   renderTable();
   await sleep(S.detail === 'fast' ? 240 : 1600);
   if (S.deal !== d) return;
@@ -2095,6 +2103,7 @@ function wallInner(s) {
   let tiles = '';
   for (let k = 1; k <= count; k++) {
     let cls = 'ws';
+    let tip = '';
     if (breakIdx >= 0) {
       const gi = wallIndex(sideName, k);
       const off = ringOffset(gi, breakIdx, size);
@@ -2107,11 +2116,13 @@ function wallInner(s) {
          指示牌不再画在牌山格位上（会跨两面墙、侧墙还要转 90°），只留高亮，牌面统一走桌心下方的宝牌托盘 */
       if (off < 7) {
         cls += ' dead';
+        /* 王牌 7 幢＝宝牌指示区 5 幢（10 张）＋ 岭上·杠牌堆 2 幢（4 张），三麻四麻都是这个数 */
+        tip = off >= 5 ? `王牌 · 岭上（杠牌堆）第 ${off - 4}/2 幢` : `王牌 · 宝牌指示区第 ${off + 1}/5 幢`;
         if (off >= 5) cls += ' kanpos';
       }
     }
     /* 一幢只露上面那一张牌背 */
-    tiles += `<i class="${cls}" style="${wallTileStyle(fit, k === count)}"></i>`;
+    tiles += `<i class="${cls}"${tip ? ` title="${tip}"` : ''} style="${wallTileStyle(fit, k === count)}"></i>`;
   }
   const deg = ((Math.round(+s.rot || 0) % 360) + 360) % 360;
   const flip = (fit.horiz && deg === 180) ? ' style="transform:rotate(180deg)"' : '';
@@ -2231,28 +2242,8 @@ function bakedChromeSlots() {
   return h;
 }
 
-/* 杠牌堆：3 幢，跟着开门侧走，摆在方环外侧、靠王牌那一端 */
-const KAN_W = 119, KAN_H = 56;
-function kanBox() {
-  const { x, y, size, thick } = WALL_RING;
-  const side = (S.opening && S.opening.breakSide) || 'bottom';
-  if (side === 'top') return [1315, 120, 37, 176];
-  if (side === 'bottom') return [x + thick, y + size + 2, KAN_W, KAN_H];
-  if (side === 'left') return [x - 37 - 8, 280, 37, 176];
-  return [1315, 280, 37, 176];
-}
-function bakedKan() {
-  if (!S.opening) return '';
-  const b = kanBox(), [W, H] = BAKED.stage;
-  /* 杠牌堆同样按「幢」用真实牌背排：3 幢，一幢一张 */
-  const fit = wallFit(b[2], b[3], 3);
-  let tiles = '';
-  for (let k = 0; k < 3; k++) {
-    tiles += `<i class="ws" style="${wallTileStyle(fit, k === 2)}"></i>`;
-  }
-  return `<div class="slot" data-slot="kan_stack" title="杠牌堆（3 幢）" style="position:absolute;left:${(b[0] / W * 100).toFixed(3)}%;top:${(b[1] / H * 100).toFixed(3)}%;width:${(b[2] / W * 100).toFixed(3)}%;height:${(b[3] / H * 100).toFixed(3)}%;z-index:41">
-    <div class="wallrow ${fit.horiz ? 'h' : 'v'}">${tiles}</div></div>`;
-}
+/* 杠牌堆（岭上牌）不再单独画一块：它就是王牌 7 幢里的最后 2 幢（4 张），
+   跟着开门侧在牌山环上按幢高亮，见 wallInner 的 off>=5 分支。 */
 
 /* ---------------------------- 逐槽渲染：每个槽位的位置/尺寸/角度/层级/显隐/贴图都来自布局文件 ----------------------------
    只有玩法动态层（骰子、转盘、分数数字、宝牌翻面、立直棒）挂在对应槽位 id 上；
@@ -3206,7 +3197,7 @@ function addTile(t) {
   const n = normalizeTile(t);
   if (S.mode === 3 && n[0] === 'm' && tileRank(n) >= 2 && tileRank(n) <= 8) { toast('三麻不含 2–8 万'); return false; }
   /* 牌理限制：同一种牌（赤 5 算普通 5）全手只有 4 张，门前 + 副露一起算 */
-  if (tileCopies(n) >= 4) { toast(`${tileName(n)} 已经有 4 张了，不能录入第 5 张`); return false; }
+  if (tileCopies(n) >= 4) { toast(`${tileName(n)} 已用 4 张，不能再加第 5 张`); return false; }
   /* 红宝牌：万/筒/索 5 各只有 1 张（三麻同样 3 张），第 2 张直接不让进 */
   if (isRedTile(t) && redAside(t) >= 1) { toast(`${tileName(t)} 只有 1 张，已经用掉了`); return false; }
   lastAddTile = { t, at: now };
@@ -3236,9 +3227,9 @@ function redAside(t, skip) {
 /* ---- 副露：手牌下面一行是副露行，再下面是「吃 / 碰 / 杠」三个投放区。
         三个区只做判定：牌库的牌拖进来、或先点格子再点牌库，凑够一副就自动上推到副露行 ---- */
 const ZONE_DEF = {
-  sequence: { label: '吃', need: 3, tip: '顺子：同色连着的 3 张' },
-  triplet: { label: '碰', need: 3, tip: '刻子：3 张一样' },
-  quad: { label: '杠', need: 4, tip: '杠：4 张一样' }
+  sequence: { label: '吃', need: 3, tip: '顺子：同色连着的 3 张（放一张自动补齐，有多种吃法可改选）' },
+  triplet: { label: '碰', need: 3, tip: '刻子：3 张一样（放一张自动补齐）' },
+  quad: { label: '杠', need: 4, tip: '杠：4 张一样（放一张自动补齐）' }
 };
 function zoneHtml(type) {
   const d = ZONE_DEF[type];
@@ -3246,7 +3237,7 @@ function zoneHtml(type) {
   const buf = (draft.zoneBuf && draft.zoneBuf.type === type) ? draft.zoneBuf.tiles : [];
   const tiles = buf.map((t, k) => `<span class="tile small" onclick="event.stopPropagation();bufRemove(${k})" title="点一下拿回来">${tileImg(t)}</span>`).join('');
   const tip = on
-    ? (buf.length ? `${buf.length}/${d.need} · 点格子清空` : '点牌库的牌放进来')
+    ? '点牌库任意一张，剩下的自动补齐（多解会给你「换吃法」）'
     : d.tip;
   return `<div class="drop-zone${on ? ' on' : ''}" data-type="${type}" onclick="tapZone('${type}')">
     <div class="dz-name">${d.label}</div>
@@ -3277,27 +3268,44 @@ function zoneCheck(type, tiles) {
   if (type === 'triplet') return ts.every(t => t === ts[0]);
   return ts.length === 4 && ts.every(t => t === ts[0]);
 }
+/* 一张就能成副：放一张立刻按牌理把其余几张补齐（吃有多解时给「换吃法」改选） */
+function meldOptions(type, tile) {
+  const t = normalizeTile(tile);
+  /* 本局人数限制合法牌种：三麻万子只有 1 万和 9 万，2–8 万不存在 */
+  const legal = x => !(S.mode === 3 && x[0] === 'm' && tileRank(x) >= 2 && tileRank(x) <= 8);
+  const fits = seq => {
+    const cnt = {};
+    seq.forEach(x => { cnt[x] = (cnt[x] || 0) + 1; });
+    return Object.keys(cnt).every(x => tileCopies(x) + cnt[x] <= 4);
+  };
+  if (type === 'triplet' || type === 'quad') {
+    const seq = Array(type === 'quad' ? 4 : 3).fill(t);
+    return (legal(t) && fits(seq)) ? [seq] : [];
+  }
+  if (type !== 'sequence' || isHonorTile(t)) return [];
+  const s = t[0], r = tileRank(t), out = [];
+  for (const st of [r - 2, r - 1, r]) {
+    if (st < 1 || st > 7) continue;
+    const seq = [s + st, s + (st + 1), s + (st + 2)];
+    if (seq.some(x => !legal(x))) continue;   /* 三麻万子凑不出顺子 */
+    if (!fits(seq)) continue;
+    if (!out.some(o => o.join() === seq.join())) out.push(seq);
+  }
+  return out;
+}
 function dzAdd(t) {
   const type = draft.dropTarget;
   if (!type || type === 'hand') return addTile(t);
   const nm = normalizeTile(t);
   if (S.mode === 3 && nm[0] === 'm' && tileRank(nm) >= 2 && tileRank(nm) <= 8) { toast('三麻不含 2–8 万'); return false; }
-  /* 超出每种牌应有的张数就当场拒收，不等凑齐才报错 */
-  if (tileCopies(nm) >= 4) { toast(`${tileName(nm)} 已经有 4 张了，放不进这一副`); return false; }
-  if (isRedTile(t) && redAside(t) >= 1) { toast(`${tileName(t)} 只有 1 张，已经用掉了`); return false; }
-  if (!draft.zoneBuf || draft.zoneBuf.type !== type) draft.zoneBuf = { type, tiles: [] };
-  draft.zoneBuf.tiles.push(t);
-  const need = ZONE_DEF[type].need;
-  if (draft.zoneBuf.tiles.length < need) { renderScoreSheet(); return true; }
-  const buf = draft.zoneBuf.tiles.slice();
-  if (!zoneCheck(type, buf)) {
-    draft.zoneBuf.tiles.pop();
-    renderScoreSheet();
-    toast(`这几张不成「${ZONE_DEF[type].label}」：${ZONE_DEF[type].tip}`);
+  if (tileCopies(nm) >= 4) { toast(`${tileName(nm)} 已用 4 张，放不进这一副`); return false; }
+  const opts = meldOptions(type, t);
+  if (!opts.length) {
+    toast(`${tileName(nm)} 放不进「${ZONE_DEF[type].label}」：${ZONE_DEF[type].tip}`);
     return false;
   }
-  draft.zoneBuf = { type, tiles: [] };
-  pushMeld(type, buf);
+  if (!pushMeld(type, opts[0], true, opts)) return false;
+  if (opts.length > 1) toast(`${tileName(nm)} 有 ${opts.length} 种吃法，先用的是 ${opts[0].map(tileName).join('')}；点副露上的「换吃法」改`);
   return true;
 }
 /* 牌库的牌：按下就能拖（鼠标 / 手指同一套 pointer 事件），松手落在格子里就放进去；
@@ -3437,6 +3445,8 @@ function meldTileSet(type, tile) {
   const t = normalizeTile(tile);
   if (type === 'sequence') {
     if (isHonorTile(t) || tileRank(t) > 7) return null;
+    /* 三麻万子只有 1 万和 9 万，2–8 万不存在 → 万子凑不出顺子，只能碰/杠 */
+    if (S.mode === 3 && t[0] === 'm') return null;
     return [t, t[0] + (tileRank(t) + 1), t[0] + (tileRank(t) + 2)];
   }
   return type === 'triplet' ? [t, t, t] : [t, t, t, t];
@@ -3471,11 +3481,11 @@ function replaceMeldGroup(t) {
   const i = tileEdit.i, m = draft.melds[i];
   if (!m) { closeTileSheet(); return; }
   const tiles = meldTileSet(m.type, t);
-  if (!tiles) { toast('顺子起始牌需为 1–7 的数牌'); return; }
+  if (!tiles) { toast(S.mode === 3 ? '三麻万子只有 1 万和 9 万，凑不出顺子' : '顺子起始牌需为 1–7 的数牌'); return; }
   const add = {};
   tiles.forEach(x => { add[x] = (add[x] || 0) + 1; });
   for (const x of Object.keys(add)) {
-    if (copiesAside(x, { zone: 'meld', i }) + add[x] > 4) { toast(`${tileName(x)} 全手只有 4 张，换不了`); return; }
+    if (copiesAside(x, { zone: 'meld', i }) + add[x] > 4) { toast(`${tileName(x)} 已用 4 张，换不了`); return; }
   }
   const redWant = tiles.filter(isRedTile);
   if (redWant.find(x => redAside(x, { zone: 'meld', i }) + redWant.filter(y => y === x).length > 1)) { toast('红 5 每种只有 1 张，换不了'); return; }
@@ -3583,11 +3593,11 @@ function tileCopies(t) {
   return c;
 }
 /* 把一组已经凑好的副露推上去（投放区凑齐后走这里）；不合牌理就当场拒收 */
-function pushMeld(type, tiles, open) {
+function pushMeld(type, tiles, open, opts) {
   const add = {};
   tiles.forEach(x => { add[x] = (add[x] || 0) + 1; });
   for (const x of Object.keys(add)) {
-    if (tileCopies(x) + add[x] > 4) { toast(`${tileName(x)} 全手只有 4 张，这一副露放不下`); return false; }
+    if (tileCopies(x) + add[x] > 4) { toast(`${tileName(x)} 已用 ${tileCopies(x)} 张，全手只有 4 张，这一副露放不下`); return false; }
   }
   const redUsed = tiles.filter(isRedTile);
   const redBad = redUsed.find(t => redAside(t) + redUsed.filter(y => y === t).length > 1);
@@ -3598,8 +3608,10 @@ function pushMeld(type, tiles, open) {
     toast(`总张数会超过 ${14 + kanAfter} 张，请先删掉几张门前牌再放副露`);
     return false;
   }
-  /* 杠默认按明杠上推；要暗杠就在副露行点一下那一组切换 */
-  draft.melds.push({ type, tiles: tiles.slice(), open: type === 'quad' ? open !== false : true });
+  /* 杠默认按明杠上推；要暗杠就在副露行点一下那一组切换。
+     opts 是「吃」的多种补法：留着让玩家改选，optIdx 记住现在用的是哪一种 */
+  const list = (opts && opts.length > 1) ? opts.map(o => o.slice()) : null;
+  draft.melds.push({ type, tiles: tiles.slice(), open: type === 'quad' ? open !== false : true, opts: list, optIdx: 0 });
   draft.tiles.sort(tileSort);
   syncWinIndex();
   /* 副露就开在牌型页里：凑一副就上推，留在原页 */
@@ -3607,11 +3619,28 @@ function pushMeld(type, tiles, open) {
   toast(`${meldLabel(draft.melds[draft.melds.length - 1])} 已上推（副露 ${draft.melds.length} 组）`);
   return true;
 }
+/* 「吃」的多解切换：点一下换成下一种补法，副露牌面与算番跟着变 */
+function cycleMeldAlt(i) {
+  const m = draft.melds[i];
+  if (!m || !m.opts || m.opts.length < 2) return;
+  const next = ((m.optIdx || 0) + 1) % m.opts.length;
+  const tiles = m.opts[next].slice();
+  /* 换完之后同样受「同种牌最多 4 张」约束：先算除掉本组以外的张数 */
+  const cnt = {};
+  draft.tiles.forEach(x => { const n = normalizeTile(x); cnt[n] = (cnt[n] || 0) + 1; });
+  draft.melds.forEach((g, k) => { if (k === i) return; (g.tiles || []).forEach(x => { const n = normalizeTile(x); cnt[n] = (cnt[n] || 0) + 1; }); });
+  const bad = tiles.find(x => (cnt[normalizeTile(x)] || 0) + tiles.filter(y => normalizeTile(y) === normalizeTile(x)).length > 4);
+  if (bad) { toast(`${tileName(bad)} 已用 4 张，换不成这一种吃法`); return; }
+  m.tiles = tiles;
+  m.optIdx = next;
+  renderScoreSheet();
+  toast(`吃法换成 ${tiles.map(tileName).join('')}（${next + 1}/${m.opts.length}）`);
+}
 function addMeld(type, tile, open) {
   const t = normalizeTile(tile);
   if (S.mode === 3 && t[0] === 'm' && tileRank(t) >= 2 && tileRank(t) <= 8) { toast('三麻不含 2–8 万'); return false; }
   const tiles = meldTileSet(type, t);
-  if (!tiles) { toast('顺子起始牌需为 1–7 的数牌'); return false; }
+  if (!tiles) { toast(S.mode === 3 ? '三麻万子只有 1 万和 9 万，凑不出顺子' : '顺子起始牌需为 1–7 的数牌'); return false; }
   return pushMeld(type, tiles, open);
 }
 function removeMeld(i) { draft.melds.splice(i, 1); renderScoreSheet(); }
@@ -3650,7 +3679,17 @@ function renderScoreSheet() {
     const dis = no3 || full || (toHand && draft.tiles.length >= 14 - 3 * draft.melds.length);
     return `<button class="tile selectable${isRedTile(t) ? ' red' : ''}" ${dis ? 'disabled' : ''} onpointerdown="dzPointerDown(event,'${t}')" onpointermove="dzPointerMove(event)" onpointerup="dzPointerUp(event)" onpointercancel="dzPointerCancel()" onclick="dropTile('${t}')" title="${esc(tileName(t))}${full ? '（已经没有这张了）' : '（轻点放进接收格，按住可以直接拖进「吃 / 碰 / 杠」）'}">${tileImg(t)}</button>`;
   }).join('');
-  const meldRow = draft.melds.map((m, i) => `<span class="meld-chip${m.type === 'quad' ? ' quad' : ''}" onclick="tapMeld(${i})" onpointerdown="holdMeldStart(event,${i})" onpointerup="holdEnd(event)" onpointercancel="holdCancel()" onpointerleave="holdCancel()" oncontextmenu="return false" title="${m.type === 'quad' ? '点一下切明杠/暗杠 · 长按删除' : '点开改这一组 · 长按删除'}"><i class="ml">${meldLabel(m)}</i><span class="tiles">${m.tiles.map(t => renderTile(t, '', { small: true })).join('')}</span></span>`).join('');
+  /* 暗杠按牌桌规矩摆：左一张牌背 ＋ 中间两张明牌 ＋ 右一张牌背；明杠四张明牌 */
+  const backTile = `<span class="tile small"><img class="tf" src="${TILE_BACK}" alt="牌背" draggable="false" /></span>`;
+  const meldFaceHtml = m => (m.type === 'quad' && !m.open)
+    ? backTile + m.tiles.slice(1, 3).map(t => renderTile(t, '', { small: true })).join('') + backTile
+    : m.tiles.map(t => renderTile(t, '', { small: true })).join('');
+  const meldRow = draft.melds.map((m, i) => {
+    const alt = (m.opts && m.opts.length > 1)
+      ? `<i class="ml-alt" onclick="event.stopPropagation();cycleMeldAlt(${i})" title="点一下换成下一种吃法">换吃法 ${(m.optIdx || 0) + 1}/${m.opts.length}</i>`
+      : '';
+    return `<span class="meld-chip${m.type === 'quad' ? ' quad' : ''}" onclick="tapMeld(${i})" onpointerdown="holdMeldStart(event,${i})" onpointerup="holdEnd(event)" onpointercancel="holdCancel()" onpointerleave="holdCancel()" oncontextmenu="return false" title="${m.type === 'quad' ? '点一下切明杠/暗杠 · 长按删除' : '点开改这一组 · 长按删除'}"><i class="ml">${meldLabel(m)}</i><span class="tiles">${meldFaceHtml(m)}</span>${alt}</span>`;
+  }).join('');
   const methodBtns = `
     <button class="btn ${draft.winMethod === 'tsumo' ? 'on' : ''}" onclick="setMethod('tsumo')">自摸</button>
     <button class="btn ${draft.winMethod === 'ron' ? 'on' : ''}" onclick="setMethod('ron')">荣和</button>`;
@@ -3742,22 +3781,22 @@ function renderScoreSheet() {
               <select onchange="setWindOv('round',this.value)" style="flex:1 1 auto">${['东', '南'].map(w => `<option ${roundWindName() === w ? 'selected' : ''}>${w}</option>`).join('')}</select>
               <select onchange="setWindOv('seat',this.value)" style="flex:1 1 auto">${['东', '南', '西', '北'].map(w => `<option ${seatWindName(draft.winner) === w ? 'selected' : ''}>${w}</option>`).join('')}</select>
             </div></div>
+          ${stepField('honba', '本场', draft.honba, 0, 99)}
+          ${stepField('kyotaku', '供托 / 立直棒', draft.kyotaku, 0, 99)}
+          ${draft.manual ? '' : `<div class="field"><label>赤 5（自动计数，可改）</label>
+            <div class="stepper"><button class="btn sbtn" onclick="stepDraftNum('akaOv',-1)">−</button><input type="number" min="0" max="4" value="${draft.akaOv != null ? draft.akaOv : draft.tiles.filter(isRedTile).length}" oninput="setAkaOv(this.value)" /><button class="btn sbtn" onclick="stepDraftNum('akaOv',1)">+</button></div></div>
+          <div class="field"><label>宝牌数量</label>
+            <div class="stepper"><button class="btn sbtn" onclick="stepDraftNum('dora',-1)">−</button><input type="number" min="0" max="20" value="${draft.dora}" oninput="setDraftNum('dora',this.value)" /><button class="btn sbtn" onclick="stepDraftNum('dora',1)">+</button></div></div>
+          ${S.mode === 3 && S.northRule === 'nuki' ? stepField('nuki', '拔北数量（三麻）', draft.nuki, 0, 4) : ''}`}
           <div class="field"><label>立直</label>
             <button class="btn ${draft.riichi ? 'on' : ''}" onclick="toggleDraftRiichi(${draft.riichi ? 0 : 1})">${draft.riichi ? (openMeld ? '立直了 · 有副露不算这番' : '立直了 · 已加 1 番') : (openMeld ? '副露手不能立直' : '没立直')}</button></div>
           <div class="field"><label>一发</label>
             <button class="btn ${draft.ippatsu ? 'on' : ''}" ${draft.riichi ? '' : 'disabled'} onclick="toggleDraftIppatsu(${draft.ippatsu ? 0 : 1})">${draft.ippatsu ? '一圈内胡的 · 已加 1 番' : (draft.riichi ? '不是一发 · 点一下加上' : '要先立直')}</button></div>
-          ${stepField('honba', '本场', draft.honba, 0, 99)}
-          ${stepField('kyotaku', '供托 / 立直棒', draft.kyotaku, 0, 99)}
-          ${draft.manual ? '' : `<div class="field"><label>宝牌数量</label>
-            <div class="stepper"><button class="btn sbtn" onclick="stepDraftNum('dora',-1)">−</button><input type="number" min="0" max="20" value="${draft.dora}" oninput="setDraftNum('dora',this.value)" /><button class="btn sbtn" onclick="stepDraftNum('dora',1)">+</button></div></div>
-          <div class="field"><label>赤 5（自动计数，可改）</label>
-            <div class="stepper"><button class="btn sbtn" onclick="stepDraftNum('akaOv',-1)">−</button><input type="number" min="0" max="4" value="${draft.akaOv != null ? draft.akaOv : draft.tiles.filter(isRedTile).length}" oninput="setAkaOv(this.value)" /><button class="btn sbtn" onclick="stepDraftNum('akaOv',1)">+</button></div></div>
-          <div class="field"><label>海底 / 河底</label>
+          ${draft.manual ? '' : `<div class="field"><label>海底 / 河底</label>
             <div class="seg" style="flex-wrap:nowrap">
               <button class="btn ${draft.haitei ? '' : 'on'}" style="flex:1 1 0;min-width:0;max-width:100%" onclick="toggleHaitei(0)">否</button>
               <button class="btn ${draft.haitei ? 'on' : ''}" style="flex:1 1 0;min-width:0;max-width:100%" onclick="toggleHaitei(1)">是</button>
-            </div></div>
-          ${S.mode === 3 && S.northRule === 'nuki' ? stepField('nuki', '拔北数量（三麻）', draft.nuki, 0, 4) : ''}`}
+            </div></div>`}
         </div>
         ${!draft.manual && doraIndsAll.length ? `<div class="muted" style="margin-top:7px">宝牌指示牌已录 ${doraIndsAll.length} 张 → 宝牌 ${[...new Set(doraIndsAll.map(t => tileName(doraTileOf(t))))].map(esc).join('、')}，按手牌自动统计 ${draft.dora} 张。宝牌张数＝宝牌 1 张＋每次杠 1 张（三麻一样，别家的杠也算），按桌上实际翻出的张数录。${doraIndsAll.length > kanNow + 1 ? `（本手只有 ${kanNow} 个杠，多出来的 ${doraIndsAll.length - kanNow - 1} 张请确认是别家杠翻的）` : ''}</div>` : ''}
         <div class="muted" style="margin-top:7px">${draft.manual ? '手动模式：番数已包含宝牌/赤宝牌；点数按自摸/荣和、三麻自摸损、本场与供托自动计算。' : `识别层把赤 5（红 5 条 / 5 万 / 5 筒）一律读成普通 5；手动在牌库点选红 5 时按赤宝牌 +${draft.tiles.filter(isRedTile).length} 番计（宝牌不计起和番）。海底 / 河底选「是」：牌山摸最后一张＝海底摸月 +1 番，荣和别家打出的最后一张＝河底捞鱼 +1 番。`}</div>
