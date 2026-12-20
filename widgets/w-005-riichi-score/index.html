@@ -3794,12 +3794,15 @@ function renderScoreSheet() {
             <div class="stepper"><button class="btn sbtn" onclick="stepDraftNum('dora',-1)">−</button><input type="number" min="0" max="20" value="${draft.dora}" oninput="setDraftNum('dora',this.value)" /><button class="btn sbtn" onclick="stepDraftNum('dora',1)">+</button></div></div>
           <div class="field"><label>赤 5（自动计数，可改）</label>
             <div class="stepper"><button class="btn sbtn" onclick="stepDraftNum('akaOv',-1)">−</button><input type="number" min="0" max="4" value="${draft.akaOv != null ? draft.akaOv : draft.tiles.filter(isRedTile).length}" oninput="setAkaOv(this.value)" /><button class="btn sbtn" onclick="stepDraftNum('akaOv',1)">+</button></div></div>
-          <div class="field"><label>最后一张牌（海底 / 河底）</label>
-            <button class="btn ${draft.haitei ? 'on' : ''}" onclick="toggleHaitei(${draft.haitei ? 0 : 1})">${draft.haitei ? '牌山最后一张 · 已加 1 番' : '不是最后一张'}</button></div>
+          <div class="field"><label>海底 / 河底</label>
+            <div class="seg" style="flex-wrap:nowrap">
+              <button class="btn ${draft.haitei ? '' : 'on'}" style="flex:1 1 0;min-width:0;max-width:100%" onclick="toggleHaitei(0)">否</button>
+              <button class="btn ${draft.haitei ? 'on' : ''}" style="flex:1 1 0;min-width:0;max-width:100%" onclick="toggleHaitei(1)">是</button>
+            </div></div>
           ${S.mode === 3 && S.northRule === 'nuki' ? stepField('nuki', '拔北数量（三麻）', draft.nuki, 0, 4) : ''}`}
         </div>
         ${!draft.manual && doraIndsAll.length ? `<div class="muted" style="margin-top:7px">宝牌指示牌已录 ${doraIndsAll.length} 张 → 宝牌 ${[...new Set(doraIndsAll.map(t => tileName(doraTileOf(t))))].map(esc).join('、')}，按手牌自动统计 ${draft.dora} 张。宝牌张数＝宝牌 1 张＋每次杠 1 张（三麻一样，别家的杠也算），按桌上实际翻出的张数录。${doraIndsAll.length > kanNow + 1 ? `（本手只有 ${kanNow} 个杠，多出来的 ${doraIndsAll.length - kanNow - 1} 张请确认是别家杠翻的）` : ''}</div>` : ''}
-        <div class="muted" style="margin-top:7px">${draft.manual ? '手动模式：番数已包含宝牌/赤宝牌；点数按自摸/荣和、三麻自摸损、本场与供托自动计算。' : `识别层把赤 5（红 5 条 / 5 万 / 5 筒）一律读成普通 5；手动在牌库点选红 5 时按赤宝牌 +${draft.tiles.filter(isRedTile).length} 番计（宝牌不计起和番）。`}</div>
+        <div class="muted" style="margin-top:7px">${draft.manual ? '手动模式：番数已包含宝牌/赤宝牌；点数按自摸/荣和、三麻自摸损、本场与供托自动计算。' : `识别层把赤 5（红 5 条 / 5 万 / 5 筒）一律读成普通 5；手动在牌库点选红 5 时按赤宝牌 +${draft.tiles.filter(isRedTile).length} 番计（宝牌不计起和番）。海底 / 河底选「是」：牌山摸最后一张＝海底摸月 +1 番，荣和别家打出的最后一张＝河底捞鱼 +1 番。`}</div>
       </div>`;
   const pageScore = `
       <div class="sec res-page">
