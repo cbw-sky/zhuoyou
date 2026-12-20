@@ -123,3 +123,9 @@
 | 6 人 + 拉斯维加斯（手机横屏 844×390） | 6 行赌场全部显示，卡片 236×143，重叠 `0`，填 3 张 × 20 千得 **60** | `w006_r3_10_six_vegas_844x390.png` |
 | 设定 / 规则折叠 | 四个游戏按钮两列不折行；选中后折叠区列出该游戏全部算法与例子 | `w006_r3_02_settings_carcassonne_rules_1194x834.png` |
 | 控制台 | 桌面 / 手机两档 `window.__errs` 均为 `[]` | — |
+
+## 九、线上复核（v1.2，GitHub Pages）
+
+- 提交 `5efb658`（只含 `widgets/w-006-score-counter/` 三个文件），`git push origin main` 第 1 次成功；线上 `https://cbw-sky.github.io/zhuoyou/widgets/w-006-score-counter/design-score-counter.html` 与本地同为 54,779 字符、`var GAMES` 命中。
+- 同一支脚本对线上再跑一遍（结果 `F:\ai\zhuoyou\.tmp\w006-r3-live.out.txt`，截图前缀 `w006_r3_live_`）：卡卡颂 35、改小 33、清零 29、农田递减 26 / 23、花砖 40、拉斯维加斯 160、切回不选游戏 `display:none` 且分数回 0、6 人桌面与手机横屏重叠 / 控件相交 / 超出桌面全 0、控制台 `[]`，与本地逐项一致。
+- 未宣布验收通过：等用户本人看过两档截图与分值口径。
