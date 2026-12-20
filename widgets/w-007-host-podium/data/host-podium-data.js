@@ -212,9 +212,33 @@ window.HOST_PODIUM_DATA = {
         {
           id: 'directors-cut',
           name: '导演剪辑版',
-          desc: '官方只确认「三胜立即结束、没有狩猎」，角色表与任务格在公开资料里没有冻结原文。',
-          pending: true,
-          pendingReason: '导演剪辑版在公开资料里没有冻结的角色配比与任务格：中文说明书第 13–14 页那张表抽文按列错位（单元格一行一个字），rule-config.json 自己标的是 secondaryDataOnly（未冻结）。所以这一板只作说明，不参与校验、不给主持词；要用请照 PDF 第 13–14 页人工核对。'
+          desc: '同一盒里的作者原案：角色按人数固定、盲眼杀手必在场、三胜之后仍可能被猎杀翻盘。',
+          dc: true,
+          fixed: true,
+          unfrozen: true,
+          counts: [6, 7, 8, 9, 10],
+          required: {
+            6: { 'loyal-servant': 3, minion: 1, morgan: 1, 'blind-hunter': 1 },
+            7: { 'loyal-servant': 3, duke: 1, minion: 1, morgan: 1, 'blind-hunter': 1 },
+            8: { 'loyal-servant': 4, duke: 1, minion: 1, morgan: 1, 'blind-hunter': 1 },
+            9: { 'loyal-servant': 4, duke: 1, archduke: 1, minion: 1, morgan: 1, 'blind-hunter': 1 },
+            10: { 'loyal-servant': 4, duke: 1, archduke: 1, minion: 2, morgan: 1, 'blind-hunter': 1 }
+          },
+          optional: [],
+          dcRules: [
+            '盲眼杀手每局必在场，不是可选角色。',
+            '正义方三次任务成功后不是直接结束：有盲眼杀手就要过猎杀。',
+            '邪恶方三次任务失败（4 人局 2 次）后进最终任务：5 分钟讨论 → 盲眼杀手可猎杀，不猎杀就进最后机会。',
+            '最终任务的判定按标准规则，本档不改。'
+          ],
+          notes: {
+            6: '6 人档 3 好 3 坏：忠臣 3，坏人 爪牙 / 摩根勒菲 / 盲眼杀手。'
+          },
+          footnotes: [
+            '未冻结：导演剪辑版「按人数固定的角色表原文」在公开资料里没取到（中文说明书第 13–14 页那张表抽文按列错位，rule-config 自己标 secondaryDataOnly 未冻结）。本档角色格按说明书基础配比生成，只保证「盲眼杀手必进 + 三胜仍可猎杀 + 三败进最终任务」三条；拿到盒内那张 DC 单页照片后可直接改本档 required 表。',
+            '依据：Quest（Indie Boards & Cards，2021）官方勘误「The above Errata rule does not apply to the Director’s Cut」+ 繁中开箱 punchboardgame + 日文规则整理 comonox / kakuzetsu + BGG 上作者 Don Eskridge 表态转述。',
+            '4–5 人档不开放：这两个人数在 DC 里是「盲眼杀手顶掉嗣子」，公开资料没给出对应揭露流程，先不生成，免得按错流程念。'
+          ]
         }
       ],
       /* 主持词不再用视频：33 段已预合成到 audio/，播放顺序见下方 audio.sequences 与页面逻辑 */
@@ -374,7 +398,7 @@ window.HOST_PODIUM_DATA = {
       { id: 'X02', phase: 'xia', label: '老实人看答案', act: '老实人看答案', brk: 2,
         say: ['现在请所有人闭眼。老实人，请睁开眼睛，查看题目背后的正确答案。记住它，然后闭眼。',
               '其他人保持闭眼，不要偷看。'],
-        p: [20],
+        p: [0],
         tip: '请注意，只有老实人睁眼，答案不要念出来。' },
       { id: 'X03', phase: 'xia', label: '发言阶段', act: '依次发言', brk: 2,
         say: ['所有人睁眼。现在进入发言阶段。请每位玩家依次描述这个词的含义。',
@@ -398,32 +422,37 @@ window.HOST_PODIUM_DATA = {
     /* 瞎掰王：看答案倒计时三档，默认 20 秒 */
     countdown: { choices: [10, 20, 30], def: 20 },
     /* ===== 分阶段背景音乐（BGM） =====
-     * 曲目还没到手：audio/bgm/ 下这两条是 ffmpeg 合成的占位测试音（正弦音，不是歌）。
-     * 正式曲目到了，用同名文件覆盖即可生效，不用改页面、不用改本文件。
-     * 槽位分工按用户指定：槽位 1 = 开场 / 闭眼 / 后期与最终阶段（两处共用同一首）；
-     *                   槽位 2 = 闭眼结束、游戏正式开始之后到后期之前（中段）。
+     * 真实曲目已就位：bgm/1-1.mp3（193.654s / 190.9kbps / 48kHz 立体声）、bgm/2-1.mp3（90.044s / 320kbps / 44.1kHz 立体声）。
+     * 分工按用户口径：1-1 用于「开局一直到中期」（开场、闭眼揭露、任务循环、瞎掰王）；
+     *                2-1 用于「后期」（终局、猎杀、收场）。
+     * 换曲：同名文件覆盖 bgm/1-1.mp3 或 bgm/2-1.mp3 即生效，不用改代码。
      */
     bgm: {
       enabled: true,
-      dir: 'audio/bgm/',
-      note: '占位曲：槽位 1 = bgm-slot1-open.mp3（20 秒循环），槽位 2 = bgm-slot2-mid.mp3（16 秒循环），都是合成测试音。正式曲目放到同名路径覆盖即生效。',
+      dir: 'bgm/',
+      note: 'BGM：1-1.mp3 用于开局到中期（开场 / 闭眼 / 任务循环），2-1.mp3 用于后期（终局 / 猎杀 / 收场）；换同名文件即生效。',
       slots: {
-        slot1: {
-          file: 'bgm-slot1-open.mp3',
-          label: '槽位 1 · 开场 / 闭眼 / 终局',
-          placeholder: true,
-          expect: '用户给的第一首：开场、闭眼、后期与最终阶段共用这一首。'
+        track1: {
+          file: '1-1.mp3',
+          short: '1-1',
+          label: '1-1 · 开局到中期（开场 / 闭眼 / 任务循环）',
+          placeholder: false
         },
-        slot2: {
-          file: 'bgm-slot2-mid.mp3',
-          label: '槽位 2 · 中段',
-          placeholder: true,
-          expect: '用户给的第二首：闭眼结束、游戏正式开始之后到后期之前用这一首。'
+        track2: {
+          file: '2-1.mp3',
+          short: '2-1',
+          label: '2-1 · 后期（终局 / 猎杀 / 收场）',
+          placeholder: false
         }
       },
-      slotsByPhase: { open: 'slot1', reveal: 'slot1', quest: 'slot2', final: 'slot1', hunt: 'slot1', end: 'slot1', xia: 'slot2', count: 'slot2' },
-      /* 基础音量：闭眼与开场最大，任务循环压低，终局回大一些；实际播放时还会按「有没有人声」再乘 duck 系数 */
-      gain: { open: 0.85, reveal: 0.85, quest: 0.45, final: 0.80, hunt: 0.55, end: 0.70, xia: 0.45, count: 0.30 },
+      slotsByPhase: { open: 'track1', reveal: 'track1', quest: 'track1', xia: 'track1', count: 'track1', final: 'track2', hunt: 'track2', end: 'track2' },
+      /* 音量口径（用户令）：闭眼阶段 BGM 不得超过播报人声，以人声为上限。
+       * 人声 = <audio id="au"> 的 volume 1.00（页面从头到尾不压人声）；
+       * BGM 基础音量按阶段取：开场/闭眼 0.75（= 人声的 75%），任务循环 0.35（= 人声 35%），后期 0.65，猎杀 0.50，收场 0.55，瞎掰王 0.35，读秒 0.25。
+       * 有人声在播时再乘 duck 系数（人声 0.25 / 玩家动手 0.85 / 讨论与判分 0.60），所以人声响起时 BGM 实际只有 ~0.075–0.19。
+       */
+      voice: { el: 'au', volume: 1.00, note: '人声不降；BGM 任何阶段都 ≤ 0.75 × 人声' },
+      gain: { open: 0.75, reveal: 0.75, quest: 0.35, final: 0.65, hunt: 0.50, end: 0.55, xia: 0.35, count: 0.25 },
       duck: { factor: 0.25, talkFactor: 0.60, actionFactor: 0.85 },
       crossfadeMs: 2500,
       rampMs: 900

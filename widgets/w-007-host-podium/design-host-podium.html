@@ -264,6 +264,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 .st-line.err{color:var(--bad-text);font-size:16px}
 .st-tip{flex:0 0 auto;font-size:clamp(14px,1.55vw,17px);line-height:1.5;color:var(--ink-2);background:var(--gold-soft);border-left:3px solid var(--gold);border-radius:0 10px 10px 0;padding:9px 13px}
 .st-tip b{color:var(--note);margin-right:6px}
+.st-next{flex:0 0 auto;font-size:12.5px;color:var(--ink-3);letter-spacing:.3px}
+.st-next b{color:var(--ink-2);font-weight:700}
 .st-hold{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .st-hold-num{font-size:clamp(44px,7.4vw,76px);font-weight:800;color:var(--gold);line-height:1;font-variant-numeric:tabular-nums}
 .st-bar{width:min(440px,80%);height:8px;border-radius:99px;background:var(--seek-track);overflow:hidden;margin-top:8px}
@@ -272,6 +274,13 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 .st-ctrl .play-btn{flex:1 1 auto}
 .st-ctrl .mini{height:44px;padding:0 15px;font-size:13px}
 .play-btn.alt{background:var(--chip-bg);color:var(--ink);box-shadow:0 0 0 1.5px var(--chip-border) inset}
+.st-bgmbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--panel-border);border-radius:14px;padding:7px 10px}
+.st-bgmbar .bgmbtn{height:40px;min-width:60px;padding:0 12px;font-size:13px}
+.st-bgmbar .bgmbtn[aria-pressed="true"]{color:var(--chip-on-text);background:var(--chip-on);border-color:var(--chip-on-border)}
+.bgm-vol{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3);letter-spacing:.3px}
+.bgm-vol input[type=range]{width:150px;height:26px;accent-color:var(--gold)}
+.bgm-vol b{font-variant-numeric:tabular-nums;color:var(--ink-2);min-width:40px;font-size:12px}
+.st-bgmbar .now{margin-left:auto;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .st-foot{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:var(--ink-3);letter-spacing:.3px;font-variant-numeric:tabular-nums;border-top:1px solid var(--panel-line);padding-top:9px}
 .st-foot #stTime{margin-left:auto}
 .st-tools{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:auto;border-top:1px solid var(--panel-line);padding-top:8px}
@@ -361,7 +370,9 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     cdLeft: 0, cdTimer: null,
     lines: null, lineIdx: 0, curLine: null, started: false,
     gapTimer: null, gapTickTimer: null, gapCb: null, gapLeft: 0, gapTotal: 0, gapUntil: 0, autoGap: false,
-    err: null, lastPhase: null, showLedger: false
+    err: null, lastPhase: null, showLedger: false,
+    bgmPaused: false, bgmMute: false, bgmCap: null, bgmManualSlot: null,
+    clearedNote: ''
   };
 
   function meta(id) { return D.roleMeta[id] || { zh: id, camp: 'pending' }; }
@@ -371,6 +382,26 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
   function hasStep(name) { var g = game(); return !!g && g.flow.indexOf(name) >= 0; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
   function pickedList() { var out = []; for (var k in S.picked) if (S.picked[k]) out.push(k); return out.sort(); }
+
+  /* 换人数后：已勾但不合法的角色自动清掉，并在角色表顶部写明清了谁、为什么 */
+  function prunePicked(n) {
+    var b = board(), out = [], id;
+    for (id in S.picked) {
+      if (!S.picked[id]) continue;
+      var m = meta(id);
+      if (m.min && n < m.min) { out.push(m.zh + '（要 ' + m.min + ' 人起）'); S.picked[id] = false; }
+    }
+    var req = (b && b.required && b.required[n]) || {};
+    var slotGood = req['loyal-servant'] || 0, slotEvil = req['minion'] || 0;
+    var goods = [], evils = [], list = pickedList();
+    for (var i = 0; i < list.length; i++) {
+      if (meta(list[i]).camp === 'good') goods.push(list[i]);
+      else if (meta(list[i]).camp === 'evil') evils.push(list[i]);
+    }
+    while (goods.length > slotGood) { var gid = goods.pop(); S.picked[gid] = false; out.push(meta(gid).zh + '（' + n + ' 人局好人替换位只有 ' + slotGood + ' 个）'); }
+    while (evils.length > slotEvil) { var eid = evils.pop(); S.picked[eid] = false; out.push(meta(eid).zh + '（' + n + ' 人局坏人替换位只有 ' + slotEvil + ' 个）'); }
+    S.clearedNote = out.length ? ('按上一个人数勾的这几个在新人数下用不了，已经自动取消：' + out.join('、') + '。重新勾选会在下面实时跟着变。') : '';
+  }
 
   /* ---------- 计算与校验 ----------
    * 可选角色的玩法就是「顶掉一个忠臣 / 一个爪牙」：好人总数与坏人总数由人数定死，
@@ -400,8 +431,13 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     var req = (b.required && b.required[S.count]) || {};
     if (!req || !Object.keys(req).length) {
       res.kind = 'pending';
-      res.title = S.count ? (S.count + ' 人这格还没填') : '还没选人数';
-      res.lines.push('数据文件里这套板子没有这个人数。');
+      if (b.counts && b.counts.length) {
+        res.title = S.count ? (S.count + ' 人这档不开') : '还没选人数';
+        res.lines.push('这套板子只开放 ' + b.counts.join('、') + ' 人：' + S.count + ' 人档在公开资料里没核准，先不生成。');
+      } else {
+        res.title = S.count ? (S.count + ' 人这格还没填') : '还没选人数';
+        res.lines.push('数据文件里这套板子没有这个人数。');
+      }
       return res;
     }
 
@@ -799,7 +835,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 
     var req = b.required[S.count] || {};
     var html = '';
-    html += '<div class="group"><div class="group-title">必须上场 <i>按人数固定</i></div><div class="req-list">';
+    if (S.clearedNote) html += '<div class="verdict" data-ok="2"><div class="verdict-t">换人数后自动清掉了</div><ul><li>' + esc(S.clearedNote) + '</li></ul></div>';
+    html += '<div class="group"><div class="group-title">' + S.count + ' 人局必须上场 <i>基础位</i></div><div class="req-list">';
     var loyalLeft = req['loyal-servant'] || 0;
     var minionLeft = req['minion'] || 0;
     var picked = pickedList();
@@ -813,28 +850,44 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
       if (id === 'loyal-servant') { show = Math.max(loyalLeft, 0); empty = show === 0; }
       if (id === 'minion') { show = Math.max(minionLeft, 0); empty = show === 0; }
       var dot = m.camp === 'good' ? 'good' : (m.camp === 'evil' ? 'evil' : 'pending');
-      html += '<span class="req' + (empty ? ' is-empty' : '') + '"><span class="dot ' + dot + '"></span>' + esc(m.zh) + '<span class="cnt">×' + (empty ? 0 : show) + '</span>' + (empty ? '<span class="tag">已被替换</span>' : '') + '</span>';
+      html += '<span class="req' + (empty ? ' is-empty' : '') + '"><span class="dot ' + dot + '"></span>' + esc(m.zh) + '<span class="cnt">×' + (empty ? 0 : show) + '</span>' + (empty ? '<span class="tag">已被替换</span>' : '<span class="tag">基础位</span>') + '</span>';
     }
     html += '</div></div>';
 
     if (b.fixed) {
-      html += '<div class="group"><div class="group-title">可选角色 <i>这套是官方整包，不能勾</i></div><div class="footnote">这套配置是官方「推荐可选角色」整包，人数与好坏总数按原表固定，没有可替换的位置。</div></div>';
+      if (b.dc) {
+        html += '<div class="group"><div class="group-title">导演剪辑版规则 <i>作者原案</i></div><div class="footnote">'
+          + (b.dcRules || []).map(function (x) { return '· ' + esc(x); }).join('<br>') + '</div></div>';
+      } else {
+        html += '<div class="group"><div class="group-title">可选角色 <i>这套是官方整包，不能勾</i></div><div class="footnote">这套配置是官方「推荐可选角色」整包，人数与好坏总数按原表固定，没有可替换的位置。</div></div>';
+      }
     } else if (b.optional && b.optional.length) {
-      html += '<div class="group"><div class="group-title">可选角色 <i>勾一个 = 顶掉一个忠臣/爪牙</i></div><div class="opts">';
+      var legal = [];
       for (var k = 0; k < b.optional.length; k++) {
         var oid = b.optional[k];
         if (req[oid]) continue;
         var om = meta(oid);
-        var dis = false, why = [];
-        if (om.min && S.count < om.min) { dis = true; why.push('要 ' + om.min + ' 人起'); }
-        var dotc = om.camp === 'good' ? 'good' : (om.camp === 'evil' ? 'evil' : 'pending');
-        var tip = om.zh + (om.note ? '：' + om.note : '') + (om.source ? '｜来源：' + om.source : '') + (why.length ? '｜' + why.join('、') : '');
-        html += '<button class="opt" data-optional="' + oid + '" aria-pressed="' + !!S.picked[oid] + '"' + (dis ? ' disabled' : '') + ' title="' + esc(tip) + '">'
-          + '<span class="dot ' + dotc + '"></span>' + esc(om.zh)
-          + (om.min ? '<span class="min">' + om.min + '人起</span>' : '')
-          + '</button>';
+        if (om.min && S.count < om.min) continue;   // 人数不够的角色直接不出现（不置灰、不报错）
+        legal.push(oid);
       }
-      html += '</div></div>';
+      html += '<div class="group"><div class="group-title">' + S.count + ' 人局可换的替换位 <i>可选替换位 ' + legal.length + ' 个 · 只列本人数能用的</i></div>';
+      if (!legal.length) {
+        html += '<div class="footnote">这个人数没有可选替换位，全部按基础配比上场。</div>';
+      } else {
+        html += '<div class="opts">';
+        for (var k2 = 0; k2 < legal.length; k2++) {
+          var oid2 = legal[k2], om2 = meta(oid2);
+          var dotc = om2.camp === 'good' ? 'good' : (om2.camp === 'evil' ? 'evil' : 'pending');
+          var tip = om2.zh + '（' + S.count + ' 人局：可选替换位，勾上就顶掉一个' + (om2.camp === 'good' ? '忠臣' : '爪牙') + '）'
+            + (om2.note ? '：' + om2.note : '') + (om2.source ? '｜来源：' + om2.source : '');
+          html += '<button class="opt" data-optional="' + oid2 + '" aria-pressed="' + !!S.picked[oid2] + '" title="' + esc(tip) + '">'
+            + '<span class="dot ' + dotc + '"></span>' + esc(om2.zh)
+            + '<span class="flag">可选替换位</span>'
+            + '</button>';
+        }
+        html += '</div>';
+      }
+      html += '</div>';
     }
 
     var notes = [];
@@ -957,7 +1010,22 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
       + '<div class="st-ctrl">'
       + '<button class="mini" id="cdReplay">重播 X02</button>'
       + '<button class="play-btn" id="cdSkip">提前结束 · 进发言</button>'
-      + '</div></div>';
+      + '</div>' + bgmBarHtml() + '</div>';
+  }
+
+  function bgmBarHtml() {
+    if (!BGC || !BGC.enabled) return '';
+    var d = bgmDesired();
+    var cap = (S.bgmCap !== null && S.bgmCap !== undefined) ? S.bgmCap : (d.base || 0);
+    return '<div class="st-bgmbar">'
+      + '<button class="mini bgmbtn" id="bgmPause" aria-pressed="' + !!S.bgmPaused + '">' + (S.bgmPaused ? '继续播放' : '暂停音乐') + '</button>'
+      + '<label class="bgm-vol"><span>音量</span><input type="range" id="bgmVol" min="0" max="100" step="1" value="' + Math.round(cap * 100) + '"><b id="bgmVolNum">' + Math.round(cap * 100) + '%</b></label>'
+      + '<button class="mini bgmbtn" id="bgmA" aria-pressed="' + (S.bgmManualSlot === 'track1') + '">1-1</button>'
+      + '<button class="mini bgmbtn" id="bgmB" aria-pressed="' + (S.bgmManualSlot === 'track2') + '">2-1</button>'
+      + '<button class="mini bgmbtn" id="bgmAuto" aria-pressed="' + (!S.bgmManualSlot && S.bgmCap === null && !S.bgmMute) + '">自动</button>'
+      + '<button class="mini bgmbtn" id="bgmMute" aria-pressed="' + !!S.bgmMute + '">静音</button>'
+      + '<span class="now" id="bgmNow"></span>'
+      + '</div>';
   }
 
   function stageRunHtml() {
@@ -990,6 +1058,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     }
 
     if (seg.tip) html += '<div class="st-tip"><b>规则提醒</b>' + esc(seg.tip) + '</div>';
+    html += '<div class="st-next">下一段：<b>' + (nxSeg ? esc(nxSeg.label) : '流程结束') + '</b></div>';
 
     html += '<div class="st-ctrl">';
     if (S.wait === 'judge') {
@@ -1005,6 +1074,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     }
     html += '<button class="mini" id="ledgerBtn" aria-pressed="' + !!S.showLedger + '">' + (S.showLedger ? '收起工具' : '工具') + '</button>';
     html += '</div>';
+    html += bgmBarHtml();
 
     html += '<div class="st-foot"><span>句 ' + lineNo + ' / ' + total + '</span>'
       + '<span>比分 ' + S.good + ' 好 · ' + S.bad + ' 坏</span>'
@@ -1116,8 +1186,12 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     var chip = document.getElementById('stBgm');
     if (!chip) return;
     if (!bgm.cur) { chip.textContent = 'BGM 待启动'; return; }
+    var slot = bgmSlots()[bgm.cur] || {};
     var el = bgm.els[bgm.cur];
-    chip.textContent = 'BGM ' + (bgm.cur === 'slot1' ? '槽位 1' : '槽位 2') + ' · ' + Math.round(((el && el.volume) || 0) * 100) + '%';
+    var txt = 'BGM ' + (slot.short || slot.label || bgm.cur) + ' · ' + Math.round(((el && el.volume) || 0) * 100) + '%';
+    chip.textContent = txt;
+    var now = document.getElementById('bgmNow');
+    if (now) now.textContent = txt;
   }
   function rampTick() {
     var now = Date.now(), busy = false, k;
@@ -1141,11 +1215,15 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     var phase = S.curId ? ((SG[S.curId] && SG[S.curId].phase) || 'open') : 'open';
     if (S.mode === 'cd') phase = 'count';
     var base = bgmGain(phase), dk = (BGC && BGC.duck) || {}, v = base;
+    if (typeof S.bgmCap === 'number') base = Math.min(base, S.bgmCap);   // 手动音量是「上限」，阶段自动不会把它拉回去
+    v = base;
     if (S.wait === 'judge' || S.wait === 'hunt') v = base * (dk.talkFactor || 0.6);
     else if (S.gapCb && !S.autoGap) v = base * (dk.actionFactor || 0.85);   // 段内停顿 = 玩家在动手，压一档
     else if (S.playing) v = base * (dk.factor || 0.25);
     if (S.mode === 'panel') v = 0;
-    return { slot: bgmSlotOf(phase), vol: Math.round(v * 1000) / 1000 };
+    if (S.bgmMute || S.bgmPaused) v = 0;
+    var slot = S.bgmManualSlot || bgmSlotOf(phase);
+    return { slot: slot, vol: Math.round(v * 1000) / 1000, base: base, phase: phase };
   }
   function bgmApply() {
     if (!BGC || !BGC.enabled) return;
@@ -1154,7 +1232,10 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     bgm.target = d.vol;
     bgm.cur = d.slot;
     var el = bgmEl(d.slot);
-    if (el && d.vol > 0 && el.paused) { try { el.currentTime = 0; } catch (e) {} el.play().catch(function () {}); }
+    if (el) {
+      if (S.bgmPaused) el.pause();
+      else if (d.vol > 0 && el.paused) el.play().catch(function () {});
+    }
     var ms = changed ? (BGC.crossfadeMs || 2500) : (BGC.rampMs || 900);
     for (k in bgm.els) rampSet(bgm.els[k], k === d.slot ? d.vol : 0, ms);
     bgmChip();
@@ -1185,12 +1266,12 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     }
     if (t.dataset.board) {
       if (S.boardId === t.dataset.board) return;
-      S.boardId = t.dataset.board; S.picked = {}; resetRun(); return;
+      S.boardId = t.dataset.board; S.picked = {}; S.clearedNote = ''; resetRun(); return;
     }
     if (t.dataset.count) {
       var n = parseInt(t.dataset.count, 10);
       if (S.count === n) return;
-      S.count = n; S.picked = {}; resetRun(); return;
+      S.count = n; prunePicked(n); resetRun(); return;
     }
     if (t.dataset.cd) {
       var cdv = parseInt(t.dataset.cd, 10);
@@ -1246,6 +1327,11 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     if (t.id === 'ledgerBtn') { S.showLedger = !S.showLedger; renderPlayer(); return; }
     if (t.id === 'cdSkip') { stopCd(); loadSeg('X03', true); return; }
     if (t.id === 'cdReplay') { stopCd(); loadSeg('X02', true); return; }
+    if (t.id === 'bgmPause') { S.bgmPaused = !S.bgmPaused; bgmApply(); renderPlayer(); return; }
+    if (t.id === 'bgmMute') { S.bgmMute = !S.bgmMute; bgmApply(); renderPlayer(); return; }
+    if (t.id === 'bgmA') { S.bgmManualSlot = 'track1'; bgmApply(); renderPlayer(); return; }
+    if (t.id === 'bgmB') { S.bgmManualSlot = 'track2'; bgmApply(); renderPlayer(); return; }
+    if (t.id === 'bgmAuto') { S.bgmManualSlot = null; S.bgmCap = null; S.bgmMute = false; S.bgmPaused = false; bgmApply(); renderPlayer(); return; }
     if (t.id === 'judgeOk') { afterJudge(true); return; }
     if (t.id === 'judgeBad') { afterJudge(false); return; }
     if (t.id === 'huntYes') { afterHuntChoice(true); return; }
@@ -1258,6 +1344,13 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 
   document.getElementById('playbox').addEventListener('click', onPlayClick);
   document.getElementById('stage').addEventListener('click', onPlayClick);
+  document.getElementById('stage').addEventListener('input', function (e) {
+    if (e.target.id !== 'bgmVol') return;
+    S.bgmCap = parseInt(e.target.value, 10) / 100;
+    var n = document.getElementById('bgmVolNum');
+    if (n) n.textContent = e.target.value + '%';
+    bgmApply();
+  });
   document.getElementById('ledger').addEventListener('click', onLedgerClick);
   document.getElementById('stage').addEventListener('click', onLedgerClick);
 
