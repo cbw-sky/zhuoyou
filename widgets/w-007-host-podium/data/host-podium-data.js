@@ -276,7 +276,7 @@ window.HOST_PODIUM_DATA = {
      */
     segments: [
       { id: 'T00', phase: 'open', label: '圆桌开局', act: '准备开局', brk: 1.5,
-        say: ['圆桌已就位，灯火已点亮。', '亚瑟的传说，从今夜开始。'], p: [0.8], auto: 1.5, tip: '' },
+        say: ['圆桌已就位，灯火已点亮。', '亚瑟的传说，从今夜开始。'], p: [], auto: 1.5, tip: '' },
       { id: 'T01', phase: 'open', label: '开局确认', act: '看身份牌', brk: 3,
         say: ['请大家看自己的角色牌，记住自己的阵营，只看自己那一张。',
               '教士和亚瑟这类角色，开局就会拿到一条信息，看清后记住，不用告诉任何人。',
@@ -284,33 +284,54 @@ window.HOST_PODIUM_DATA = {
         p: [8, 5],
         tip: '请注意，角色牌只看自己那一张，不要摊在桌上。' },
 
-      { id: 'T02', phase: 'reveal', label: '闭眼握拳', act: '闭眼 · 伸拳', brk: 0,
+      /* ===== 获胜条件（看完身份之后、揭露之前必播；按本局人数与有没有盲眼杀手自动选段） ===== */
+      { id: 'T34', phase: 'open', label: '获胜条件', act: '听双方获胜条件', brk: 0, auto: 1.2,
+        say: ['先说这一局双方的获胜条件。',
+              '正义方完成三次任务成功，正义方获胜；如果进到最终任务，最后机会里全桌同时指认，指到所有邪恶方、又没有误指任何正义方，正义方也获胜。',
+              '邪恶方让三次任务失败，就进入最终任务；最终任务里说中该说的角色，或者最后机会里正义方没有指到全部邪恶方，邪恶方获胜。'],
+        p: [],
+        tip: '请注意，胜负只看任务结果和最后的指认，跟谁话多没关系。' },
+      { id: 'T35', phase: 'open', label: '获胜条件 · 有猎手', act: '听猎杀规则', brk: 0, auto: 1.2, if: 'hunter',
+        say: ['本局有盲眼杀手，正义方三次成功之后不直接结束，要先过猎杀。',
+              '盲眼杀手公开身份，说中两名正义方的角色，邪恶方翻盘；说错一个，正义方获胜。'],
+        p: [], tip: '' },
+      { id: 'T36', phase: 'open', label: '获胜条件 · 无猎手', act: '听胜负条件', brk: 0, auto: 1.2, if: 'nohunter',
+        say: ['本局没有盲眼杀手，正义方三次成功就直接获胜，没有猎杀这一步。'],
+        p: [], tip: '' },
+      { id: 'T37', phase: 'open', label: '获胜条件 · 4 人少一轮', act: '听 4 人局差异', brk: 0, auto: 1.2, if: 'count4',
+        say: ['本局四个人，任务少一轮：邪恶方造成两次任务失败，就进入最终任务。'],
+        p: [], tip: '' },
+      { id: 'T38', phase: 'open', label: '获胜条件 · 7 人以上双失败', act: '听第 4 轮双失败', brk: 0, auto: 1.2, if: 'doubleFail',
+        say: ['本局七人以上，第四个任务要出现两张失败牌才算失败，只有一张失败牌仍然算成功。'],
+        p: [], tip: '' },
+
+      { id: 'T02', phase: 'reveal', label: '闭眼握拳', act: '闭眼 · 伸拳', brk: 0, auto: 3,
         say: ['所有人闭眼，并伸出拳头。'], tip: '请注意，这一步所有人都要闭眼，拳头保持伸出。' },
-      { id: 'T03', phase: 'reveal', label: '杀手竖拇指', act: '杀手竖拇指', brk: 0, if: 'hunter',
+      { id: 'T03', phase: 'reveal', label: '杀手竖拇指', act: '杀手竖拇指', brk: 0, auto: 2, if: 'hunter',
         say: ['请盲眼杀手竖起大拇指，好让莫德雷德的爪牙知道你在这里。'],
         tip: '请注意，盲眼杀手只举拇指，不睁眼。' },
-      { id: 'T04', phase: 'reveal', label: '爪牙睁眼', act: '爪牙 / 摩根 睁眼互认', brk: 2, if: 'count6',
+      { id: 'T04', phase: 'reveal', label: '爪牙睁眼', act: '爪牙 / 摩根 睁眼互认', brk: 2, auto: 3, if: 'count6',
         say: ['请莫德雷德的爪牙和摩根勒菲睁开眼睛，确认彼此是谁。幻形妖不参与，别跟着睁眼。'],
         tip: '请注意，幻形妖不参与互认，不睁眼。' },
-      { id: 'T05', phase: 'reveal', label: '爪牙闭眼', act: '爪牙闭眼', brk: 0, if: 'count6',
+      { id: 'T05', phase: 'reveal', label: '爪牙闭眼', act: '爪牙闭眼', brk: 0, auto: 2, if: 'count6',
         say: ['请莫德雷德的爪牙和摩根勒菲闭上眼睛。'], tip: '' },
-      { id: 'T06', phase: 'reveal', label: '收回拇指', act: '收回拇指', brk: 0, if: 'hunter6',
+      { id: 'T06', phase: 'reveal', label: '收回拇指', act: '收回拇指', brk: 0, auto: 2, if: 'hunter6',
         say: ['盲眼杀手把大拇指收回，重新握好拳头。'], tip: '' },
-      { id: 'T07', phase: 'reveal', label: '王储竖拇指', act: '王储竖拇指', brk: 0, if: 'count45',
+      { id: 'T07', phase: 'reveal', label: '王储竖拇指', act: '王储竖拇指', brk: 0, auto: 2, if: 'count45',
         say: ['请王储竖起大拇指，好让摩根勒菲待会知道你是谁。'],
         tip: '请注意，只有 4 到 5 人局有王储这一步。' },
-      { id: 'T08', phase: 'reveal', label: '摩根认王储', act: '摩根认王储', brk: 3, if: 'count45',
+      { id: 'T08', phase: 'reveal', label: '摩根认王储', act: '摩根认王储', brk: 3, auto: 3, if: 'count45',
         say: ['请摩根勒菲睁开眼睛，确认王储是谁。'],
         tip: '请注意，王储不知道其他邪恶方是谁。' },
-      { id: 'T09', phase: 'reveal', label: '王储收拇指', act: '王储收拇指', brk: 0, if: 'count45',
+      { id: 'T09', phase: 'reveal', label: '王储收拇指', act: '王储收拇指', brk: 0, auto: 2, if: 'count45',
         say: ['请王储把大拇指收回，重新握好拳头。'], tip: '' },
-      { id: 'T10', phase: 'reveal', label: '摩根闭眼', act: '摩根闭眼', brk: 0, if: 'count45',
+      { id: 'T10', phase: 'reveal', label: '摩根闭眼', act: '摩根闭眼', brk: 0, auto: 2, if: 'count45',
         say: ['请摩根勒菲闭上眼睛。'], tip: '' },
       { id: 'T11', phase: 'reveal', label: '全体睁眼', act: '全体睁眼', brk: 2,
         say: ['请所有人睁开眼睛。'], tip: '请注意，睁眼以后不再讨论刚才谁动过。' },
 
       { id: 'T12', phase: 'quest', label: '队伍编成', act: '编队 + 放指示物', brk: 1,
-        say: ['现在进入队伍编成阶段。请领袖按屏幕上的本轮人数指定队员，可以把自己算进去。',
+        say: ['现在进入队伍编成阶段。请领袖指定本轮任务的队员，可以把自己算进去。',
               '选完队伍，还要给一名玩家放魔法指示物，也可以给自己。'],
         p: [2],
         tip: '请注意，领袖可以把自己选进队伍。' },
@@ -342,7 +363,7 @@ window.HOST_PODIUM_DATA = {
       { id: 'T20', phase: 'quest', label: '护身符发放', act: '发护身符', brk: 1, if: 'amulet',
         say: ['本轮结束后要放护身符。请现任领袖选一名玩家拿护身符，不能选刚指定的下任领袖，也不能选已经有护身符或退伍标记的玩家。'],
         tip: '请注意，护身符数量按人数固定：6 人 1 个，7 人 2 个，8 人以上 3 个。' },
-      { id: 'T21', phase: 'quest', label: '护身符查验', act: '护身符查验', brk: 1, if: 'amulet',
+      { id: 'T21', phase: 'quest', label: '护身符查验', act: '护身符查验', brk: 1, auto: 4, if: 'amulet',
         say: ['护身符持有者在下一轮开始前，秘密查验一名没拿过护身符、也没被护身符查过的玩家的阵营。',
               '被查的人挑一张忠诚牌递过去，查看结果只记在护身符卡上，查过谁在桌上划掉，不公布结果。'],
         p: [15],
@@ -360,7 +381,7 @@ window.HOST_PODIUM_DATA = {
       { id: 'T25', phase: 'final', label: '进入最终任务', act: '5 分钟自由讨论', brk: 3, if: 'evil3',
         say: ['邪恶方已经造成足够多的任务失败，本局进入最终任务阶段。',
               '所有人开始五分钟自由讨论，讨论莫德雷德的爪牙是谁，时间到立刻停。'],
-        p: [4],
+        p: [],
         tip: '请注意，五分钟讨论时间到点立即停止。' },
       { id: 'T26', phase: 'final', label: '猎杀问句', act: '猎杀问句', brk: 0, if: 'evil3hunter',
         say: ['盲眼杀手，如果你想跳过正义方的最后机会并展开猎杀，现在就行动吧。'],
@@ -386,26 +407,43 @@ window.HOST_PODIUM_DATA = {
         say: ['两位都说对，邪恶方获胜；只要错一个，正义方获胜。猎杀结束后不再进行最后机会。'],
         tip: '请注意，猎杀期间只有盲眼杀手可以说话。' },
       { id: 'T33', phase: 'end', label: '收场', act: '收场', brk: 1.5,
-        say: ['圆桌的迷雾散去，圣剑与传说见证今夜的选择。', '愿下一次集结，仍有人记得这段故事。'], p: [1.2], tip: '' },
+        say: ['圆桌的迷雾散去，圣剑与传说见证今夜的选择。', '愿下一次集结，仍有人记得这段故事。'], p: [], tip: '' },
 
-      /* ===== 瞎掰王（不需要人数与角色，只走一段流程 + 看答案倒计时） ===== */
-      { id: 'X01', phase: 'xia', label: '身份确认', act: '看身份牌', brk: 2,
+      /* ===== 瞎掰王（两种口吻 × 多轮：X??T = 教学版，X??B = 播报版；翻题卡 X02E 两版共用） ===== */
+      { id: 'X01T', phase: 'xia', label: '身份确认 · 教学', act: '看身份牌', brk: 2, kind: 'teach',
         say: ['请每个人确认自己的身份。大聪明请亮明身份，你是这一轮唯一负责判断的人。',
               '其余玩家中，有一位老实人，他知道正确答案；剩下的，都是瞎掰人。',
               '看清身份后，不要向任何人透露。'],
         p: [12, 4],
         tip: '请注意，身份牌只看自己那一张。' },
-      { id: 'X02', phase: 'xia', label: '老实人看答案', act: '老实人看答案', brk: 2,
+      { id: 'X01B', phase: 'xia', label: '身份确认 · 播报', act: '看身份牌', brk: 0, kind: 'brief',
+        say: ['请看自己的身份牌：大聪明亮明身份，老实人待会看答案，其余人负责编。',
+              '看完不要说出来。'],
+        p: [10],
+        tip: '' },
+      { id: 'X02T', phase: 'xia', label: '老实人看答案 · 教学', act: '老实人看答案', brk: 2, kind: 'teach',
         say: ['现在请所有人闭眼。老实人，请睁开眼睛，查看题目背后的正确答案。记住它，然后闭眼。',
               '其他人保持闭眼，不要偷看。'],
         p: [0],
         tip: '请注意，只有老实人睁眼，答案不要念出来。' },
-      { id: 'X03', phase: 'xia', label: '发言阶段', act: '依次发言', brk: 2,
+      { id: 'X02B', phase: 'xia', label: '老实人看答案 · 播报', act: '老实人看答案', brk: 0, kind: 'brief',
+        say: ['所有人闭眼，老实人看答案。'],
+        p: [],
+        tip: '' },
+      /* 翻回题卡：教学与播报两版共用，播在倒计时结束、发言开始之前 */
+      { id: 'X02E', phase: 'xia', label: '题卡翻回', act: '把题卡翻回去', brk: 0, auto: 1.2,
+        say: ['看完答案，请把题卡翻回去，正面朝上放回桌上。'],
+        p: [], tip: '' },
+      { id: 'X03T', phase: 'xtalk', label: '发言阶段 · 教学', act: '依次发言', brk: 2, kind: 'teach',
         say: ['所有人睁眼。现在进入发言阶段。请每位玩家依次描述这个词的含义。',
               '老实人，如实说出你看到的答案。瞎掰人，编一个听起来足够合理的解释。',
               '大聪明，听清楚每个人的说法，你可以提问，也可以使用你手里的质疑牌。'],
         p: [0, 0],
         tip: '请注意，瞎掰人的解释要像真的，不要太短。' },
+      { id: 'X03B', phase: 'xtalk', label: '发言阶段 · 播报', act: '依次发言', brk: 0, kind: 'brief',
+        say: ['所有人睁眼，依次发言：老实人说真答案，其他人编一个。',
+              '大聪明开始判断。'],
+        p: [], tip: '' },
 
       /* ===== 看答案倒计时（剩 5 秒开始念 5、4、3、2、1） ===== */
       { id: 'C5', phase: 'count', label: '五', act: '读秒', brk: 0, say: ['五'], tip: '' },
@@ -418,7 +456,13 @@ window.HOST_PODIUM_DATA = {
      * 段落收尾不自动往下走：一段播完就停在「下一步」，等人点（只有开场 T00 → T01 用 auto 秒自动衔接）。
      * brk 字段只作历史备注，生成脚本不再用它插 <break>。
      */
-    phaseLabels: { open: '开局', reveal: '揭露', quest: '队伍与任务', final: '终局', hunt: '猎杀', end: '收场', xia: '瞎掰王', count: '倒数' },
+    phaseLabels: { open: '开局', reveal: '揭露', quest: '队伍与任务', final: '终局', hunt: '猎杀', end: '收场', xia: '瞎掰王', xtalk: '瞎掰王 · 发言', count: '倒数' },
+    /* 瞎掰王口吻：新手＝全程教学 / 普通＝首轮教学、第 2 轮起播报 / 老手＝全程播报 */
+    xiaModes: [
+      { id: 'newbie', name: '新手', desc: '全程教学模式' },
+      { id: 'normal', name: '普通', desc: '只有第 1 轮教学，第 2 轮起播报' },
+      { id: 'veteran', name: '老手', desc: '全程播报模式，没有教学' }
+    ],
     /* 瞎掰王：看答案倒计时三档，默认 20 秒 */
     countdown: { choices: [10, 20, 30], def: 20 },
     /* ===== 分阶段背景音乐（BGM） =====
@@ -443,9 +487,21 @@ window.HOST_PODIUM_DATA = {
           short: '2-1',
           label: '2-1 · 后期（终局 / 猎杀 / 收场）',
           placeholder: false
+        },
+        track3: {
+          file: 'xbw1.mp3',
+          short: 'xbw1',
+          label: 'xbw1 · 瞎掰王：身份确认 / 闭眼 / 看答案',
+          placeholder: false
+        },
+        track4: {
+          file: 'xbw2.mp3',
+          short: 'xbw2',
+          label: 'xbw2 · 瞎掰王：发言阶段',
+          placeholder: false
         }
       },
-      slotsByPhase: { open: 'track1', reveal: 'track1', quest: 'track1', xia: 'track1', count: 'track1', final: 'track2', hunt: 'track2', end: 'track2' },
+      slotsByPhase: { open: 'track1', reveal: 'track1', quest: 'track1', final: 'track2', hunt: 'track2', end: 'track2', xia: 'track3', count: 'track3', xtalk: 'track4' },
       /* 音量口径（用户令）：闭眼阶段 BGM 不得超过播报人声，以人声为上限。
        * 人声 = <audio id="au"> 的 volume 1.00（页面从头到尾不压人声）；
        * BGM 基础音量按阶段取：开场/闭眼 0.75（= 人声的 75%），任务循环 0.35（= 人声 35%），后期 0.65，猎杀 0.50，收场 0.55，瞎掰王 0.35，读秒 0.25。

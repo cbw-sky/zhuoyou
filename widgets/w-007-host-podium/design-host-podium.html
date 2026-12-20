@@ -178,12 +178,19 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 .ledger-head b{color:var(--ink);font-size:12.5px}
 .ledger-head .sp{margin-left:auto;font-weight:600;color:var(--ink-3);letter-spacing:.2px}
 .seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-.seat{display:flex;align-items:center;gap:4px;background:var(--req-bg);border:1px solid var(--req-border);border-radius:9px;padding:3px 5px 3px 7px}
+.seat{display:flex;align-items:center;gap:4px;background:var(--req-bg);border:1px solid var(--req-border);border-radius:9px;padding:3px 5px 3px 7px;--sc:#c9a25c}
+.seat[data-sc="0"]{--sc:#c9a25c}
+.seat[data-sc="1"]{--sc:#6f9aa8}
+.seat[data-sc="2"]{--sc:#c2503a}
+.seat[data-sc="3"]{--sc:#7fae94}
+.seat .sdot{width:9px;height:9px;border-radius:50%;background:var(--sc);flex:0 0 auto}
 .seat b{font-size:11px;font-weight:700;color:var(--ink-2);min-width:20px;font-variant-numeric:tabular-nums}
 .mk{appearance:none;font-family:inherit;cursor:pointer;width:19px;height:19px;border-radius:5px;font-size:10px;font-weight:700;line-height:1;color:var(--ink-3);background:transparent;border:1px solid var(--panel-line);padding:0}
-.mk[aria-pressed="true"]{color:#2a2118;background:var(--gold);border-color:var(--gold)}
+/* 选中态不换色：保留这个人自己的颜色，只加一圈描边 + 勾 */
+.mk[aria-pressed="true"]{color:var(--sc);background:transparent;border-color:var(--sc);box-shadow:inset 0 0 0 1px var(--sc)}
 .ld{appearance:none;font-family:inherit;cursor:pointer;height:19px;padding:0 6px;border-radius:5px;font-size:10px;font-weight:700;color:var(--ink-3);background:transparent;border:1px solid var(--panel-line)}
-.ld[aria-pressed="true"]{color:var(--chip-on-text);background:var(--chip-on);border-color:var(--chip-on-border)}
+.ld[aria-pressed="true"]{color:var(--sc);background:transparent;border-color:var(--sc);box-shadow:inset 0 0 0 1px var(--sc)}
+.ld[aria-pressed="true"]::after{content:"✓";margin-left:3px;font-size:9px}
 .ld[disabled]{opacity:.35;cursor:not-allowed}
 
 /* ===== 播放区 ===== */
@@ -372,7 +379,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     gapTimer: null, gapTickTimer: null, gapCb: null, gapLeft: 0, gapTotal: 0, gapUntil: 0, autoGap: false,
     err: null, lastPhase: null, showLedger: false,
     bgmPaused: false, bgmMute: false, bgmCap: null, bgmManualSlot: null,
-    clearedNote: ''
+    clearedNote: '',
+    xiaSet: 'normal', xiaRound: 1, xiaRoundMode: null
   };
 
   function meta(id) { return D.roleMeta[id] || { zh: id, camp: 'pending' }; }
@@ -530,7 +538,12 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     if (cur === null) return 'T00';
     switch (cur) {
       case 'T00': return 'T01';
-      case 'T01': return 'T02';
+      case 'T01': return 'T34';
+      case 'T34': return hunterInPlay() ? 'T35' : 'T36';
+      case 'T35': return victoryTail();
+      case 'T36': return victoryTail();
+      case 'T37': return S.count >= 7 ? 'T38' : 'T02';
+      case 'T38': return 'T02';
       case 'T11': return 'T12';
       case 'T12': return 'T13';
       case 'T13': return 'T14';
@@ -554,9 +567,10 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
       case 'T31': return 'T32';
       case 'T32': return 'T33';
       case 'T33': return 'end';
-      case 'X01': return 'X02';
-      case 'X02': return 'countdown';
-      case 'X03': return 'panel';
+      case 'X01T': case 'X01B': return xiaModeFor(S.xiaRound) === 'teach' ? 'X02T' : 'X02B';
+      case 'X02T': case 'X02B': return 'countdown';
+      case 'X02E': return xiaModeFor(S.xiaRound) === 'teach' ? 'X03T' : 'X03B';
+      case 'X03T': case 'X03B': return 'panel';
       default: return revealNext(cur);
     }
   }
@@ -567,6 +581,21 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     return i < seq.length - 1 ? seq[i + 1] : 'T12';
   }
   function doubleFail() { return S.count >= 7 && S.round === 4; }
+  /* 瞎掰王口吻：新手＝全程教学；普通＝只有第 1 轮教学；老手＝全程播报。
+   * 每轮开始前可以单独把这一轮改成教学或播报（S.xiaRoundMode），改完只影响本轮。 */
+  function xiaModeFor(round) {
+    if (S.xiaRoundMode === 'teach' || S.xiaRoundMode === 'brief') return S.xiaRoundMode;
+    if (S.xiaSet === 'newbie') return 'teach';
+    if (S.xiaSet === 'veteran') return 'brief';
+    return (round || S.xiaRound) <= 1 ? 'teach' : 'brief';
+  }
+  function xiaId(kind) { return kind + (xiaModeFor(S.xiaRound) === 'teach' ? 'T' : 'B'); }
+  function xiaModeName() { return xiaModeFor(S.xiaRound) === 'teach' ? '教学' : '播报'; }
+  // 获胜条件链收尾：4 人补一条「两次失败」，7 人以上补一条「第 4 轮双失败」，其余直接进揭露
+  function victoryTail() {
+    if (S.count === 4) return 'T37';
+    return S.count >= 7 ? 'T38' : 'T02';
+  }
 
   function stageOf(id) {
     var seg = SG[id];
@@ -591,7 +620,12 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
   function playCdTick(n) {
     var c = document.getElementById('cd');
     if (!c) return;
-    c.src = (A.dir || 'audio/') + 'C' + n + '.mp3';
+    var seg = LN.segments['C' + n];
+    var lid = seg && seg.ids && seg.ids[0];
+    var l = lid && LN.lines[lid];
+    if (!l) return;
+    c.src = (A.dir || 'audio/') + l.f;
+    try { c.currentTime = 0; } catch (e) {}
     c.play().catch(function () {});
   }
   function startCd() {
@@ -604,7 +638,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     S.cdTimer = setInterval(function () {
       S.cdLeft -= 1;
       if (S.cdLeft >= 1 && S.cdLeft <= 5) playCdTick(S.cdLeft);
-      if (S.cdLeft <= 0) { stopCd(); loadSeg('X03', true); return; }
+      if (S.cdLeft <= 0) { stopCd(); loadSeg('X02E', true); return; }
       renderPlayer();
       renderStage();
     }, 1000);
@@ -671,8 +705,15 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     S.playing = false;
     S.doneSeg = true;
     var cur = S.curId;
-    if (cur === 'X02') { startCd(); return; }
-    if (cur === 'X03') { S.mode = 'panel'; S.curId = null; S.lines = null; renderPlayer(); renderStage(); return; }
+    if (cur === 'X02T' || cur === 'X02B') { startCd(); return; }
+    if (cur === 'X03T' || cur === 'X03B') {
+      // 一轮结束：轮次 +1，回面板等下一轮（面板上可以先改本轮口吻）
+      S.xiaRound += 1;
+      S.xiaRoundMode = null;
+      S.mode = 'panel'; S.curId = null; S.lines = null;
+      renderSteps(); renderPlayer(); renderStage();
+      return;
+    }
     var auto = SG[cur] && SG[cur].auto;
     if (auto) {
       S.autoGap = true;   // 只有开场这一段是「自动衔接的空档」，不算玩家动作，BGM 不额外压低
@@ -720,7 +761,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     if (nx === 'judge' || nx === 'hunt') { S.wait = nx; renderPlayer(); return; }
     loadSeg(nx, true);
   }
-  function defaultStart() { return hasStep('roles') ? 'T00' : 'X01'; }
+  function defaultStart() { return hasStep('roles') ? 'T00' : xiaId('X01'); }
 
   function beginQuestRound() { S.wait = null; S.round = Math.max(1, S.round); loadSeg('T12', true); }
 
@@ -806,6 +847,17 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     }
 
     if (!hasStep('roles')) {
+      var xm = (A.xiaModes || []);
+      html += '<div class="step"><div class="step-label">口吻</div><div class="chips">';
+      for (var m = 0; m < xm.length; m++) {
+        html += '<button class="chip" data-xmset="' + xm[m].id + '" aria-pressed="' + (xm[m].id === S.xiaSet) + '" title="' + esc(xm[m].desc) + '">' + esc(xm[m].name) + '<small>' + esc(xm[m].desc) + '</small></button>';
+      }
+      html += '</div></div>';
+      html += '<div class="step"><div class="step-label">本轮</div><div class="chips">';
+      html += '<button class="chip" data-xm="teach" aria-pressed="' + (xiaModeFor(S.xiaRound) === 'teach') + '">教学<small>讲清规则细节</small></button>';
+      html += '<button class="chip" data-xm="brief" aria-pressed="' + (xiaModeFor(S.xiaRound) === 'brief') + '">播报<small>只报该做什么</small></button>';
+      html += '<span class="chip" aria-pressed="true" style="cursor:default">第 ' + S.xiaRound + ' 轮<small>按人数不用选</small></span>';
+      html += '</div></div>';
       var cdChoices = (A.countdown && A.countdown.choices) || [10, 20, 30];
       html += '<div class="step"><div class="step-label">倒计时</div><div class="chips">';
       for (var d = 0; d < cdChoices.length; d++) {
@@ -927,7 +979,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     for (var i = 1; i <= S.count; i++) {
       var m = mark(i);
       var locked = m.vet || m.amu;
-      seats += '<div class="seat"><b>P' + i + '</b>'
+      seats += '<div class="seat" data-sc="' + ((i - 1) % 4) + '"><span class="sdot"></span><b>P' + i + '</b>'
         + '<button class="mk" data-mark="vet" data-seat="' + i + '" aria-pressed="' + m.vet + '" title="退伍领袖标记">退</button>'
         + '<button class="mk" data-mark="amu" data-seat="' + i + '" aria-pressed="' + m.amu + '" title="持有护身符">护</button>'
         + '<button class="mk" data-mark="chk" data-seat="' + i + '" aria-pressed="' + m.chk + '" title="已被护身符查验">查</button>'
@@ -947,16 +999,21 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 
   function panelHtml() {
     if (!hasStep('roles')) {
+      var md = xiaModeFor(S.xiaRound), teach = md === 'teach';
+      var pre = teach ? 'T' : 'B';
       return '<div class="pick">'
-        + '<div class="pick-t">瞎掰王：三步走完一轮</div>'
-        + '<div class="pick-sub">身份确认 → 老实人看答案（倒计时） → 发言阶段。点哪段就从哪段开始，跳过去的不补播。</div>'
+        + '<div class="pick-t">瞎掰王 · 第 ' + S.xiaRound + ' 轮 · ' + (teach ? '教学模式' : '播报模式') + '</div>'
+        + '<div class="pick-sub">一轮四步：身份确认 → 老实人看答案（倒计时）→ 翻回题卡 → 发言。'
+        + '当前口吻由上面的「口吻 / 本轮」决定，第 ' + S.xiaRound + ' 轮开始前都能改。'
+        + (teach ? '教学版会把规则细节讲全。' : '播报版只报该做什么。') + '</div>'
         + '<div class="pick-grid">'
-        + '<button class="pick-btn go" data-start="1"><b>播开场</b><span>X01 身份确认</span></button>'
-        + '<button class="pick-btn" data-track="X01"><b>身份确认</b><span>X01 · 大聪明亮明身份</span></button>'
-        + '<button class="pick-btn" data-track="X02"><b>老实人看答案</b><span>X02 · 播完自动开始倒计时</span></button>'
-        + '<button class="pick-btn" data-track="X03"><b>发言阶段</b><span>X03</span></button>'
+        + '<button class="pick-btn go" data-start="1"><b>开始第 ' + S.xiaRound + ' 轮</b><span>' + (teach ? '教学模式' : '播报模式') + ' · X01' + pre + '</span></button>'
+        + '<button class="pick-btn" data-track="X01' + pre + '"><b>身份确认</b><span>X01' + pre + ' · 看身份牌</span></button>'
+        + '<button class="pick-btn" data-track="X02' + pre + '"><b>老实人看答案</b><span>X02' + pre + ' · 播完自动开始倒计时</span></button>'
+        + '<button class="pick-btn" data-track="X02E"><b>翻回题卡</b><span>X02E · 倒计时结束后自动播</span></button>'
+        + '<button class="pick-btn" data-track="X03' + pre + '"><b>发言阶段</b><span>X03' + pre + '</span></button>'
         + '</div></div>'
-        + '<div class="src-line">倒计时 ' + S.cdTotal + ' 秒 · 剩 5 秒开始读秒 · ' + esc(A.dir || 'audio/') + '</div>';
+        + '<div class="src-line">第 ' + S.xiaRound + ' 轮 · 倒计时 ' + S.cdTotal + ' 秒 · 剩 5 秒开始读秒 · BGM ' + esc(bgmSlotLabel('xia')) + ' / ' + esc(bgmSlotLabel('xtalk')) + '</div>';
     }
     return '<div class="pick">'
       + '<div class="pick-t">选一个阶段，从那一句开始播</div>'
@@ -1156,6 +1213,10 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
   var bgm = { els: {}, cur: null, target: 0, timer: null };
 
   function bgmSlots() { return (BGC && BGC.slots) || {}; }
+  function bgmSlotLabel(phase) {
+    var slot = bgmSlots()[bgmSlotOf(phase)] || {};
+    return slot.short || slot.label || '';
+  }
   function bgmGain(phase) {
     var g = (BGC && BGC.gain) || {};
     var v = g[phase];
@@ -1257,6 +1318,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     if (t.dataset.game) {
       if (S.gameId === t.dataset.game) return;
       S.gameId = t.dataset.game; S.picked = {};
+      if (t.dataset.game !== 'quest') { S.xiaRound = 1; S.xiaRoundMode = null; }
       var bs = boards();
       S.boardId = bs.length ? bs[0].id : null;
       var g = game();
@@ -1272,6 +1334,16 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
       var n = parseInt(t.dataset.count, 10);
       if (S.count === n) return;
       S.count = n; prunePicked(n); resetRun(); return;
+    }
+    if (t.dataset.xmset) {
+      if (S.xiaSet === t.dataset.xmset) return;
+      S.xiaSet = t.dataset.xmset; S.xiaRoundMode = null;
+      renderSteps(); renderPlayer(); return;
+    }
+    if (t.dataset.xm) {
+      if (S.xiaRoundMode === t.dataset.xm) return;
+      S.xiaRoundMode = t.dataset.xm;
+      renderSteps(); renderPlayer(); return;
     }
     if (t.dataset.cd) {
       var cdv = parseInt(t.dataset.cd, 10);
