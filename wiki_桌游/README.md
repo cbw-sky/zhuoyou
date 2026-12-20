@@ -1,0 +1,456 @@
+﻿# 桌游小工具 · 项目 Wiki
+
+> 项目地基。所有名词、命名、踩坑、偏好以本目录为准；与本目录冲突的临时约定一律作废。
+
+## 项目定位
+
+手机端线下桌游辅助小工具集合：一个统一外壳 + 若干独立小工具，每个小工具解决一个具体玩法、计算或记录场景。
+
+- 平台：**电脑浏览器为主**（面向桌面、鼠标点击；不做手机优先）
+- 视觉：暖奶油纸感、柔和圆角、马卡龙强调色（以根目录 `ui-style-reference.jpg` 为准）
+- 组织方式：**一个小工具 = 一个独立对话框**，只在该对话框内讨论与产出，不与其他小工具混谈
+
+## 目录导航
+
+| 文档 | 内容 | 状态 |
+| --- | --- | --- |
+| [glossary.md](./glossary.md) | 项目中各名词的解释 | 生效 |
+| [naming.md](./naming.md) | 文件、目录、编号、会话的命名方案 | **LOCKED v1.0** |
+| [pitfalls.md](./pitfalls.md) | 踩坑归档与预防检查项 | 生效（当前为空） |
+| [preferences.md](./preferences.md) | 用户长期偏好与协作约定 | 生效 |
+| [design-shell.md](../design/design-shell.md) | 外壳（启动页）：入口卡片、跳转、响应式 | 生效 |
+
+## 小工具登记表
+
+编号只增不减，删除的编号作废、不复用。每新开一个小工具对话框，先在此登记。
+
+| ID | 名称 | 一句话职责 | 状态 | 文档 | 对话框 |
+| --- | --- | --- | --- | --- | --- |
+| W-001 | 回合倒计时 | 线下桌游每位玩家的回合倒计时，支持“每轮倒计时”与“玩家总剩余时间”两种模式 | 设计稿确认中 | [widget-turn-timer.md](../widgets/w-001-turn-timer/widget-turn-timer.md) | W-001 回合倒计时 |
+| W-002 | 随机起始玩家 | 同时按住为沉浸式全屏按压区：整屏就是按钮（`100vw × 100dvh`）+ 左上返回 + 右上设置，屏幕任意位置按下都触发，玩家按压点落在哪就显示在哪；屏内上方固定小字“本轮目标 X 秒”，开始前主行“已就位 k/N”、开始后主行“心中默数到 X 秒松手”，3 秒倒数后开始、进行中不显示任何计时、全部松手后揭晓；默认 3 人（2–8 可调），6 人以上一人一次（进行中同样不显示计时，只提示默数）；返回键单击直接回启动页；界面只显示玩家编号，名字只在调试台；并列只让并列玩家加赛；揭晓动画落在赢家手指点并带音效；适配平板竖版 | 可交互设计稿 v2.5 | [widget-start-player.md](../widgets/w-002-start-player/widget-start-player.md) | W-002 随机起始玩家 |
+| W-003 | 掷骰子 | 全屏掷骰：默认 1 人，右上设置调人数 1～8 与面数 D4～D20；单击一颗只重掷该颗、双击全部重掷，多人按 W-001 八色上色 | 可交互 v2.0 | [widget-dice-roller.md](../widgets/w-003-dice-roller/widget-dice-roller.md) | W-003 掷骰子 |
+| W-004 | 璀璨宝石宝可梦 | 2–4 人积分与 18 分高亮、五色精灵球永久图标减免速记、12 点桌边座位拖动/交换/连编、规则图与进化路线原图查看 | 可交互 v1.0 | [widget-splendor-pokemon.md](../widgets/w-004-splendor-pokemon/widget-splendor-pokemon.md) | W-004 璀璨宝石宝可梦 |
+| W-005 | 日麻牌局助手 | 手机可用的日麻线下牌局记录：三麻/四麻、d20 定庄、掷骰与王牌引导、拍照识别手牌、日麻算分、立直/流局与结算动画 | 开发中 | [widget-riichi-score.md](../widgets/w-005-riichi-score/widget-riichi-score.md) | W-005 日麻牌局助手 |
+| W-006 | 计分器 | 2–6 人通用计分：每人从 0 开始，点一下按**全场唯一一份**步长加分（默认 +1，可选 10/50/100/1000 或自定义，改一次全场生效、座位不单独设），可选「到分高亮」（默认留空，留空则任何分数都不亮），桌边 12 点座位拖动换座 | 可交互 v1.1 | [widget-score-counter.md](../widgets/w-006-score-counter/widget-score-counter.md) | W-006 计分器 |
+| W-007 | 主持台 | 需要主持人念词的线下桌游选词台：选游戏 → 选板子（角色表版本）→ 选人数 → 勾可选角色 → 实时校验好坏人头/必选角色/可选位 → 播对应配置的主持词视频；数据全在 `data/host-podium-data.js`，加游戏不改页面（阿瓦隆2 走全套，瞎掰王只播视频） | 可交互 v1.0（未上线） | [widget-host-podium.md](../widgets/w-007-host-podium/widget-host-podium.md) | W-007 主持台 |
+
+## 新小工具标准流程
+
+1. 新开一个独立对话框，标题按 `W-NNN 名称` 命名。
+2. 在上方登记表登记 ID、名称、slug。
+3. 建目录 `widgets/w-nnn-<slug>/`，主文档 `widget-<slug>.md`。
+4. 需要时另写 `design-<slug>.md`（界面/交互）与 `spec-<slug>.md`（需求与验收）。
+5. 过程中出现错误 → 记入 [pitfalls.md](./pitfalls.md)；出现新名词 → 记入 [glossary.md](./glossary.md)。
+
+## 规划中的目录结构
+
+```text
+zhuoyou/
+├── wiki/                 # 本目录：项目规则与档案
+├── widgets/              # 每个小工具一个目录
+│   └── w-001-<slug>/
+├── design/               # 跨小工具的全局设计（外壳、设计令牌）
+├── assets/               # 图标、截图等资源
+└── src/                  # 代码（技术栈确定后创建）
+```
+
+## Wiki 维护规则
+
+1. 四份核心文档职责单一，不互相复制内容；名词只在 glossary 定义一次。
+2. 命名方案已锁定为 LOCKED v1.0；确需改名时先修订方案升版本，再批量改文件。
+3. 踩坑当天登记，相关任务开工前先查 pitfalls。
+4. 偏好变化时更新 preferences，而不是只在对话里口头约定。
+
+## 文档状态
+
+- 命名方案 [naming.md](./naming.md) 已于 2026-11-28 锁定为 **LOCKED v1.0**，之后所有文件按此命名。
+
+## 版本记录
+
+### V-20261211-01（2026-12-11 16:40）W-005 识别管线改造在途停工交接
+
+- 交接文档：`F:\ai\zhuoyou\widgets\w-005-riichi-score\交接_W-005识别管线_v1_20261211.md`（v1，本项目首次交接，按总 WIKI《交接规则》七段固定格式）。
+- 本轮已改并自测：标注页手工框选（画框 / 调整 / 只标 / 撤销 / 清空 / 删除这张图 / 导出带 `src` 与 `deleted`）；标注页默认朝向改取识别实际用的旋转角（修掉「框位置全错」）；四个评估脚本支持 `deleted` 剔除；识别层杠判定（明 / 暗 / 加）与 `calledTile`；`zoneLayout` 四段分区重写；赤 5 归一成普通 5 + 算分侧「按赤 5 计」开关（默认关）；模型可切换（nano / small，默认 small）。
+- 在途未完成 12 条：small 权重接入（权重未下完）、红 5 归一回归、四段分区回归、拍照取景框、暗杠「背 明 明 背」建模、牌背 / 白板消歧、红 5 串色复核、重叠框去重、横置牌旋转通道、倒立牌逐张 0/180、评估口径 GT 归一、标注页四段调整。
+- 卡点：赤 5 实拍样本不足（可验收样本仅 1 处）；用户手工标注仍在浏览器 localStorage，未导出到 `samples/annotations.json`；识别验收线 95 分待拍板；small 权重下载网络约 17KB/s。
+- 未动：算分规则、外壳设计、其它小工具（W-001~W-004）。
+
+### V-20261214-02（2026-12-14 03:35）W-005 发布用单文件版（46 槽贴图内嵌，file:// 直开）
+
+- 起因：用户要发布/分享 `http://127.0.0.1:8770/widgets/w-005-riichi-score/design-riichi-score.html`，发布流程报 `dynamic target port not allowed`（回环地址 + 动态端口被拒）。
+- 产物：`F:\ai\zhuoyou\widgets\w-005-riichi-score\design-riichi-score_standalone_20261214.html`（12.08 MB）。以 `design-riichi-score.html` 为底，内联 `ui-layout.json` 平板档 46 槽（1194×834，px→百分比）、46 槽贴图（去重 35 张 dataURL）、字体 / 桌布 / 分数条 / 牌背 / 数字位图 / 四家场风 / 骰子库 CSS+JS。
+- 改造：`window.__RIICHI_STANDALONE__` 开启单文件模式；`ensureLayout()` 直接套 `STANDALONE_LAYOUT`（保留 name/group/rot/z/hidden，与编辑器读文件同口径）；`loadEditorLayout()`、`watchLayout()` 首行返回，`file://` 下零请求；运行时拼接图片统一走 `A()` 查内嵌表；构建标记 `build 2026-12-14-standalone`。
+- 验收：1194×834 / 1920×1080 两档 `file://` 直开，外部请求 0、加载失败 0、控制台错误 0；`LAYOUT.order` 46 槽，牌桌 `[data-slot]` 45（ALL LAST 按设计隐藏），逐槽可视内容 wall 4 / 贴图 25 / 底板 8 / 立直棒 4，其余 4 个为状态位（骰子区、局名/本场与 `kyoku` 别名，开门后显示）；四面牌山 17 幢、下正立 / 上 180° 倒立 / 左右侧躺竖排。
+- 证据：`F:\ai\zhuoyou\.screenshots\w005_standalone_1194x834_20261214.png`、`w005_standalone_1920x1080_20261214.png`；脚本 `F:\ai\zhuoyou\.tmp\w005\build-standalone.js`、`F:\ai\zhuoyou\.tmp\w005\verify-standalone.js`。
+- 新增：项目踩坑 PIT-0014；总偏好 U-182（发布/分享前先出能脱离本地服务的单文件版）、总踩坑 P-037。
+- 未动：源页 `design-riichi-score.html`、`ui-layout.json`、`F:\ai\zhuoyou\麻将参考\ui\ui-layout (2).json`（只读基准）。
+
+### V-20261214-03（2026-12-14 03:48）W-005 交接文档 v3（全仓重核）
+
+- 交接文档：`F:\ai\zhuoyou\widgets\w-005-riichi-score\交接_W-005日麻牌局助手_v3_20261214.md`（按总 WIKI《交接规则》七段固定格式；v2 `交接_W-005日麻牌局助手_v2_20261212.md` 与 v1 `交接_W-005识别管线_v1_20261211.md` 原样保留）。
+- 重核现状：牌桌页 `design-riichi-score.html` 205,920 B / 3,709 行 / build `2026-12-14-0240`；编辑器 `ui-editor.html` 217,468 B / 4,180 行 / build `2026-12-14-0259`；布局 `ui-layout.json` 98,069 B / `version:4`（平板 46 槽、其余三档各 43 槽）；单文件版 12,667,811 B / build `2026-12-14-standalone`；服务 `serve.js` 7,618 B、`start-serve.cmd` 219 B（8770 起自动回退到 8785）。
+- 文档覆盖：当前进度、关键文件用途、启动方式、平板 1194×834 布局模型、四面牌山参数（397,627 / 397,167 / 347,217 / 807,217，400×40 / 40×400，角度 0/180/90/270，桌心 597,417、中心距 230、每面 17 幢）、编辑器能力、单文件版用途。
+- 待拍板 5 件：`kyoku` 重复槽删不删、立直棒素材换不换、局名与本场是否开局即显示、三麻版面做不做、发布怎么走（登录态影响）。
+- 已关闭 4 条：`@font-face` 已接 `FZHT.ttf`；牌山实体刻度已做；定庄方式已定型（d20 定庄 + 两颗六面骰开门）；三麻王牌 18 幢口径已明确。
+- 未动：源页、编辑器、`ui-layout.json`、单文件版、`F:\ai\zhuoyou\麻将参考\ui\ui-layout (2).json` 均一行未改；未 commit / 未 clean / 未 restore。
+
+### V-20261214-04（2026-12-14 16:14）W-005 开局定风转盘真的转起来 + 骰子点数放大 + 单文件版重建
+
+- 用户口径：「一是指针不转，要让它正常转起来；二是骰子上面那些黑色的点太小，要放大到看得清」；改完单文件版和牌桌页表现要一致。
+- 转盘（`spinDealWheel()`，`F:\ai\zhuoyou\widgets\w-005-riichi-score\design-riichi-score.html` L1196-1217）：根因是 `#wheelDisc` 由 `innerHTML` 新建、同一任务里才写 `transition` + 终点 `rotate()`，元素没有「改动前的计算样式」，过渡不触发，直接跳终点。改为生成时带 `transform:rotate(0deg)`（L1159）、脚本里先 `transition:none` + `rotate(0deg)` → 读 `offsetWidth` 强制布局 → `requestAnimationFrame` 里写 `transition:transform 2.7s cubic-bezier(.12,.86,.05,1)` 与 `rotate(360*6+(360-center))deg`。
+- 骰子点数：`.die span` 直径 `21%` → `56%`（相对 1/3 单元格），实测点数由 **7.9 px → 21.1 px**（骰面 115×115，约骰面 18%），1~6 各面截图可辨。
+- 实测证据：`?stage=1194x834` 下动画中段每 300 ms 采样 `getComputedStyle(#wheelDisc).transform`——修前 T0~T2700 恒为 `matrix(0.707107,-0.707107,0.707107,0.707107,0,0)`（≡315°）；修后 T0 为恒等矩阵 → T300 `matrix(0.727913,0.685669,…)` → T600/T1200/T1500/T2100 逐帧变化，2.8 s 停在结果扇区且指针正对赢家（截图 `F:\ai\zhuoyou\.tmp\w005\crop_wheel_fix1.png` 旋转中段、`crop_wheel_end.png` 玩家4 定格）。
+- 单文件版：`F:\ai\zhuoyou\widgets\w-005-riichi-score\design-riichi-score_standalone_20261214.html` 由 `F:\ai\zhuoyou\.tmp\w005\build-standalone.js` 重跑生成（12,668,250 B / 12.08 MB，build `2026-12-14-standalone-1612`；旧版先备份到 `F:\ai\zhuoyou\.tmp\w005\standalone_backup_20261214-1615.html`）。`file://` 直开 1194×834 与 1920×1080 两档：外部请求 0、加载失败 0、控制台错误 0、异常 0，`LAYOUT.order` 46 槽、`badImgs` 0；同一探针在单文件版上转盘逐帧旋转、点数 21.1 px，与牌桌页一致。
+- 构建号：源页 `build 2026-12-14-1612`（原 `2026-12-14-0240`），单文件版 `2026-12-14-standalone-1612`。
+- 未动：`F:\ai\zhuoyou\麻将参考\ui\ui-layout (2).json`（只读基准）、`ui-layout.json`、`ui-editor.html`、`F:\ai\zhuoyou\design\design-shell.html`；未 commit / 未 clean / 未 restore。
+- 新增：项目踩坑 PIT-0016、总踩坑 P-038、总偏好 U-183。
+- 更正（2026-12-14 04:02）：§1.1 / §1.3 的 `F:\ai\zhuoyou\麻将参考` 体量按 04:00 实测改写为 97 个文件 / 52.9 MB（根 31 张 PNG、`ui\` 66 个文件），并补历史注记：删除前 `ui\blender\chajian` 为 Blender 插件与资产库，87,445 MB / 77,087 个文件（含 24,268 MB `.qkdownloading` 残档、`asset.zip` 14,256 MB、`EasyEnv.zip` 6,024 MB），用户已自行删除，全仓由 88,766 MB 降到 2,434.4 MB / 33,885 个文件（2026-12-14 04:00 实测）。新增项目踩坑 PIT-0015（体积数字必须带测量时间点）。
+
+### V-20261214-05（2026-12-14 17:03）W-005 牌山开局指示按日麻规则重算 + 记分分页 + 桌布/名牌/立直字牌
+
+- 用户口径：①「开局掷骰后牌山开局位置指示是错的」；②「中间东一场/本场不需要背景；桌布换成 `F:\ai\zhuoyou\麻将参考\ui\建房背景.png`」；③「手动算分页面要能选择胡的是哪张牌」；④「只要有一家分数到负分，游戏直接结束」；⑤「玩家1/2/3/4 座位上方那行字根本看不清」；⑥「立直提示光效太淡，要更明显」+ 在中央场风块四边内凹处放 `F:\ai\zhuoyou\麻将参考\ui\立直2.png`（按座次旋转、仅立直显示）；⑦「胡牌方式与胡牌条件各自做成单独一页，不要堆在同一屏」，页面背景 `结算背景.png`、选中按钮 `建房选中.png`、未选中 `建房未选中.png`、确认按钮 `确定.png`。
+- 牌山（`F:\ai\zhuoyou\widgets\w-005-riichi-score\design-riichi-score.html`）：新增 `wallRing() / wallIndex() / ringOffset()`，四面接成一圈按行牌方向编号（下 左→右 0..16、右 下→上 17..33、上 右→左 34..50、左 上→下 51..67，三麻每面 18 幢）；断点＝右手端−(出目−1)；王牌＝断点起逆时针 7 幢（前 4 幢宝牌指示牌、后 3 幢杠牌堆）、起始牌堆＝断点顺时针 4 幢，全部用环上偏移判定，可跨角。`wallInner()` 不再只在「开门那面」下判定，另三面也按同一条偏移上色。
+- 桌面：桌布默认换 `felt_room.png`（`建房背景.png` 副本，`FELTS` 加 `room` 项、存量键改 `w005.feltv2` 避免旧绿桌布压住）；局名/本场去掉 `gen-round.png`、`gen-honba.png` 底图只剩文字；名牌加 `position:relative;z-index:2` + 亮字深描边（根因：绝对定位 `.texfill` 盖在静态文字上，见 PIT-0018）。
+- 立直：`.stick-baked.on` 改三层金色外发光 + 1.15s 呼吸脉冲；`ui-layout.json` 新增 4 槽 `riichi_sign_b/r/t/l`（`F:\ai\zhuoyou\assets\riichi-score\ui\user\live\riichi-sign.png`，150×54 / 54×150，rot 0/270/180/90，z 26~29），`slotContent()` 增加「立直牌」分支，只在该家 `riichi` 时输出带流光动画的 `<img>`。
+- 记分弹窗：拆成 4 页（①手牌 ②和牌方式 ③条件 ④算分），`draft.page` + `SCORE_PAGES` / `scoreStep()` 控制，底部「上一步 / 下一步」走 `建房未选中/选中` 底图，末页用 `确定.png` 触发 `confirmScore()`；弹窗整块套 `结算背景.png`（`.sheet.score-sheet`），输入框/结果区/牌库补深色态。手动番符模式新增「和的是哪张牌」牌库（`pickWinTile()`，`syncWinIndex()` 不再在无手牌时清掉它），和牌张同时写进弹窗抬头与牌局记录。
+- 终局：新增 `bustedSeats()` / `finishByBust()`；荣和与流局两处结算后都先判「任一家分数 < 0」，是则不推进局数、直接出最终顺位（供托按规矩归第一名），`S.finishNote` 写明「某某 分数低于 0（被飞）」，结束页副标题显示该行。
+- 布局：`F:\ai\zhuoyou\widgets\w-005-riichi-score\ui-layout.json` 平板档 46 → 50 槽（新增 4 个立直字牌位），其余三档未动；只读基准 `F:\ai\zhuoyou\麻将参考\ui\ui-layout (2).json` 一行未改。
+- 实测验收：`verify-wall.js` 5 组（庄3点4 / 庄0点6 / 庄0点9 / 庄1点7 / 庄2点11）全部 PASS（dead 7 / start 4 / brk 1 / kan 3 与物理位置反推一致）；`verify-ui.js` 四页截图 + 手动番符选 3筒（抬头显示「和牌张 3筒」）+ 被飞终局；单文件版 `file://` 直开 49 个槽位可见、68 张牌、桌布 dataURL、立直字牌与四页弹窗一致。
+- 产物：源页 `design-riichi-score.html` 218,790 B / 3,908 行 / build `2026-12-14-1703`；单文件版 `design-riichi-score_standalone_20261214.html` 13.23 MB / build `2026-12-14-standalone-1703`。
+- 证据：`F:\ai\zhuoyou\.screenshots\w005_ui_table.png`、`w005_center_zoom.png`、`w005_name_zoom.png`、`w005_wall_d3_s4.png`、`w005_wall_d0_s6.png`、`w005_wall_d0_s9.png`、`w005_sheet_1hand.png`、`w005_sheet_2method.png`、`w005_sheet_3cond.png`、`w005_sheet_4score.png`、`w005_sheet_manual_picked.png`、`w005_standalone_table.png`；脚本 `F:\ai\zhuoyou\.tmp\w005\cdp-lib.js`、`verify-wall.js`、`verify-ui.js`、`verify-standalone.js`、`syntax-check.js`。
+- 新增：项目踩坑 PIT-0017、PIT-0018；总踩坑 P-039、P-040；总偏好 U-184。
+- 未动：`F:\ai\zhuoyou\麻将参考\ui\ui-layout (2).json`（只读基准）、`ui-editor.html`、`serve.js`；未 commit / 未 clean / 未 restore。
+
+### V-20261214-06（2026-12-14 17:35）W-005 第二轮：删牌山标签 / 立直字牌归位 / 光效收弱 / 拍摄页换皮 / 四张上限 / 荣和选放铳者 / 结算背景2 / 按钮封顶 / 桌布再换 / 名牌字号
+
+- 用户口径（9 条 + 2 条追加）：①牌山上「起始牌堆 · 第 N 幢」那行字删掉；②立直字牌左右两边位置不对要调正；③立直光效太亮要收弱；④拍摄页 UI 没跟着换；⑤字体统一换成那套字体资源；⑥手动录牌每种牌最多 4 张；⑦荣和选不了放铳者；⑧结算背景换 `F:\ai\zhuoyou\麻将参考\ui\结算背景2.png`；⑨按钮不要过度拉伸（最多到「和牌者」那排的宽度）；⑩玩家名字号调大；⑪桌布换 `F:\ai\zhuoyou\麻将参考\ui\桌布.png`。
+- 牌山标签：`wallInner()` 里 `tag` 直接置空，`design-riichi-score.html` 不再输出 `.wall-tag`，只留起始牌堆高亮（探针实测 `.wall-tag` 计数 0）。
+- 立直字牌：`ui-layout.json` 平板档四槽改坐标——`riichi_sign_t` (518,285) / `riichi_sign_b` (518,473) / `riichi_sign_l` (470,331) / `riichi_sign_r` (660,331)，一律「立直棒在外、字牌在内」贴住内凹板，左右不再压住 450~470 与 714~734 的竖立直棒；`percent` 同步重算。
+- 立直光效：`.stick-baked.on` 外发光从三层（0 0 34px 12px / .65 alpha）收到两层薄光圈（0 0 9px 1px / .42），脉冲周期 1.15s→2.6s、幅度减半；`.riichi-sign` 去掉 `signGlow` 动画，只留 4px 柔边 drop-shadow。
+- 拍摄页：`renderCaptureSheet()` 的 `openSheet` 改为 `{ cls: 'score-sheet' }`，套 结算背景2 + 建房按钮，头部补「拍/手/式/算」四步指示，底部「取消 / 手动录牌」走 `.sbtn`；新增 `.score-sheet .cap-stage / .cap-ico / .cap-title / .cap-hint / .cap-btns .btn / .thumb / .pill` 深色态。
+- 字体：`@font-face` 新增 `MJFontB`（`HYWH.ttf`，麻将参考那套素材自带的第二套汉字字体）并接进 `--font` 栈，整页（含记分/拍摄弹窗显式声明 `font-family:var(--font)`）只用项目自带两套 ttf，缺字不再掉系统宋体/雅黑；实测 FZHT 对 27 个业务字（幢/墩/荣/铳/飜/符…）覆盖率 100%，字形本身不变。`F:\ai\zhuoyou\麻将参考\ui` 下只有 png/psd/json，没有字体文件，已按现有两套落地（待用户确认是否另指字体文件）。
+- 录牌上限：`addTile()` 增加「同种牌（`normalizeTile` 后，赤 5 算普通 5）已有 4 张就拒绝」，toast 提示；实测连点 6 张「1筒」只进 4 张。
+- 荣和：`setDiscarder()` 原来只 `refreshScoreResult()`、从不重渲染，选中态永远不动 → 改为 `renderScoreSheet()`；实测点「玩家4」后 `draft.discarder=3` 且该键高亮。
+- 结算背景：`结算背景2.png` 拷成 `assets/riichi-score/ui/user/live/score-bg2.png`，`.sheet.score-sheet` 背景与 `build-standalone.js` 的 INLINE 列表同步换名。
+- 按钮封顶：`.score-sheet .seg .btn` 改 `flex:0 1 auto;min-width:126px;max-width:156px`（对齐「和牌者」那排宽度），`.step-nav .sbtn` 132~176px，`.sheet-foot .btn` 120~164px、`flex-wrap:nowrap`，`确定` 不再被挤到第二行；实测底部键宽 128px。
+- 名牌：`.seat-name` 字号 `.78cqw → 1.02cqw`（1194 档实测 12.18px）。
+- 桌布：`F:\ai\zhuoyou\麻将参考\ui\桌布.png`（874,495 B）覆盖 `felt_room.png`，`FELTS` 标签「建房」→「桌布」，存量键 `w005.feltv2` 不用清。
+- 产物：源页 220,368 B / 3,936 行；单文件版 19,199,122 B（18.31 MB，内嵌 FZHT + HYWH 两套字体、桌布、结算背景2）。
+- 证据：`F:\ai\zhuoyou\.screenshots\w005_r2_table.png`、`w005_r2_center.png`、`w005_r2_capture.png`、`w005_r2_method.png`、`w005_r2_scoresheet.png`、`w005_font_compare2.png`；脚本 `F:\ai\zhuoyou\.tmp\w005\verify-r2.js`、`verify-r2b.js`、`probe-cover.js`、`probe-font2.js`。
+- 新增：项目踩坑 PIT-0019；总踩坑 P-041；总偏好 U-185。
+- 未动：`F:\ai\zhuoyou\麻将参考\ui\ui-layout (2).json`（只读基准）、`ui-editor.html`、`serve.js`；未 commit / 未 clean / 未 restore。
+
+### V-20261214-07（2026-12-14 17:5x）W-005 终局顺位重做（名次背景 1~4）+ 手牌总张数含副露
+
+- 用户口径：「结算界面（终局顺位那四行）重做：第 1~4 名分别用 `名次背景_1`~`名次背景_4` 做底图，把玩家名和分数按截图里的版式叠上去，填好数据后要与截图的效果一致」；追加：整页背景用 `结算背景.png`（不是结算背景2）、原按钮保留并换新底图、字体统一；另修「手牌录入页总张数没把副露算进去」。
+- 素材：`名次背景_1~4.png`（849×185，名次数字已烘在图上）拷成 `assets/riichi-score/ui/user/live/rank1~4.png`；`结算背景.png` 沿用已有的 `score-bg.png`。
+- 终局页（`renderFinished()`，`design-riichi-score.html`）：整屏改成 `.finish-wrap`（`结算背景.png` 铺满 + 深色文字），四行 `.fin-row` 用 `aspect-ratio:849/185` + `container-type:inline-size`，分数 `.fin-score` 用 `11.4cqw` 金色渐变字 + 深棕描边叠在蓝色带上（left 15% / right 31%），名字 `.fin-name` 用 `3.7cqw` 白字放在右侧深色标签里（left 73.5% / right 5.5%）；分数字符串去掉千分位、负号用「−」，与参考截图一致；按钮保留「重新开始 / 返回启动页」并换 `btn-on/btn-off` 底图；牌局记录收进可展开的 `.finish-hist`，不再整块占屏。
+- 手牌计数：`tileCountHint()` 改为「手牌 X/Y 张（门前 A ＋ 副露 B）· 副露 N 组」，X＝门前手牌＋副露实体张数（杠按 4 张），上限 Y＝14＋杠数；实测 4 张门前 + 刻子 3 + 杠 4 → 「手牌 11/15 张（门前 4 ＋ 副露 7）」。
+- 打包：`build-standalone.js` 的 INLINE 列表补 `score-bg.png` 与 `rank1~4.png`，单文件版 19.02 MB。
+- 证据：`F:\ai\zhuoyou\.screenshots\w005_r3_finished.png`、`w005_r3_hand.png`、`w005_r3_standalone_finished.png`；脚本 `F:\ai\zhuoyou\.tmp\w005\verify-r3.js`、`verify-r3-std.js`。
+- 新增：项目踩坑 PIT-0020；总踩坑 P-042。
+- 未动：`F:\ai\zhuoyou\麻将参考\ui\ui-layout (2).json`、`ui-editor.html`、`serve.js`；未 commit。
+
+### V-20261214-08（2026-12-14 18:2x）W-005 王牌分区分 5+2 / 宝牌指示牌录入恢复 / 宝牌自动推导 / 全弹窗换皮 / 四家立直流局
+
+- 王牌分区：宝牌区 5 幢（上下 10 张，`off 0…4`）、岭上区 2 幢（4 张，`off 5…6`），`wallInner()` 与 `verify-wall.js` 断言同步（骰 6 开门右家时五幢落在 right#6…#2，实测 `.ws.dora-hit` = 5）。
+- 宝牌指示牌录入：牌山宝牌区 5 幢直接可点（`.ws.dora-hit` → `openDoraPicker(off)`），托盘也保留 5 格；翻面 `object-fit:fill`，实测 face 38×24 与牌堆 38×24 完全一致，不缩不放。最多 5 张。
+- 宝牌自动推导：`doraTileOf()` + `draft.dora/doraAuto`，记分页「宝牌数量（按宝牌指示牌自动）」改为只读显示，并列出「宝牌指示牌 → 宝牌」明细，不用手填。
+- 术语统一：界面文案一律「宝牌指示牌」（托盘标题/提示、录入弹窗、教程、条件页）；「宝牌」只指推导出来的牌。
+- 全弹窗换皮：`.score-sheet` 系列样式（结算背景2 底图、建房按钮、深色输入框、头脚固定中间滚动、牌库 13 列小图）整体提升到 `.sheet`，设置/流局/立直/记录/教程/宝牌录入所有弹窗统一；单文件版同步。
+- 新功能：`maybeFourRiichi()` + `fourRiichiAbort()`——四家都立直后 0.7s 弹「四家立直，按途中流局结算吗？」，选是直接开流局弹窗并预选「途中流局 / 四家立直」；三麻不触发。
+- 手动录牌修正（上一轮遗留）：同种牌（赤 5 归普通 5）门前＋副露合计满 4 张即拒，副露每张也按 4 张校验；总数上限 14＋杠数；牌库满 4 张/门前已满的牌置灰不可点。
+- 产物：源页 223 KB；单文件版 19.09 MB。证据：`w005_dora_1_before.png`、`w005_dora_3_flipped.png`、`w005_manual_4_final.png`、`w005_manual_4_std.png`、`w005_four_riichi.png`、`w005_four_riichi_draw.png`、`w005_settings_sheet.png`；脚本 `verify-dora.js`、`verify-four.js`、`verify-manual.js`、`verify-manual-edge.js`。
+- 新增：总偏好 U-186；项目踩坑 PIT-0021。
+
+### V-20261214-09（2026-12-14 18:2x）W-005 全站统一素材皮肤
+
+- `body:not(.table-mode)` 素材皮肤扩到 `body`：桌布 felt_room + 深蓝遮罩做底，卡片/顶栏/输入/标签/记录条深色化，按钮统一建房选中/未选中，所有弹窗与牌桌外壳一致.
+- 更正：`render()` 没有 home/setup 分支，启动即牌桌；「首页/开局设置」实际是外壳旧样式.
+- 单文件版 19.19 MB，`file://` 直开 49 槽 / 68 张牌，弹窗素材全部内嵌.
+- 证据：`w005_skin_table_check.png`、`w005_skin_settings2.png`、`w005_skin_std.png`.
+
+### V-20261214-10（2026-12-14 19:04）W-005 牌山方向 / 牌堆不消失 / 删宝牌音效 / 记录精简 / 终局页比例
+
+- 左右牌山翻出的宝牌指示牌按该面朝向转 90°（选择器改用 [data-slot=\"wall_left|wall_right\"]，实测 transform matrix(0,1.06,-1.06,0,0,0)）。
+- 起始牌堆不再 gone：录入指示牌后只收金色高亮（.start.quiet），4 幢牌堆保留（实测 gone=0 / start=4）。
+- 删除录宝牌指示牌的音效 playSfx('baopai')。
+- 牌局记录精简：和牌只记「第几局 · 谁和了」+ 四家加减分（负分写 −N）；流局同样只记局数与加减分。
+- 终局页背景改回「内容居中一列 + 原图比例 100% auto」，不再整屏 cover 放大导致发糊。
+- 待办：流局弹窗 +1/−1 改左右加减按钮、勾选框改按钮点亮、默认参数长按 1 秒解锁、教程页换皮并改翻页式。
+
+### V-20261214-11（2026-12-14 19:07）W-005 条件页加减步进器/长按解锁 + 教程翻页换皮
+
+- 条件页：本场/供托（三麻拔北）改成「左减号 − 输入框 + 右加号」步进器，原来 +1/−1 与勾选框全删；立直、海底/河底改成按钮点亮（	oggleDraftRiichi/	oggleHaitei 改走整块重渲染）。
+- 默认固定参数：unlocked 表 + .lockmask 遮罩，默认锁住不可点，onpointerdown 连按 1 秒才解锁（holdUnlock/cancelHold），实测默认 2 个遮罩、解锁后该字段遮罩隐藏。
+- 教程：openTips(page) 改翻页式，一页一步 + 对应 
+ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页「知道了」，整屏套 score-sheet 素材皮肤。
+- 单文件版重建并核对；证据 w005_r4_cond.png、w005_r4_tip.png，脚本 erify-r4.js。
+
+### V-20261214-12（2026-12-14 19:13）W-005 番种表接入 / 场风·宝牌·赤5 解锁 / 终局页等比容器
+
+- 番种表：`F:\ai\zhuoyou\麻将参考\ui` 下 1番/2番/3番/6番/满贯/役满/双倍役满/流局 八张 jpg 拷成 `fan1~8.jpg`，`openFanTable(page)` 一页一张、8 个标签切换、框内 46vh 滚动，`展开看全` 去掉高度上限，条件页加「番种表」入口按钮。
+- 解锁范围扩到 5 个字段：场风/自风（解锁后两个下拉，写 `S.roundWindOv` / `S.seatWindOv`，`roundWindName` / `seatWindName` 已读覆盖值）、宝牌数（写 `draft.dora` 并置 `doraAuto=false`）、赤 5（`draft.akaOv`，算分 `opts.aka` 已改为优先读覆盖值）、本场、供托、拔北。
+- 终局页：`.finish-wrap` 改为与背景图同比例的容器（`aspect-ratio:1024/736` + `max-height:calc(100dvh-16px)` + `container-type:inline-size`），背景 `100% 100%` 不再裁切/拉伸，标题/四行/分数/名字/按钮/记录全部改 `cqw` 与百分比（实测容器 1024×736、比例 1.391 与图一致，四行与 32000 分数正常）。
+- 单文件版重建（内嵌番种表 8 张 jpg）；证据 `w005_r5_finished.png`、`w005_r5_fan.png`，脚本 `verify-r5.js`。
+
+### V-20261214-13（2026-12-14 19:17）W-005 全弹窗默认素材皮肤 + 番种表 + 终局等比容器
+
+- `openSheet()` 默认加 `score-sheet` 类：13 个弹窗（宝牌录入、流局确认、设置、牌局记录、四家立直、结束牌局、添加副露/杠、流局、记分、番种表、教程）一次性全套素材皮肤，不再逐个传 cls。
+- 弹窗底部所有按钮（含没有 `sbtn` 的取消/确定/返回）统一建房素材底；顶栏返回/提示/设置图标键也换素材底。
+- 番种表：`fan1~8.jpg` + `openFanTable` 一页一张、标签切换、46vh 滚动 + 展开看全；条件页加入口。
+- 解锁扩到 5 个字段（场风自风/宝牌数/赤5/本场/供托/拔北），`roundWindName`/`seatWindName` 支持覆盖、算分 `opts.aka` 读 `draft.akaOv`。
+- 终局页 `.finish-wrap` 与背景图同比例（aspect-ratio:1024/736 + container-type:inline-size），全部内容用 cqw/百分比（实测 1024×736、比例 1.391）。
+- 单文件版 22.71 MB。- **V-20261215-01｜W-005 九轮：左右牌山翻面修复 + 123 条验收**
+  - 左右两面的宝牌指示牌不再被裁：`doraFaceStyle()` 让图转 90° 后正好等于牌框（左 90°／右 270°）。
+  - 宝牌指示牌托盘 5 格挂到中央块下方（此前 `renderDoraTray()` 是死代码，从未渲染）。
+  - 赤 5 自动计番、终局供托同步、步进器锁定数字可见、宝牌 chip 文案、终局页等比与溢出一并修掉。
+  - 验收报告：`widgets/w-005-riichi-score/验收_W-005_20261215.md`（123 条，数据线＋界面线＋一致性三列）。
+- **V-20261215-02｜W-005 十轮：识别链路真正跑通 + 识别结果可改 + 收支守恒**
+  - 默认权重补齐（13.7MB 截断 → 上游 37,963,138 B），`t0` 未定义修掉，识别第一次能出结果：`麻将参考/测试` 全目录 30 张 0 失败，单张 5.1–9.3s（wasm 单线程）。
+  - 手牌 / 副露 / 和牌张都能点开改：替换、删除、追加，副露还能改明杠暗杠；改完直接进算分（实测跳满 6 番 40 符）。
+  - 修庄家自摸每家按闲家价付（收支差 9000）；40 组 庄/闲 × 自摸/荣和 × 10 档全部守恒。
+  - 有 GT 的 7 张逐位置 52.7%、副露分区仅 2/30 触发（1 例假阳性）——识别只当记分初值，不承诺准确。
+  - 报告：`widgets/w-005-riichi-score/验收_W-005_20261215.md`（原 156 条 + 本轮 19 条）。
+- **V-20261215-03｜W-005 十一轮：large 权重接入 + DeepSeek 视觉对照 + 手调校对页**
+  - 新增 large 权重（`model/mahjong-yolol-best.onnx`，101,569,303 B，与上游 tree size 一致），模型选择扩成 large/small/nano 三档。
+  - 同批 30 张三方对照：large 14 张命中 21（small 20）、≥13 张 27（small 25）、逐位置 55.8%（small 52.7%）、精确率/召回率 73.0/75.7（small 68.0/72.1），代价是单张 25.1s vs 6.9s；**副露/杠分区没有改善**（分区靠几何阈值，不靠权重）。
+  - DeepSeek-V4.1-Flash（`deepseek-flash`，支持图片）：26/30 成功，逐位置 57.4%、精确率 67.3%、召回率 69.9%，单张 24.8s（含上传），21/26 给出 14 张。
+  - 校对页 `widgets/w-005-riichi-score/proofread.html`：每副牌上原图下结果按 bbox 对齐、漏检留虚线占位、点格改牌/删除/补一张/设为和牌张、每条「确认无误」、三来源同屏对照、改动即时存 `/api/proofread`、可导出 JSON/CSV。
+- **V-20261216-01｜W-005 十二轮：终局负号改文字减号 + 被飞提示可读化 + 启动页入口卡片（2026-12-16 16:44 提交 fc1d4a6）**
+  - 负号：三处 `NEG_IMG`（`负.png` 实为棕色圆角块）全部换文字 `−`；终局页给负号自带金色渐变+深棕描边（手机档 1px），`.fin-score` 的 3px 硬投影改柔和投影（硬投影会把细横杠拆成两条，看着像「=」）；牌桌 `.baked-digits .neg` 提到 5cqh / #ffcf6b。
+  - 终局提示：被飞原因从右上角小字改成独立一行 `.finish-note`（金色、900 字重）；手机档（≤640px）加字号下限——标题 13px、副行 9px、按钮 21px/11px，配合收内边距与 `.fin-list` 50% 宽度；实测 390×844 与 1194×834 两档 `scrollHeight` 都不超过容器（269 / 736）。
+  - 兜底：`render()` 增加一条——任何一家分数 < 0 且不在终局页，先 `finishByBust()` 再渲染，覆盖没走到 `finishByBust` 的入口。
+  - 启动页：`F:\ai\zhuoyou\design\design-shell.html` 的 W-005 卡片原来指向本地未发布的 `design-riichi-room.html`，改为 `../widgets/w-005-riichi-score/`，并随本次提交上线（第五张卡）。
+  - 线上核对：`https://cbw-sky.github.io/zhuoyou/widgets/w-005-riichi-score/` 内容长度 3,245,266 B、Last-Modified 2026-12-16 08:45 GMT；线上手机视口实测 `screen=finished`、`.finish-note` 文案「玩家2 分数低于 0（被飞），牌局直接结束」、负分显示 `−1000`。
+  - 未做：拍照识别默认 nano 仍不可用（置信 0.41 / 首次 111 秒），换 38MB `small` 与副露识别（2/30）待用户拍板。
+- **V-20261216-02｜W-005 十三轮：计分页可用性八项（提交 92bc584，2026-12-16 17:29）**
+  - 加减号真正生效：根因是 `.lockmask`（`position:absolute;inset:0` 长按 1 秒解锁的遮罩）盖住了整个步进器，点击被它吃掉；同时 `stepDraftNum()` 只调 `refreshScoreResult()` 不重画，即使改了 `draft` 输入框也还是旧值。改法＝步进器/场风/赤 5 全部去掉遮罩，`stepDraftNum` 末尾补 `renderScoreSheet()`；实测本场点两下 +、一下 − 后输入框为 1，供托点两下为 2。
+  - 条件页重排：场风/自风｜立直 / 本场｜供托 / 宝牌数量｜赤 5 / 海底，`lockmask` 数量 0。
+  - 算分页只留番数：删掉 `payRows` 与 `.res-pay`，现在只有「4 番 60 符 + 役种逐行」；收支改到结算卡。
+  - 结算卡换主次并上深色皮：大字＝最终得分（21px 金色）、右侧小字＝加减（12px，正绿负红），卡片从 `#fffdf7` 改成深蓝渐变 + 金边。
+  - 识别页：删掉「1 和牌者」栏（和牌者按谁按的「胡了」键，弹窗副标题仍显示是谁）；原图由 92×92 `object-fit:cover` 改成 `thumb wide`（宽 100%、`object-fit:contain`、`max-height:46vh`），整张图可见；小节编号顺延为 1 手牌 / 2 和牌方式 / 3 条件 / 4 算分。
+  - 放铳者按钮带风位与色条：`南 · 玩家2` / `西 · 玩家3` / `北 · 玩家4`，左侧 4px 色条（金/青/粉/蓝）与 `on` 状态同色描边。
+  - 免点「开始」：新增 `resetNextDeal()`（`S.opening=null; S.deal=newDeal('dice')`），庄家连庄与正常进局都直接摆两颗空白骰子，点骰子即开局；首局仍是「开始 → 转盘定庄」。
+  - 东三后卡死：`confirmScore` 里庄家连庄走的是空分支，`S.deal` 停在上局状态，所以既没有开始键也没有骰子；同因 `advanceKyoku` 的 `if (!rotate) return;` 会让流局连庄也卡住。现在 `advanceKyoku` 不再早退，收尾统一 `S.deal = newDeal('dice')`。实测东三 → 东四、`PLAY ALL LAST` 横幅、骰子齐全。
+  - 补一刀（提交 2bab91a）：数字框自带的上下箭头 CSS 隐藏，加减只留两侧按钮。
+  - 回归：两版页面 `new Function` 语法编译 OK；线上（Content-Length 3,244,413、Last-Modified 2026-12-16 09:30 GMT）实测加减号、深色结算卡、连庄后骰子均正常。
+  - 坑：`F:\ai\zhuoyou\wiki_桌游\pitfalls.md` PIT-0030 / PIT-0031。
+  - 未做：用户这轮没回答的五个待拍板项（small 权重、副露识别立项、现场信息、打包链、源页入库）原样挂着。
+- **V-20261216-03｜W-005 十四轮：连庄本场 + ALL LAST 贴图 + 桌面四家配色 + 骰子未掷态 + 流局听牌上色（提交 f5d1461，2026-12-16 17:52）**
+  - 连庄本场：`S.honba = 0` 改成 `isDealer(winner) ? 1 : 0`；实测庄家自摸 → `honba=1`，闲家自摸 → `honba=0` 且庄位移到下一家。
+  - ALL LAST：用布局里用户摆好的 `cmxksm0b1an` 槽位（26.05% / 37.29% / 46.9% / 22.42%）铺贴图，不再画文字横幅；该槽 `hidden:true` 且 `z=23`，渲染时单独 push 并抬到 z=41（位置尺寸不动），实测 rect 312,311,559,187。摆骰子阶段先让位给骰子。
+  - 桌面配色：分数条 `.seat-ring` 同色描边（0.3cqw 内描边 + 1.1cqw 外发光）、名牌 `.seat-dot` + 同色字、四家自风指示物同色光晕；全局 `SEAT_COL = #e9c26a / #7fc8b3 / #cf98a0 / #8fa8d8`，弹窗与桌面共用。
+  - 骰子未掷：`blank` 态显示 5.4cqh 大问号，掷出后显示点数。
+  - 流局听牌：按钮「南 · 玩家1 · 未听牌」+ 左侧色条 + 选中同色描边。
+  - 坑：牌桌真实渲染走 `slotContent()`，`baked*` 是旧路径；hidden 模板槽不参与循环 → `pitfalls.md` PIT-0032。
+  - 线上：Content-Length 3,247,259、Last-Modified 2026-12-16 09:56:59 GMT。
+- **V-20261216-04｜W-005 十五轮：骰子未掷单点 / 流局满贯达成者配色 / 源页入库（提交 ab37c45、de262d7，2026-12-16 18:08）**
+  - 骰子未掷态：去掉大问号，改 22% 圆形 pip（径向渐变 + 内高光），即 1 点面；掷出后显示真实点数。
+  - 流局满贯「达成者」：`pbtn` + `--pc` + 「风位 · 名字」，与「每家听牌」同款，色值同 SEAT_COL。
+  - 源页 `design-riichi-score.html` 单独入库（4517 行），未重建产物；线上 `index.html` 仍是手工维护版，Content-Length 3,247,337 = 本地 3,251,900 − 4,563 CRLF，字节对得上。
+  - 线上复测：骰子 `::after` 24.8px radial-gradient、流局满贯四行风位与颜色正常。
+- **V-20261216-05｜W-005 十六轮：四风位像素微调（提交 4d62984，2026-12-16 18:26）**
+  - 左下(下家) y 505→502、右下(右家) 504→498、左上(左家) 258→260、右上(上家) 258 不动（1194×834 基准 px）。
+  - 两条链同改：`ui-layout.json`（本地开发读，未入库）与 `index.html` 内置 `BAKED` 百分比布局（线上 Pages 读）；只改前者线上不会变。
+  - 实测本地与线上一致：446,502 / 691,498 / 447,260 / 689,258；对比图 `.screenshots\w005_wind_compare.png`。
+  - 摆骰子阶段局名/本场继续透出，按用户要求不动。
+- **V-20261216-06｜W-005 十七轮：骰子 3D 翻滚 / 结算页角键 / ALL LAST 限时（提交 8cc46cb，2026-12-16 18:52）**
+  - 骰子：`dieShake` → `dieTumble .78s`（3D rotate3d 720° 回正 + 起落缩放，第二颗 50ms 延迟），外观沿用原 `.die`。
+  - 结算页：`body.finish-mode` 下左上返回改用 `ui/user/desktop/back.png`（56px、无底框），右上 `#tipBtn` 隐藏；其他页面不变。
+  - ALL LAST：按 `S.alKey`（场次-本场）+ `S.alAt` 计时，2.4s 后 `.out` 淡出、3.1s 后不再渲染，换局重播。
+  - 实测：`dieTumble` / `matrix3d`、`.bk` 56px 且 `.chev` 与 `#tipBtn` 为 none、ALL LAST 四段时序与重播均符合。
+
+- **V-20261216-07｜W-005 十八轮：结算页换桌布 / 名次原地不动 / 抬头-按钮-记录重排 / 名次刷入动画（提交 03af97e、710afb8，2026-12-16 19:10）**
+  - 底图：删掉 `score-bg.png`（`.finish-wrap` 只留盒子尺寸），整页背景改 `ui/user/live/zhuobu.webp`（由 `麻将参考\ui\桌布.png` 转 webp 1920×1080，29 KB）`center/cover` 铺满；`index.html` 内联 data URI。
+  - 四个名次窗口：改成绝对定位锚定实测位置（左 21.98% / 宽 56.05% / 顶 11.35% / 行距 .74cqw），实测与改版前逐行一致（11.35 / 29.37 / 47.39 / 65.41%）。
+  - 抬头：居中标题（金色渐变 + 两侧金线）+ 场次/记录小字 + 可选的被飞备注；按钮区居中靠下、记录区改底部胶囊，展开面板抬到按钮上方（不再挡操作）。手机档抬头压成「备注一行 + 标题与小字一行」。
+  - 动画：`.fin-list.anim` 下 4→3→2 依次从右往左刷入（0.16/0.38/0.62 s，各 0.44 s 动效 + 光带扫过），停约 0.55 s 再出第 1 名（1.2 s）；音效用库里现成的 `audio_mj/rank234.mp3` ×3 + `rank1.mp3`，已补进 `SFX_DATA` 内联表。只在这一轮进入结算页时播一次（`S.finAnim`），重开新局复位。
+  - 坑：`back.png` 在线上破图（相对路径 + assets 不入库）→ 内联成 data URI；记录浮层被基类 `translateX(-50%)` 带偏，`[open]` 里要 `transform:none`。
+  - 实测：1194×834 / 1920×1080 / 390×844 三档无溢出，线上 `Content-Length 3,342,744`、`Last-Modified 2026-12-16 11:18:15 GMT`。
+- **V-20261216-08｜W-005 十九轮：骰子整套换掷骰小工具（W-003）的真 3D 骰子（提交 756ee30，2026-12-16 19:19）**
+  - 用户判定上一轮 `rotate3d` 只是「一张贴图在晃」，作废「外观继续用现在这个骰子」，改为整套沿用小工具实现。
+  - 做法：内联 `@gnuton/css-dice-roller 0.8.5`（MIT）的 CSS/JS；`mountDealDice()` 每次渲染在 `#diceHost` 里建 `DiceRoller`，两颗 `d6`，参数同 W-003（`theme-solid` / `#fffdf6` / `#b6a586` / 字色 `#3f372e` / `standard` / `speed .95`）。
+  - 尺寸：库里骰子边长 = `--dice-size` 的一半，按槽位折算 `clamp(min(宽×0.64, 高×1.35), 40, 190)`（1194×834 下 159px → 边长约 80px）。
+  - 掷骰：`rollDealD6()` 改为 `await dealRoller.rollAll()` 取两颗点数（失败退回 `rnd`），落定后仍按原逻辑定开门、走 `marking`。
+  - 删掉旧的平面骰子样式（`.dice-pair` / `dieTumble` / `.die` 点数格 / `PIPS`），只留 `.dice-host` 宿主。
+  - 实测：本地与线上都是 2 颗骰 / 12 个面 / `roll1` 帧可见两面转角 / 落定点数与 `S.deal.dice` 一致（2,1 / 3,1 / 6,2 / 手机 5,3）。
+
+- **V-20261216-09｜W-005 二十轮：建房页恢复并接回线上 / 无参数自动跳建房 / detail 标准-快速接通 / 弹层滚动条改细金条（提交 93c4a5a，2026-12-16 21:23）**
+  - 背景：用户问「整局开始前为什么没有牌局设置」。排查结论：`F:\ai\zhuoyou\widgets\w-005-riichi-score\design-riichi-room.html` 一直在本地（2026-12-13 做完），但 `git log --all -S"四人麻将"` 0 命中——从未入库，线上没有这一页；`F:\ai\zhuoyou\design\design-shell.html` 的入口直连 index.html，牌局页 `init()` 又是 `if (!S.players.length) startGame()`，于是直接按四麻半庄写死开桌。
+  - 建房页重做（自包含 405,961 B）：FZHT / HYWH 按页面用字重新取子集（31 KB / 40 KB）、背景沿用牌桌那张 `--felt`（桌布）、四张 `rules_0..3.png` 转 webp（宽 1000）内联；按钮、标题、创建键按现牌桌与结算页那套（深蓝卡 + 金描边 + 金渐变选中），不再依赖 `room_bg.png` / `room_on.png` / `room_off.png` 这三张未发布的素材。
+  - 流程：启动页入口 → 建房页（比赛 四人/三人、局数 一局/东风/半庄、高级设置 起始分数 / 北的处理 / 细节）→ 创建 → `index.html?players=&rounds=&start=&north=&detail=&open=1`。不带参数直接打开 index.html 时 `location.replace('design-riichi-room.html')` 送到建房页。
+  - `applyRoomParams()` 补 `detail`：`std` 标准＝转盘定庄 + 每局点骰子开门；`fast` 快速＝不转转盘，直接随机定庄并自动滚骰开门（`rollDealD6` 收骰等待 1600 → 240 ms）。该字段此前建房页有传、牌局页没读，等于摆设。
+  - 滚动条：`.score-sheet` 及其内部所有可滚区统一 `scrollbar-width:thin` + 金色 `scrollbar-color` + `::-webkit-scrollbar` 8px 圆角金条，去掉系统白轨与上下箭头（番种表内框、弹层正文都覆盖）。
+  - 实测（本地）：三麻半庄 → `mode 3 / 3 人 / 35000 / hanchan`，ALL LAST 落在南 3（`maxKyoku()` 取人数）；四麻东风 + 起始 30000 → `mode 4 / 4 人 / tonpu`，ALL LAST 落在东 4（南 1 为 false）；三麻打 `m3` 被拦「三麻不含 2–8 万」；条件页出现「拔北数量（三麻）」；快速档点开始后自动定庄并出点（1+1，`phase done`）；无参数 index.html → 建房页。
+  - 线上：`design-riichi-room.html` 200 / 405,961 B、`index.html` 200 / 3,344,624 B（与 `HEAD` blob 字节一致，含 `detail: 'std'` / `S.detail === 'fast'` / 细金条样式）；线上建房页 0 破图、`document.fonts.check('16px MJFont')` 为 true。
+  - 本轮新坑：建房页若继续引 `assets` 线上必 404（PIT-0036）；`--hide-scrollbars` 或移动模拟下量不到滚动条宽度，会误判「样式没生效」（PIT-0037）；本机到 Pages 只有约 7 KB/s，3.3 MB 单文件无头浏览器要 5 分钟以上，容易误当成脚本挂了（PIT-0038）。
+
+- **V-20261216-10｜W-005 二十一轮：ALL LAST 到点自己淡出并移除（提交 717dc08，2026-12-16 21:49）**
+  - 现象：只打一局（`rounds=single`）时 ALL LAST 贴图一直挂着不消失。根因是上一轮的淡出只在「下一次重绘」时按 `Date.now() - S.alAt` 补 `.out`——一局档只有这一场、没有换局，玩家不操作就没有重绘，贴图永远不会淡出；东风/半庄同理，只是通常有操作顺手触发了重绘。
+  - 另修：换局重播的 key 原来只有 `局-本场`，东 4 与南 4 都是 `4-0` 会撞车，重绘时反而不重播；改为 `场风-局-本场`。
+  - 修法：新增 `scheduleAllLastFade()`，每次渲染后挂定时器——2.4 s 加 `.out`（0.7 s 淡出）、3.1 s 直接把节点移除，不再依赖用户操作；渲染时的 `passed` 判断保留，用于中途重绘不闪回。
+  - 实测（本地密集取样，全程不手动重绘）：一局档 0.83 s 有贴图未淡出 → 2.70 s 已 `.out` → 3.13 s 节点消失 → 6.46 s 强制重绘仍不出现；东风东 4：0.01 s 出现 → 2.58 s `.out` → 3.45 s 消失 → 重绘无；半庄南 4 同（0.01 / 2.59 / 3.45）。
+  - 线上：`Last-Modified 2026-12-16 13:48:39 GMT`、`ETag "6b2296b7-330c89"`，尺寸位 `0x330C89` = 3,345,545 字节，与 `HEAD` blob 完全一致。
+  - 新坑：定时驱动的显隐动画不能只写在渲染函数里（PIT-0039）。
+
+- **V-20261216-11｜W-005 二十二轮：一局档完全不播 ALL LAST（提交 68060f5，2026-12-16 22:12）**
+  - 用户定：一局的牌局不用显示 ALL LAST。
+  - 改法：`bakedCenterSlots()` 里 AL 的渲染条件加 `S.rounds !== 'single'`，一局档既不渲染也不计时（`S.alKey / S.alAt` 都不动）；东风/半庄保持上一轮的 2.4 s 淡出、3.1 s 移除。
+  - 实测（密集取样，除最后一步外全程不手动重绘）：一局档连续 16 次取样（约 8 秒）`present` 全为 false，切回一局再重绘仍不出现；东风东 4：0.008 s 出现 / 2.58 s `.out` / 3.45 s 消失；半庄南 4：0.010 s 出现 / 2.61 s `.out` / 3.48 s 消失。
+  - 线上：`Last-Modified 2026-12-16 14:10:56 GMT`、`ETag "6b229bf0-330d17"`，尺寸位 `0x330D17` = 3,345,687，与 `HEAD` blob 一致。
+  - 途中 GitHub 443 多次连不上（`Test-NetConnection github.com:443` 失败，但 `cbw-sky.github.io:443` 正常），重试后推送成功，属外部网络抖动。
+
+- **V-20261219-01｜W-005 二十四轮：牌型页改「手牌行＋副露行＋吃碰杠三个投放区」、记分页按点胡那家旋转、宝牌指示牌自动接格、三麻删第 4 面、红宝限 1 张、措辞改白话（提交 67664b2，2026-12-19 02:37）**
+  - 牌型页重排（用户口径「上面一行放手牌，下面一行专门放副露，下面放吃的、碰的、杠的三个区」）：手牌行 → 和牌张行 → 「副露 · N 组」行（每组一个胶囊，`顺子/刻子/明杠/暗杠` 标签 + 牌）→ 「吃 / 碰 / 杠」三个投放区 → 牌库。投放区只做判定：牌库的牌可以 HTML5 拖进格子，也可以先点格子（高亮）再点牌库的牌；凑够 3 张（吃/碰）或 4 张（杠）且牌型合法就自动上推到副露行，不合法的第 3/4 张当场退回并写明「这几张不成吃：顺子：同色连着的 3 张」。杠默认按**明杠**上推，点副露行那一组切成暗杠（再点切回）。缓冲里的牌点一下可以拿回来，点格子清空。
+  - 计分页朝向（用户口径「谁点胡谁在下方，别家点是反的看不见」）：`openSheet()` 按 `seatSide(draft.winner)` 给弹层加 `face-right / face-left / face-top`，右侧那家逆时针 90°、对家 180°、左侧那家顺时针 90°；旋转版用 `left:calc(50% - 100dvh/2);top:calc(50% - 100dvw/2);width:100dvh;height:100dvw` 重新居中（不能只写 `transform:rotate()`，会把 `.sheet` 原有的 `translate(-50%,-50%)` 覆盖掉；手机端 `margin:auto` 也不会给负外边距）。
+  - 宝牌指示牌输入（用户口径「点一下指示区随便点一张牌就默认第 1 杠，再点第 2 杠按顺序不自跳；也能单独点一格换」）：托盘空格子点进去＝自动接第一个空格（宝牌 → 第 1 杠 → …），已填的格子点进去＝只替换那一张；`firstEmptyDoraSlot()` 统一分配。
+  - 三麻第 4 面（用户口径「没有第 4 面就直接删了」）：`renderTable()` 在 `playerCount()===3` 时跳过 `wall_top` 整条槽位；四麻照旧。
+  - 红宝牌（用户口径「之前能放 4 张红包牌进去，根本没有 4 张」）：`redAside()` 按「万/筒/索 5 各 1 张」计数，手牌、副露缓冲、替换、整组替换四处都拦；牌库里已经用掉的红 5 直接置灰。
+  - 副露上限前置（用户补充）：投放区每放一张就先查「这种牌全手还剩几张」，超 4 张当场拒收并提示，不等凑齐才报错。
+  - 措辞白话：`立直（已经报立直了？）/ 没立直 / 立直了 · 已加 1 番`；`一发（立直后一圈内就胡了？）/ 不是一发 · 点一下加上 / 一圈内胡的 · 已加 1 番`；`最后一张牌（海底 / 河底）` 按钮改 `牌山最后一张 · 已加 1 番 / 不是最后一张`。
+  - 实测（设计页与线上单文件各一遍）：投放区 `吃 s3s4s5 / 碰 p7p7p7 / 杠 z3z3z3z3` 三副全部自动上推、杠默认「明杠」→ `tapMeld` 变「暗杠」；非法 `m5+m7+z9` 不成顺子被退回、缓冲保留 2 张；红 5 第一张 true、第二张 false；宝牌托盘连点三次依次落到 `m9 → p1 → s2`；右侧那家 `face-right` 整屏 1194×834、手机 390×844 rect `[0,0,390,844]`；三麻 `walls = wall_right / wall_bottom / wall_left`（没有 wall_top）。
+  - 推送：`67664b2`；线上 `ETag 6b257d65-332fc9`，`0x332fc9 = 3,354,569` 与 `git cat-file -s HEAD:widgets/w-005-riichi-score/index.html` 一致，`Last-Modified 2026-12-19 02:37:25 +0800`。
+  - 本轮新坑：PIT-0042（旋转弹窗 transform 覆盖 translate、手机 margin:auto 不出负值）、PIT-0043（补丁锚点落在同段新增函数上，漏搬前面的函数）；总踩坑 P-063 / P-064。
+
+- **V-20261218-01｜W-005 二十三轮：一发可计番 / 宝牌指示牌收进桌心托盘 / 三麻上侧牌山不再重复王牌 / 连点误触与长按删除 / 副露改成牌型页内联区（提交 4435a0b，2026-12-18 23:35）**
+  - 一发：条件页在「立直」下面加「一发」开关（未立直时置灰、立直撤掉时自动清掉一发）；`detectYaku()` 的七对子分支与普通分支各补 `一发 +1 番`，`buildOpts()` 传 `ippatsu`。巡目无法从现有记录稳定推出，做成可点开关而不是自动判定。
+  - 宝牌显示：原来指示牌画在牌山那 5 幢格位上，断点靠近拐角时 5 张会跨到相邻那面墙（两面墙都出现），侧墙那张还要转 90°，看着像「面对面」。改为桌心下方固定托盘（`.dora-hud`，5 格＝宝牌 + 第 1~4 杠），永远一行、不跨墙、不旋转；牌山只保留王牌金色高亮，不再在格位上画牌面。旧 `doraBox()` / `doraFaceStyle()` 一并删掉（`bakedDora()` 从「定义了没被调用」改成真正渲染）。
+  - 三麻：布局是四麻建的，多一条 `wall_top`；`wallIndex()` 用 `wallSideKeys().indexOf()`，三麻 keys 里没有 `top` → base 落到 0，与下侧同号，导致王牌高亮在上下两条牌山同时出现（PIT-0040）。修法：`wallInner()` 里 `ghost = playerCount() === 3 && sideName === 'top'`，这条墙照旧画牌背但不参与断点/王牌分类。
+  - 杠宝牌口径：`autoDoraCount()` 按录入张数算（杠宝牌是任何一家杠都翻，不按本手杠数截断）；条件页给出「已录 N 张 → 宝牌 X；宝牌 1 张＋每次杠 1 张」，并在 N > 本手杠数+1 时提示「多出来的请确认是别家杠翻的」。托盘格位带「宝 / 1杠 ~ 4杠」徽标。
+  - 连点误触（PIT-0041）：`addTile()` 每加一张就整页重绘 → 弹层滚动归零 + 和牌张行从文字变 48 px 缩略图，牌库整排位移。修法：`openSheet(html,{keepScroll})` 同页重绘保滚动（翻页仍回顶部）、和牌张行写死 `height:48px`、手牌行 `height:58px` + `tiles scroll`（nowrap 横向滚）、`addTile()` 40 ms 同牌去重。
+  - 长按删除（用户口径「下面一点加到上面，删的话就点住上面，长按之后删除」）：手牌轻点＝替换/设和牌张页，长按 0.45 s＝删除；`.tile.holding` 放大＋红边做按压反馈，指针移动 >12 px 即取消（横滑不受影响），删除后 500 ms 内吃掉补发的 `click`，不再打开一张已位移的牌。手牌上那个常驻「×」去掉，删除只有长按与编辑页两条路。
+  - 副露区：牌型页里直接开一块「副露区」，顶部「手牌 / 顺子 / 刻子 / 杠」切换接收方（杠再选明/暗），点牌库那张牌直接成组（顺子点起始牌）；`addMeld()` 不再关弹窗、放完留在原页并 toast；删掉旧的「添加副露 / 杠」弹窗与 `openMeldSheet / renderMeldSheet / pickMeldTile / meldDraft`。
+  - 三麻座位（同批修的第二处显示问题）：座位是靠角度反推的（`seatFromRot`：0°/270°/180°/90° → 0/1/2/3 号），三麻只有下/右/左三个座位却沿用四麻四个角度，导致「上侧画着一条第 4 家的 35000、左侧第 3 家反而空着」。改成三麻时 180° 返回不存在的座位号 9（`slotContent` 里 `seat >= n` 直接不画）、90° 映射到第 3 家；修后三麻只剩三条分数条（下/右/左），立直棒与自摸/胡按钮也跟着落到正确的三处。
+  - 实测（本地设计页与线上单文件各跑一遍）：托盘 `hud 1 / 墙面上 0 张指示牌 / 5 格`、桌面 1194×834 下托盘 222×58 居中；三麻 `wall_top:0 / wall_bottom:4 / wall_left:3`、每面 18 幢、杠宝牌选择器禁用 7 张（2–8 万）；连加 6 张牌库 `top` 位移 0（改前 14）；长按 0.75 s 后手牌 13→12 且 `.holding` 已清；副露区刻子/杠均在弹窗未关的情况下成组；一发把平和+三色同顺+立直那手从 5 番抬到 6 番（`立直/一发/三色同顺`）；真实开局 `open=1 + beginDeal` → 托盘 5 格、`setDoraIndicator(0,'m9')` → 宝牌 m1 手上一对 → `宝牌×2`、庄家自摸 6 番 18000 分、四家 25000 → 43000/19000×3；手机 390×844 无横向溢出（`scrollWidth 390`）。
+  - 本轮新坑：PIT-0040（三面牌山复用 0 号序号）、PIT-0041（整页重绘连点误触）；总踩坑 P-061 / P-062。
+  - 推送：本机到 `github.com:443` 反复 `Connection was reset`，循环重试后推上（`4435a0b` R17 → `27ed9f1` R17b 去掉牌山可点样式 → `b32a34f` R17c 识别提示文案 → `1a50996` R17d 手牌去掉 `touch-action:pan-x`，避免挡掉整页竖滑导致长按误删 → `6955ba4` R17e 三麻座位按三面算＋删掉线上残留的 `doraFaceStyle`）。线上核对：`ETag 6b25595c-330d57`，`0x330d57 = 3,345,751` 与 `git cat-file -s HEAD:widgets/w-005-riichi-score/index.html` 完全一致，`Last-Modified 2026-12-19 00:03:40 +0800`；`verify-online.py` 逐字节比对 `same as blob: True`，新标记 `dora-hud / holdTileStart / DROP_LABEL / toggleDraftIppatsu / setDropTarget / keepScroll / lastAddTile / ghost = playerCount()` 全部命中，旧标记 `if (off < 5) cls += ' dora-hit' / openMeldSheet / doraBox` 全部为 0。
+
+- **V-20261219-02｜W-005 二十五轮：牌库可拖拽（鼠标 / 平板 / 手机统一 pointer）、三区窄屏 2+1、立直一发标签去括号（2026-12-19 19:47）**
+  - 拖拽：删掉原生 `draggable`/`dzDragFrom`/`dzOver`/`dzDrop`，牌库按钮改 `onpointerdown/onpointermove/onpointerup/onpointercancel`；8 px 阈值后建 `.drag-ghost` 跟手、`elementFromPoint` 给落点格子加 `.hot`，松手命中就 `dzAdd()`。`.tile-picker .tile{touch-action:none}` 让手指按住不被滚页吃掉；轻点仍按「当前接收格」放牌，拖完 350 ms 内的补发 click 丢弃。
+  - 攒副修正：`dzPointerUp()` 只设 `draft.dropTarget`，不再重置 `draft.zoneBuf`（原来每拖一张就清空，顺子攒不成）；清空只由 `dzAdd()` 在换格时做。
+  - 三区窄屏：`.zone-row` 改 `display:grid` 三列，`@media (max-width:520px)` 吃/碰各半、杠 `grid-column:1 / -1` 独占一行。
+  - 文案：条件区 `<label>立直</label>` / `<label>一发</label>`，括号解释句删掉；「最后一张牌（海底 / 河底）」与按钮文字按用户口径保持原样。
+  - 同步方式：`F:\ai\zhuoyou\.tmp\w005\patch-r19.py` 六段锚点补丁（css-zones / js-zones / picker-btn / picker-label / 立直 / 一发），跑完自检 `dzDragFrom|dzOver|dzDrop` 为 0、`dzPointerDown|dzPointerUp` 各 1。
+  - 实测：设计页与线上单文件——拖动中 `ghost 1 / hot 1`、`sequence/s3s4s5`、`triplet/明`、拖到空白 `melds 2→2`；平板 820×1180 手指拖 s7×3 → `triplet/s7s7s7`、`scrollY 0`；手机 390×844 三格 `155/155/318`、`scrollWidth 390`；条件页标签只剩短词。
+  - 本轮新坑：PIT-0044（原生拖放触屏不触发）、PIT-0045（落格时重置缓冲清掉前面几张）、PIT-0046（三区 flex 三等分在手机太挤）；总踩坑 P-065 / P-066 / P-067。
+
+- **V-20261220-01｜W-005 交接书升 v6：把 R18/R19 状态全量写进交接，开篇加「一句话 / 一段话」（2026-12-20 04:29）**
+  - 新文件 `F:\ai\zhuoyou\widgets\w-005-riichi-score\交接_W-005日麻牌局助手_v6_20261220.md`（初版 202 行 / 20,461 B，2026-12-20 04:37 修订后 274 行 / 27,131 B），v2~v5 保留；结构照 v5：读文件顺序表 → 开工前环境检查 → 改完怎么验 → 上一棒状态（功能清单 / R18 与 R19 实测数字 / PIT-0040~0046 / 待拍板）→ 红线 → 回话方式。
+  - 开篇两块按用户口径写：「给下一个 AI 的一句话」＝先读准则留痕、只改 design 再用锚点补丁搬 index、必须语法检查＋探针＋截图；「给下一个 AI 的一段话」＝双文件漂移、`buf` 有牌不代表成副、原生拖放触屏不触发、`transform` 覆盖 `translate`、已上线≠验收通过、push 常失败要重试。
+  - 关键实测：仓库与远程 `45ce0ab`、线上 `ETag 6b26709d-3338fd` = 3,356,925 B（`Last-Modified 2026-12-19 19:55:09 +0800`）、`git status` 57 项（5 个 `D wiki/*.md` 属别人删的、52 未跟踪）、`ui-layout.json` 槽位 tablet 50 / desktop 43 / phone 43 / desktop2 43。
+  - 说明：交接文档按项目惯例不入库，本轮只写文档、未改页面代码，无新坑。
+
+- **V-20261220-02｜W-005 交接书 v6 修订：一段话改成整段散文，新增「用户要求与偏好」一节（2026-12-20 04:37）**
+  - 用户口径：「我要的是一段话。还有把要求给我写清楚，尤其是我的偏好。」
+  - `F:\ai\zhuoyou\widgets\w-005-riichi-score\交接_W-005日麻牌局助手_v6_20261220.md`：第 -0.5 条由「五条坑」改成不分条的一整段散文；新增第 0.5 条「用户要求与偏好」，按 A 回话方式 / B 验收口径 / C 需求边界 / D 红线 / E 改完必做 五组，编号原样引用 `绝对准则` 第 0、4、6 条与 `U-01/U-02/U-04/U-07/U-11/U-15/U-22/U-95/U-101/U-119/U-120/U-136/U-139/U-152/U-182/U-184/U-188/U-190/U-193/U-213`，并把「附加文件要带上」按用户会话指令单独列出。
+  - 新记偏好 **U-217**（交接文档写法）；总 WIKI 2026-12-20 04:37 条同步记录；本轮只改文档、未改页面代码、未提交。
+
+- **V-20261220-03｜新增 W-006 计分器：以 W-004 为基底删功能改造，2–6 人、可配加分步长、可选到分高亮（2026-12-20 05:42）**
+  - 新增页面 `F:\ai\zhuoyou\widgets\w-006-score-counter\design-score-counter.html`（单文件，无外部素材依赖），启动页 `F:\ai\zhuoyou\design\design-shell.html` 加第 6 张卡片「计分器」，顶部「6 个工具可用」与页脚「共 6 个工具」同步改。
+  - 基底沿用 W-004：大桌面（34px 圆角、冷蓝描边、暗色叠层）、四边各 3 点共 12 个吸附点、座位卡尺寸 `min(440px,30vw,calc(51vh-19px))`、玩家色 / 金色强调 / 数字字体 / 拖动换座与按边旋转全部照搬；卡高由 0.48 收到 0.34（去掉减免行后收紧）。
+  - 删掉：五色精灵球减免整行、球样式面板、规则书三页弹窗、进化路线弹窗、中央「璀璨宝石 · 宝可梦」标题与副标题、原宝可梦桌面底图（改纯 CSS 渐变 + 六边形网格底纹）。
+  - 新增：人数 2–6（默认 4）、每人 0 分起、默认点一下 +1、设定浮层里 5 档加分模板 `1/10/50/100/1000` + 自定义 1–9999、可选「到分高亮」（留空即永不高亮）、卡上步长胶囊提示当前加分值、5 人以上顶排动态下移避开右上角控件。
+  - 实测（`F:\ai\zhuoyou\.tmp\w006\probe.js`，CDP 无头 Chrome 真实鼠标事件）：1194×834 与 844×390 两档开局、6 人布局两两重叠 0 且与控件相交 0、`+1` 后为 1、切 `+100` 后为 100、阈值 18 时 18 分 `reached=true`、清空阈值后 100 分 `reached=false`、玩家 1 从顶排拖到左中（66.5%/16.58% → 10%/50%，旋转 90°）；截图 `F:\ai\zhuoyou\.screenshots\w006_01…w006_10`。
+  - 待用户裁定：需求清单写「阈值 18 下 19 分不高亮」，与「谁到分谁高亮」冲突；当前按 ≥ 实现，18/19/100 都亮。
+  - 新坑：项目 PIT-0047 / PIT-0048（总踩坑 P-385 / P-386）。未动 W-001～W-005 任何文件。
+
+- **V-20261220-04｜W-005 二十六轮：竖屏改「请横屏使用」提示、算分页确定键内联、条件页立直文案按门前清判（2026-12-20 05:45）**
+  - 竖屏：`.mj.baked` 按 1194:834 等比缩，390×844 下整桌压成 390×272 一条、开始键 33×12、胡键 25×16。改为 `@media (orientation:portrait)` 里整页只显示 `#rotateTip`（米白卡 + 棕描边 + 圆角 26px，跟现有 `.sheet` 一套材质），`body.table-mode .tablecard` 与 `.float-btns` 一起 `display:none`；横屏 844×390 逻辑不动。
+  - 确定键：线上 `#confirmScoreBtn img` 请求 `../../assets/riichi-score/ui/user/live/btn-ok.png` → 404、`naturalWidth=0`；`btn-ok.png`（9,285 B）写进 `index.html` 的 `ASSET_DATA`，`src` 改 `${A(...)}`，源页仍走 assets。P-055 / P-057 同族第三次。
+  - 立直口径：链路本身是通的——条件页开关写 `draft.riichi`，`buildOpts()` 传 `riichi`，`detectYaku()` 两个分支各有 `if (opts.riichi && closed) 立直 1 番`，`closed = supplied.every(m => !m.open)`，暗杠仍算门前清。实测：门前清+立直开 4 番 30 符（立直/门清自摸/一气通贯）、关掉 3 番 30 符（少 1 番）；吃一副+立直开 `closed:false` → 立直不计（日麻要门前清，判对）；暗杠+立直开 2 番 60 符。原按钮文案在副露手也写「已加 1 番」，与结果矛盾；改成 `openMeld` 判：有吃/碰/明杠时显示「立直了 · 有副露不算这番」，未立直显示「副露手不能立直」。
+  - 同步方式：`F:\ai\zhuoyou\.tmp\w005\patch-r20.py` 六段锚点补丁（css-rotate / body-rotate / riichi-label / openMeld-def / ok-inline / ok-asset），自检 `src="../../assets/...btn-ok.png"` 为 0、`A(...)` 为 1、`openMeld` 定义 1。
+  - 实测：本地源页与本地 index、线上各跑一遍——竖屏 `stage [0,0,0,0]`、`tip 390×844` 全屏；横屏 `stage 558×390`、开始 47×17、胡 36×23、确定键 `natural 150×59`、整页破图 0、点确定后 `25000 → 29000/23000/24000/24000` 并写入 `东一场 · 玩家1 和了`；线上控制台 0 条消息、0 个失败请求。
+  - 提交 `6533a4a`（只改 `design-riichi-score.html` 与 `index.html`）；线上 `Content-Length 3,371,168`（仓库 LF 版；本地 CRLF 版 3,376,105）。
+  - 本轮新坑：PIT-0049（竖屏硬塞横屏画布）、PIT-0050（确定键 assets 路径第三次）；总踩坑 P-387 / P-388。
+
+- **V-20261220-05｜W-002 按压区改全屏 + 默认 3 人 + 倒数压到 3 秒（2026-12-20 05:42）**
+  - 文件：`F:\ai\zhuoyou\widgets\w-002-start-player\design-start-player.html`（v2.4 → v2.5）；同步 `design-start-player.md` / `widget-start-player.md` / 本 wiki 的 W-002 行。
+  - 全屏：`.hold-stage` 由 `width:min(92%,min(76vh,860px));aspect-ratio:1/1` 改为 `position:fixed;inset:0;width:100vw;height:100dvh`，`.pad` 同步 100vw/100dvh、圆角与投影归零、`hover/active/is-holding` 的 transform 置 none；手机档原 `min(94%,min(78vh,520px))` 那行删掉。实测 1194×834 与 844×390 两档 `stageRect`、`padRect` 都等于视口，`scrollWidth/scrollHeight` 也等于视口（无溢出）。
+  - 点击触发位置：CDP 真实触摸派发，左上 `(6,6)` 与右下 `(W-6,H-6)` 各点一次，`phase` 都从 `idle` 变 `waiting`。
+  - 玩家点：三人分别按 `(6,6)` / `(W-6,H-6)` / `(W/2,6)`，落点 `(36,25)` / `(1158,809)` / `(597,25)`，不再聚在正中；`DEMO_POS` 改成铺满整屏。
+  - 默认人数：`let count = 3`、`#countVal` 3、`fiMain` 已就位 0 / 3、`#qCount` 3 位、底栏 3 位；实测 `countVal=3`、`#qList .q-row=3`。
+  - 时长：`COUNTDOWN_SEC` 5 → 3，实测倒数 3.01 s（1194×834）/ 3.02 s（844×390）；按下到揭晓合计 6.57 s / 6.45 s（含 2.5 s 按住）。揭晓动画仍是 CSS 0.7 s 回弹 + 1.6 s 光晕。
+  - 顺手修：`.drawer` / `.dbg` 收起时仍带 `box-shadow`，影子漏进全屏按压区右缘（像素实测 x=843 为 150,93,82，中部 224,138,126），阴影改挂到 `.show`；改后同点取样与中部一致。
+  - 如实说明：这一页没有转盘，「抽取」是开局随机目标秒数（瞬时），没有可压缩的转盘动画；6–8 人一人一次模式仍是原居中圆按钮，本轮未改。
+  - 截图：`F:\ai\zhuoyou\.screenshots\w002-before-1194x834.png`、`w002-before-844x390.png`、`w002-after-1194x834.png`、`w002-after-844x390.png`、`w002-after-waiting-1194x834.png`、`w002-after-waiting-844x390.png`；脚本 `F:\ai\zhuoyou\.tmp\w002-verify.js`。
+
+- **V-20261220-06｜阿瓦隆辅助工具开源调研（2026-12-20 06:01，只调研不改代码）**
+  - 文件：`F:\ai\zhuoyou\阿瓦隆辅助工具清单_20261220.md`（新增）；本 wiki 只做登记，未新增 W 编号、未建 `widgets/` 目录。
+  - 用途：作为「开源引用留档」（见 WIKI 2026-12-12 开源引用留档制度）。清单里 27 个仓库逐个实测 stars / pushed_at / license / 语言，README 与关键源码（`game.ts`、`MissionTracker.tsx`、`VotePanel.tsx`、`VoteTable.tsx`）实读，在线 demo 真发 HTTP 请求，单文件项目拆 HTML 文案核功能。
+  - 与本项目最相关的三条结论：① `huzhihen/avalon-vote-counter`（React 19 + TS，MIT 之外无证）源码结构正好对上「一屏看第几轮 + 票数够不够 + 刺杀环节」；② `xiaoyaoing/avalon-notes` 的「我的身份 / 一键遮屏 / 本车失败牌 / 票型表」是最像线下手机用的交互范式，但仓库只有构建产物；③ 单文件离线做法（PWA + 单 HTML）可照 `ggggg0422/Avalon` 与 `xiaoyaoing/avalon-notes`，两者都实测可用。
+  - 死链照实记录：`avalon.ist`、`syh1en.asia` DNS 失败，两处 GitHub Pages 404；Gitee 取不到数（见 `F:\ai\rule\踩坑归档.md` P-390）。
+  - 状态：待用户拍板是否立项成新工具（如 W-007）；未改 W-001～W-006 任何文件。
+
+- **V-20261220-08｜W-006 计分器 v1.1：加分步长收成全场唯一一份（删掉每张卡的步长胶囊）+ 到分高亮默认留空（2026-12-20 06:16，提交 eea6671）**
+  - 用户口径（原话要点）：「我不想出现同一局游戏里，每个玩家的加分规则不一样，一个人每个人每次加 10，那就所有人都是每次加 10，不要给我出现一个人是加 1，一个人是加 10」；「高亮阈值是我自己填的，默认必须空着，空着就任何分数都不亮」。
+  - 改动：`F:\ai\zhuoyou\widgets\w-006-score-counter\design-score-counter.html` 删掉 `.p-step` 步长胶囊（CSS 两条、建卡 DOM、`updateStepUI` 里的引用全部清掉，`cards.push` 不再带 `stepChip`）；设定浮层标题改「全场加分步长 +N」并实时显示当前值、补一行「全场只有这一份步长，改一次所有人都按它加减；座位卡上没有单独的步长」；设定按钮 `title` / `aria-label` 同步显示当前步长；`+ / −` 的 `aria-label` 带上玩家号。高亮阈值输入框默认无值、阈值初值 0 = 不亮。
+  - 本地实测（1194×834 / 844×390，`F:\ai\zhuoyou\.tmp\w006\probe-r2.js`，CDP 真鼠标点按钮）：`.p-step` 元素 0 个、卡顶只读「玩家 1」；步长改 10 后连点三个座位增量 `[10,10,10,10,10,10]`、终值 10/20/30；阈值留空点到 100 → `reached=false`、`anyReached=false`；填 18 → 18 与 19 都 `reached=true`；6 人改 100 → 回 4 人仍 `stepNow=+100`、再点 `+` 增量 100（20→120）；6 人两两重叠 `[]`、控件相交 0；手机横屏增量 `[10,10,10]`、100 分不亮、无溢出。
+  - 线上复验（GitHub Pages，2026-12-20 06:12 起）：线上文件 37,435 B、SHA256 前 12 `0A614F4275FB`，与本地一致；同一套断言全过，`window.__errs` 本地/线上均为 `[]`。截图 `F:\ai\zhuoyou\.screenshots\w006_r2_*`（本地）与 `w006_r2_live_*`（线上）。
+  - 新坑 `PIT-0053`（全局参数被做进每张卡的胶囊里，用户会理解成每人一套规则）；未宣布验收通过。
+
+- **V-20261220-07｜W-002 按压区改四角圆角按键盘 + 目标时长收窄；W-006 计分器首次入库并上线（2026-12-20 06:10，提交 3f9e484）**
+  - W-002（`F:\ai\zhuoyou\widgets\w-002-start-player\design-start-player.html`，v2.7）：`.hold-stage` 仍 `position:fixed;inset:0` 作整屏命中层（四角与缝隙点了都触发、手指点百分比仍按整屏换算），`.pad` 改绝对定位子元素 `inset:clamp(10px,1.7vh,18px)`、`border-radius:clamp(26px,4.2vh,42px)`，视觉是一块留呼吸位的圆角按键盘。触点圈 v2.7 起 `46×46px`、描边 `3px`（玩家深色）、外白圈 + 同色光晕（见 V-20261220-10）。目标秒数：`drawTarget(mode)` 按模式取 **同时按住 3–6 / 一人一次 3–5**，`resetGame`、`beginRound`（mode 先算再抽）、调试强制（3–6）、URL `target` 校验、底栏文案、进度环分母（/10 → /6）同步收窄；`demoSequential` / `state=countdown|holding` 的演示目标从 7 改 4–5。
+  - 实测（本地 `file://` 与线上 GitHub Pages 各一遍）：1194×834 圆角 `35.028px`、四边呼吸位 14px；844×390 圆角 `26px`、呼吸位 10px；四角 + 缝隙点击 `phase` 均从 `idle` → `waiting`，`elementFromPoint` 命中 `holdStage`；2–8 人每档抽 120 轮（`resetGame` 60 + `beginRound` 60）结果为 2/3/4/5 人 `3/4/5/6`、6/7/8 人 `3/4/5`；真人 3 人流程倒数→计时→揭晓，`holding` 阶段 `target` 与开局一致。
+  - W-006（`F:\ai\zhuoyou\widgets\w-006-score-counter\` 三件）首次提交入库；线上首页第 6 张卡片「计分器」能进，`+` 连点两次玩家 1 变 `2`，4 人默认布局与按边旋转正常。
+  - 线上控制台：页面自身 0 报错、0 破图、0 失败请求；唯一一条是浏览器自动请求站点根 `https://cbw-sky.github.io/favicon.ico` 的 404（全站共用、非本页资源，改前就有）。
+  - 新增项目坑 `PIT-0052`（命中层与圆角视觉块必须分层）；本轮只提交 W-002 三件 + W-006 三件 + `design\design-shell.html` 第 6 张卡片，工作区里 `wiki\` 删除、`wiki_桌游\`、`w-005` 相关等属别的会话在做的改动一律未带入。
+- **V-20261220-09｜阿瓦隆2《亚瑟传奇》(QUEST) 规则核准（2026-12-20 06:50，只调研不改代码）**
+  - 文件：`F:\ai\zhuoyou\阿瓦隆2亚瑟传奇_规则核准_20261220.md`（新增）；本 wiki 只做登记，未新增 W 编号。
+  - 核心结论：中文口中的「阿瓦隆2：亚瑟传奇」= 英文 **QUEST**（2021，Don Eskridge / Indie Boards & Cards），不是《The Resistance: Avalon》第二版。没有组队投票、没有梅林、没有刺杀；新增「魔法指示物」「护身符 / 褪色护身符」「退休标记」，收尾是「最终任务：5 分钟讨论 → 盲眼猎手狩猎 或 好人最后机会（每人指两人）」。
+  - 依据优先级：Devir 官方西语规则书 PDF（已下载 `%TEMP%\quest_es.pdf`，PyMuPDF 抽 12 页文本到 `F:\ai\zhuoyou\.tmp\quest_es.txt`）> RulesPal 英文全文转写 > 日文代理页 / 栢龍繁中商品页配件表 > 中文二手（龐奇、邪之推手、B 站）。
+  - 已核死的三张表：①每人数的好/坏配比；②每人数的 1–5 轮上车人数（4 人局两面为 2-3-3-2 / 2-3-2-3）；③7 人以上仅第 4 轮要 2 张失败。
+  - 照实记录的官方自相矛盾：6 人局公爵（表 0 vs 角色说明「6 人起」）；角色总数 26 张 /18 种 vs 宣传 25 characters；印刷版第 7 页漏「有猎手时三胜先狩猎」（KS 第 22 次更新勘误，二手转写）。
+  - 缺口：可打开的中文官方规则书 PDF 没找到（栢龍页给的 `cloud.longshore.com.hk` 入口连不上）；导演剪辑版（Director's Cut）只有「2 版图 + 1 角色牌 + 1 规则卡」的实物清单，具体配置无公开文本；BGG 316287 页面被 Cloudflare 拦住未真正打开。
+  - 产出：第七条「主持板字段清单」按这套规则重写（每轮：队长 / 上车名单 / 魔法指示物归属 / 逐人出牌 / 失败票张数 / 阈值 / 判定 / 下一任队长 / 护身符发放与查验），并明确列出基础版才有的字段（投票、流票、刺杀梅林、湖中仙女、王者之剑、兰斯洛特）不要抄。
+  - 状态：等用户拍板三件事（中文术语口径、导演剪辑版是否要、可选角色默认开哪几个）；未动任何 `widgets/` 代码。
+- **V-20261220-10｜W-002 触点圈放大加深（v2.6 → v2.7，2026-12-20 07:04）**
+  - 文件：`F:\ai\zhuoyou\widgets\w-002-start-player\design-start-player.html`（只动 `.finger-dot` + `renderFingers()` 一行内联变量）；两份 md 的 36px 描述同步为 46px。提交 `7058bec`，已 push（前三次 `Connection was reset`，第 4 次成功）。
+  - 改前（`getComputedStyle` 原样）：`36 × 36`、`margin:-18px`、描边 `2px solid rgb(234,150,137)`、填充 `rgb(249,222,216)`、阴影 `rgba(90,60,40,.5) 0 4px 10px -4px` + 外白圈 `rgba(255,255,255,.32) 0 0 0 3px`、编号 `13px`。
+  - 改后：`46 × 46`（+27.8%）、`margin:-23px`、描边 `3px solid rgb(217,129,118)`（玩家深色 `col.d`，新内联变量 `--fk`）、外白圈 `2px` 但透明度 `.95`、新增同色光晕 `0 0 16px 3px`（`--fg` = 玩家色 + `80`）、投影 `rgba(90,60,40,.62) 0 6px 16px -6px`、编号 `15px`。
+  - 实测两档视口（本地 `file://` 与线上各一遍）：1194×834 / 844×390 均读到 `46 × 46`、`3px`、`rgb(217,129,118)`；三人按住三圈间距 102~126px 不压叠；揭晓态赢家 `59.8px`、其余 `37.7px`，`dotWin 0.7s` / `winHalo 1.6s` 未变；松开 60ms 内点移除（`releaseMs 62~63`），`transition` 仍 `0.2s`。
+  - 四角与缝隙仍触发：1194×834 四角 (2,2)/(1191,2)/(2,831)/(1191,831) + 缝隙 (7,417, gap 14px)；844×390 四角 + 缝隙 (5,195, gap 10px)，`phase` 均 `idle → waiting`，`elementFromPoint` 命中 `holdStage`。
+  - **如实说明**：这一版没有 `pointermove`，圈只在按下那一刻定位，拖动手指不跟手（实测圆心位移 `0` px）；本次未新增也未删除，按「保持不变」处理，要真跟手另议。
+  - 线上：ETag `6b270d0d-14c56`（= 85,078 B，与本地同尺寸），无头浏览器按住实测 46px；控制台仅站点根 `favicon.ico` 404（全站共用）。新增项目坑 `PIT-0054`（总踩坑 P-392）。未宣布验收通过。
+- **V-20261220-11｜阿瓦隆2《亚瑟传奇》(QUEST) 现成辅助工具调研（2026-12-20 07:06，只调研不改代码）**
+  - 文件：`F:\ai\zhuoyou\阿瓦隆2亚瑟传奇_辅助工具调研_20261220.md`（新增）；本 wiki 只做登记，未新增 W 编号。
+  - 判据先定死：有魔法指示物 + 有护身符/褪色护身符 + 终局是最终任务（盲眼猎手狩猎 / 好人最后机会）+ 没有组队投票与梅林刺杀，四条全中才算适用。
+  - 三条有意义候选（**全部 `license=null`，只能参考不能拷贝**）：① `postman777li/Avalong`（TypeScript/React + Node Socket.IO，`magic=13 amulet=18 hunt=40 vote=0 merlin=0 assassin=0`，`docs/rule-config.json` 把配比 / 每轮人数 / 护身符发放轮 / 双失败阈值 / 300 秒讨论 / 三胜后猎杀写成数据表，带五组测试，demo 200 冷启动 23.5 s）；② `zhangjh915/Avalon2-WX_mini-program`《圆桌秘闻》（微信小程序 + 云函数，5–10 人，终局角色能力服务端判定，自评 V0.1 Beta）；③ `FrozenfireMinghang/quest-robot`（Node + discord.js，4–6 人，纯引擎 + 三组测试，明写无组队投票）。
+  - **补上 V-20261220-09 的第 1 个缺口**：中文官方规则书 PDF 在 ② 的仓库 `docs/rules/阿瓦隆2 游戏完整说明书.pdf`（1,130,195 B / 14 页 / 内嵌等线+雅黑+宋体，raw 直链 200）；内容未逐页抽文核对，权威性待人工比对。
+  - 判不适用：`karyl-chan/plugin-quest-game`、`0Miles/plugin-quest-game`（实为基础版阿瓦隆）、`StarfallMark/astrbot_plugin_game_companion`（AGPL-3.0，`avalon.py` 梅林 8 处无魔法/护身符）、`only307/dealing-assistant`（梅林/派西维尔）；`one-answer/awalong2` 有魔法+护身符但保留基础版 `TEAM_VOTE`、`GamePhase` 缺 `FINAL_QUEST`（第 706 行必抛 AttributeError）、官网 530 → 用不上。
+  - 通道现状：BGG 页面与 files 页 403、xmlapi2 401、`api.geekdo.com/api/geekitems` 只给元数据（`file` 出现 0 次）→ files / variants 一条都取不到；iOS（US+CN）无任何 QUEST App；Google Play 打不开；Gitee 三条查询 + 对照 `q=vue` 全为 `[]`（P-390 复现）；中文侧无可下载计分表 / 记录表。
+  - 结论：现成能直接抄的没有；自己写最省事的起点是照 `Avalong` 的 `rule-config.json` + `engine/game.ts` 做数据表与状态机，字段对齐 V-20261220-09 那份《规则核准》，界面套本项目现成外壳，中文术语用 ② 里的 PDF 兜底。新增总踩坑 `P-393`（同名异作必须用独有机制词计数判定）。未动 `widgets/` 代码，未 commit，未宣布验收通过。
+- **V-20261220-12｜新增 W-007 主持台（阿瓦隆2 全套 + 瞎掰王只播），首页加第 7 张卡片（2026-12-20 07:5x，未 push）**
+  - 用户口径：主持台要能「选游戏 → 选哪个板子（=角色表）→ 选这局几个人、里面有哪些角色 → 告诉我可不可以 → 跳这个角色表对应的主持词视频 → 点一下播放」；后又补两条：① 别从零写选角色逻辑，找基础版《阿瓦隆》现成的「人数 + 角色选择 + 合法性校验」抄过来再换数据层；② 做成通用底座，每个游戏在数据里声明自己走哪几步，瞎掰王这类只播视频的跳过人数与角色。
+  - 新建 `F:\ai\zhuoyou\widgets\w-007-host-podium\`：`design-host-podium.html`（页面）、`data/host-podium-data.js`（唯一要改的数据文件）、`widget-host-podium.md`、`design-host-podium.md`。
+  - 抄的开源代码（逐段写进主文档第五节）：`AlexLomm/avalon-engine`（MIT）`src/configs/level-presets.config.ts` 的「人数→好坏数」表结构 + `src/roles-assigner.ts` 的「先放指定角色、余位按阵营补忠臣/爪牙」+ `preparation-state.ts` 的启动顺序；`ImperialOctopus/avalon-app`（Apache-2.0）`lib/src/script_service.dart` 的「按在场角色拼主持词」思路。未抄：ProAvalon（房间状态机，与本段不重合）、huzhihen / ggggg0422（无许可证）。
+  - 数据来源：`阿瓦隆2亚瑟传奇_规则核准_20261220.md`（主依据）+ 中文 14 页说明书 PDF（已用 PyMuPDF 抽 14 页全文核对，配比表一致）+ `postman777li/Avalong/docs/rule-config.json`。冲突照实标：6 人局公爵（表记 0 / 英文角色说明 6 人起）、盲眼猎手最低人数（英 6 人 / 中文说明书全人数）、捣乱者（6 vs 7）、不情愿的领袖阵营对不上、边缘人/破坏者/兰斯洛特人数未写、导演剪辑版原文未冻结。
+  - 改动：`F:\ai\zhuoyou\design\design-shell.html` 加第 7 张卡片「主持台」（橄榄绿麦克风图标），顶栏胶囊与页脚都从 6 改 7；`design/design-shell.md` 同步列数、配色表、跳转与截图说明。
+  - 实测（`F:\ai\zhuoyou\.tmp\w007-verify.mjs`，headless Chrome + CDP，本地 `python -m http.server 8799`）：21 项断言全 PASS——首页 7 卡、第 7 张能进；5 人默认 `data-ok=1` 且「看主持词」可点，点后 iframe 实载 `player.bilibili.com/...BV1va411k7a3...`（456×295、HTTP 200、画面在播）；4 人通过但明确写「这条还没配视频」且无 iframe；6 人通过；5 人+疯子（3 好 3 坏）、4 人+疯子（2 好 3 坏）、6 人塞 4 个好人（好人位不够）三组非法全被拦并写清原因；推荐包 6 人通过、导演剪辑版标待核；瞎掰王只剩播放一步且写「这段还没配视频」；1194×834 与 1024×768 均无横向滚动、0 脚本报错。
+  - 截图 `F:\ai\zhuoyou\.screenshots\w007_*`（13 张），结果 JSON `F:\ai\zhuoyou\.tmp\w007-verify-result.json`。
+  - 状态：未推上线、未宣布验收；等用户给 4/6 人等其他配置的视频地址与瞎掰王视频地址。
+- **V-20261220-12｜QUEST 按人数角色配置三源对照表 + 圆桌秘闻小程序核清（2026-12-20 07:19，只调研不改代码）**
+  - 文件：`F:\ai\zhuoyou\阿瓦隆2亚瑟传奇_角色配置对照表_20261220.md`（新增）；本 wiki 只登记，未新增 W 编号。
+  - 表 A（4–10 人基础配比 + 护身符发放点 + 坏方失败次数）与表 B（每轮 1–5 轮上车人数 + 双失败轮）在《规则核准》、14 页中文 PDF、`Avalong` 三处**完全一致**；表 C（19 个可选角色的最少起用人数）三处有 8 处口径不同，已单列 C1–C14 冲突清单，未替任何一方填平。
+  - PDF 本轮首次逐页抽文成功：PyMuPDF 抽 14 页 8,901 字符（逐页 135–802 字符），抽文 `F:\ai\zhuoyou\.tmp\quest\quest_zh.txt`；新发现 PDF 第 1 页写 36 张角色牌、正文列 27 个角色名（比英文标准版多 8 个），第 12–14 页还有「猎杀变体 / 未知角色变体 / 导演剪辑版」三套规则，其中导演版配比表抽文列错位、未逐格还原。
+  - 小程序核清：4 个页面（index / room / play / result）+ 云函数 `avalonGame`（`gameCore.js` 规则引擎 + `index.js` 20+ 接口）；规则写死在代码常量（`roleInfo` 27 键、`missionPresets` 只 5–10、`roleLimits`、`factionTotals`），客户端与服务端各一份；身份、任务、魔法、护身符、5 分钟讨论、猎杀、最终指认、公爵/大公/学徒/叛徒/揭露者修正都有实现；测试 24 个 295.1 KB；**无 LICENSE、无根 README、无运行截图**；`appid` 与云环境是作者的 → **能导入、开不了一局**，换自己的 AppID + 云开发环境 + 上传 113 个云存储图，半天到一天可跑 5–10 人；4 人局不支持。
+  - 新增总踩坑 `P-394`（多版本并表：角色集与译名不同、PDF 表格抽文按列错位）。未动 `widgets/` 代码，未 commit，未宣布验收通过。
+- **V-20261220-13｜W-006 计分器 R3：卡上新增「本局所选游戏的积分项」（卡卡颂 / 花砖物语 / 拉斯维加斯），6 人两档不溢出（2026-12-20 09:0x）**
+  - 用户口径（原话要点）：原来宝可梦卡上「精灵球减免」那一块现在空着，要放「本局所选游戏的积分项」；不选游戏时界面必须跟现在完全一致；选了游戏逐项填数量、按官方规则折算、实时进总分，改小或清零要回落；每个游戏做成独立数据块方便以后加；分值规则写进页面（折叠说明）；6 人局桌面 1194×834 与手机横屏 844×390 都不许撑破；只动 w-006 与首页，不碰 w-007。
+  - 文件：`F:\ai\zhuoyou\widgets\w-006-score-counter\design-score-counter.html`（唯一的页面文件，单文件无外部依赖）；两份 md 同步（`widget-score-counter.md` 新增第七、八节，`design-score-counter.md` 新增第七、八节）。
+  - 数据层：`GAMES` 对象三个游戏各一块（`carcassonne` 9 项、`azul` 3 项、`lasvegas` 6 项），每项 `{k,name,tip,wide,fields[],calc(v)}`，以后加游戏只加一条对象 + 一个按钮。
+  - 分数模型：`总分 = base(手填底分) + bonus(积分项合计)`，任何一次改项都整份重算；手填分数按 `base = 输入 − bonus`（下限 0）回存；每个游戏的输入按 `players[i].picks[游戏]` 分开存，切走再切回原样恢复。
+  - 布局：`.table.game-on` 把卡宽收到 `min(340px,28vw)`、卡高改 `auto`；落座环换成上 / 下各 3 点（20/50/80%），`y` 按实测卡高反算并兜底「上排 + 卡高 + 8px ≤ 下排」；普通与游戏模式座位各存一份，切游戏不打乱拖过的座位。
+  - 实测（`F:\ai\zhuoyou\.tmp\w006-r3.js`，CDP 无头 Chrome 真点，结果 `F:\ai\zhuoyou\.tmp\w006-r3-local.out.txt`）：卡卡颂「完成道路 6 块 + 完成城市 5 块 2 盾 + 完成修道院 1 座 + 农田 2 个完成城市」各项 `+6/+10/+4/+9/+6`、总分 **35**（手算一致）；道路 6→4 总分 35→**33**、4→0 得 **29**；农田 − 到 0 得 26→**23**；花砖 3 行 / 2 列 / 2 色 = `+6/+14/+20` **40**；拉斯维加斯 3 张×20 千 + 2 张×50 千 = `+60/+100` **160**；切回不选游戏 `.item-grid` 计算值 `none`、卡高 122、分数回 0；6 人桌面卡 334×229、6 人手机卡 236×128，两档重叠 / 控件相交 / 超出桌面全部 `0`，54 个积分格无残格；`window.__errs` 两档均 `[]`。
+  - 截图 `F:\ai\zhuoyou\.screenshots\w006_r3_01..10_*.png`（桌面 8 张、手机横屏 2 张）。
+  - 新增项目坑 `PIT-0056`（积分项网格稀疏排布留空洞多出一行 + 两排卡按百分比算的上下边距会叠 8px）。提交与线上见本节后续补记；未宣布验收通过。
+
+  - 收尾：提交 `5efb658`（只带 `widgets/w-006-score-counter/` 三个文件），`git push origin main` 第 1 次即成功；线上与本地同为 54,779 字符，线上复跑同一支脚本结果 `F:\ai\zhuoyou\.tmp\w006-r3-live.out.txt`（35 / 33 / 29 / 26 / 23 / 40 / 160 / 复原 0 / 6 人两档重叠全 0 / 控制台 `[]`），与本地逐项一致；截图前缀 `w006_r3_live_`。未宣布验收通过。
+
+### V-20261220-14 W-005 日麻牌局助手：条件页「海底 / 河底」一行改版（2026-12-20 19:17）
+
+- 用户口径（原话要点）：把「最后一张牌（海底 / 河底）」里的「最后一张牌」删掉，标签只写「海底 / 河底」；那一排点选按钮的字全部改成「是 / 否」；按同页其它项对齐重排，别比上下宽、别挤成一条。
+- 改动（`design-riichi-score.html` 与 `index.html` 同版，锚点补丁 `F:\ai\zhuoyou\.tmp\w005\patch-r21.py`）：① `<label>最后一张牌（海底 / 河底）</label>` → `<label>海底 / 河底</label>`；② 原来一条整宽按钮（文案「不是最后一张 / 牌山最后一张 · 已加 1 番」）换成 `.seg` 里两个按钮「否 / 是」，内联 `flex:1 1 0;min-width:0;max-width:100%` 让两个键平分该列，选中键走 `.sheet .seg .btn.on` 金底；③ 底部说明补一句「海底 / 河底选「是」：牌山摸最后一张＝海底摸月 +1 番，荣和别家打出的最后一张＝河底捞鱼 +1 番。」
+- 实测（`F:\ai\zhuoyou\.tmp\w005\probe-r21-haitei.js`，CDP 无头真点，结果 `F:\ai\zhuoyou\.tmp\w005\r21-before.out.txt` / `r21-after.out.txt` / `r21-index.out.txt` / `r21-live.out.txt`）：改前该格是 `button.btn` 339×44、文案「不是最后一张」；改后 `div.seg` 起于 x=601、宽 339、高 44，与同列「立直」条（339×44）、同排「赤 5」步进器（339×46）同列同宽；按钮实测 `["否*","是"]`；点「是」→ `draft.haitei=true`、`buildOpts().haitei=true`、番数 3 番 → 4 番并出现 `海底摸月`（点数 6000 → 11700）；点「否」→ `haitei=false`、按钮回 `["否*","是"]`；再点「是」仍为 `["否","是*"]`（不会卡在反状态）。手机 390×844：`docW=390` 无横向溢出，两键 74×44 并排不换行。
+- 线上：提交 `b81464c`（只带 `design-riichi-score.html` 与 `index.html`），`git push origin main` 第 1 次成功；线上 `https://cbw-sky.github.io/zhuoyou/widgets/w-005-riichi-score/` 复跑同一支探针，标签与两键一致、点「是」得 4 番含 `海底摸月`、控制台 `[]`、破图 0。
+- 截图：`F:\ai\zhuoyou\.screenshots\w005_r21_before_cond_desktop.png`（改前）、`w005_r21_after_cond_desktop_on.png` / `_off.png`（改后）、`w005_r21_after_cond_mobile390.png`、`w005_r21_live_cond_desktop_on.png` / `_off.png`（线上）。
