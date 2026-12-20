@@ -306,6 +306,8 @@
   .setting{
     position:fixed;right:26px;top:88px;z-index:151;
     width:284px;max-width:calc(100vw - 28px);
+    max-height:calc(100vh - 96px);
+    overflow:auto;
     padding:10px 12px 12px;
     border-radius:16px;
     background:rgba(8,11,28,.97);
@@ -369,6 +371,82 @@
     .setting{right:19px;top:70px;width:258px}
   }
 
+  /* ==================== 本局游戏积分项 ==================== */
+  .table.game-on{
+    --card-w:min(340px, 28vw);
+  }
+  .table.game-on .seat-card{
+    height:auto;
+    min-height:calc(var(--card-w) * .34);
+  }
+  .item-grid{display:none}
+  .table.game-on .item-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:clamp(2px, calc(var(--card-w) * .011), 5px);
+    margin-top:clamp(2px, calc(var(--card-w) * .014), 6px);
+    cursor:default;
+  }
+  .gi{
+    display:flex;align-items:center;gap:2px;min-width:0;
+    height:clamp(15px, calc(var(--card-w) * .062), 24px);
+    padding:0 3px;
+    border-radius:clamp(4px, calc(var(--card-w) * .016), 7px);
+    background:rgba(255,255,255,.055);
+    box-shadow:inset 0 0 0 1px rgba(150,170,255,.12);
+  }
+  .gi.gi-wide{grid-column:1 / -1}
+  .gi-name{
+    flex:1 1 auto;min-width:0;
+    font-size:clamp(8.5px, calc(var(--card-w) * .034), 12px);
+    line-height:1;color:var(--muted);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .gi-x{flex:0 0 auto;font-size:clamp(7px, calc(var(--card-w) * .026), 10px);color:var(--faint);font-style:normal}
+  .gi-btn{
+    flex:0 0 auto;
+    width:clamp(13px, calc(var(--card-w) * .045), 20px);
+    height:clamp(13px, calc(var(--card-w) * .052), 20px);
+    padding:0;display:grid;place-items:center;
+    border:0;border-radius:clamp(3px, calc(var(--card-w) * .012), 6px);
+    background:rgba(255,255,255,.1);color:#e6ebff;
+    font-family:var(--num-font);font-size:clamp(9px, calc(var(--card-w) * .034), 13px);line-height:1;
+    cursor:pointer;
+  }
+  .gi-btn:hover{background:rgba(255,255,255,.2)}
+  .gi-btn:active{transform:scale(.92)}
+  .gi-num{
+    flex:0 0 auto;
+    width:clamp(16px, calc(var(--card-w) * .055), 24px);
+    height:clamp(13px, calc(var(--card-w) * .052), 20px);
+    padding:0;border:0;background:transparent;
+    color:#f2f4fb;text-align:center;
+    font-family:var(--num-font);font-size:clamp(9.5px, calc(var(--card-w) * .038), 14px);font-weight:700;
+    outline:none;appearance:none;-moz-appearance:textfield;
+    font-variant-numeric:tabular-nums;
+  }
+  .gi-num::-webkit-outer-spin-button,
+  .gi-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .gi-pts{
+    flex:0 0 auto;min-width:clamp(14px, calc(var(--card-w) * .05), 20px);
+    text-align:right;
+    font-family:var(--num-font);font-size:clamp(8px, calc(var(--card-w) * .028), 11px);
+    color:var(--gold);
+  }
+  /* 本局游戏：两列按钮，五字游戏名不折行 */
+  #gameChips{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  #gameChips button{min-width:0;font-family:var(--font);font-size:11px;white-space:nowrap}
+  .rule-fold{margin-top:8px;border-top:1px solid rgba(255,212,121,.18);padding-top:6px}  .rule-fold summary{
+    cursor:pointer;list-style:none;
+    font-size:10px;letter-spacing:.12em;color:var(--gold);
+  }
+  .rule-fold summary::-webkit-details-marker{display:none}
+  .rule-fold summary::before{content:"▸ ";color:rgba(255,212,121,.7)}
+  .rule-fold[open] summary::before{content:"▾ "}
+  .rule-body{margin:6px 0 0;padding:0 0 0 2px;font-size:9.5px;line-height:1.6;color:rgba(210,220,250,.88)}
+  .rule-body p{margin:0 0 3px}
+  .rule-body b{color:#ffe6a8;font-weight:700}
+
   /* ==================== 响应式 ==================== */
   @media (max-width:900px){
     .desk{padding:14px 14px 12px}
@@ -388,6 +466,20 @@
     .corner-count{padding:3px 4px 3px 9px;gap:6px}
     .corner-count>span{display:none}
     .count-seg button{width:26px;height:25px;font-size:11px}
+  }
+  /* 矮屏（手机横屏 844×390 这类）：积分项整体再压一档，保证 6 人两排卡不互相压 */
+  @media (max-height:520px){
+    .table.game-on .item-grid{gap:2px;margin-top:1px}
+    .table.game-on .gi{height:clamp(13px, calc(var(--card-w) * .055), 17px);padding:0 2px;border-radius:4px}
+    .table.game-on .gi-name{font-size:clamp(8px, calc(var(--card-w) * .032), 9.5px)}
+    .table.game-on .gi-btn{width:12px;height:12px;font-size:9px;border-radius:3px}
+    .table.game-on .gi-num{width:15px;height:12px;font-size:10px}
+    .table.game-on .gi-pts{font-size:8px;min-width:12px}
+    .table.game-on .seat-card{padding:calc(var(--card-w) * .026) calc(var(--card-w) * .026) calc(var(--card-w) * .02)}
+    .table.game-on .card-top{margin-bottom:0}
+    .table.game-on .p-name{font-size:calc(var(--card-w) * .044)}
+    .table.game-on .score-step{width:calc(var(--card-w) * .095);height:calc(var(--card-w) * .1)}
+    .table.game-on .score{height:calc(var(--card-w) * .108);font-size:calc(var(--card-w) * .108)}
   }
 </style>
 </head>
@@ -454,6 +546,20 @@
     <input type="text" id="thresholdInput" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="留空 = 不高亮">
   </div>
   <p class="setting-hint">填了就谁到分谁高亮；留空则无论多少分都不高亮。</p>
+
+  <div class="setting-label">本局游戏</div>
+  <div class="step-chips" id="gameChips" role="group" aria-label="本局所选游戏">
+    <button type="button" data-game="none" class="on">不选游戏</button>
+    <button type="button" data-game="carcassonne">卡卡颂</button>
+    <button type="button" data-game="azul">花砖物语</button>
+    <button type="button" data-game="lasvegas">拉斯维加斯</button>
+  </div>
+  <p class="setting-hint" id="gameHint">不选游戏时座位卡保持原样，只按步长加减分，卡上不出现积分项。</p>
+
+  <details class="rule-fold" id="ruleFold" hidden>
+    <summary>分值怎么算（点开看）</summary>
+    <div class="rule-body" id="ruleBody"></div>
+  </details>
 </div>
 
 <script>
@@ -492,17 +598,103 @@
   };
 
   var players = [];
-  for (var i = 0; i < MAX_PLAYERS; i++) players.push({ name:"玩家 " + (i + 1), score:0 });
+  for (var i = 0; i < MAX_PLAYERS; i++) players.push({ name:"玩家 " + (i + 1), score:0, base:0, picks:{} });
+
+  /* ==================== 本局游戏模板（每个游戏一块，后面加游戏只往这里加） ====================
+     item: { k 键, name 卡上短名, tip 这一项的算法, wide 是否独占整行, fields 输入口, calc 折算函数 }
+     calc 收到 { 字段键: 数量 }，返回这一项的整数分；全部整数结算，不四舍五入。 */
+  var GAMES = {
+    carcassonne: {
+      id:"carcassonne",
+      name:"卡卡颂",
+      rules:[
+        "<b>完成道路</b>：每块 1 分（6 块 = 6 分）",
+        "<b>未完成道路</b>：每块 1 分",
+        "<b>完成城市</b>：每块 2 分，另每个盾徽 2 分（5 块 2 盾 = 10 + 4 = 14 分）",
+        "<b>未完成城市</b>：每块 1 分，另每个盾徽 1 分",
+        "<b>完成修道院</b>：每座 9 分",
+        "<b>未完成修道院</b>：每座 1 分 + 周边每张牌 1 分（座数、周边牌数各填一个）",
+        "<b>农田</b>：每个相邻的完成城市 3 分（2 个城市 = 6 分）",
+        "全部整数分，不做四舍五入；卡上 <span style=\"color:#ffd479\">+N</span> 就是这一项折算出来的分。"
+      ],
+      items:[
+        { k:"roadDone", name:"完成道路", tip:"每块 1 分", fields:[{ k:"n", tag:"块" }], calc:function(v){ return v.n * 1; } },
+        { k:"roadOpen", name:"未完成道路", tip:"每块 1 分", fields:[{ k:"n", tag:"块" }], calc:function(v){ return v.n * 1; } },
+        { k:"cityDone", name:"完成城市", tip:"每块 2 分", fields:[{ k:"n", tag:"块" }], calc:function(v){ return v.n * 2; } },
+        { k:"cityDoneShield", name:"完成城市盾徽", tip:"每个盾徽 2 分", fields:[{ k:"n", tag:"盾" }], calc:function(v){ return v.n * 2; } },
+        { k:"cityOpen", name:"未完成城市", tip:"每块 1 分", fields:[{ k:"n", tag:"块" }], calc:function(v){ return v.n * 1; } },
+        { k:"cityOpenShield", name:"未完成城市盾徽", tip:"每个盾徽 1 分", fields:[{ k:"n", tag:"盾" }], calc:function(v){ return v.n * 1; } },
+        { k:"monasteryDone", name:"完成修道院", tip:"每座 9 分", fields:[{ k:"n", tag:"座" }], calc:function(v){ return v.n * 9; } },
+        { k:"field", name:"农田·完成城市", tip:"每个完成城市 3 分", fields:[{ k:"n", tag:"城" }], calc:function(v){ return v.n * 3; } },
+        { k:"monasteryOpen", name:"未完成修道院", tip:"每座 1 分 + 周边每张牌 1 分", wide:true,
+          fields:[{ k:"n", tag:"座" }, { k:"t", tag:"牌" }], calc:function(v){ return v.n * 1 + v.t * 1; } }
+      ]
+    },
+    azul: {
+      id:"azul",
+      name:"花砖物语",
+      rules:[
+        "<b>完成的行</b>：每行 2 分（终局记分口径）",
+        "<b>完成的列</b>：每列 7 分",
+        "<b>集齐 5 张的颜色</b>：每种 10 分",
+        "全部整数分，不做四舍五入；卡上 <span style=\"color:#ffd479\">+N</span> 就是这一项折算出来的分。"
+      ],
+      items:[
+        { k:"row", name:"完成的行", tip:"每行 2 分", fields:[{ k:"n", tag:"行" }], calc:function(v){ return v.n * 2; } },
+        { k:"col", name:"完成的列", tip:"每列 7 分", fields:[{ k:"n", tag:"列" }], calc:function(v){ return v.n * 7; } },
+        { k:"color", name:"齐 5 张的颜色", tip:"每种 10 分", fields:[{ k:"n", tag:"色" }], calc:function(v){ return v.n * 10; } }
+      ]
+    },
+    lasvegas: {
+      id:"lasvegas",
+      name:"拉斯维加斯",
+      rules:[
+        "<b>按赌场钞票结算</b>：每个赌场填「拿到的钞票张数」和「这张钞票的面值（千）」",
+        "这一项得分 = 张数 × 面值；6 个赌场分别填，合计加进总分",
+        "例：赌场 1 拿 3 张 2 万（面值填 20）= 60 分；赌场 3 拿 2 张 5 万（面值填 50）= 100 分",
+        "全部整数分，不做四舍五入；面值按「千」填，20 = 2 万。"
+      ],
+      items:[
+        { k:"c1", name:"赌场 1", tip:"张数 × 面值（千）", wide:true, fields:[{ k:"n", tag:"张" }, { k:"v", tag:"千" }], calc:function(v){ return v.n * v.v; } },
+        { k:"c2", name:"赌场 2", tip:"张数 × 面值（千）", wide:true, fields:[{ k:"n", tag:"张" }, { k:"v", tag:"千" }], calc:function(v){ return v.n * v.v; } },
+        { k:"c3", name:"赌场 3", tip:"张数 × 面值（千）", wide:true, fields:[{ k:"n", tag:"张" }, { k:"v", tag:"千" }], calc:function(v){ return v.n * v.v; } },
+        { k:"c4", name:"赌场 4", tip:"张数 × 面值（千）", wide:true, fields:[{ k:"n", tag:"张" }, { k:"v", tag:"千" }], calc:function(v){ return v.n * v.v; } },
+        { k:"c5", name:"赌场 5", tip:"张数 × 面值（千）", wide:true, fields:[{ k:"n", tag:"张" }, { k:"v", tag:"千" }], calc:function(v){ return v.n * v.v; } },
+        { k:"c6", name:"赌场 6", tip:"张数 × 面值（千）", wide:true, fields:[{ k:"n", tag:"张" }, { k:"v", tag:"千" }], calc:function(v){ return v.n * v.v; } }
+      ]
+    }
+  };
+  var GAME_ORDER = ["carcassonne", "azul", "lasvegas"];
+
+
+  /* 选了游戏时的落座：上 / 下各 3 个点（20% / 50% / 80%），不用左右两侧，卡可以放宽放高 */
+  var GAME_SEATS = {
+    2:[1,4],
+    3:[0,2,4],
+    4:[0,2,3,5],
+    5:[0,1,2,3,5],
+    6:[0,1,2,3,4,5]
+  };
+  var GAME_RING_X = [20, 50, 80];
 
   var playerCount = DEFAULT_COUNT;
   var step = 1;
   var threshold = 0;              // 0 = 不设高亮分数
+  var game = "none";              // none / carcassonne / azul / lasvegas
   var cards = [];
   var seatEls = [];
   var seatOf = DEFAULT_SEATS[DEFAULT_COUNT].slice();
+  var seatOfGame = GAME_SEATS[DEFAULT_COUNT].slice();
   while (seatOf.length < MAX_PLAYERS) {
     seatOf.push(SEAT_ORDER.find(function(point){ return seatOf.indexOf(point) < 0; }));
   }
+  while (seatOfGame.length < MAX_PLAYERS) {
+    var spareGame = 0;
+    while (seatOfGame.indexOf(spareGame) >= 0) spareGame++;
+    seatOfGame.push(spareGame);
+  }
+  function activeSeats(){ return game === "none" ? seatOf : seatOfGame; }
+  function defaultSeats(){ return game === "none" ? DEFAULT_SEATS : GAME_SEATS; }
   var seatNos = {};
   var snapEls = [];
   var drag = null;
@@ -523,6 +715,10 @@
   var customApply = document.getElementById("customApply");
   var thresholdInput = document.getElementById("thresholdInput");
   var stepNow = document.getElementById("stepNow");
+  var gameChips = document.getElementById("gameChips");
+  var gameHint = document.getElementById("gameHint");
+  var ruleFold = document.getElementById("ruleFold");
+  var ruleBody = document.getElementById("ruleBody");
 
   function clamp(value, min, max){
     return Math.min(max, Math.max(min, value));
@@ -555,8 +751,7 @@
 
   /* ---------- 建座位卡 ---------- */
   function buildCards(){
-    players.forEach(function(player, index){
-      var card = document.createElement("article");
+    players.forEach(function(player, index){      var card = document.createElement("article");
       card.className = "seat-card";
       card.dataset.pid = String(index);
       card.style.setProperty("--pc", PLAYER_COLORS[index].c);
@@ -604,8 +799,13 @@
       scoreLine.appendChild(score);
       scoreLine.appendChild(plus);
 
+      var grid = document.createElement("div");
+      grid.className = "item-grid";
+      grid.dataset.pid = String(index);
+
       card.appendChild(top);
       card.appendChild(scoreLine);
+      card.appendChild(grid);
 
       minus.addEventListener("click", function(){
         playScoreSound(-1);
@@ -620,12 +820,12 @@
         var digits = score.value.replace(/\D/g, "").slice(0, 4);
         if (digits !== score.value) score.value = digits;
         if (digits === "") {
-          players[index].score = 0;
-          applyReached(index);
+          players[index].base = 0;
+          refreshScore(index);
           return;
         }
-        players[index].score = clamp(parseInt(digits, 10), 0, MAX_SCORE);
-        applyReached(index);
+        players[index].base = clamp(parseInt(digits, 10) - bonusOf(index), 0, MAX_SCORE);
+        refreshScore(index);
       });
       score.addEventListener("blur", function(){
         setScore(index, players[index].score);
@@ -634,11 +834,33 @@
         if (event.key === "Enter") score.blur();
       });
 
+      /* 积分项的 + / − 与直接填数：改完立刻重算这一张卡的总分 */
+      grid.addEventListener("click", function(event){
+        var button = event.target.closest(".gi-btn");
+        if (!button) return;
+        var cell = button.closest(".gi");
+        var fieldKey = button.dataset.f;
+        var delta = Number(button.dataset.d);
+        setItemValue(index, cell, fieldKey, pickValue(index, cell.dataset.item, fieldKey) + delta);
+        playScoreSound(delta);
+      });
+      grid.addEventListener("input", function(event){
+        var input = event.target.closest(".gi-num");
+        if (!input) return;
+        var digits = input.value.replace(/\D/g, "").slice(0, 2);
+        if (digits !== input.value) input.value = digits;
+        var cell = input.closest(".gi");
+        setItemValue(index, cell, input.dataset.f, digits === "" ? 0 : parseInt(digits, 10));
+      });
+      grid.addEventListener("keydown", function(event){
+        if (event.key === "Enter") event.target.blur();
+      });
+
       card.addEventListener("pointerdown", function(event){ onDown(event, index); });
 
       seatLayer.appendChild(card);
       seatEls.push(card);
-      cards.push({ card:card, name:name, score:score, plus:plus, minus:minus });
+      cards.push({ card:card, name:name, score:score, plus:plus, minus:minus, grid:grid });
     });
   }
 
@@ -685,11 +907,69 @@
   }
 
   /* ---------- 分数 ---------- */
-  function setScore(index, value){
-    var next = clamp(Math.round(value), 0, MAX_SCORE);
+  /* 界面上的分数 = 手填底分 base + 本局游戏积分项合计；改项就整份重算，改小 / 清零一定回落 */
+  function gameDef(){
+    return game === "none" ? null : GAMES[game];
+  }
+
+  function pickStore(index){
+    var player = players[index];
+    if (!player.picks) player.picks = {};
+    if (!player.picks[game]) player.picks[game] = {};
+    return player.picks[game];
+  }
+
+  function pickValue(index, itemKey, fieldKey){
+    var store = pickStore(index);
+    var item = store[itemKey];
+    return item && item[fieldKey] ? item[fieldKey] : 0;
+  }
+
+  function pickSet(index, itemKey, fieldKey, value){
+    var store = pickStore(index);
+    if (!store[itemKey]) store[itemKey] = {};
+    store[itemKey][fieldKey] = value;
+  }
+
+  function itemPoints(index, item){
+    var values = {};
+    item.fields.forEach(function(field){
+      values[field.k] = pickValue(index, item.k, field.k);
+    });
+    return Math.round(item.calc(values)) || 0;
+  }
+
+  function bonusOf(index){
+    var def = gameDef();
+    if (!def) return 0;
+    var sum = 0;
+    def.items.forEach(function(item){ sum += itemPoints(index, item); });
+    return sum;
+  }
+
+  function refreshScore(index){
+    var next = clamp(players[index].base + bonusOf(index), 0, MAX_SCORE);
     players[index].score = next;
     cards[index].score.value = String(next);
     applyReached(index);
+  }
+
+  function setScore(index, value){
+    var next = clamp(Math.round(value), 0, MAX_SCORE);
+    players[index].base = clamp(next - bonusOf(index), 0, MAX_SCORE);
+    refreshScore(index);
+  }
+
+  function refreshPts(index){
+    var def = gameDef();
+    if (!def || !cards[index] || !cards[index].grid) return;
+    Array.prototype.forEach.call(cards[index].grid.children, function(cell){
+      var item = null;
+      def.items.forEach(function(entry){ if (entry.k === cell.dataset.item) item = entry; });
+      if (!item) return;
+      var pts = cell.querySelector(".gi-pts");
+      if (pts) pts.textContent = (itemPoints(index, item) > 0 ? "+" : "") + itemPoints(index, item);
+    });
   }
 
   function applyReached(index){
@@ -723,9 +1003,10 @@
 
   /* ---------- 座位编号 ---------- */
   function computeSeatNos(){
+    var seats = activeSeats();
     var used = [];
     for (var i = 0; i < playerCount; i++) {
-      if (used.indexOf(seatOf[i]) < 0) used.push(seatOf[i]);
+      if (used.indexOf(seats[i]) < 0) used.push(seats[i]);
     }
     used.sort(function(a, b){ return a - b; });
     seatNos = {};
@@ -733,37 +1014,41 @@
   }
 
   function normalizeSeats(){
-    var defaults = DEFAULT_SEATS[playerCount] || DEFAULT_SEATS[MAX_PLAYERS];
+    var seats = activeSeats();
+    var seatDefaults = defaultSeats();
+    var defaults = seatDefaults[playerCount] || seatDefaults[MAX_PLAYERS];
+    var order = game === "none" ? SEAT_ORDER : [0,1,2,3,4,5];
     var used = {};
     var keep = {};
     var i;
     for (i = 0; i < playerCount; i++) {
-      if (defaults.indexOf(seatOf[i]) >= 0 && !used[seatOf[i]]) {
-        used[seatOf[i]] = true;
+      if (defaults.indexOf(seats[i]) >= 0 && !used[seats[i]]) {
+        used[seats[i]] = true;
         keep[i] = true;
       }
     }
     var free = defaults.filter(function(point){ return !used[point]; });
     for (i = 0; i < playerCount; i++) {
-      if (!keep[i]) seatOf[i] = free.shift();
+      if (!keep[i]) seats[i] = free.shift();
     }
     /* 隐藏的玩家也要占一个不冲突的点，避免再切回人数时撞位 */
     var taken = {};
-    for (i = 0; i < playerCount; i++) taken[seatOf[i]] = true;
+    for (i = 0; i < playerCount; i++) taken[seats[i]] = true;
     for (i = playerCount; i < MAX_PLAYERS; i++) {
-      if (taken[seatOf[i]]) {
-        var spare = SEAT_ORDER.find(function(point){ return !taken[point]; });
-        if (spare !== undefined) seatOf[i] = spare;
+      if (taken[seats[i]]) {
+        var spare = order.find(function(point){ return !taken[point]; });
+        if (spare !== undefined) seats[i] = spare;
       }
-      taken[seatOf[i]] = true;
+      taken[seats[i]] = true;
     }
   }
 
   function updateSeatMeta(){
+    var seats = activeSeats();
     players.forEach(function(player, index){
       var el = seatEls[index];
       if (!el) return;
-      var no = seatNos[seatOf[index]];
+      var no = seatNos[seats[index]];
       var text = player.name + (no ? " · 座位 " + no : "");
       el.title = text;
       el.setAttribute("aria-label", text + "，可拖动换座");
@@ -771,13 +1056,14 @@
   }
 
   function layoutCards(){
+    var seats = activeSeats();
     computeSeatNos();
     players.forEach(function(player, index){
       var el = seatEls[index];
       if (!el) return;
       el.hidden = index >= playerCount;
       if (el.classList.contains("dragging")) return;
-      var snap = SEAT_SNAPS[seatOf[index]];
+      var snap = SEAT_SNAPS[seats[index]];
       el.style.left = snap.x + "%";
       el.style.top = snap.y + "%";
       el.style.setProperty("--rot", SEAT_ROT[snap.side] + "deg");
@@ -786,7 +1072,9 @@
   }
 
   function buildSnaps(){
-    SEAT_SNAPS = buildSnapRing(PER_SIDE, SEAT_INSET_X, SEAT_INSET_Y, topInset());
+    SEAT_SNAPS = game === "none"
+      ? buildSnapRing(PER_SIDE, SEAT_INSET_X, SEAT_INSET_Y, topInset())
+      : buildGameRing();
     snapLayer.innerHTML = "";
     snapEls = SEAT_SNAPS.map(function(snap, index){
       var point = document.createElement("div");
@@ -799,14 +1087,41 @@
     });
   }
 
+  /* 选了游戏：卡变高变宽，只在上 / 下两排摆（各 3 个点），边距按实测卡高算，保证不压到右上角控件 */
+  function buildGameRing(){
+    var rect = table.getBoundingClientRect();
+    var cardH = 0;
+    for (var i = 0; i < seatEls.length; i++) {
+      if (!seatEls[i].hidden) { cardH = seatEls[i].offsetHeight; break; }
+    }
+    var H = rect.height || 1;
+    var padY = cardH ? (cardH / 2 + 5) / H * 100 : SEAT_INSET_Y;
+    var top = padY;
+    var ctl = document.querySelector(".corner-top-right");
+    if (ctl && rect.height) {
+      var need = (ctl.getBoundingClientRect().bottom - rect.top + cardH / 2 + 5) / H * 100;
+      if (need > top) top = need;
+    }
+    top = clamp(top, 8, 46);
+    var bottom = clamp(100 - padY, 54, 94);
+    /* 兜底：两排卡之间至少留 8px，宁可顶排上移也不让卡叠在一起 */
+    var rowsGap = cardH ? (cardH + 8) / H * 100 : 40;
+    if (top + rowsGap > bottom) top = Math.max(6, bottom - rowsGap);
+    var ring = [];
+    GAME_RING_X.forEach(function(x){ ring.push({ x:x, y:bottom, side:"bottom" }); });
+    GAME_RING_X.forEach(function(x){ ring.push({ x:x, y:top, side:"top" }); });
+    return ring;
+  }
+
   /* ---------- 拖动换座 ---------- */
   function tableRect(){
     return table.getBoundingClientRect();
   }
 
   function isOccupied(snapIdx, exceptPid){
+    var seats = activeSeats();
     for (var i = 0; i < playerCount; i++) {
-      if (i !== exceptPid && seatOf[i] === snapIdx) return true;
+      if (i !== exceptPid && seats[i] === snapIdx) return true;
     }
     return false;
   }
@@ -859,7 +1174,7 @@
 
   function onDown(event, pid){
     if (drag) return;
-    if (event.target.closest("input,button,a")) return;
+    if (event.target.closest("input,button,a,.gi")) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
     event.preventDefault();
 
@@ -871,7 +1186,7 @@
       dx: event.clientX - (rect.left + rect.width / 2),
       dy: event.clientY - (rect.top + rect.height / 2),
       moved: false,
-      from: seatOf[pid],
+      from: activeSeats()[pid],
       startX: event.clientX,
       startY: event.clientY
     };
@@ -920,16 +1235,17 @@
   }
 
   function placeSeat(pid, snapIdx){
+    var seats = activeSeats();
     var occupant = -1;
     for (var i = 0; i < playerCount; i++) {
-      if (i !== pid && seatOf[i] === snapIdx) {
+      if (i !== pid && seats[i] === snapIdx) {
         occupant = i;
         break;
       }
     }
-    var from = seatOf[pid];
-    if (occupant >= 0) seatOf[occupant] = from;
-    seatOf[pid] = snapIdx;
+    var from = seats[pid];
+    if (occupant >= 0) seats[occupant] = from;
+    seats[pid] = snapIdx;
     layoutCards();
   }
 
@@ -944,6 +1260,128 @@
     normalizeSeats();
     buildSnaps();
     layoutCards();
+  }
+
+  /* ---------- 本局游戏：卡上积分项 ---------- */
+  function itemOf(itemKey){
+    var def = gameDef();
+    if (!def) return null;
+    var found = null;
+    def.items.forEach(function(item){ if (item.k === itemKey) found = item; });
+    return found;
+  }
+
+  function buildItemGrid(){
+    var def = gameDef();
+    cards.forEach(function(card, index){
+      var grid = card.grid;
+      grid.innerHTML = "";
+      if (!def) return;
+      def.items.forEach(function(item){
+        var cell = document.createElement("div");
+        cell.className = "gi" + (item.wide ? " gi-wide" : "");
+        cell.dataset.item = item.k;
+        cell.title = item.name + "：" + item.tip;
+
+        var label = document.createElement("span");
+        label.className = "gi-name";
+        label.textContent = item.name;
+        cell.appendChild(label);
+
+        item.fields.forEach(function(field, fieldIndex){
+          if (fieldIndex > 0) {
+            var times = document.createElement("i");
+            times.className = "gi-x";
+            times.textContent = "×";
+            cell.appendChild(times);
+          }
+
+          var minus = document.createElement("button");
+          minus.className = "gi-btn";
+          minus.type = "button";
+          minus.dataset.f = field.k;
+          minus.dataset.d = "-1";
+          minus.textContent = "−";
+          minus.setAttribute("aria-label", "玩家 " + (index + 1) + " " + item.name + "（" + field.tag + "）减 1");
+
+          var num = document.createElement("input");
+          num.className = "gi-num";
+          num.type = "text";
+          num.inputMode = "numeric";
+          num.maxLength = 2;
+          num.autocomplete = "off";
+          num.dataset.f = field.k;
+          num.value = String(pickValue(index, item.k, field.k));
+          num.setAttribute("aria-label", "玩家 " + (index + 1) + " " + item.name + "（" + field.tag + "）");
+
+          var plus = document.createElement("button");
+          plus.className = "gi-btn";
+          plus.type = "button";
+          plus.dataset.f = field.k;
+          plus.dataset.d = "1";
+          plus.textContent = "+";
+          plus.setAttribute("aria-label", "玩家 " + (index + 1) + " " + item.name + "（" + field.tag + "）加 1");
+
+          cell.appendChild(minus);
+          cell.appendChild(num);
+          cell.appendChild(plus);
+        });
+
+        var pts = document.createElement("span");
+        pts.className = "gi-pts";
+        pts.textContent = "0";
+        cell.appendChild(pts);
+
+        grid.appendChild(cell);
+      });
+    });
+    players.forEach(function(player, index){ refreshPts(index); });
+  }
+
+  function setItemValue(index, cell, fieldKey, value){
+    var item = itemOf(cell.dataset.item);
+    if (!item) return;
+    var next = clamp(Math.round(value), 0, 99);
+    pickSet(index, item.k, fieldKey, next);
+    var input = cell.querySelector('.gi-num[data-f="' + fieldKey + '"]');
+    if (input) input.value = String(next);
+    refreshPts(index);
+    refreshScore(index);
+  }
+
+  function updateGameUI(){
+    Array.prototype.forEach.call(gameChips.children, function(button){
+      var on = button.dataset.game === game;
+      button.classList.toggle("on", on);
+      button.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var def = gameDef();
+    if (!def) {
+      ruleFold.hidden = true;
+      ruleFold.open = false;
+      ruleBody.innerHTML = "";
+      gameHint.textContent = "不选游戏时座位卡保持原样，只按步长加减分，卡上不出现积分项。";
+      return;
+    }
+    ruleFold.hidden = false;
+    gameHint.textContent = "已选「" + def.name + "」：每张座位卡多出「" + def.name + "」积分项，填数量按官方分值折算并加进总分；改小或清零，总分立刻回落。总分 = 手填分数 + 积分项合计（手填得比积分项小就按积分项算）。";
+    var html = "";
+    def.rules.forEach(function(text){ html += "<p>" + text + "</p>"; });
+    ruleBody.innerHTML = html;
+  }
+
+  function setGame(id){
+    var next = GAMES[id] ? id : "none";
+    if (next === game) { updateGameUI(); return; }
+    game = next;
+    table.classList.toggle("game-on", game !== "none");
+    buildItemGrid();
+    updateGameUI();
+    normalizeSeats();
+    buildSnaps();
+    layoutCards();
+    players.forEach(function(player, index){ refreshScore(index); });
+    refreshReached();
   }
 
   /* ---------- 设定 ---------- */
@@ -979,6 +1417,12 @@
     setStep(Number(button.dataset.step));
   });
 
+  gameChips.addEventListener("click", function(event){
+    var button = event.target.closest("button[data-game]");
+    if (!button) return;
+    setGame(button.dataset.game);
+  });
+
   customApply.addEventListener("click", function(){ setStep(customStep.value); });
   customStep.addEventListener("keydown", function(event){
     if (event.key === "Enter") { setStep(customStep.value); customStep.blur(); }
@@ -1010,6 +1454,7 @@
   buildCards();
   setStep(1);
   setPlayerCount(DEFAULT_COUNT);
+  updateGameUI();
 })();
 </script>
 </body>
