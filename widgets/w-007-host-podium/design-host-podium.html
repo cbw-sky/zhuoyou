@@ -248,6 +248,37 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 .empty-note b{font-size:13.5px;color:var(--note);font-weight:700}
 .src-line{font-size:11px;color:var(--ink-3);letter-spacing:.2px;word-break:break-all;flex:0 0 auto}
 
+/* ===== 舞台视图：一屏一个动作（平板横放时字大、要点清楚） ===== */
+.app[data-mode="run"] .steps,
+.app[data-mode="run"] .body{display:none}
+.app[data-mode="run"] .tb-sub{display:none}
+.stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:12px}
+.stage[hidden]{display:none}
+.st-top{flex:0 0 auto;display:flex;align-items:baseline;gap:10px}
+.st-seg{font-size:12.5px;font-weight:700;letter-spacing:.6px;color:var(--gold);background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:999px;padding:3px 11px}
+.st-no{margin-left:auto;font-size:11.5px;color:var(--ink-3);letter-spacing:.3px;font-variant-numeric:tabular-nums}
+.st-bgm{font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--ink-2);background:var(--pill-bg);border:1px solid var(--pill-border);border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
+.st-act{flex:0 0 auto;font-size:clamp(30px,5.2vw,58px);font-weight:800;letter-spacing:3px;line-height:1.12;color:var(--ink)}
+.st-line{flex:0 0 auto;font-size:clamp(19px,2.4vw,27px);line-height:1.5;letter-spacing:.5px;color:var(--ink);max-height:34vh;overflow:auto;padding-right:4px}
+.st-line.idle{color:var(--ink-3);font-size:clamp(16px,1.9vw,20px)}
+.st-line.err{color:var(--bad-text);font-size:16px}
+.st-tip{flex:0 0 auto;font-size:clamp(14px,1.55vw,17px);line-height:1.5;color:var(--ink-2);background:var(--gold-soft);border-left:3px solid var(--gold);border-radius:0 10px 10px 0;padding:9px 13px}
+.st-tip b{color:var(--note);margin-right:6px}
+.st-hold{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.st-hold-num{font-size:clamp(44px,7.4vw,76px);font-weight:800;color:var(--gold);line-height:1;font-variant-numeric:tabular-nums}
+.st-bar{width:min(440px,80%);height:8px;border-radius:99px;background:var(--seek-track);overflow:hidden;margin-top:8px}
+.st-bar i{display:block;height:100%;border-radius:99px;background:var(--seek-fill);transition:width .2s linear}
+.st-ctrl{flex:0 0 auto;display:flex;gap:9px;align-items:stretch}
+.st-ctrl .play-btn{flex:1 1 auto}
+.st-ctrl .mini{height:44px;padding:0 15px;font-size:13px}
+.play-btn.alt{background:var(--chip-bg);color:var(--ink);box-shadow:0 0 0 1.5px var(--chip-border) inset}
+.st-foot{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:var(--ink-3);letter-spacing:.3px;font-variant-numeric:tabular-nums;border-top:1px solid var(--panel-line);padding-top:9px}
+.st-foot #stTime{margin-left:auto}
+.st-tools{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:auto;border-top:1px solid var(--panel-line);padding-top:8px}
+.st-route{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.st-route-t{font-size:10.5px;font-weight:700;color:var(--ink-3);letter-spacing:.5px}
+.st-route .route{flex:1 1 auto;overflow:visible}
+
 @media (max-width:900px){
   .body{grid-template-columns:minmax(0,1fr)}
   .app{max-height:none;height:calc(100vh - 24px);padding:14px 14px 12px;border-radius:24px}
@@ -295,6 +326,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
         <div class="playbox" id="playbox"></div>
       </section>
     </main>
+
+    <section class="stage" id="stage" hidden></section>
   </div>
 </div>
 
@@ -327,7 +360,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     cdTotal: (A.countdown && A.countdown.def) || 20,  // 看答案倒计时总秒数
     cdLeft: 0, cdTimer: null,
     lines: null, lineIdx: 0, curLine: null, started: false,
-    gapTimer: null, gapLeft: 0, err: null, lastPhase: null
+    gapTimer: null, gapTickTimer: null, gapCb: null, gapLeft: 0, gapTotal: 0, gapUntil: 0, autoGap: false,
+    err: null, lastPhase: null, showLedger: false
   };
 
   function meta(id) { return D.roleMeta[id] || { zh: id, camp: 'pending' }; }
@@ -339,13 +373,17 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
   function pickedList() { var out = []; for (var k in S.picked) if (S.picked[k]) out.push(k); return out.sort(); }
 
   /* ---------- 计算与校验 ----------
-   * 配比表、补位思路抄自 AlexLomm/avalon-engine（MIT）：
-   *   src/configs/level-presets.config.ts、src/roles-assigner.ts（generateRoles）
-   * 这里把「补满」反过来做：可选角色必须顶掉一个忠臣或爪牙，顶不动就判非法。
+   * 可选角色的玩法就是「顶掉一个忠臣 / 一个爪牙」：好人总数与坏人总数由人数定死，
+   * 校验只看两件事 —— 每个可选角色够不够人数、好人/坏人有几个位置可换。
+   * 配比表来源见 data/host-podium-data.js 顶部说明。
    */
   function compute() {
     var g = game(), b = board();
-    var res = { ok: false, kind: 'bad', title: '', lines: [], good: 0, evil: 0, needGood: 0, needEvil: 0, total: 0, needTotal: 0 };
+    var res = {
+      ok: false, kind: 'bad', title: '', lines: [],
+      good: 0, evil: 0, needGood: 0, needEvil: 0,
+      slotGood: 0, slotEvil: 0, usedGood: 0, usedEvil: 0
+    };
 
     if (!g) return res;
 
@@ -357,68 +395,69 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     }
 
     if (!b) { res.kind = 'pending'; res.title = '还没选板子'; res.lines.push('先在上面选一个板子（角色表版本）。'); return res; }
-    if (b.pending) { res.kind = 'pending'; res.title = '这版角色表还没核清'; res.lines.push(b.pendingReason || '待核'); return res; }
+    if (b.pending) { res.kind = 'pending'; res.title = '这版不参与校验'; res.lines.push(b.pendingReason || ''); return res; }
 
-    var req = (b && b.required && b.required[S.count]) || {};
-    var picked = pickedList();
-    var i, id, m;
-
-    var needGood = 0, needEvil = 0;
-    for (id in req) { m = meta(id); if (m.camp === 'good') needGood += req[id]; else if (m.camp === 'evil') needEvil += req[id]; }
-    var good = needGood, evil = needEvil;
-
-    var slotGood = req['loyal-servant'] || 0;
-    var slotEvil = req['minion'] || 0;
-    var usedGood = 0, usedEvil = 0, pendingPicked = [], minBad = [];
-
-    for (i = 0; i < picked.length; i++) {
-      id = picked[i]; m = meta(id);
-      if (m.pendingReview) { pendingPicked.push(m.zh); continue; }
-      if (m.camp === 'good') { good += 1; usedGood += 1; }
-      else if (m.camp === 'evil') { evil += 1; usedEvil += 1; }
-      if (m.min && S.count && S.count < m.min) minBad.push(m.zh + '（要 ' + m.min + ' 人起）');
-    }
-
-    res.good = good; res.evil = evil; res.needGood = needGood; res.needEvil = needEvil;
-    res.total = good + evil; res.needTotal = needGood + needEvil;
-
+    var req = (b.required && b.required[S.count]) || {};
     if (!req || !Object.keys(req).length) {
-      res.kind = 'pending'; res.title = S.count ? (S.count + ' 人这格还没填') : '还没选人数';
-      res.lines.push('数据文件里这套板子没有这个人数，待核。');
+      res.kind = 'pending';
+      res.title = S.count ? (S.count + ' 人这格还没填') : '还没选人数';
+      res.lines.push('数据文件里这套板子没有这个人数。');
       return res;
     }
 
+    var id, m, i;
+    var needGood = 0, needEvil = 0;
+    for (id in req) { m = meta(id); if (m.camp === 'good') needGood += req[id]; else if (m.camp === 'evil') needEvil += req[id]; }
+
+    var slotGood = req['loyal-servant'] || 0;   // 能被好人可选角色顶掉的忠臣位
+    var slotEvil = req['minion'] || 0;          // 能被坏人可选角色顶掉的爪牙位
+    var picked = pickedList();
+    var usedGood = 0, usedEvil = 0, minBad = [], unknown = [];
+
+    for (i = 0; i < picked.length; i++) {
+      id = picked[i]; m = meta(id);
+      if (m.camp === 'good') usedGood += 1;
+      else if (m.camp === 'evil') usedEvil += 1;
+      else unknown.push(m.zh);
+      if (m.min && S.count && S.count < m.min) minBad.push(m.zh + '（' + m.min + ' 人起）');
+    }
+
+    res.good = needGood; res.evil = needEvil;
+    res.needGood = needGood; res.needEvil = needEvil;
+    res.slotGood = slotGood; res.slotEvil = slotEvil;
+    res.usedGood = usedGood; res.usedEvil = usedEvil;
+
     var bad = [];
-    if (pendingPicked.length) bad.push('这些角色标了「待核」，暂时不能选：' + pendingPicked.join('、'));
-    if (minBad.length) bad.push('人数不够带上这些角色：' + minBad.join('、'));
+    if (unknown.length) bad.push('这几个角色数据里没有阵营，先别用：' + unknown.join('、'));
+    if (minBad.length) bad.push('人数不够，带不了这几个角色：' + minBad.join('、') + '。这局是 ' + S.count + ' 人。');
+
     if (usedGood > slotGood) {
-      bad.push(slotGood === 0
-        ? '好人位不够：这局好人里没有忠臣位可以顶（都是固定角色），你现在多塞了 ' + (usedGood - slotGood) + ' 个好人可选角色。'
-        : '好人位不够：这局的忠臣只有 ' + slotGood + ' 个位置（可选角色要顶掉忠臣），你现在多塞了 ' + (usedGood - slotGood) + ' 个好人角色。');
+      var gMore = usedGood - slotGood;
+      bad.push('好人位不够：' + S.count + ' 人局一共 ' + needGood + ' 个好人，其中忠臣位只有 ' + slotGood + ' 个可以换'
+        + (slotGood === 0 ? '（这套板子一个好位置都没有）' : '（摩根勒菲这类固定好人不能换）')
+        + '，你现在勾了 ' + usedGood + ' 个好人可选角色，多出 ' + gMore + ' 个。'
+        + (slotGood > 0 ? '要么少勾 ' + gMore + ' 个好人，要么改选人数更多的板子。' : ''));
     }
     if (usedEvil > slotEvil) {
-      bad.push(slotEvil === 0
-        ? '坏人位不够：这局坏人里没有爪牙位可以顶（摩根勒菲、王储这类是固定角色），你现在多塞了 ' + (usedEvil - slotEvil) + ' 个坏人可选角色。'
-        : '坏人位不够：这局的爪牙只有 ' + slotEvil + ' 个位置（可选角色要顶掉爪牙），你现在多塞了 ' + (usedEvil - slotEvil) + ' 个坏人角色。');
+      var eMore = usedEvil - slotEvil;
+      bad.push('坏人位不够：' + S.count + ' 人局一共 ' + needEvil + ' 个坏人，其中爪牙位只有 ' + slotEvil + ' 个可以换'
+        + (slotEvil === 0 ? '（这套板子一个坏位置都没有）' : '（摩根勒菲这类固定坏人不能换）')
+        + '，你现在勾了 ' + usedEvil + ' 个坏人可选角色，多出 ' + eMore + ' 个。'
+        + (slotEvil > 0 ? '要么少勾 ' + eMore + ' 个坏人，要么改选人数更多的板子。' : ''));
     }
-    if (evil !== needEvil || good !== needGood) {
-      var diff = [];
-      if (good !== needGood) diff.push('好人' + (good > needGood ? '多 ' + (good - needGood) : '少 ' + (needGood - good)) + ' 个');
-      if (evil !== needEvil) diff.push('坏人' + (evil > needEvil ? '超 ' + (evil - needEvil) : '少 ' + (needEvil - evil)) + ' 个');
-      bad.push(S.count + ' 人必须 ' + needGood + ' 好 ' + needEvil + ' 坏，你现在选了 ' + good + ' 好 ' + evil + ' 坏（' + diff.join('、') + '）。');
-    }
-    if (!req.morgan && hasStep('roles')) bad.push('少了摩根勒菲：这名角色每局必须有。');
+    if (!req.morgan) bad.push('少了摩根勒菲：这名角色每局必须有。');
 
     if (bad.length) {
-      res.title = '这个组合开不了';
-      for (i = 0; i < bad.length; i++) res.lines.push(bad[i]);
       res.ok = false; res.kind = 'bad';
+      res.title = '这局开不了，差在这几处';
+      res.lines = bad;
       return res;
     }
 
     res.ok = true; res.kind = 'ok';
-    res.title = '可以开：' + S.count + ' 人，' + good + ' 好 ' + evil + ' 坏';
-    res.lines.push('必选角色齐了，可选角色也没超出位置。');
+    res.title = '可以开：' + S.count + ' 人，' + needGood + ' 好 ' + needEvil + ' 坏';
+    res.lines.push('好人 ' + needGood + ' 个 = 忠臣 ' + (slotGood - usedGood) + ' + 可选好人 ' + usedGood
+      + '；坏人 ' + needEvil + ' 个 = 爪牙 ' + (slotEvil - usedEvil) + ' + 可选坏人 ' + usedEvil + '。');
     return res;
   }
 
@@ -455,7 +494,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     if (cur === null) return 'T00';
     switch (cur) {
       case 'T00': return 'T01';
-      case 'T01': return 'panel';
+      case 'T01': return 'T02';
       case 'T11': return 'T12';
       case 'T12': return 'T13';
       case 'T13': return 'T14';
@@ -535,22 +574,47 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     }, 1000);
   }
 
-  /* ---------- 播放（逐句 mp3 + 页面插静默） ---------- */
-  var LN = window.W007_LINES || { lines: {}, segments: {}, byText: {}, pause: { gap: {}, special: {} } };
+  /* ---------- 播放（逐句 mp3 + 按 data 的 p 逐句停） ---------- */
+  var LN = window.W007_LINES || { lines: {}, segments: {}, byText: {} };
   function segLineIds(id) { var s = LN.segments[id]; if (!s) return []; var a = s.ids.slice(); if (s.tip) a.push(s.tip); return a; }
-  function gapSec() { var g = (LN.pause && LN.pause.gap) || {}; return g[S.count] || g[8] || 3; }
-  function specialSec(nextId) {
-    var sp = (LN.pause && LN.pause.special) || {};
-    var prev = S.lastPhase, next = SG[nextId] ? SG[nextId].phase : null;
-    if (prev === 'open' && next === 'reveal') return sp.openToReveal || 0;
-    if (next === 'final' && prev !== 'final') return sp.preFinal || 0;
-    return 0;
+  // 第 i 句之后停几秒：只看 data.audio.segments[].p，缺省 0 = 直接连读
+  function segPause(id, i) {
+    var seg = SG[id];
+    var arr = (seg && seg.p) || [];
+    var v = arr[i];
+    return typeof v === 'number' ? v : 0;
+  }
+  function gapText() { return Math.max(1, Math.round(S.gapLeft)); }
+  function gapTick() {
+    var n = document.getElementById('stHoldNum');
+    if (n) n.textContent = String(Math.max(1, Math.ceil(S.gapLeft)));
+    var bar = document.getElementById('stHoldBar');
+    if (bar && S.gapTotal) bar.style.width = Math.max(0, Math.min(100, ((S.gapTotal - S.gapLeft) / S.gapTotal) * 100)) + '%';
   }
   function setGap(sec, after) {
     clearTimeout(S.gapTimer);
+    clearInterval(S.gapTickTimer);
+    S.gapTotal = sec;
     S.gapLeft = sec;
+    S.gapCb = after;
+    S.gapUntil = Date.now() + sec * 1000;
     renderPlayer();
-    S.gapTimer = setTimeout(function () { S.gapTimer = null; S.gapLeft = 0; after(); }, sec * 1000);
+    S.gapTickTimer = setInterval(function () {
+      S.gapLeft = Math.max(0, (S.gapUntil - Date.now()) / 1000);
+      gapTick();
+    }, 200);
+    S.gapTimer = setTimeout(function () {
+      clearInterval(S.gapTickTimer); S.gapTickTimer = null;
+      S.gapTimer = null; S.gapCb = null; S.gapLeft = 0;
+      after();
+    }, sec * 1000);
+  }
+  function skipGap() {
+    var cb = S.gapCb;
+    if (!cb) return;
+    clearTimeout(S.gapTimer); clearInterval(S.gapTickTimer);
+    S.gapTimer = null; S.gapTickTimer = null; S.gapCb = null; S.gapLeft = 0;
+    cb();
   }
   function audioMissing(id) { S.err = id; S.playing = false; renderPlayer(); }
   function playLine(i) {
@@ -558,7 +622,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     if (!ids || i >= ids.length) { finishSegment(); return; }
     var lid = ids[i], l = LN.lines[lid];
     S.lineIdx = i; S.curLine = lid; S.err = null; S.started = true;
-    (window.__w007Log = window.__w007Log || []).push({ line: lid, seg: S.curId, at: Date.now(), gap: gapSec() });
+    (window.__w007Log = window.__w007Log || []).push({ line: lid, seg: S.curId, at: Date.now(), pauseAfter: segPause(S.curId, i) });
     if (!l) { audioMissing(lid); return; }
     au.src = (A.dir || 'audio/') + l.f;
     au.currentTime = 0;
@@ -566,36 +630,43 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     renderPlayer();
     au.play().catch(function () { S.playing = false; renderPlayer(); });
   }
+  // 一段播完：默认停在这里等人点「下一步」；只有开场 T00 带 auto，自动接下一段
   function finishSegment() {
     S.playing = false;
     S.doneSeg = true;
-    if (S.curId === 'T00') { beginSegment('T01', true); return; }
-    if (S.curId === 'T01') { S.mode = 'panel'; S.curId = null; S.lines = null; renderPlayer(); renderStage(); return; }
-    if (S.curId === 'X02') { startCd(); return; }
-    if (S.curId === 'X03') { S.mode = 'panel'; S.curId = null; S.lines = null; renderPlayer(); renderStage(); return; }
+    var cur = S.curId;
+    if (cur === 'X02') { startCd(); return; }
+    if (cur === 'X03') { S.mode = 'panel'; S.curId = null; S.lines = null; renderPlayer(); renderStage(); return; }
+    var auto = SG[cur] && SG[cur].auto;
+    if (auto) {
+      S.autoGap = true;   // 只有开场这一段是「自动衔接的空档」，不算玩家动作，BGM 不额外压低
+      setGap(auto, function () {
+        S.autoGap = false;
+        var nx = nextFrom(cur);
+        if (nx && SG[nx]) loadSeg(nx, true); else renderPlayer();
+      });
+      return;
+    }
     renderPlayer();
+    renderStage();
   }
   function beginSegment(id, autoplay) {
     var seg = SG[id];
     if (!seg) return;
-    var wait = specialSec(id);
     S.curId = id; S.mode = 'run'; S.wait = null; S.err = null; S.doneSeg = false;
     S.lastPhase = seg.phase;
     S.lines = segLineIds(id);
     S.lineIdx = 0;
     S.started = false;
     renderStage();
-    if (wait > 0) {
-      S.playing = false;
-      setGap(wait, function () { if (autoplay) playLine(0); else renderPlayer(); });
-      return;
-    }
     if (autoplay) playLine(0); else renderPlayer();
   }
   function loadSeg(id, autoplay) { beginSegment(id, autoplay); }
   function stopAudio() {
     stopCd();
-    clearTimeout(S.gapTimer); S.gapTimer = null; S.gapLeft = 0;
+    clearTimeout(S.gapTimer); S.gapTimer = null; S.gapCb = null;
+    clearInterval(S.gapTickTimer); S.gapTickTimer = null;
+    S.gapLeft = 0;
     au.pause(); au.removeAttribute('src'); au.load();
     S.curId = null; S.playing = false; S.mode = 'panel'; S.wait = null;
     S.lines = null; S.lineIdx = 0; S.curLine = null; S.err = null;
@@ -604,11 +675,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
   function goNext() {
     if (S.mode === 'panel') { startRun(defaultStart()); return; }
     if (S.mode === 'cd') { return; }
-    if (S.gapTimer) {   // 正在插静默：点下一步 = 跳过静默、直接播本段第一句，不跳段
-      clearTimeout(S.gapTimer); S.gapTimer = null; S.gapLeft = 0;
-      playLine(S.started ? S.lineIdx + 1 : 0);
-      return;
-    }
+    if (S.gapCb) { skipGap(); return; }   // 正在停：点下一步 = 跳过停顿，进本段下一句
+    if (S.curId === 'T22') leaveRound();  // 过渡段：点下一步就换轮次，再进队伍编成
     var nx = nextFrom(S.curId);
     if (nx === 'panel') { stopCd(); S.mode = 'panel'; S.wait = null; au.pause(); renderPlayer(); renderStage(); return; }
     if (nx === 'end') { stopCd(); S.mode = 'panel'; S.wait = null; S.curId = null; renderPlayer(); renderStage(); return; }
@@ -687,7 +755,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
       var bs = boards();
       for (var k = 0; k < bs.length; k++) {
         var b = bs[k];
-        html += '<button class="chip" data-board="' + b.id + '" aria-pressed="' + (b.id === S.boardId) + '">' + esc(b.name) + (b.pending ? '<small>待核</small>' : '') + '</button>';
+        html += '<button class="chip" data-board="' + b.id + '" aria-pressed="' + (b.id === S.boardId) + '">' + esc(b.name) + (b.pending ? '<small>不校验</small>' : '') + '</button>';
       }
       html += '</div></div>';
     }
@@ -724,7 +792,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     if (!b) { hint.textContent = ''; body.innerHTML = '<div class="footnote">先选板子。</div>'; return; }
     hint.textContent = b.desc || '';
     if (b.pending) {
-      body.innerHTML = '<div class="verdict" data-ok="2"><div class="verdict-t">' + esc(b.name) + '：待核</div><ul><li>' + esc(b.pendingReason) + '</li></ul></div>';
+      body.innerHTML = '<div class="verdict" data-ok="2"><div class="verdict-t">' + esc(b.name) + '：不参与校验</div><ul><li>' + esc(b.pendingReason) + '</li></ul></div>';
       return;
     }
     if (!S.count) { body.innerHTML = '<div class="footnote">先选人数。</div>'; return; }
@@ -759,20 +827,18 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
         var om = meta(oid);
         var dis = false, why = [];
         if (om.min && S.count < om.min) { dis = true; why.push('要 ' + om.min + ' 人起'); }
-        if (om.pendingReview) { dis = true; why.push('待核'); }
         var dotc = om.camp === 'good' ? 'good' : (om.camp === 'evil' ? 'evil' : 'pending');
-        var tip = om.zh + (om.note ? '：' + om.note : '') + (om.source ? '｜来源：' + om.source : '') + (om.conflict ? '｜冲突：' + om.conflict : '') + (why.length ? '｜' + why.join('、') : '');
+        var tip = om.zh + (om.note ? '：' + om.note : '') + (om.source ? '｜来源：' + om.source : '') + (why.length ? '｜' + why.join('、') : '');
         html += '<button class="opt" data-optional="' + oid + '" aria-pressed="' + !!S.picked[oid] + '"' + (dis ? ' disabled' : '') + ' title="' + esc(tip) + '">'
           + '<span class="dot ' + dotc + '"></span>' + esc(om.zh)
           + (om.min ? '<span class="min">' + om.min + '人起</span>' : '')
-          + (om.pendingReview ? '<span class="flag">待核</span>' : '')
           + '</button>';
       }
       html += '</div></div>';
     }
 
     var notes = [];
-    if (b.notes && b.notes[S.count]) notes.push('<div class="footnote"><b>口径冲突：</b>' + esc(b.notes[S.count]) + '</div>');
+    if (b.notes && b.notes[S.count]) notes.push('<div class="footnote"><b>本档说明：</b>' + esc(b.notes[S.count]) + '</div>');
     if (b.footnotes) for (var f = 0; f < b.footnotes.length; f++) notes.push('<div class="footnote">' + esc(b.footnotes[f]) + '</div>');
     html += notes.join('');
     body.innerHTML = html;
@@ -789,7 +855,9 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
       html += '</ul>';
     }
     if (r.kind !== 'pending' && S.count) {
-      html += '<div class="tally"><span class="pill">需要 ' + r.needGood + ' 好 ' + r.needEvil + ' 坏</span><span class="pill g">现在 ' + r.good + ' 好</span><span class="pill e">' + r.evil + ' 坏</span></div>';
+      html += '<div class="tally"><span class="pill">需要 ' + r.needGood + ' 好 ' + r.needEvil + ' 坏</span>'
+        + '<span class="pill g">忠臣位剩 ' + Math.max(0, r.slotGood - r.usedGood) + '</span>'
+        + '<span class="pill e">爪牙位剩 ' + Math.max(0, r.slotEvil - r.usedEvil) + '</span></div>';
     }
     html += '</div>';
     v.innerHTML = html;
@@ -800,9 +868,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     if (el) el.innerHTML = '<i>阶段</i>' + esc(stageLabel());
   }
 
-  function renderLedger() {
-    var box = document.getElementById('ledger');
-    if (!hasStep('roles') || !S.count) { box.innerHTML = ''; return; }
+  function ledgerHtml() {
+    if (!hasStep('roles') || !S.count) return '';
     var seats = '';
     for (var i = 1; i <= S.count; i++) {
       var m = mark(i);
@@ -814,9 +881,15 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
         + '<button class="ld" data-leader="' + i + '" aria-pressed="' + (S.leader === i) + '"' + (locked && S.leader !== i ? ' disabled' : '') + ' title="' + (locked && S.leader !== i ? '有退伍或护身符标记，不能再当领袖' : '指定为当前领袖') + '">领袖</button>'
         + '</div>';
     }
-    box.innerHTML = '<div class="ledger-head"><b>本局台账</b><span>第 ' + S.round + ' 轮 · 领袖 P' + S.leader + '</span>'
+    return '<div class="ledger-head"><b>本局台账</b><span>第 ' + S.round + ' 轮 · 领袖 P' + S.leader + '</span>'
       + '<span class="sp">比分 ' + S.good + ' 好 / ' + S.bad + ' 坏（终局 ' + (S.count === 4 ? '2' : '3') + ' 负）</span></div>'
       + '<div class="seats">' + seats + '</div>';
+  }
+  function renderLedger() {
+    var box = document.getElementById('ledger');
+    if (box) box.innerHTML = hasStep('roles') && S.count ? ledgerHtml() : '';
+    var st = document.getElementById('stLedger');
+    if (st) st.innerHTML = S.showLedger ? ledgerHtml() : '';
   }
 
   function panelHtml() {
@@ -833,11 +906,11 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
         + '<div class="src-line">倒计时 ' + S.cdTotal + ' 秒 · 剩 5 秒开始读秒 · ' + esc(A.dir || 'audio/') + '</div>';
     }
     return '<div class="pick">'
-      + '<div class="pick-t">开场播完了，接下来走哪一步？</div>'
-      + '<div class="pick-sub">点「继续」按规则顺序走；也可以直接跳阶段——跳过去的段落不会补播。</div>'
+      + '<div class="pick-t">选一个阶段，从那一句开始播</div>'
+      + '<div class="pick-sub">一段播完就停住，点「下一步」才走下一段；只有开场 T00 → T01 是自动接的。</div>'
       + '<div class="pick-grid">'
-      + '<button class="pick-btn go" data-start="1"><b>播开场</b><span>T00 → T01，播完停回这里</span></button>'
-      + '<button class="pick-btn" data-continue="1"><b>继续走流程</b><span>' + (S.count >= 6 ? '从揭露开始（6 人以上：爪牙与摩根互认）' : '从揭露开始（4–5 人：王储举拇指）') + '</span></button>'
+      + '<button class="pick-btn go" data-start="1"><b>从开场播</b><span>T00 → T01 自动衔接，之后一段一点</span></button>'
+      + '<button class="pick-btn" data-continue="1"><b>从揭露开始</b><span>' + (S.count >= 6 ? '6 人以上：爪牙与摩根互认' : '4–5 人：王储举拇指') + '</span></button>'
       + '<button class="pick-btn" data-jump="reveal"><b>揭露</b><span>闭眼 → 认人 → 睁眼</span></button>'
       + '<button class="pick-btn" data-jump="quest"><b>组队</b><span>编队 + 魔法指示物</span></button>'
       + '<button class="pick-btn" data-jump="judge"><b>任务结算</b><span>判定 + 记分</span></button>'
@@ -867,82 +940,123 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     return html;
   }
 
-  function cdHtml() {
-    var left = Math.max(0, S.cdLeft);
-    var pct = S.cdTotal ? (left / S.cdTotal) * 100 : 0;
-    return '<div class="player">'
-      + '<div class="cd-wrap"><div class="cd-num' + (left <= 5 ? ' hot' : '') + '">' + left + '</div>'
-      + '<div class="cd-label">老实人看答案倒计时 · 剩 5 秒开始读秒</div>'
-      + '<div class="cd-bar"><i style="width:' + pct + '%"></i></div></div>'
-      + '<div class="pctrl"><button class="mini" id="cdSkip" style="flex:1 1 0">提前结束，进发言</button>'
-      + '<button class="mini" id="cdReplay" style="flex:1 1 0">重播 X02</button></div></div>'
-      + '<div class="src-line">倒计时 ' + S.cdTotal + ' 秒</div>';
+  function segIndexOf(id) {
+    for (var i = 0; i < (A.segments || []).length; i++) if (A.segments[i].id === id) return i + 1;
+    return 0;
   }
 
-  function renderPlayer() {
-    var box = document.getElementById('playbox');
-    var r = compute();
+  function stageCdHtml() {
+    var left = Math.max(0, S.cdLeft);
+    var pct = S.cdTotal ? (left / S.cdTotal) * 100 : 0;
+    return '<div class="stage">'
+      + '<div class="st-top"><span class="st-seg">瞎掰王 · 看答案倒计时</span><span class="st-bgm" id="stBgm">BGM</span><span class="st-no">' + S.cdTotal + ' 秒</span></div>'
+      + '<div class="st-act">老实人看答案</div>'
+      + '<div class="st-hold"><div class="cd-num' + (left <= 5 ? ' hot' : '') + '">' + left + '</div>'
+      + '<div class="st-hold-sub">剩 5 秒开始读秒</div>'
+      + '<div class="st-bar"><i style="width:' + pct + '%"></i></div></div>'
+      + '<div class="st-ctrl">'
+      + '<button class="mini" id="cdReplay">重播 X02</button>'
+      + '<button class="play-btn" id="cdSkip">提前结束 · 进发言</button>'
+      + '</div></div>';
+  }
 
-    if (!r.ok) {
-      box.innerHTML = '<button class="play-btn" id="playBtn" disabled>校验通过才能播</button>'
-        + '<div class="player"><div class="empty-note"><b>还播不了</b><span>上面把配置改到能开，这里才会出主持词。</span></div></div>';
-      return;
-    }
-
-    if (S.mode === 'cd') { box.innerHTML = cdHtml(); return; }
-
-    if (S.mode === 'panel') {
-      box.innerHTML = panelHtml()
-        + (hasStep('roles') ? '<div class="src-line">' + esc(A.voiceLabel || '') + ' · speed ' + (A.speed || 1) + ' · 本地 ' + (A.dir || 'audio/') + ' · 共 ' + (A.segments || []).length + ' 段</div>' : '');
-      return;
-    }
-
-    var seg = SG[S.curId] || { label: '', tip: '' };
+  function stageRunHtml() {
+    var seg = SG[S.curId] || { label: '', act: '', tip: '' };
     var total = (S.lines || []).length;
     var lineNo = total ? Math.min(S.lineIdx + 1, total) : 0;
     var l = S.curLine ? LN.lines[S.curLine] : null;
-    var btnText = S.err ? '重试' : (S.gapTimer ? '跳过静默' : (S.playing ? '暂停' : '继续播'));
+    var nx = nextFrom(S.curId);
+    var nxSeg = SG[nx];
 
-    var html = '<div class="pctrl">'
-      + '<button class="mini" id="panelBtn">选下一步</button>'
-      + '<button class="play-btn" id="playBtn">' + btnText + '</button>'
-      + '<button class="mini" id="nextBtn">下一步</button>'
-      + '</div>';
+    var html = '<div class="stage">';
+    html += '<div class="st-top"><span class="st-seg">' + esc(stageOf(S.curId)) + ' · ' + esc(S.curId || '') + '</span>'
+      + '<span class="st-bgm" id="stBgm">BGM</span>'
+      + '<span class="st-no">第 ' + S.round + ' 轮 · 段 ' + segIndexOf(S.curId) + ' / ' + (A.segments || []).length + '</span></div>';
 
-    html += '<div class="player">'
-      + '<div class="phead"><span class="pid">' + (S.curId || '') + '</span><span class="plabel">' + esc(seg.label) + '</span>'
-      + '<span class="ptime" id="pTime"></span></div>'
-      + '<div class="seek" id="seek"><i id="seekFill"></i></div>';
+    html += '<div class="st-act">' + esc(seg.act || seg.label) + '</div>';
 
-    if (S.err) html += '<div class="tip-line err"><b>这条音频没找到</b>' + esc(S.err) + ' · ' + esc((LN.lines[S.err] && LN.lines[S.err].f) || '') + '</div>';
-    else if (S.gapTimer) html += '<div class="line-text gap">句间静默 ' + S.gapLeft + ' 秒（' + S.count + ' 人局节奏）</div>';
-    else if (l) html += '<div class="line-text">' + esc(l.t) + '</div>';
-
-    if (total) html += '<div class="line-no">第 ' + lineNo + ' / ' + total + ' 句 · 句间静默 ' + gapSec() + ' 秒</div>';
-
-    if (seg.tip) html += '<div class="tip-line"><b>规则提醒</b>' + esc(seg.tip) + '</div>';
-
-    if (S.wait === 'judge') {
-      html += '<div class="pctrl"><button class="mini" id="judgeOk" style="flex:1 1 0">任务成功</button><button class="mini" id="judgeBad" style="flex:1 1 0">任务失败</button></div>';
-    } else if (S.wait === 'hunt') {
-      html += '<div class="pctrl"><button class="mini" id="huntYes" style="flex:1 1 0">发动猎杀</button><button class="mini" id="huntNo" style="flex:1 1 0">放弃猎杀</button></div>';
-    } else if (S.curId === 'T22') {
-      html += '<div class="pctrl"><button class="mini" id="nextRound" style="flex:1 1 0">换领袖，进第 ' + (S.round + 1) + ' 轮</button></div>';
+    if (S.err) {
+      html += '<div class="st-line err"><b>这条音频没找到：</b>' + esc(S.err) + ' · ' + esc((LN.lines[S.err] && LN.lines[S.err].f) || '') + '</div>';
+    } else if (S.gapCb) {
+      html += '<div class="st-hold"><div class="st-hold-num" id="stHoldNum">' + gapText() + '</div>'
+        + '<div class="st-hold-sub">秒后继续 · 现在按这个动作做</div>'
+        + '<div class="st-bar"><i id="stHoldBar" style="width:0%"></i></div></div>';
+    } else if (S.doneSeg) {
+      html += '<div class="st-line idle">本段播完，点「下一步」继续' + (nxSeg ? '：' + esc(nxSeg.label) : '') + '</div>';
+    } else if (l) {
+      html += '<div class="st-line">' + esc(l.t) + '</div>';
+    } else {
+      html += '<div class="st-line idle">点「播本段」开始播这一段的台词。</div>';
     }
 
-    html += '<div class="route">' + routeHtml() + '</div></div>';
-    box.innerHTML = html;
+    if (seg.tip) html += '<div class="st-tip"><b>规则提醒</b>' + esc(seg.tip) + '</div>';
+
+    html += '<div class="st-ctrl">';
+    if (S.wait === 'judge') {
+      html += '<button class="play-btn" id="judgeOk">任务成功</button>'
+        + '<button class="play-btn alt" id="judgeBad">任务失败</button>';
+    } else if (S.wait === 'hunt') {
+      html += '<button class="play-btn" id="huntYes">发动猎杀</button>'
+        + '<button class="play-btn alt" id="huntNo">放弃猎杀</button>';
+    } else {
+      html += '<button class="mini" id="playBtn">' + (S.err ? '重播本句' : (S.playing ? '暂停' : '播放本句')) + '</button>'
+        + '<button class="play-btn" id="nextBtn">' + (S.gapCb ? '跳过停顿（' + gapText() + ' 秒）' : (S.doneSeg ? '下一步' : '下一步')) + '</button>'
+        + '<button class="mini" id="panelBtn">选阶段</button>';
+    }
+    html += '<button class="mini" id="ledgerBtn" aria-pressed="' + !!S.showLedger + '">' + (S.showLedger ? '收起工具' : '工具') + '</button>';
+    html += '</div>';
+
+    html += '<div class="st-foot"><span>句 ' + lineNo + ' / ' + total + '</span>'
+      + '<span>比分 ' + S.good + ' 好 · ' + S.bad + ' 坏</span>'
+      + '<span>领袖 P' + S.leader + '</span>'
+      + '<span id="stTime"></span></div>';
+    if (S.showLedger) {
+      html += '<div class="st-tools"><div id="stLedger"></div>'
+        + '<div class="st-route"><span class="st-route-t">跳段（本阶段）</span><div class="route">' + routeHtml() + '</div></div></div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function renderPlayer() {
+    var stage = document.getElementById('stage');
+    var box = document.getElementById('playbox');
+    var app = document.querySelector('.app');
+    var r = compute();
+    var running = r.ok && (S.mode === 'run' || S.mode === 'cd');
+    if (app) app.dataset.mode = running ? 'run' : 'panel';
+
+    if (!r.ok) {
+      if (stage) { stage.hidden = true; stage.innerHTML = ''; }
+      box.innerHTML = '<button class="play-btn" id="playBtn" disabled>校验通过才能播</button>'
+        + '<div class="player"><div class="empty-note"><b>还播不了</b><span>上面把配置改到能开，这里才会出主持词。</span></div></div>';
+      bgmApply();
+      return;
+    }
+
+    if (!running) {
+      if (stage) { stage.hidden = true; stage.innerHTML = ''; }
+      box.innerHTML = panelHtml()
+        + (hasStep('roles') ? '<div class="src-line">' + esc(A.voiceLabel || '') + ' · speed ' + (A.speed || 1) + ' · 本地 ' + (A.dir || 'audio/') + ' · 共 ' + (A.segments || []).length + ' 段</div>' : '')
+        + (BGC ? '<div class="src-line">BGM 占位：' + esc(BGC.note || '') + '</div>' : '');
+      bgmApply();
+      return;
+    }
+
+    box.innerHTML = '';
+    if (stage) {
+      stage.hidden = false;
+      stage.innerHTML = (S.mode === 'cd') ? stageCdHtml() : stageRunHtml();
+    }
+    renderLedger();
     syncTime();
+    bgmApply();
   }
 
   function syncTime() {
-    var el = document.getElementById('pTime');
-    if (!el) return;
-    if (S.gapTimer) { el.textContent = '静默 ' + S.gapLeft + 's'; return; }
     var d = au.duration || 0;
-    el.textContent = fmt(au.currentTime) + ' / ' + fmt(d);
-    var fill = document.getElementById('seekFill');
-    if (fill && d) fill.style.width = Math.max(0, Math.min(100, (au.currentTime / d) * 100)) + '%';
+    var el = document.getElementById('stTime');
+    if (el) el.textContent = d ? '音频 ' + fmt(au.currentTime) + ' / ' + fmt(d) : '';
   }
 
   /* ---------- 音频事件 ---------- */
@@ -951,7 +1065,9 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     S.playing = false;
     if (!S.lines) return;
     if (S.lineIdx < S.lines.length - 1) {
-      setGap(gapSec(), function () { playLine(S.lineIdx + 1); });
+      var w = segPause(S.curId, S.lineIdx);
+      if (w > 0.05) setGap(w, function () { playLine(S.lineIdx + 1); });
+      else playLine(S.lineIdx + 1);
       return;
     }
     finishSegment();
@@ -959,8 +1075,93 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
   au.addEventListener('error', function () {
     if (S.mode === 'run' && S.curLine) audioMissing(S.curLine);
   });
-  au.addEventListener('play', function () { S.playing = true; });
-  au.addEventListener('pause', function () { S.playing = false; });
+  au.addEventListener('play', function () { S.playing = true; bgmApply(); });
+  au.addEventListener('pause', function () { S.playing = false; bgmApply(); });
+
+  /* ---------- 分阶段 BGM：双音轨交叉淡入淡出 + 人声 ducking ----------
+   * 槽位 1 = 开场 / 闭眼 / 终局，槽位 2 = 中段（任务循环）。
+   * 换槽位用 crossfadeMs 交叉淡入淡出；同槽位只按 rampMs 平滑调音量，不出现突跳。
+   */
+  var BGC = A.bgm || null;
+  var bgm = { els: {}, cur: null, target: 0, timer: null };
+
+  function bgmSlots() { return (BGC && BGC.slots) || {}; }
+  function bgmGain(phase) {
+    var g = (BGC && BGC.gain) || {};
+    var v = g[phase];
+    return typeof v === 'number' ? v : 0.5;
+  }
+  function bgmSlotOf(phase) { return ((BGC && BGC.slotsByPhase) || {})[phase] || 'slot1'; }
+  function bgmEl(slotId) {
+    if (bgm.els[slotId]) return bgm.els[slotId];
+    var slot = bgmSlots()[slotId];
+    if (!slot || !BGC || !BGC.dir) return null;
+    var el = new Audio(BGC.dir + slot.file);
+    el.loop = true;
+    el.preload = 'auto';
+    el.volume = 0;
+    bgm.els[slotId] = el;
+    return el;
+  }
+  function rampSet(el, to, ms) {
+    to = Math.max(0, Math.min(1, to));
+    if (el._to !== null && el._to !== undefined && Math.abs(el._to - to) < 0.0005) return;   // 目标没变就别重启淡变
+    if ((el._to === null || el._to === undefined) && Math.abs(el.volume - to) < 0.002) { el.volume = to; return; }
+    el._from = el.volume;
+    el._to = to;
+    el._ms = Math.max(0, ms || 0);
+    el._t0 = Date.now();
+  }
+  function bgmChip() {
+    var chip = document.getElementById('stBgm');
+    if (!chip) return;
+    if (!bgm.cur) { chip.textContent = 'BGM 待启动'; return; }
+    var el = bgm.els[bgm.cur];
+    chip.textContent = 'BGM ' + (bgm.cur === 'slot1' ? '槽位 1' : '槽位 2') + ' · ' + Math.round(((el && el.volume) || 0) * 100) + '%';
+  }
+  function rampTick() {
+    var now = Date.now(), busy = false, k;
+    for (k in bgm.els) {
+      var el = bgm.els[k];
+      if (el._to === undefined || el._to === null) continue;
+      var p = el._ms ? Math.min(1, (now - el._t0) / el._ms) : 1;
+      el.volume = Math.max(0, Math.min(1, el._from + (el._to - el._from) * p));
+      if (p < 1) busy = true;
+      else {
+        el.volume = el._to;
+        el._to = null;
+        if (el.volume <= 0.001 && bgm.els[bgm.cur] !== el) el.pause();
+      }
+    }
+    bgmChip();
+    if (!busy && bgm.timer) { clearInterval(bgm.timer); bgm.timer = null; }
+  }
+  function rampKick() { if (!bgm.timer) bgm.timer = setInterval(rampTick, 40); }
+  function bgmDesired() {
+    var phase = S.curId ? ((SG[S.curId] && SG[S.curId].phase) || 'open') : 'open';
+    if (S.mode === 'cd') phase = 'count';
+    var base = bgmGain(phase), dk = (BGC && BGC.duck) || {}, v = base;
+    if (S.wait === 'judge' || S.wait === 'hunt') v = base * (dk.talkFactor || 0.6);
+    else if (S.gapCb && !S.autoGap) v = base * (dk.actionFactor || 0.85);   // 段内停顿 = 玩家在动手，压一档
+    else if (S.playing) v = base * (dk.factor || 0.25);
+    if (S.mode === 'panel') v = 0;
+    return { slot: bgmSlotOf(phase), vol: Math.round(v * 1000) / 1000 };
+  }
+  function bgmApply() {
+    if (!BGC || !BGC.enabled) return;
+    var d = bgmDesired(), k;
+    var changed = (bgm.cur !== d.slot);
+    bgm.target = d.vol;
+    bgm.cur = d.slot;
+    var el = bgmEl(d.slot);
+    if (el && d.vol > 0 && el.paused) { try { el.currentTime = 0; } catch (e) {} el.play().catch(function () {}); }
+    var ms = changed ? (BGC.crossfadeMs || 2500) : (BGC.rampMs || 900);
+    for (k in bgm.els) rampSet(bgm.els[k], k === d.slot ? d.vol : 0, ms);
+    bgmChip();
+    rampKick();
+  }
+  window.__w007Bgm = bgm;
+  window.__w007BgmCfg = BGC;
 
   /* ---------- 交互 ---------- */
   function resetRun() {
@@ -1009,12 +1210,12 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     resetRun();
   });
 
-  document.getElementById('ledger').addEventListener('click', function (e) {
+  function onLedgerClick(e) {
     var mk = e.target.closest('button.mk');
     if (mk) {
       var m = mark(parseInt(mk.dataset.seat, 10));
       m[mk.dataset.mark] = !m[mk.dataset.mark];
-      renderLedger();
+      if (S.mode === 'run' || S.mode === 'cd') renderPlayer(); else renderLedger();
       return;
     }
     var ld = e.target.closest('button.ld');
@@ -1024,45 +1225,41 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
         mark(S.leader).vet = true;   // 上一任领袖离任，自动打退伍标记
         S.leader = seat;
       }
-      renderLedger();
-      renderStage();
+      if (S.mode === 'run' || S.mode === 'cd') renderPlayer();
+      else { renderLedger(); renderStage(); }
     }
-  });
+  }
 
-  document.getElementById('playbox').addEventListener('click', function (e) {
+  function onPlayClick(e) {
     var t = e.target.closest('button');
-    if (t && !t.disabled) {
-      if (t.id === 'playBtn') {
-        if (S.mode === 'panel') startRun(defaultStart());
-        else if (S.err) playLine(S.lineIdx);
-        else if (S.gapTimer) {
-          clearTimeout(S.gapTimer); S.gapTimer = null; S.gapLeft = 0;
-          playLine(S.started ? S.lineIdx + 1 : 0);
-        } else if (au.paused) au.play().then(function () { S.playing = true; renderPlayer(); }).catch(function () {});
-        else { au.pause(); renderPlayer(); }
-        return;
-      }
-      if (t.id === 'nextBtn') { goNext(); return; }
-      if (t.id === 'cdSkip') { stopCd(); loadSeg('X03', true); return; }
-      if (t.id === 'cdReplay') { stopCd(); loadSeg('X02', true); return; }
-      if (t.id === 'panelBtn') { stopCd(); au.pause(); S.mode = 'panel'; S.wait = null; renderPlayer(); renderStage(); return; }
-      if (t.id === 'nextRound') { leaveRound(); beginQuestRound(); return; }
-      if (t.id === 'judgeOk') { afterJudge(true); return; }
-      if (t.id === 'judgeBad') { afterJudge(false); return; }
-      if (t.id === 'huntYes') { afterHuntChoice(true); return; }
-      if (t.id === 'huntNo') { afterHuntChoice(false); return; }
-      if (t.dataset.continue) { startRun(revealSeq()[0]); return; }
-      if (t.dataset.start) { startRun(defaultStart()); return; }
-      if (t.dataset.jump) { jump(t.dataset.jump); return; }
-      if (t.dataset.track) { loadSeg(t.dataset.track, true); return; }
+    if (!t || t.disabled) return;
+    if (t.id === 'playBtn') {
+      if (S.mode === 'panel') { startRun(defaultStart()); return; }
+      if (S.err) { playLine(S.lineIdx); return; }
+      if (S.gapCb) { skipGap(); return; }
+      if (S.playing) { au.pause(); S.playing = false; renderPlayer(); return; }
+      au.play().then(function () { S.playing = true; renderPlayer(); }).catch(function () {});
+      return;
     }
-    var seek = e.target.closest('#seek');
-    if (seek && au.duration) {
-      var rect = seek.getBoundingClientRect();
-      var p = (e.clientX - rect.left) / rect.width;
-      au.currentTime = Math.max(0, Math.min(au.duration, p * au.duration));
-    }
-  });
+    if (t.id === 'nextBtn') { goNext(); return; }
+    if (t.id === 'panelBtn') { stopCd(); au.pause(); S.mode = 'panel'; S.wait = null; renderPlayer(); renderStage(); return; }
+    if (t.id === 'ledgerBtn') { S.showLedger = !S.showLedger; renderPlayer(); return; }
+    if (t.id === 'cdSkip') { stopCd(); loadSeg('X03', true); return; }
+    if (t.id === 'cdReplay') { stopCd(); loadSeg('X02', true); return; }
+    if (t.id === 'judgeOk') { afterJudge(true); return; }
+    if (t.id === 'judgeBad') { afterJudge(false); return; }
+    if (t.id === 'huntYes') { afterHuntChoice(true); return; }
+    if (t.id === 'huntNo') { afterHuntChoice(false); return; }
+    if (t.dataset.continue) { startRun(revealSeq()[0]); return; }
+    if (t.dataset.start) { startRun(defaultStart()); return; }
+    if (t.dataset.jump) { jump(t.dataset.jump); return; }
+    if (t.dataset.track) { loadSeg(t.dataset.track, true); return; }
+  }
+
+  document.getElementById('playbox').addEventListener('click', onPlayClick);
+  document.getElementById('stage').addEventListener('click', onPlayClick);
+  document.getElementById('ledger').addEventListener('click', onLedgerClick);
+  document.getElementById('stage').addEventListener('click', onLedgerClick);
 
   function render() {
     applyTheme();

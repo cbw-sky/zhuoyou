@@ -11,7 +11,7 @@
  *   1. F:\ai\zhuoyou\阿瓦隆2亚瑟传奇_规则核准_20261220.md
  *   2. 阿瓦隆2 中文完整说明书 14 页 PDF（zhangjh915/Avalon2-WX_mini-program/docs/rules）
  *   3. postman777li/Avalong/docs/rule-config.json
- * 三份的人数表完全一致；只有个别角色的“适用人数/阵营”口径不同，逐条标了「待核」。
+ * 三份的人数表完全一致；个别角色的「适用人数/阵营」口径不同处，已按官方说明书 + 对照表 C1／C2／C10／C11 定死，逐条写在 note 里。
  */
 window.HOST_PODIUM_DATA = {
   version: '2026-12-20',
@@ -25,7 +25,7 @@ window.HOST_PODIUM_DATA = {
       zh: '公爵',
       camp: 'good',
       min: 6,
-      note: '7 人起按人数表自动上场；6 人档只有勾了「可选角色」才加入。'
+      note: '6 人基础局不放公爵（基础配比表给 3 名忠臣）；6 人起可以在可选角色里勾，勾一个就顶掉一个忠臣。7 人起按人数表自动上场。'
     },
     archduke: { zh: '大公', camp: 'good' },
 
@@ -39,15 +39,13 @@ window.HOST_PODIUM_DATA = {
       zh: '盲眼猎手',
       camp: 'evil',
       min: 6,
-      note: '中文版叫「盲眼杀手」。',
-      conflict: '对照表 C4：中文说明书「所有人数建议加入」，Avalong 首现 4，小程序 min 6，规则核准写 6 人起。本工具标准板按 6 人起、推荐包按原表 4 人起，这格待核。'
+      note: '中文版叫「盲眼杀手」。中文说明书建议所有人数加入；本工具按规则核准与小程序口径取 6 人起，4–5 人局用「官方推荐可选角色包」自带的盲眼杀手。'
     },
     troublemaker: {
       zh: '捣乱者',
       camp: 'good',
       min: 7,
-      note: '规则核准文档里叫「麻烦制造者」。',
-      conflict: '对照表 C10：中文说明书正文与建议表都是 7 人起；规则核准写 6 人起，但同一份文档的可选替换表 6 人档又给 0（自相矛盾）。按对照表处置取 7 人。'
+      note: '规则核准文档里叫「麻烦制造者」。7 人起：中文说明书第 9 页正文与建议配置表都从 7 人档才出现。'
     },
     youth: {
       zh: '侍从',
@@ -128,35 +126,30 @@ window.HOST_PODIUM_DATA = {
     },
     'reluctant-leader': {
       zh: '不情愿的领袖',
-      camp: 'pending',
+      camp: 'good',
       min: 7,
-      pendingReview: true,
-      source: '仅见中文说明书 14 页 PDF；对照表表 C 把阵营记「好」，但该页正文把他列在「正义方可选角色」第 9 条。',
-      note: '能力是「当第二次或第三次任务领袖时必须打失败牌」，更像坏人；文档里的阵营归类与能力对不上，待核。'
+      source: '仅见中文说明书 14 页 PDF。',
+      note: '说明书第 8 页把他列在「正义方可选角色」第 9 条，对照表也记「好」，按好人算。当第二次或第三次任务的领袖时必须打失败牌。'
     },
     outsider: {
       zh: '边缘人',
       camp: 'evil',
       min: 5,
-      pendingReview: true,
       source: '仅见中文说明书 14 页 PDF，说明书没写适用人数（小程序按 5 人起）。',
-      note: '坏人不知道他，他知道其他坏人。适用人数待核。'
+      note: '坏人不知道他，他知道其他坏人。说明书未写人数下限，按小程序口径取 5 人起。'
     },
     saboteur: {
       zh: '破坏者',
       camp: 'evil',
       min: 5,
-      pendingReview: true,
       source: '仅见中文说明书 14 页 PDF，说明书没写适用人数（小程序按 5 人起）。',
-      note: '持有退伍领袖标记时每个任务都必须出失败。适用人数待核。'
+      note: '持有退伍领袖标记时每个任务都必须出失败。说明书未写人数下限，按小程序口径取 5 人起。'
     },
     lancelot: {
       zh: '兰斯洛特（成对）',
-      camp: 'pending',
+      camp: 'good',
       min: 6,
-      pendingReview: true,
-      source: '仅见中文说明书 14 页 PDF。',
-      note: '必须一正一邪两张同时加入，本工具还没有「成对角色」这个概念，待核后再放开。'
+      note: '正义与邪恶兰斯洛特必须一正一邪两张同时加入（对照表 C11，说明书第 11–12 页）。本工具一名角色只能加一张，所以不进可选表；要玩请自己把两张都摆上，再用「官方推荐可选角色包」以外的方式人工补。'
     }
   },
 
@@ -186,10 +179,10 @@ window.HOST_PODIUM_DATA = {
             'cleric', 'blind-hunter', 'troublemaker', 'youth', 'apprentice',
             'brute', 'lunatic', 'mutineer', 'arthur', 'trickster', 'revealer',
             'duke', 'galahad', 'percivale', 'guardian', 'boaster',
-            'reluctant-leader', 'outsider', 'saboteur', 'lancelot'
+            'reluctant-leader', 'outsider', 'saboteur'
           ],
           notes: {
-            6: '公爵这处口径不一致（对照表 C1）：基础配比表、中文说明书、rule-config.json 都记 6 人局 0 个公爵，中文说明书第 8 页的可选建议表却在 6 人档放 1 个，英文规则书角色说明也写「6 人及以上加入」→ 本工具基础局按表不放公爵；要公爵就在下面勾「公爵」，按可选角色处理。'
+            6: '6 人基础局按基础配比表不放公爵（3 名忠臣）。要公爵就在可选角色里勾，勾了就顶掉一个忠臣，好人仍是 3 个。'
           },
           footnotes: [
             '摩根勒菲每局必出，不可被替换。',
@@ -221,7 +214,7 @@ window.HOST_PODIUM_DATA = {
           name: '导演剪辑版',
           desc: '官方只确认「三胜立即结束、没有狩猎」，角色表与任务格在公开资料里没有冻结原文。',
           pending: true,
-          pendingReason: '中文说明书第 13–14 页有一张导演剪辑版配比表，但对照表 C12 已实测：那两页表格抽文按列错位（单元格一行一个字），无法逐格还原，9 人局公爵还记成 0、与同表 8/10 人对不上；rule-config.json 自己标的是 secondaryDataOnly、未冻结。所以这一板只作说明，不参与校验、不给视频，要用必须人工对着 PDF 第 13–14 页核。'
+          pendingReason: '导演剪辑版在公开资料里没有冻结的角色配比与任务格：中文说明书第 13–14 页那张表抽文按列错位（单元格一行一个字），rule-config.json 自己标的是 secondaryDataOnly（未冻结）。所以这一板只作说明，不参与校验、不给主持词；要用请照 PDF 第 13–14 页人工核对。'
         }
       ],
       /* 主持词不再用视频：33 段已预合成到 audio/，播放顺序见下方 audio.sequences 与页面逻辑 */
@@ -258,146 +251,183 @@ window.HOST_PODIUM_DATA = {
      * 规则依据：阿瓦隆2亚瑟传奇_规则核准_20261220.md §二、§4、§6；说明书正文 .tmp/quest/quest_zh.txt 五～七
      */
     segments: [
-      { id: 'T00', phase: 'open', label: '圆桌开局', brk: 1.5,
-        say: ['圆桌已就位，灯火已点亮。', '亚瑟的传说，从今夜开始。'], tip: '' },
-      { id: 'T01', phase: 'open', label: '开局确认', brk: 3,
+      { id: 'T00', phase: 'open', label: '圆桌开局', act: '准备开局', brk: 1.5,
+        say: ['圆桌已就位，灯火已点亮。', '亚瑟的传说，从今夜开始。'], p: [0.8], auto: 1.5, tip: '' },
+      { id: 'T01', phase: 'open', label: '开局确认', act: '看身份牌', brk: 3,
         say: ['请大家看自己的角色牌，记住自己的阵营，只看自己那一张。',
               '教士和亚瑟这类角色，开局就会拿到一条信息，看清后记住，不用告诉任何人。',
               '都看清之后，所有人准备闭眼，进入揭露阶段。'],
+        p: [8, 5],
         tip: '请注意，角色牌只看自己那一张，不要摊在桌上。' },
 
-      { id: 'T02', phase: 'reveal', label: '闭眼握拳', brk: 0,
+      { id: 'T02', phase: 'reveal', label: '闭眼握拳', act: '闭眼 · 伸拳', brk: 0,
         say: ['所有人闭眼，并伸出拳头。'], tip: '请注意，这一步所有人都要闭眼，拳头保持伸出。' },
-      { id: 'T03', phase: 'reveal', label: '杀手竖拇指', brk: 0, if: 'hunter',
+      { id: 'T03', phase: 'reveal', label: '杀手竖拇指', act: '杀手竖拇指', brk: 0, if: 'hunter',
         say: ['请盲眼杀手竖起大拇指，好让莫德雷德的爪牙知道你在这里。'],
         tip: '请注意，盲眼杀手只举拇指，不睁眼。' },
-      { id: 'T04', phase: 'reveal', label: '爪牙睁眼', brk: 2, if: 'count6',
+      { id: 'T04', phase: 'reveal', label: '爪牙睁眼', act: '爪牙 / 摩根 睁眼互认', brk: 2, if: 'count6',
         say: ['请莫德雷德的爪牙和摩根勒菲睁开眼睛，确认彼此是谁。幻形妖不参与，别跟着睁眼。'],
         tip: '请注意，幻形妖不参与互认，不睁眼。' },
-      { id: 'T05', phase: 'reveal', label: '爪牙闭眼', brk: 0, if: 'count6',
+      { id: 'T05', phase: 'reveal', label: '爪牙闭眼', act: '爪牙闭眼', brk: 0, if: 'count6',
         say: ['请莫德雷德的爪牙和摩根勒菲闭上眼睛。'], tip: '' },
-      { id: 'T06', phase: 'reveal', label: '收回拇指', brk: 0, if: 'hunter6',
+      { id: 'T06', phase: 'reveal', label: '收回拇指', act: '收回拇指', brk: 0, if: 'hunter6',
         say: ['盲眼杀手把大拇指收回，重新握好拳头。'], tip: '' },
-      { id: 'T07', phase: 'reveal', label: '王储竖拇指', brk: 0, if: 'count45',
+      { id: 'T07', phase: 'reveal', label: '王储竖拇指', act: '王储竖拇指', brk: 0, if: 'count45',
         say: ['请王储竖起大拇指，好让摩根勒菲待会知道你是谁。'],
         tip: '请注意，只有 4 到 5 人局有王储这一步。' },
-      { id: 'T08', phase: 'reveal', label: '摩根认王储', brk: 3, if: 'count45',
+      { id: 'T08', phase: 'reveal', label: '摩根认王储', act: '摩根认王储', brk: 3, if: 'count45',
         say: ['请摩根勒菲睁开眼睛，确认王储是谁。'],
         tip: '请注意，王储不知道其他邪恶方是谁。' },
-      { id: 'T09', phase: 'reveal', label: '王储收拇指', brk: 0, if: 'count45',
+      { id: 'T09', phase: 'reveal', label: '王储收拇指', act: '王储收拇指', brk: 0, if: 'count45',
         say: ['请王储把大拇指收回，重新握好拳头。'], tip: '' },
-      { id: 'T10', phase: 'reveal', label: '摩根闭眼', brk: 0, if: 'count45',
+      { id: 'T10', phase: 'reveal', label: '摩根闭眼', act: '摩根闭眼', brk: 0, if: 'count45',
         say: ['请摩根勒菲闭上眼睛。'], tip: '' },
-      { id: 'T11', phase: 'reveal', label: '全体睁眼', brk: 2,
+      { id: 'T11', phase: 'reveal', label: '全体睁眼', act: '全体睁眼', brk: 2,
         say: ['请所有人睁开眼睛。'], tip: '请注意，睁眼以后不再讨论刚才谁动过。' },
 
-      { id: 'T12', phase: 'quest', label: '队伍编成', brk: 1,
+      { id: 'T12', phase: 'quest', label: '队伍编成', act: '编队 + 放指示物', brk: 1,
         say: ['现在进入队伍编成阶段。请领袖按屏幕上的本轮人数指定队员，可以把自己算进去。',
               '选完队伍，还要给一名玩家放魔法指示物，也可以给自己。'],
+        p: [2],
         tip: '请注意，领袖可以把自己选进队伍。' },
-      { id: 'T13', phase: 'quest', label: '魔法指示物', brk: 1,
+      { id: 'T13', phase: 'quest', label: '魔法指示物', act: '确认魔法指示物', brk: 1,
         say: ['被放了魔法指示物的玩家，本轮不能打失败牌。摩根勒菲可以无视这条；青年刚好相反，被放了指示物必须打失败。'],
         tip: '请注意，持有魔法指示物的玩家只能打成功牌，摩根勒菲和青年例外。' },
-      { id: 'T14', phase: 'quest', label: '出牌', brk: 1,
+      { id: 'T14', phase: 'quest', label: '出牌', act: '暗中出牌', brk: 1,
         say: ['请每位队员拿一张成功牌和一张失败牌，暗中选一张，扣在自己面前。',
               '正义方默认只能打成功；邪恶方可以自由选择成功或失败。'],
+        p: [3],
         tip: '请注意，邪恶方也可以打成功牌。' },
-      { id: 'T15', phase: 'quest', label: '收牌公开', brk: 0,
+      { id: 'T15', phase: 'quest', label: '收牌公开', act: '收牌 · 洗牌 · 翻开', brk: 0,
         say: ['请领袖收齐任务牌，交给两名不在队伍里的玩家洗匀，再当众翻开。'],
         tip: '请注意，洗牌的两名玩家要包含不在队伍里的人。' },
-      { id: 'T16', phase: 'quest', label: '任务判定', brk: 1,
+      { id: 'T16', phase: 'quest', label: '任务判定', act: '判定任务结果', brk: 1,
         say: ['全部都是成功牌，这个任务成功；出现一张失败牌，这个任务失败。'],
         tip: '请注意，任务成功放蓝色计分标志，任务失败放红色。' },
-      { id: 'T17', phase: 'quest', label: '双失败（7+第4轮）', brk: 0, if: 'doubleFail',
+      { id: 'T17', phase: 'quest', label: '双失败（7+第4轮）', act: '第 4 轮：双失败', brk: 0, if: 'doubleFail',
         say: ['本次是第四次任务，需要至少两张失败牌才算失败；只有一张失败牌，任务仍然算成功。'],
         tip: '请注意，这条只用于 7 人以上局的第 4 轮。' },
-      { id: 'T18', phase: 'quest', label: '记分', brk: 3,
+      { id: 'T18', phase: 'quest', label: '记分', act: '记分', brk: 3,
         say: ['请大家一起核对任务结果，然后把计分标志放到版图上对应的任务格。'],
         tip: '请注意，每次都要当众核对比分。' },
-      { id: 'T19', phase: 'quest', label: '下任领袖', brk: 1,
+      { id: 'T19', phase: 'quest', label: '下任领袖', act: '指定下任领袖', brk: 1,
         say: ['请领袖指定下一位领袖。不能选已经有退伍领袖标记或护身符的玩家，每位玩家只能当一次领袖。',
               '新领袖拿走领袖指示物，同时拿一个退伍领袖标记。'],
+        p: [4],
         tip: '请注意，换领袖时领袖指示物和退伍领袖标记要一起交出去。' },
-      { id: 'T20', phase: 'quest', label: '护身符发放', brk: 1, if: 'amulet',
+      { id: 'T20', phase: 'quest', label: '护身符发放', act: '发护身符', brk: 1, if: 'amulet',
         say: ['本轮结束后要放护身符。请现任领袖选一名玩家拿护身符，不能选刚指定的下任领袖，也不能选已经有护身符或退伍标记的玩家。'],
         tip: '请注意，护身符数量按人数固定：6 人 1 个，7 人 2 个，8 人以上 3 个。' },
-      { id: 'T21', phase: 'quest', label: '护身符查验', brk: 1, if: 'amulet',
+      { id: 'T21', phase: 'quest', label: '护身符查验', act: '护身符查验', brk: 1, if: 'amulet',
         say: ['护身符持有者在下一轮开始前，秘密查验一名没拿过护身符、也没被护身符查过的玩家的阵营。',
               '被查的人挑一张忠诚牌递过去，查看结果只记在护身符卡上，查过谁在桌上划掉，不公布结果。'],
+        p: [15],
         tip: '请注意，被查验过的人放褪色护身符标记，同一个人不能被查第二次。' },
-      { id: 'T22', phase: 'quest', label: '下一轮', brk: 2,
+      { id: 'T22', phase: 'quest', label: '下一轮', act: '进下一轮', brk: 2,
         say: ['过渡结束。请新领袖准备下一轮的队伍，从队伍编成重新开始。'],
         tip: '请注意，换领袖之前先把本轮的标记和护身符处理完。' },
 
-      { id: 'T23', phase: 'final', label: '正义方三胜', brk: 3, if: 'win3nohunter',
+      { id: 'T23', phase: 'final', label: '正义方三胜', act: '正义方三胜', brk: 3, if: 'win3nohunter',
         say: ['正义方已经完成三个任务。请大家一起确认结果：正义方获胜，本局结束。'],
         tip: '请注意，没有盲眼杀手时，三次成功就是终局。' },
-      { id: 'T24', phase: 'final', label: '三胜后猎杀', brk: 3, if: 'win3hunter',
+      { id: 'T24', phase: 'final', label: '三胜后猎杀', act: '三胜 → 猎杀', brk: 3, if: 'win3hunter',
         say: ['正义方完成三个任务。本局有盲眼杀手，按官方勘误，直接进入猎杀，不讨论，也不进行最后机会。'],
         tip: '请注意，使用盲眼杀手时，三次成功后先进行猎杀。' },
-      { id: 'T25', phase: 'final', label: '进入最终任务', brk: 3, if: 'evil3',
+      { id: 'T25', phase: 'final', label: '进入最终任务', act: '5 分钟自由讨论', brk: 3, if: 'evil3',
         say: ['邪恶方已经造成足够多的任务失败，本局进入最终任务阶段。',
               '所有人开始五分钟自由讨论，讨论莫德雷德的爪牙是谁，时间到立刻停。'],
+        p: [4],
         tip: '请注意，五分钟讨论时间到点立即停止。' },
-      { id: 'T26', phase: 'final', label: '猎杀问句', brk: 0, if: 'evil3hunter',
+      { id: 'T26', phase: 'final', label: '猎杀问句', act: '猎杀问句', brk: 0, if: 'evil3hunter',
         say: ['盲眼杀手，如果你想跳过正义方的最后机会并展开猎杀，现在就行动吧。'],
         tip: '请注意，盲眼杀手不行动就视为放弃猎杀。' },
-      { id: 'T27', phase: 'final', label: '最后机会指认', brk: 1, if: 'lastchance',
+      { id: 'T27', phase: 'final', label: '最后机会指认', act: '同时指认两人', brk: 1, if: 'lastchance',
         say: ['请所有人做好准备。数到三的时候，每个人同时用手指向两位你认为是邪恶方的玩家。一、二、三。'],
         tip: '请注意，每个人同时指两名玩家。' },
-      { id: 'T28', phase: 'final', label: '爪牙放手', brk: 0, if: 'lastchance',
+      { id: 'T28', phase: 'final', label: '爪牙放手', act: '爪牙放手', brk: 0, if: 'lastchance',
         say: ['莫德雷德的爪牙们，请把你们的手放下。现在只有正义方还举着手。'],
         tip: '请注意，降手之后不再更改指认。' },
-      { id: 'T29', phase: 'final', label: '宣布胜利方', brk: 1, if: 'lastchance',
+      { id: 'T29', phase: 'final', label: '宣布胜利方', act: '核对指认', brk: 1, if: 'lastchance',
         say: ['请大家一起核对台上的指认：所有邪恶方都被指到，而且没有指向任何正义方，正义方获胜；否则邪恶方获胜。'],
         tip: '请注意，判定条件是指认覆盖全部邪恶方，且没有指向任何正义方。' },
-      { id: 'T30', phase: 'final', label: '领袖全邪恶特例', brk: 0, if: 'lastchance',
+      { id: 'T30', phase: 'final', label: '领袖全邪恶特例', act: '领袖全邪恶特例', brk: 0, if: 'lastchance',
         say: ['还有一个特例要确认：如果本局每一个任务的领袖都是邪恶方，那么无论刚才指认结果如何，正义方直接获胜。'],
         tip: '请注意，每个任务的领袖都是邪恶方时，正义方直接获胜。' },
-      { id: 'T31', phase: 'hunt', label: '发动猎杀', brk: 1, if: 'hunt',
+      { id: 'T31', phase: 'hunt', label: '发动猎杀', act: '猎杀：说两名角色', brk: 1, if: 'hunt',
         say: ['盲眼杀手公开身份，现在说出两位正义方玩家的角色。',
               '本局有教士，教士必须是其中之一；公爵、大公、学徒都按忠臣算。'],
+        p: [2],
         tip: '请注意，猎杀要说角色名，不是说座位号。' },
-      { id: 'T32', phase: 'hunt', label: '猎杀判定', brk: 3, if: 'hunt',
+      { id: 'T32', phase: 'hunt', label: '猎杀判定', act: '猎杀判定', brk: 3, if: 'hunt',
         say: ['两位都说对，邪恶方获胜；只要错一个，正义方获胜。猎杀结束后不再进行最后机会。'],
         tip: '请注意，猎杀期间只有盲眼杀手可以说话。' },
-      { id: 'T33', phase: 'end', label: '收场', brk: 1.5,
-        say: ['圆桌的迷雾散去，圣剑与传说见证今夜的选择。', '愿下一次集结，仍有人记得这段故事。'], tip: '' },
+      { id: 'T33', phase: 'end', label: '收场', act: '收场', brk: 1.5,
+        say: ['圆桌的迷雾散去，圣剑与传说见证今夜的选择。', '愿下一次集结，仍有人记得这段故事。'], p: [1.2], tip: '' },
 
       /* ===== 瞎掰王（不需要人数与角色，只走一段流程 + 看答案倒计时） ===== */
-      { id: 'X01', phase: 'xia', label: '身份确认', brk: 2,
+      { id: 'X01', phase: 'xia', label: '身份确认', act: '看身份牌', brk: 2,
         say: ['请每个人确认自己的身份。大聪明请亮明身份，你是这一轮唯一负责判断的人。',
               '其余玩家中，有一位老实人，他知道正确答案；剩下的，都是瞎掰人。',
               '看清身份后，不要向任何人透露。'],
+        p: [12, 4],
         tip: '请注意，身份牌只看自己那一张。' },
-      { id: 'X02', phase: 'xia', label: '老实人看答案', brk: 2,
+      { id: 'X02', phase: 'xia', label: '老实人看答案', act: '老实人看答案', brk: 2,
         say: ['现在请所有人闭眼。老实人，请睁开眼睛，查看题目背后的正确答案。记住它，然后闭眼。',
               '其他人保持闭眼，不要偷看。'],
+        p: [20],
         tip: '请注意，只有老实人睁眼，答案不要念出来。' },
-      { id: 'X03', phase: 'xia', label: '发言阶段', brk: 2,
+      { id: 'X03', phase: 'xia', label: '发言阶段', act: '依次发言', brk: 2,
         say: ['所有人睁眼。现在进入发言阶段。请每位玩家依次描述这个词的含义。',
               '老实人，如实说出你看到的答案。瞎掰人，编一个听起来足够合理的解释。',
               '大聪明，听清楚每个人的说法，你可以提问，也可以使用你手里的质疑牌。'],
+        p: [0, 0],
         tip: '请注意，瞎掰人的解释要像真的，不要太短。' },
 
       /* ===== 看答案倒计时（剩 5 秒开始念 5、4、3、2、1） ===== */
-      { id: 'C5', phase: 'count', label: '五', brk: 0, say: ['五'], tip: '' },
-      { id: 'C4', phase: 'count', label: '四', brk: 0, say: ['四'], tip: '' },
-      { id: 'C3', phase: 'count', label: '三', brk: 0, say: ['三'], tip: '' },
-      { id: 'C2', phase: 'count', label: '二', brk: 0, say: ['二'], tip: '' },
-      { id: 'C1', phase: 'count', label: '一', brk: 0, say: ['一'], tip: '' }
+      { id: 'C5', phase: 'count', label: '五', act: '读秒', brk: 0, say: ['五'], tip: '' },
+      { id: 'C4', phase: 'count', label: '四', act: '读秒', brk: 0, say: ['四'], tip: '' },
+      { id: 'C3', phase: 'count', label: '三', act: '读秒', brk: 0, say: ['三'], tip: '' },
+      { id: 'C2', phase: 'count', label: '二', act: '读秒', brk: 0, say: ['二'], tip: '' },
+      { id: 'C1', phase: 'count', label: '一', act: '读秒', brk: 0, say: ['一'], tip: '' }
     ],
-    /* 停顿时长交给页面插静默（v4）：mp3 只保留句子本身，句间静默由页面按人数决定。
-     * 4–5 人 2.5s、6 人 3s、7 人 3.5s、8 人以上 4s；「开场 → 揭露」与「进终局前」两处单独给更长值。
+    /* 停顿（v5）：逐句停，只在玩家真要动手的地方停 —— p[i] = 第 i 句播完后的静默秒数，缺省 0 = 直接连读。
+     * 段落收尾不自动往下走：一段播完就停在「下一步」，等人点（只有开场 T00 → T01 用 auto 秒自动衔接）。
      * brk 字段只作历史备注，生成脚本不再用它插 <break>。
      */
-    pause: {
-      gap: { 4: 2.5, 5: 2.5, 6: 3, 7: 3.5, 8: 4, 9: 4, 10: 4 },
-      special: { openToReveal: 4.5, preFinal: 5 }
-    },
     phaseLabels: { open: '开局', reveal: '揭露', quest: '队伍与任务', final: '终局', hunt: '猎杀', end: '收场', xia: '瞎掰王', count: '倒数' },
     /* 瞎掰王：看答案倒计时三档，默认 20 秒 */
     countdown: { choices: [10, 20, 30], def: 20 },
+    /* ===== 分阶段背景音乐（BGM） =====
+     * 曲目还没到手：audio/bgm/ 下这两条是 ffmpeg 合成的占位测试音（正弦音，不是歌）。
+     * 正式曲目到了，用同名文件覆盖即可生效，不用改页面、不用改本文件。
+     * 槽位分工按用户指定：槽位 1 = 开场 / 闭眼 / 后期与最终阶段（两处共用同一首）；
+     *                   槽位 2 = 闭眼结束、游戏正式开始之后到后期之前（中段）。
+     */
+    bgm: {
+      enabled: true,
+      dir: 'audio/bgm/',
+      note: '占位曲：槽位 1 = bgm-slot1-open.mp3（20 秒循环），槽位 2 = bgm-slot2-mid.mp3（16 秒循环），都是合成测试音。正式曲目放到同名路径覆盖即生效。',
+      slots: {
+        slot1: {
+          file: 'bgm-slot1-open.mp3',
+          label: '槽位 1 · 开场 / 闭眼 / 终局',
+          placeholder: true,
+          expect: '用户给的第一首：开场、闭眼、后期与最终阶段共用这一首。'
+        },
+        slot2: {
+          file: 'bgm-slot2-mid.mp3',
+          label: '槽位 2 · 中段',
+          placeholder: true,
+          expect: '用户给的第二首：闭眼结束、游戏正式开始之后到后期之前用这一首。'
+        }
+      },
+      slotsByPhase: { open: 'slot1', reveal: 'slot1', quest: 'slot2', final: 'slot1', hunt: 'slot1', end: 'slot1', xia: 'slot2', count: 'slot2' },
+      /* 基础音量：闭眼与开场最大，任务循环压低，终局回大一些；实际播放时还会按「有没有人声」再乘 duck 系数 */
+      gain: { open: 0.85, reveal: 0.85, quest: 0.45, final: 0.80, hunt: 0.55, end: 0.70, xia: 0.45, count: 0.30 },
+      duck: { factor: 0.25, talkFactor: 0.60, actionFactor: 0.85 },
+      crossfadeMs: 2500,
+      rampMs: 900
+    },
     /* 护身符发放轮次（6 人起才发；第二轮之后开始，按人数决定发几个） */
     amuletRounds: { 6: [2], 7: [2, 3], 8: [2, 3, 4], 9: [2, 3, 4], 10: [2, 3, 4] }
   }

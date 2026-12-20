@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-20-v4",
-  "scriptVersion": "v3 台词 + v4 逐句音频（停顿由页面按人数插）",
+  "version": "2026-12-20-v5",
+  "scriptVersion": "v3 台词 + v5 逐句音频（页面按 data 的 p 逐句停）",
   "engine": {
     "endpoint": "https://tts.xtp.cc.cd/v1/audio/speech",
     "page": "https://uooo.pages.dev/gj/tts",
@@ -19,23 +19,8 @@
       }
     },
     "format": "mp3（接口直接返回 audio/mpeg）",
-    "noBreak": "mp3 不再包含 <break>：句间静默由页面按人数插入",
+    "noBreak": "mp3 不含 <break>：句间停顿由页面按 data.audio.segments[].p 插入",
     "countdownTrim": "倒数五条裁到 1.0 秒"
-  },
-  "pause": {
-    "gap": {
-      "4": 2.5,
-      "5": 2.5,
-      "6": 3,
-      "7": 3.5,
-      "8": 4,
-      "9": 4,
-      "10": 4
-    },
-    "special": {
-      "openToReveal": 4.5,
-      "preFinal": 5
-    }
   },
   "lines": [
     {
