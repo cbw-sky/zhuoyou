@@ -454,3 +454,12 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 实测（`F:\ai\zhuoyou\.tmp\w005\probe-r21-haitei.js`，CDP 无头真点，结果 `F:\ai\zhuoyou\.tmp\w005\r21-before.out.txt` / `r21-after.out.txt` / `r21-index.out.txt` / `r21-live.out.txt`）：改前该格是 `button.btn` 339×44、文案「不是最后一张」；改后 `div.seg` 起于 x=601、宽 339、高 44，与同列「立直」条（339×44）、同排「赤 5」步进器（339×46）同列同宽；按钮实测 `["否*","是"]`；点「是」→ `draft.haitei=true`、`buildOpts().haitei=true`、番数 3 番 → 4 番并出现 `海底摸月`（点数 6000 → 11700）；点「否」→ `haitei=false`、按钮回 `["否*","是"]`；再点「是」仍为 `["否","是*"]`（不会卡在反状态）。手机 390×844：`docW=390` 无横向溢出，两键 74×44 并排不换行。
 - 线上：提交 `b81464c`（只带 `design-riichi-score.html` 与 `index.html`），`git push origin main` 第 1 次成功；线上 `https://cbw-sky.github.io/zhuoyou/widgets/w-005-riichi-score/` 复跑同一支探针，标签与两键一致、点「是」得 4 番含 `海底摸月`、控制台 `[]`、破图 0。
 - 截图：`F:\ai\zhuoyou\.screenshots\w005_r21_before_cond_desktop.png`（改前）、`w005_r21_after_cond_desktop_on.png` / `_off.png`（改后）、`w005_r21_after_cond_mobile390.png`、`w005_r21_live_cond_desktop_on.png` / `_off.png`（线上）。
+
+### V-20261220-15 W-005 日麻牌局助手：条件页列项顺序重排（2026-12-20 19:35）
+
+- 用户口径（原话）：条件页那一列按「从左到右、从上往下」依次是 场风（含自风）→ 本场 → 供托 / 立直棒 → 赤 5 → 宝牌数量 → 拔北（仅三麻，有才跟在宝牌后面）→ 立直 → 一发 → 海底 / 河底；只改排列顺序与随之而来的行距对齐，不改任何计分逻辑与数值联动。
+- 改动：`design-riichi-score.html` 的 `pageCond` 里 `.grid2` 子项整块重排（只挪位置，`stepField(...)`、`${draft.akaOv != null ? ...}`、`setDraftNum`、`toggleDraftRiichi/Ippatsu/Haitei` 表达式一字未改）；`index.html` 用锚点补丁 `F:\ai\zhuoyou\.tmp\w005\patch-r22.py` 抽 design 的整块替换过去，两文件同版。
+- 最终顺序（行号＝`design-riichi-score.html` / `index.html`）：场风 / 自风 3779 / 3782；本场 3784 / 3787；供托 / 立直棒 3785 / 3788；赤 5 3786 / 3789；宝牌数量 3788 / 3791；拔北（三麻）3790 / 3793；立直 3791 / 3794；一发 3793 / 3796；海底 / 河底 3795 / 3798。
+- 实测（`F:\ai\zhuoyou\.tmp\w005\probe-r22-order.js` 与 `probe-r22-sanma.js`）：四麻 1194×834 顺序与目标一致，四行分别是（场风|本场）（供托|赤5）（宝牌|立直）（一发|海底），格宽 339、格高 64 / 62；手机 390×844 格宽 154、四行同上、`docW=390` 无横向溢出；三麻（`players=3`，`northRule=nuki`）顺序里「拔北数量（三麻）」插在第 6 位（宝牌之后、立直之前）；数值联动未破：赤 5 输入框自动显示手牌红 5 张数 `2`（`m5r`、`p5r`），宝牌仍 `0`、本场 `2`、供托 `1` 原样带回；点「立直」后「一发」从 disabled 变可点、点完 `riichi/ippatsu` 都 `true`；「海底 / 河底」点「是」仍 `haitei=true`，算分得 4 番含「海底摸月」（11700）。
+- 线上：提交 `683371b`，`git push origin main` 第 1 次成功；线上复跑同一支探针，桌面 1194×834 与手机 390×844 / 横屏 844×390 顺序全部与目标一致，控制台 `[]`。截图 `F:\ai\zhuoyou\.screenshots\w005_r22_*`。
+- 注意（照实记）：这次 `git add` 时 `design-riichi-score.html` 里还有另一个会话正在写、尚未搬进 `index.html` 的改动（`.sheet .field .btn.on` 选中态描边、`meld-chip .ml-alt`、王牌幢位 title 等），被一起提交进 `683371b` 的 design 侧；线上 `index.html` 只含本次排序改动，行为不受影响。要拆开需等那个会话收尾后单独梳理。
