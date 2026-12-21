@@ -878,9 +878,6 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     html += '</div></div>';
 
     if (!hasStep('roles')) {
-      html += '<div class="step"><div class="step-label">轮次</div><div class="chips">';
-      html += '<span class="chip" aria-pressed="true" style="cursor:default">第 ' + S.xiaRound + ' 轮<small>本轮口吻进游戏后改</small></span>';
-      html += '</div></div>';
       var cdChoices = (A.countdown && A.countdown.choices) || [10, 20, 30];
       html += '<div class="step"><div class="step-label">倒计时</div><div class="chips">';
       for (var d = 0; d < cdChoices.length; d++) {
@@ -1090,16 +1087,18 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
       + '<div class="st-ctrl">'
       + '<button class="mini" id="cdReplay">重播 X02</button>'
       + '<button class="play-btn" id="cdSkip">提前结束 · 进发言</button>'
-      + '</div>' + bgmBarHtml() + '</div>';
+      + '</div>' + bgmBarHtml(true) + '</div>';
   }
 
-  function bgmBarHtml() {
+  function bgmBarHtml(compact) {
     if (!BGC || !BGC.enabled) return '';
     var d = bgmDesired();
     var cap = (S.bgmCap !== null && S.bgmCap !== undefined) ? S.bgmCap : (d.base || 0);
+    var vol = '<label class="bgm-vol"><span>音量</span><input type="range" id="bgmVol" min="0" max="100" step="1" value="' + Math.round(cap * 100) + '"><b id="bgmVolNum">' + Math.round(cap * 100) + '%</b></label>';
+    if (compact) return '<div class="st-bgmbar">' + vol + '</div>';
     return '<div class="st-bgmbar">'
       + '<button class="mini bgmbtn" id="bgmPause" aria-pressed="' + !!S.bgmPaused + '">' + (S.bgmPaused ? '继续播放' : '暂停音乐') + '</button>'
-      + '<label class="bgm-vol"><span>音量</span><input type="range" id="bgmVol" min="0" max="100" step="1" value="' + Math.round(cap * 100) + '"><b id="bgmVolNum">' + Math.round(cap * 100) + '%</b></label>'
+      + vol
       + '<button class="mini bgmbtn" id="bgmA" aria-pressed="' + (S.bgmManualSlot === 'track1') + '">1-1</button>'
       + '<button class="mini bgmbtn" id="bgmB" aria-pressed="' + (S.bgmManualSlot === 'track2') + '">2-1</button>'
       + '<button class="mini bgmbtn" id="bgmAuto" aria-pressed="' + (!S.bgmManualSlot && S.bgmCap === null && !S.bgmMute) + '">自动</button>'
@@ -1138,11 +1137,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     }
 
     if (seg.tip && teachNow()) html += '<div class="st-tip"><b>规则提醒</b>' + esc(seg.tip) + '</div>';
-    html += '<div class="st-next">下一段：<b>' + (nxSeg ? esc(nxSeg.label) : '流程结束') + '</b>'
-      + '<span class="st-mode">本轮口吻：'
-      + '<button class="mini ' + (modeFor(currentRound()) === 'teach' ? 'on' : '') + '" data-moderound="teach">教学</button>'
-      + '<button class="mini ' + (modeFor(currentRound()) === 'brief' ? 'on' : '') + '" data-moderound="brief">播报</button>'
-      + '</span></div>';
+    html += '<div class="st-next">下一段：<b>' + (nxSeg ? esc(nxSeg.label) : '流程结束') + '</b></div>';
 
     html += '<div class="st-ctrl">';
     if (S.wait === 'judge') {
@@ -1159,7 +1154,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     }
     html += '<button class="mini" id="ledgerBtn" aria-pressed="' + !!S.showLedger + '">' + (S.showLedger ? '收起工具' : '工具') + '</button>';
     html += '</div>';
-    html += bgmBarHtml();
+    html += bgmBarHtml(true);
 
     html += '<div class="st-foot"><span>句 ' + lineNo + ' / ' + total + '</span>'
       + '<span>比分 ' + S.good + ' 好 · ' + S.bad + ' 坏</span>'
@@ -1193,7 +1188,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
       if (stage) { stage.hidden = true; stage.innerHTML = ''; }
       box.innerHTML = panelHtml()
         + (hasStep('roles') ? '<div class="src-line">' + esc(A.voiceLabel || '') + ' · speed ' + (A.speed || 1) + ' · 本地 ' + (A.dir || 'audio/') + ' · 共 ' + (A.segments || []).length + ' 段</div>' : '')
-        + (BGC ? '<div class="src-line">BGM 占位：' + esc(BGC.note || '') + '</div>' : '');
+        + (BGC ? '<div class="src-line">BGM 占位：' + esc(BGC.note || '') + '</div>' : '')
+        + bgmBarHtml();   // 选曲 / 音乐暂停 / 自动 / 静音 只放在这里（建房页），游戏界面只有音量条
       bgmApply();
       return;
     }

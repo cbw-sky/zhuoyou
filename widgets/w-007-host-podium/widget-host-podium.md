@@ -295,12 +295,12 @@ window.HOST_PODIUM_DATA = {
 - 认对标的：「阿瓦隆2 · 亚瑟传奇」= **Quest**（Indie Boards & Cards，2021，Don Eskridge），导演剪辑版是盒内单独一张说明纸，作者本人的推荐玩法，不是另一个游戏。
 - 能落地的三条（都写进 `data` 的 `dcRules` 并显示在角色表上）：
   1. 盲眼杀手每局必在场（官方勘误明确「The above Errata rule does not apply to the Director's Cut」，标准版才把它算可选）。
-  2. 正义方三次任务成功后**不直接结束**，有盲眼杀手就进猎杀（官方勘误那条「三胜即结束、无讨论无最后机会」只适用非导演剪辑版）。
+  2. ~~正义方三次任务成功后**不直接结束**，有盲眼杀手就进猎杀（官方勘误那条「三胜即结束、无讨论无最后机会」只适用非导演剪辑版）。~~ **已于 v9 更正，见第 432 行**：实际相反——勘误那句「三胜后仍要猎杀」才是不适用 DC 的，DC 三胜直接获胜、不触发猎杀。
   3. 邪恶方三次任务失败（4 人局 2 次）→ 最终任务：5 分钟讨论 → 盲眼杀手可猎杀，不猎杀进最后机会。
 - 做成可勾选一档：`boards[2] = directors-cut`（`fixed: true`、`counts: [6,7,8,9,10]`、`unfrozen: true`），6–10 人按基础配比 + 盲眼杀手顶掉幻形妖生成；4–5 人档不开放并在校验里说明原因（DC 在这里是「盲眼杀手顶掉嗣子」，揭露流程公开资料没给）。
 - **未取到公开依据**（页面上也写了「未冻结」）：导演剪辑版按人数固定的角色表原文、以及 DC 是否改任务人数/双失败轮。查过的源：`https://boardgamegeek.com/filepage/326261`（403）、`https://boardgamegeek.com/boardgame/316287`、`https://boardgamegeek.com/thread/2705731`、`https://www.dropbox.com/s/7jw5t3x54up0jy0/Quest rulebook - page 07.pdf`（已删）、`https://hobbyjapan.games/quest/`、`https://www.indieboardsandcards.com`（没找到官方规则 PDF）、中文说明书第 13–14 页（抽文按列错位）、`postman777li/Avalong/docs/rule-config.json`（自己标 secondaryDataOnly）。
 - 有依据的源：`https://www.punchboardgame.com/blog/posts/亞瑟傳奇-quest-更好的阿瓦隆20！-繁體中文版-開箱及規則介紹-高雄龐奇桌遊`、`https://www.comonox.com/entry/boardgames/open/quest`、`https://kakuzetsu.hatenablog.com/entry/2021/12/18/184546`、`https://nastol.io/quest_4`、`https://thegioiboardgame.vn/blogs/luat-boardgame/huong-dan-choi-quest-avalon-ban-cao-cap`、`https://bodoge.hooby.net/games/quest/instructions/31183`。
-- 实测：DC 6 人链路 T00→T01→T02→**T03**→T04→T05→**T06**→T11→(T12–T22)×3→**T24**→**T31**（盲眼杀手两步真出现、三胜后走猎杀而不是 T23 收场）；4 人档校验直接提示「只开放 6、7、8、9、10 人」。
+- 实测：~~DC 6 人链路 T00→T01→T02→**T03**→T04→T05→**T06**→T11→(T12–T22)×3→**T24**→**T31**（盲眼杀手两步真出现、三胜后走猎杀而不是 T23 收场）~~ **已于 v9 更正，见第 432 行**：DC 三胜后走 T23 收场，不再进 T24；这条实测记录保留作历史，现行口径以第 432 行为准。4 人档校验直接提示「只开放 6、7、8、9、10 人」。
 
 ### 14.5 瞎掰王 X01–X03 重断句 + 复测
 
@@ -443,3 +443,15 @@ window.HOST_PODIUM_DATA = {
   - 开场 T00→T01 自动接；游戏界面有「上一步」「播放/暂停」「本轮口吻：教学/播报」；点「上一步」回 T00；点「返回」回配置页且人数仍是 6。
   - 瞎掰王没有人数控件（`data-count`=0），面板显示「第 1 轮 · 教学模式」。
 - 线上截图：`w007live9_config_1194x834.png`、`w007live9_game_1194x834.png`、`w007live9_xia_panel_1194x834.png`。
+
+## 二十、v10 记录（2026-12-21 · 文档口径对齐 / 删空控件 / 游戏界面只留播放与音量）
+
+- 文档自洽：第 298、303 行旧口径（DC 三胜后进猎杀）已改为与第 432 行一致，原处留「已于 v9 更正，见第 432 行」，历史段落保留不删。
+- 建房页：删掉瞎掰王那格点不动的「轮次」chip；建房页不再有死控件。
+- 游戏界面精简：删掉「本轮口吻：教学 / 播报」两个按钮与 BGM 选曲（1-1 / 2-1 / 自动 / 静音 / 音乐暂停）；只留 播放/暂停 · 上一步 · 下一步 · 音量条。选曲、音乐暂停、自动、静音移回建房页（`bgmBarHtml()` 完整版只在面板渲染，游戏里用 `bgmBarHtml(true)` 只出音量条）。
+- 实测（`.tmp/w007r17-verify.mjs` 12/12）：
+  - 1194×834：`scrollHeight=834`、`innerHeight=834`、`.app` 高 798；游戏界面 `#playBtn/#prevBtn/#nextBtn/#bgmVol` 在、`[data-moderound]` 0 个、`#bgmA/#bgmB/#bgmAuto/#bgmMute/#bgmPause` 全无。
+  - 1024×768：`scrollHeight=768`、`innerHeight=768`、`.app` 高 732，同样干净。
+  - 音量条默认 70%（`value=70`、`bgmCap=0.7`）；拖到 40% 后 `cap=0.4`、开场音轨实测 0.372（≤0.42）。
+  - 阿瓦隆链路（4–10 人）与瞎掰王链路（X01T 开播）都正常，BGM 仍按阶段自动切（open→track1，xtalk→track4）。
+- 新增验收条件 ZY-029 / ZY-030；总踩坑 P-412 / P-413；PIT-0062 / PIT-0063；wiki 版本 V-20261221-03。
