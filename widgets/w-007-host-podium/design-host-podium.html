@@ -384,7 +384,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     bgmPaused: false, bgmMute: false, bgmCap: 0.7, bgmManualSlot: null,
     clearedNote: '',
     modeSet: 'normal', xiaRound: 1, modeRound: null, hist: [], noHist: false,
-    deal: null            // 导演剪辑版 4/5 人随机发牌：{ boardId, count, seats:[], aside, revealed, showTable }
+    deal: null,           // 导演剪辑版 4/5 人随机发牌：{ boardId, count, seats:[], aside, revealed, showTable }
+    either: null          // 板子上的「侍从 / 捣乱者」二选一：记录玩家自己选的那一个
   };
 
   function meta(id) { return D.roleMeta[id] || { zh: id, camp: 'pending' }; }
@@ -462,6 +463,9 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     // 导演剪辑版 4/5 人：正义方从 3 张角色牌里随机取 2 张，未取的那张扣置，所以好人头按 take 算
     var ds = dcDealSpec();
     if (ds) needGood = ds.take;
+    // 板子上的「侍从 / 捣乱者」二选一：占一个好人位，选谁由玩家自己定
+    var eg = (b.either && b.either[S.count]) || null;
+    if (eg && eg.length) needGood += 1;
     res.deal = ds;
 
     var slotGood = req['loyal-servant'] || 0;   // 能被好人可选角色顶掉的忠臣位
@@ -516,7 +520,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
       res.lines.push('正义方 ' + needGood + ' 个 = 从 ' + ds.goodPool.map(function (x) { return meta(x).zh; }).join(' / ')
         + ' 三张里随机取 ' + ds.take + ' 张，未取的那张扣置；邪恶方 ' + needEvil + ' 个全部发牌。');
     } else if (b.fixed) {
-      res.lines.push('固定配置：好人 ' + needGood + ' 个 / 坏人 ' + needEvil + ' 个，全部按这套板子的官方表上场，没有可替换的位置。');
+      res.lines.push('固定配置：好人 ' + needGood + ' 个 / 坏人 ' + needEvil + ' 个，全部按这套板子的官方表上场'
+        + ((eg && eg.length) ? '；「侍从 / 捣乱者」由玩家自己二选一，选谁都不改好坏人数。' : '，没有可替换的位置。'));
     } else {
       res.lines.push('好人 ' + needGood + ' 个 = 忠臣 ' + (slotGood - usedGood) + ' + 可选好人 ' + usedGood
         + '；坏人 ' + needEvil + ' 个 = 爪牙 ' + (slotEvil - usedEvil) + ' + 可选坏人 ' + usedEvil + '。');
@@ -1001,6 +1006,18 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
       html += '</div>';
     }
 
+    var eg0 = (b.either && b.either[S.count]) || null;
+    if (eg0 && eg0.length) {
+      var chose = (S.either && eg0.indexOf(S.either) >= 0) ? S.either : null;
+      html += '<div class="group"><div class="group-title">' + S.count + ' 人局二选一 <i>由玩家自己选，工具只记录</i></div><div class="opts">';
+      for (var ei = 0; ei < eg0.length; ei++) {
+        var eid = eg0[ei], em = meta(eid);
+        html += '<button class="opt" data-either="' + eid + '" aria-pressed="' + (chose === eid) + '" title="' + esc(em.zh + '：占一个好人位，二选一') + '">'
+          + '<span class="dot good"></span>' + esc(em.zh) + '<span class="flag">二选一</span></button>';
+      }
+      html += '</div><div class="footnote">' + (chose ? ('已选：' + esc(meta(chose).zh) + '（要改直接点另一个）') : '还没选：全桌定好后点一下记录；不选也能正常播流程，好坏人头不受影响。') + '</div></div>';
+    }
+
     if (b.fixed) {
       if (b.dc) {
         html += '<div class="group"><div class="group-title">导演剪辑版规则 <i>作者原案</i></div><div class="footnote">'
@@ -1439,7 +1456,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
   function resetRun() {
     stopAudio();
     S.round = 1; S.good = 0; S.bad = 0; S.leader = 1; S.marks = {};
-    S.deal = null;
+    S.deal = null; S.either = null;
     render();
   }
 
@@ -1499,6 +1516,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     if (rd) { ensureDeal(true); render(); return; }
     var dt = e.target.closest('button[data-dealtable]');
     if (dt) { var d = ensureDeal(); if (d) d.showTable = !d.showTable; renderRoles(); return; }
+    var et = e.target.closest('button[data-either]');
+    if (et) { S.either = et.dataset.either; renderRoles(); renderVerdict(); return; }
     var t = e.target.closest('button.opt');
     if (!t || t.disabled) return;
     var id = t.dataset.optional;

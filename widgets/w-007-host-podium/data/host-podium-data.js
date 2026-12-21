@@ -219,11 +219,19 @@ window.HOST_PODIUM_DATA = {
           required: {
             4: { morgan: 1, 'blind-hunter': 1 },
             5: { minion: 1, morgan: 1, 'blind-hunter': 1 },
-            6: { cleric: 1, duke: 1, youth: 1, minion: 1, morgan: 1, 'blind-hunter': 1 },
-            7: { cleric: 1, duke: 1, youth: 1, minion: 2, morgan: 1, 'blind-hunter': 1 },
-            8: { 'loyal-servant': 1, cleric: 1, duke: 1, youth: 1, minion: 2, morgan: 1, 'blind-hunter': 1 },
-            9: { 'loyal-servant': 1, cleric: 1, archduke: 1, youth: 1, minion: 3, morgan: 1, 'blind-hunter': 1 },
-            10: { 'loyal-servant': 1, cleric: 1, duke: 1, archduke: 1, youth: 1, minion: 3, morgan: 1, 'blind-hunter': 1 }
+            6: { cleric: 1, duke: 1, minion: 1, morgan: 1, 'blind-hunter': 1 },
+            7: { cleric: 1, duke: 1, minion: 2, morgan: 1, 'blind-hunter': 1 },
+            8: { 'loyal-servant': 1, cleric: 1, duke: 1, minion: 2, morgan: 1, 'blind-hunter': 1 },
+            9: { 'loyal-servant': 1, cleric: 1, archduke: 1, minion: 3, morgan: 1, 'blind-hunter': 1 },
+            10: { 'loyal-servant': 1, cleric: 1, duke: 1, archduke: 1, minion: 3, morgan: 1, 'blind-hunter': 1 }
+          },
+          /* 板子上写「侍从 / 捣乱者」的位置：由玩家自己二选一，工具只记录，不替玩家定死；占一个好人位 */
+          either: {
+            6: ['youth', 'troublemaker'],
+            7: ['youth', 'troublemaker'],
+            8: ['youth', 'troublemaker'],
+            9: ['youth', 'troublemaker'],
+            10: ['youth', 'troublemaker']
           },
           /* 4/5 人官方发牌：3 张正义方角色牌随机取 2 张，与邪恶方角色牌洗匀发牌，未用到的那 1 张扣置。
            * 4 人 = 2 正 + 2 邪 + 1 扣置 = 官方表 5 张；5 人 = 2 正 + 3 邪 + 1 扣置 = 官方表 6 张。 */
@@ -233,7 +241,7 @@ window.HOST_PODIUM_DATA = {
           },
           optional: [],
           dcRules: [
-            '6–10 人的角色按人数固定写死（好人位固定带侍从），不再出现开局前的选择或确认步骤。',
+            '6–10 人的角色按板子固定；板子上写「侍从 / 捣乱者」的位置由玩家自己二选一，工具只记录，不替玩家定死。',
             '盲眼杀手每局必在场（4–10 人档都在场）。',
             '4、5 人：从 3 张正义方角色牌（教士 / 公爵 / 侍从）里随机取 2 张，与邪恶方角色牌洗匀后随机发给每位玩家；未用到的那 1 张面朝下扣在版图下，猎杀时可由盲眼杀手识别。',
             '4、5 人档盲眼杀手按基础版竖大拇指，让邪恶方互认；6 人及以上不竖大拇指，邪恶方不知道他的身份。',
@@ -246,13 +254,13 @@ window.HOST_PODIUM_DATA = {
           notes: {
             4: '4 人档：正义方从 教士 / 公爵 / 侍从 里随机取 2 张；邪恶方 摩根勒菲 + 盲眼杀手 全发；未用到的那 1 张扣置。合计 5 张 = 4 人 + 1 张扣置。',
             5: '5 人档：正义方从 教士 / 公爵 / 侍从 里随机取 2 张；邪恶方 摩根勒菲 + 盲眼杀手 + 爪牙 全发；未用到的那 1 张扣置。合计 6 张 = 5 人 + 1 张扣置。',
-            6: '6 人档 3 好 3 坏：教士 / 公爵 / 侍从 对 爪牙 / 摩根勒菲 / 盲眼杀手。',
-            10: '10 人档 5 好 5 坏：忠臣 / 教士 / 公爵 / 大公 / 侍从 对 爪牙×3 / 摩根勒菲 / 盲眼杀手。'
+            6: '6 人档 3 好 3 坏：教士 / 公爵 / 侍从或捣乱者（玩家二选一，1 名） 对 爪牙 / 摩根勒菲 / 盲眼杀手。',
+            10: '10 人档 5 好 5 坏：忠臣 / 教士 / 公爵 / 大公 / 侍从或捣乱者（玩家二选一，1 名） 对 爪牙×3 / 摩根勒菲 / 盲眼杀手。'
           },
           footnotes: [
             '4、5 人发牌按官方原文：从 3 张正义方角色牌（教士 / 公爵 / 侍从）里随机取 2 张，与邪恶方角色牌（4 人：摩根勒菲 + 盲眼杀手；5 人：再加 1 张爪牙）洗匀后随机发给每位玩家一张；未用到的那 1 张面朝下扣在版图下，猎杀时可由盲眼杀手识别。本工具按这条随机抽定并发牌，4 人 5 张、5 人 6 张，正好比人数多 1 张扣置牌。',
             '依据：用户 2026-12-22 给出的导演剪辑版官方规则原文（4/5 人随机发牌与扣置牌）；Quest（Indie Boards & Cards，2021）导演剪辑版官方人数表与规则原文（含「6 人以上盲眼杀手不竖大拇指」「8 人以上任务 3、任务 4 各需 2 张失败牌」）；RulesPal 收录的官方 FAQ（三胜直接获胜、猎杀只在三败后的最终任务）。',
-            '6–10 人档原「侍从 / 捣乱者」的选择按用户 2026-12-22 口径定死为侍从（捣乱者 7 人起才可用）；4/5 人的随机取 2 张是全局唯一保留的随机抽取，其余人数没有选择或确认步骤。'
+            '6–10 人档板子上写「侍从 / 捣乱者」的位置由玩家自己二选一，工具只在角色表里记录选了谁、不改好坏人头，也不替玩家定死；4/5 人的「随机取 2 张 + 扣置 1 张」是规则决定的发牌，由工具随机抽定。'
           ]
         }
       ],
