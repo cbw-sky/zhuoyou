@@ -444,7 +444,9 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
       res.kind = 'pending';
       if (b.counts && b.counts.length) {
         res.title = S.count ? (S.count + ' 人这档不开') : '还没选人数';
-        res.lines.push('这套板子只开放 ' + b.counts.join('、') + ' 人：' + S.count + ' 人档在公开资料里没核准，先不生成。');
+        res.lines.push(b.dc
+          ? '这套板子只开放 ' + b.counts.join('、') + ' 人：4、5 人两档的官方张数与人数对不上，等你确认 4/5 人少哪张。'
+          : '这套板子只开放 ' + b.counts.join('、') + ' 人：' + S.count + ' 人档在公开资料里没核准，先不生成。');
       } else {
         res.title = S.count ? (S.count + ' 人这格还没填') : '还没选人数';
         res.lines.push('数据文件里这套板子没有这个人数。');
@@ -455,6 +457,9 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     var id, m, i;
     var needGood = 0, needEvil = 0;
     for (id in req) { m = meta(id); if (m.camp === 'good') needGood += req[id]; else if (m.camp === 'evil') needEvil += req[id]; }
+    // 「侍从 / 捣乱者其中 1 名」这类二选一位：占一个好人位，但不是两张都上场
+    var eg = (b.either && b.either[S.count]) || null;
+    if (eg && eg.length) needGood += 1;
 
     var slotGood = req['loyal-servant'] || 0;   // 能被好人可选角色顶掉的忠臣位
     var slotEvil = req['minion'] || 0;          // 能被坏人可选角色顶掉的爪牙位
@@ -923,6 +928,11 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
       if (id === 'minion') { show = Math.max(minionLeft, 0); empty = show === 0; }
       var dot = m.camp === 'good' ? 'good' : (m.camp === 'evil' ? 'evil' : 'pending');
       html += '<span class="req' + (empty ? ' is-empty' : '') + '"><span class="dot ' + dot + '"></span>' + esc(m.zh) + '<span class="cnt">×' + (empty ? 0 : show) + '</span>' + (empty ? '<span class="tag">已被替换</span>' : '<span class="tag">基础位</span>') + '</span>';
+    }
+    var eg2 = (b.either && b.either[S.count]) || null;
+    if (eg2 && eg2.length) {
+      var names = eg2.map(function (x) { return meta(x).zh; }).join(' 或 ');
+      html += '<span class="req"><span class="dot good"></span>' + esc(names) + '<span class="cnt">×1</span><span class="tag">二选一</span></span>';
     }
     html += '</div></div>';
 

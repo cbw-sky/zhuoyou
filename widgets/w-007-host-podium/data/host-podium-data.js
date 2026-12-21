@@ -212,34 +212,42 @@ window.HOST_PODIUM_DATA = {
         {
           id: 'directors-cut',
           name: '导演剪辑版',
-          desc: '同一盒里的作者原案：角色按人数固定、盲眼杀手必在场、三胜之后仍可能被猎杀翻盘。',
+          desc: '同一盒里的作者原案：角色按人数固定、盲眼杀手必在场、正义方三胜直接获胜（不触发猎杀），邪恶方三败后才进最终任务。',
           dc: true,
           fixed: true,
-          unfrozen: true,
           counts: [6, 7, 8, 9, 10],
           required: {
-            6: { 'loyal-servant': 3, minion: 1, morgan: 1, 'blind-hunter': 1 },
-            7: { 'loyal-servant': 3, duke: 1, minion: 1, morgan: 1, 'blind-hunter': 1 },
-            8: { 'loyal-servant': 4, duke: 1, minion: 1, morgan: 1, 'blind-hunter': 1 },
-            9: { 'loyal-servant': 4, duke: 1, archduke: 1, minion: 1, morgan: 1, 'blind-hunter': 1 },
-            10: { 'loyal-servant': 3, duke: 1, archduke: 1, minion: 3, morgan: 1, 'blind-hunter': 1 }
+            6: { cleric: 1, duke: 1, minion: 1, morgan: 1, 'blind-hunter': 1 },
+            7: { cleric: 1, duke: 1, minion: 2, morgan: 1, 'blind-hunter': 1 },
+            8: { 'loyal-servant': 1, cleric: 1, duke: 1, minion: 2, morgan: 1, 'blind-hunter': 1 },
+            9: { 'loyal-servant': 1, cleric: 1, archduke: 1, minion: 3, morgan: 1, 'blind-hunter': 1 },
+            10: { 'loyal-servant': 1, cleric: 1, duke: 1, archduke: 1, minion: 3, morgan: 1, 'blind-hunter': 1 }
+          },
+          /* 「侍从 / 捣乱者其中 1 名」：不是两张都上，是二选一占一个好人位 */
+          either: {
+            6: ['youth', 'troublemaker'],
+            7: ['youth', 'troublemaker'],
+            8: ['youth', 'troublemaker'],
+            9: ['youth', 'troublemaker'],
+            10: ['youth', 'troublemaker']
           },
           optional: [],
           dcRules: [
-            '盲眼杀手每局必在场，4 到 10 人都在场（标准版才限 6 人以上）。',
-            '正义方三次任务成功后直接获胜，不触发猎杀（官方勘误那条「三胜仍要猎杀」明确不适用导演剪辑版）。',
-            '邪恶方三次任务失败（4 人局 2 次）后进最终任务：5 分钟讨论 → 盲眼杀手可宣布猎杀 → 不猎杀就进最后机会。',
+            '角色按人数固定，不从盒里随机发；「侍从 / 捣乱者」是同一位好人位的二选一，开局前定好并对全桌公开。',
+            '盲眼杀手每局必在场（6–10 人档都在场）。',
+            '正义方三次任务成功后直接获胜，不触发猎杀（官方 FAQ 明确：勘误里那条「三胜仍要猎杀」不适用导演剪辑版）。',
+            '邪恶方三次任务失败后进最终任务：5 分钟讨论 → 盲眼杀手可宣布猎杀 → 不猎杀就进最后机会。',
             '猎杀要说中两名正义方玩家的角色名，本局有教士时教士必须是其中之一。',
-            '角色不随机发：开局由全桌挑选，「二选一」的位置开局前定好并对全桌公开。',
             '10 人局是 5 正 5 邪，需要 3 张爪牙（盒内附导演剪辑版专用爪牙卡）。'
           ],
           notes: {
-            6: '6 人档 3 好 3 坏：忠臣 3，坏人 爪牙 / 摩根勒菲 / 盲眼杀手。'
+            6: '6 人档 3 好 3 坏：教士 / 公爵 / 侍从或捣乱者（1 名） 对 爪牙 / 摩根勒菲 / 盲眼杀手。',
+            10: '10 人档 5 好 5 坏：忠臣 / 教士 / 公爵 / 大公 / 侍从或捣乱者（1 名） 对 爪牙×3 / 摩根勒菲 / 盲眼杀手。'
           },
           footnotes: [
-            '未冻结：导演剪辑版「按人数固定的角色表原文」在公开资料里没取到（中文说明书第 13–14 页那张表抽文按列错位，rule-config 自己标 secondaryDataOnly 未冻结）。本档角色格按说明书基础配比生成，只保证「盲眼杀手必进 + 三胜仍可猎杀 + 三败进最终任务」三条；拿到盒内那张 DC 单页照片后可直接改本档 required 表。',
-            '依据：Quest（Indie Boards & Cards，2021）官方勘误「The above Errata rule does not apply to the Director’s Cut」+ 繁中开箱 punchboardgame + 日文规则整理 comonox / kakuzetsu + BGG 上作者 Don Eskridge 表态转述。',
-            '4–5 人档不开放：这两个人数在 DC 里是「盲眼杀手顶掉嗣子」，公开资料没给出对应揭露流程，先不生成，免得按错流程念。'
+            '角色表来源：用户提供的导演剪辑版官方按人数表原文（6–10 人已按原文写死）。4、5 人两档暂不开放：那张表在这两档的张数与人数对不上（4 人列了 5 张、5 人列了 6 张），等你确认 4/5 人少哪张后再填。',
+            '依据：Quest（Indie Boards & Cards，2021）导演剪辑版官方人数表原文；RulesPal 收录的官方 FAQ（DC 三胜直接获胜、猎杀只在三败后的最终任务）。',
+            '4–5 人档不开放：这两档的官方张数没核准前不生成，免得按错配比念流程。'
           ]
         }
       ],
