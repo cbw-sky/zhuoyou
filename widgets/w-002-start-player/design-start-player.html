@@ -718,6 +718,232 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
   .pad{width:min(66vw,292px)}
   .foot{font-size:10.5px}
 }
+
+/* ================= 皮肤层（只换视觉：底图 + 圆形切图 + 配色） ================= */
+body{
+  color:#f4eee4;
+  background:#141821 url("../../ui/sliced/背景1.png") center/cover no-repeat fixed;
+}
+body::before{
+  background:rgba(14,17,22,.42);
+  mask-image:none;-webkit-mask-image:none;
+}
+.st-card{
+  background:radial-gradient(92% 72% at 50% 42%, rgba(18,21,26,.26), rgba(10,12,15,.56) 78%);
+  border:1px solid rgba(255,245,228,.14);
+  box-shadow:0 34px 70px -26px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,246,230,.10);
+}
+/* 全屏按住形态：外层卡片不再叠暗层，避免把底图压成黑块 */
+.st-card.is-focus{background:transparent;border:0;box-shadow:none}
+.st-card::after{background:radial-gradient(64% 40% at 50% 46%, rgba(0,0,0,.28), transparent 72%)}
+.topbar{border-bottom:1px solid rgba(255,244,226,.16)}
+.sun-mark{
+  background:
+    radial-gradient(circle at 50% 30%, rgba(255,248,236,.20), rgba(8,9,12,.78) 76%),
+    url("../../ui/sliced/yuan/yuan_04_circle_brick_orange_green.png") center/cover no-repeat,
+    #12151a;
+  box-shadow:0 8px 16px -10px rgba(0,0,0,.85);
+}
+.sun-mark svg{stroke:#fff6e8}
+.tpl{color:#f2ece1}
+.tb-sub{color:#b9b1a3}
+.mode-chip,.mode-chip.seq,.mode-chip.tie{
+  color:#f7f1e6;background:rgba(255,250,240,.10);border:1px solid rgba(255,244,226,.24);
+}
+.mode-chip svg{color:#f7f1e6}
+.tb-back{
+  color:#fff6e8;background:rgba(16,19,24,.74);border:1px solid rgba(255,244,226,.30);
+}
+.tb-back:hover{color:#fff;background:rgba(28,32,38,.85);border-color:rgba(255,244,226,.55)}
+.awake{
+  background:rgba(16,19,24,.74);border:1px solid rgba(255,244,226,.28);color:#f7f1e6;
+}
+.awake i{background:#e8c25b;box-shadow:0 0 0 3px rgba(232,194,91,.22)}
+.awake.is-open{background:#e8c25b;border-color:#e8c25b;color:#1a1712}
+.awake.is-open i{background:#1a1712;box-shadow:0 0 0 3px rgba(26,23,18,.18)}
+.icon-btn{
+  background:rgba(16,19,24,.74);border:1.5px solid rgba(255,244,226,.30);color:#fff6e8;
+  box-shadow:0 10px 20px -12px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,246,230,.14);
+}
+.icon-btn:hover{color:#fff;border-color:rgba(255,244,226,.55)}
+.panel{background:rgba(15,18,22,.55);border:1.5px solid rgba(255,244,226,.16)}
+.p-head{border-bottom:1px dashed rgba(255,244,226,.18)}
+.p-head span{color:#f2ece1}
+.p-head em{color:#a9a294}
+.q-row{background:rgba(255,250,240,.06)}
+.q-name{color:#f7f1e6}
+.q-meta{color:#b9b1a3}
+.q-dot{
+  border-color:rgba(255,244,226,.40);color:#1a1712;
+  background:radial-gradient(circle at 50% 30%, rgba(255,248,236,.30), var(--rcs,#20242a) 80%), var(--rcs,#20242a);
+}
+.q-row.current{background:rgba(232,194,91,.18);border-color:#e8c25b;box-shadow:0 8px 16px -14px rgba(0,0,0,.9)}
+.q-row.current .q-meta{color:#ffd98a}
+.q-row.done .q-meta{color:#f2ece1}
+.q-row.winner{
+  background:linear-gradient(180deg, rgba(232,194,91,.30), rgba(232,194,91,.12));
+  border-color:#e8c25b;
+  box-shadow:0 0 0 3px rgba(232,194,91,.16), 0 10px 20px -14px rgba(0,0,0,.9);
+}
+.q-crown{color:#ffd98a}
+.q-note{background:rgba(255,250,240,.06);border-color:rgba(255,244,226,.20);color:#cfc7ba}
+/* 中央圆钮：圆形切图 + 深色压底（尺寸/位置/层级不动） */
+.pad{
+  background:
+    radial-gradient(circle at 50% 26%, rgba(12,16,22,.52), rgba(6,8,11,.91) 78%),
+    url("../../ui/sliced/yuan/yuan_03_circle_splat_blue_pink.png") center/cover no-repeat,
+    #101319;
+  box-shadow:
+    0 24px 40px -22px rgba(0,0,0,.88),
+    0 2px 0 rgba(255,246,230,.14) inset,
+    0 0 0 12px rgba(232,194,91,.16),
+    0 0 0 13px rgba(255,246,230,.10);
+}
+.pad.is-holding{
+  box-shadow:
+    0 30px 50px -22px rgba(0,0,0,.9),
+    0 2px 0 rgba(255,246,230,.18) inset,
+    0 0 0 12px rgba(232,194,91,.24),
+    0 0 0 16px rgba(232,194,91,.16),
+    0 0 0 22px rgba(232,194,91,.09);
+}
+.hold-stage.is-square .pad{
+  background:
+    radial-gradient(circle at 50% 28%, rgba(12,16,22,.54), rgba(6,8,11,.92) 78%),
+    url("../../ui/sliced/yuan/yuan_07_circle_lightning_orange.png") center/cover no-repeat,
+    #101319;
+  box-shadow:
+    0 26px 46px -22px rgba(0,0,0,.9),
+    inset 0 2px 0 rgba(255,246,230,.16),
+    0 0 0 10px rgba(232,194,91,.16),
+    0 0 0 11px rgba(255,246,230,.09);
+}
+.hold-stage.is-square .pad.is-holding{
+  box-shadow:
+    0 30px 52px -22px rgba(0,0,0,.92),
+    inset 0 2px 0 rgba(255,246,230,.20),
+    0 0 0 10px rgba(232,194,91,.26),
+    0 0 0 14px rgba(232,194,91,.18),
+    0 0 0 20px rgba(232,194,91,.09);
+}
+/* 全屏按住面（同一元素的全屏形态）：只在中段压一层暗罩，边缘留出底图与警戒圈 */
+.st-card.is-focus .hold-stage.is-square .pad,
+.st-card.is-focus .hold-stage.is-square .pad.is-holding{
+  background:radial-gradient(56% 42% at 50% 50%, rgba(6,8,11,.80) 0%, rgba(8,10,14,.56) 48%, rgba(12,14,18,.24) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,246,230,.10),
+    inset 0 0 0 14px rgba(232,194,91,.10),
+    inset 0 -80px 140px -60px rgba(0,0,0,.35);
+}
+.st-card.is-focus #btnSetup,
+.st-card.is-focus .focus-back{
+  background:rgba(16,19,24,.74);border:1px solid rgba(255,244,226,.30);color:#fff6e8;
+  box-shadow:0 10px 20px -12px rgba(0,0,0,.85);
+}
+.focus-inner{color:#fff8ee}
+.fi-target,.fi-sub{color:rgba(255,248,238,.90)}
+.fi-main{color:#fff8ee;text-shadow:0 3px 16px rgba(0,0,0,.72)}
+.pad-inner{color:#fff8ee}
+.pad-top,.pad-sub{color:rgba(255,248,238,.90)}
+.pad-main{color:#fff8ee;text-shadow:0 1px 0 rgba(0,0,0,.4), 0 3px 16px rgba(0,0,0,.72)}
+.ring-bg{stroke:rgba(255,244,226,.22)}
+.ring-fg{stroke:#e8c25b;filter:none}
+.finger-dot{
+  border-color:rgba(255,246,230,.55);color:#1a1712;
+  background:radial-gradient(circle at 50% 30%, rgba(255,250,240,.55), var(--fc,#9e806e) 82%), var(--fc,#9e806e);
+  box-shadow:0 0 0 2px rgba(255,246,232,.22), 0 6px 16px -6px rgba(0,0,0,.6), 0 0 16px 3px var(--fg,rgba(232,194,91,.35));
+}
+.finger-dot.win{box-shadow:0 0 0 4px rgba(255,246,232,.30), 0 8px 18px -4px rgba(0,0,0,.6)}
+.finger-dot.win::before{border-color:rgba(255,246,232,.35)}
+.finger-dot .fcrown{color:#ffd98a}
+.pad-caption,.pad-note{color:#b9b1a3}
+.cur-dot{background:var(--pc);box-shadow:0 0 0 3px rgba(255,246,232,.24)}
+.again-btn,.fi-again{
+  background:linear-gradient(180deg,#e8c25b,#c99a34);color:#1a1712;
+  box-shadow:0 10px 20px -12px rgba(0,0,0,.85);
+}
+/* 右侧卡 */
+.target-card{
+  background:linear-gradient(180deg, rgba(20,23,28,.74), rgba(11,13,16,.88));
+  border-color:rgba(255,244,226,.20);
+  box-shadow:0 8px 18px -16px rgba(0,0,0,.9);
+}
+.target-card::before{background:radial-gradient(60% 50% at 50% 0%, rgba(232,194,91,.18), transparent 70%)}
+.tc-head{color:#b9b1a3}
+.tc-head em{color:#a9a294}
+.tc-main{color:#fff6e8}
+.tc-main em{color:#ffd98a}
+.tc-note{color:#a9a294}
+.target-card.is-hidden span{color:rgba(255,246,232,.7)}
+.target-card.revealed{
+  background:linear-gradient(180deg, rgba(232,194,91,.26), rgba(16,19,24,.86));
+  border-color:#e8c25b;
+  box-shadow:0 14px 26px -18px rgba(0,0,0,.9);
+}
+.target-card.revealed span{color:#fff8ee}
+.how-card{background:rgba(15,18,22,.55);border-color:rgba(255,244,226,.20)}
+.hc-title{color:#f2ece1}
+.how-list li{color:#cfc7ba}
+.how-list b{background:#e8c25b;border-color:#e8c25b;color:#1a1712}
+.hc-note{color:#a9a294;border-top:1px dashed rgba(255,244,226,.16)}
+.foot{border-top:1px solid rgba(255,244,226,.16);color:#a9a294}
+.foot b{color:#f2ece1}
+.link-btn{color:#ffd98a}
+.link-btn:hover{color:#fff}
+.scrim{background:rgba(8,10,13,.55)}
+/* 设置抽屉 */
+.drawer{
+  background:linear-gradient(180deg, rgba(21,24,29,.97), rgba(13,15,18,.985));
+  border-left:1px solid rgba(255,244,226,.16);
+}
+.drawer.show{box-shadow:-30px 0 70px -30px rgba(0,0,0,.7)}
+.dr-head{border-bottom:1px solid rgba(255,244,226,.14)}
+.dr-title{color:#f7f1e6}
+.dr-sub,.sec-label em{color:#a9a294}
+.sec{border-bottom:1px dashed rgba(255,244,226,.16)}
+.sec-label span{color:#f2ece1}
+.step-btn,.step-val,.btn-ghost{
+  background:rgba(255,250,240,.07);border-color:rgba(255,244,226,.22);color:#f2ece1;
+}
+.step-val{color:#fff8ee}
+.ro-row{background:rgba(255,250,240,.06);border-color:rgba(255,244,226,.20);color:#cfc7ba}
+.ro-row .badge{background:rgba(232,194,91,.9);color:#1a1712}
+.switch-row .sw-meta b{color:#f2ece1}
+.switch-row .sw-meta small{color:#a9a294}
+.sw{background:rgba(255,250,240,.16)}
+.sw::after{background:#f7f1e6}
+.sw.on{background:#6f9a7c}
+.ghost-wide{background:rgba(255,250,240,.07);border-color:rgba(255,244,226,.22);color:#f2ece1}
+.ghost-wide:hover{color:#fff;border-color:rgba(255,244,226,.45)}
+.btn-ghost{color:#f2ece1}
+.btn-solid{background:linear-gradient(180deg,#e8c25b,#c99a34);color:#1a1712}
+/* 调试台 */
+.dbg{background:#131519;color:#e9e2d6}
+.dbg.show{box-shadow:-30px 0 80px -30px rgba(0,0,0,.75)}
+.dbg-head{background:#131519;border-bottom:1px solid rgba(255,244,226,.14)}
+.dbg-eyebrow{color:#8f897c}
+.dbg-title{color:#f2ece1}
+.dbg-head .icon-btn{background:rgba(255,250,240,.07);border-color:rgba(255,244,226,.20);color:#f2ece1}
+.dbg-card{background:rgba(255,250,240,.05);border:1px solid rgba(255,244,226,.14)}
+.dbg-card-title{color:#8f897c}
+.kv small{color:#8f897c}
+.kv b{color:#f2ece1}
+.kv b.accent{color:#e8c25b}
+table.dbg-tbl th{color:#8f897c;border-bottom:1px solid rgba(255,244,226,.18)}
+table.dbg-tbl td{color:#e9e2d6;border-bottom:1px solid rgba(255,244,226,.10)}
+table.dbg-tbl tr.on td{background:rgba(232,194,91,.14);color:#fff6e8}
+.dbg-input input{background:rgba(255,250,240,.06);border-color:rgba(255,244,226,.20);color:#f2ece1}
+.dbg-input button,.dbg-actions button,.dbg-states button{
+  background:rgba(255,250,240,.07);border-color:rgba(255,244,226,.20);color:#e9e2d6;
+}
+.dbg-states button.on{background:#e8c25b;border-color:#e8c25b;color:#1a1712}
+.log{background:rgba(255,250,240,.04);border-color:rgba(255,244,226,.14);color:#cfc7ba}
+.log .t{color:#8f897c}
+.log .ev{color:#e9e2d6}
+.log .ev.ok{color:#a8d8b6}
+.log .ev.warn{color:#f0c089}
+.dbg-note{color:#8f897c}
+.dbg-note b{color:#ffd98a}
 </style>
 </head>
 <body>

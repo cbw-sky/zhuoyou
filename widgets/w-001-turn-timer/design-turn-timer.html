@@ -457,6 +457,161 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
   .corner-setup{left:58px;right:auto}
   .corner-back svg,.corner-setup svg{width:18px;height:18px}
 }
+
+/* ================= 皮肤层（只换视觉：底图 + 圆形切图 + 配色） ================= */
+body{
+  color:#f4eee4;
+  background:#141821 url("../../ui/sliced/背景3.png") center/cover no-repeat fixed;
+}
+body::before{
+  background:rgba(14,17,22,.50);
+  mask-image:none;-webkit-mask-image:none;
+}
+.table{
+  background:radial-gradient(92% 72% at 50% 42%, rgba(20,23,29,.30), rgba(11,13,16,.62) 78%);
+  border:1px solid rgba(255,245,228,.14);
+  box-shadow:0 34px 70px -26px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,246,230,.10);
+}
+.table::after{background:radial-gradient(64% 40% at 50% 46%, rgba(0,0,0,.28), transparent 72%)}
+.snap{border-color:rgba(255,244,226,.24)}
+.snap.near{
+  border-color:#e8c25b;background:rgba(232,194,91,.16);
+  box-shadow:0 0 0 8px rgba(232,194,91,.16), 0 0 0 16px rgba(232,194,91,.07);
+}
+.ghost{border-color:rgba(255,244,226,.30)}
+/* 座位圆：圆形切图 + 玩家色 + 深色压底（位置/尺寸/层级全不动） */
+.seat{
+  border:2px solid rgba(255,244,226,.46);
+  color:#fff8ee;
+  background:
+    radial-gradient(circle at 50% 36%, rgba(16,20,26,.64), rgba(5,7,10,.95) 78%),
+    url("../../ui/sliced/1ui/1ui_33_target_blue.png") center/cover no-repeat,
+    var(--s,#191c21);
+  box-shadow:0 12px 24px -14px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,246,230,.18);
+}
+.seat .no{color:#fff8ee;text-shadow:0 2px 10px rgba(0,0,0,.88)}
+.seat:not(.dragging):hover{
+  box-shadow:0 18px 30px -16px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,246,230,.24);
+}
+.seat.active{
+  border-color:#e8c25b;
+  background:
+    radial-gradient(circle at 50% 36%, rgba(232,194,91,.42), rgba(8,10,13,.88) 80%),
+    url("../../ui/sliced/1ui/1ui_33_target_blue.png") center/cover no-repeat,
+    var(--c,#b28f78);
+  box-shadow:0 0 0 4px rgba(232,194,91,.34), 0 18px 32px -16px rgba(0,0,0,.85);
+}
+.seat.active .no{color:#fff8ee}
+.seat.dragging{box-shadow:0 28px 44px -18px rgba(0,0,0,.9), 0 0 0 8px rgba(232,194,91,.28)}
+/* 中央计时圆盘 */
+.dial{
+  background:
+    radial-gradient(circle at 50% 26%, rgba(12,16,22,.44), rgba(6,8,11,.86) 76%),
+    url("../../ui/sliced/yuan/yuan_01_circle_lightning_teal.png") center/cover no-repeat,
+    #101319;
+  box-shadow:
+    0 30px 60px -28px rgba(0,0,0,.88),
+    inset 0 2px 0 rgba(255,246,230,.16),
+    0 0 0 17px rgba(232,194,91,.16),
+    0 0 0 18px rgba(255,246,230,.10);
+}
+.clock{color:#fff8ee;text-shadow:0 3px 18px rgba(0,0,0,.78)}
+.table[data-state="paused"] .clock{color:rgba(255,248,238,.90)}
+.table[data-state="zeroed"] .clock{color:#ffd9a0}
+.table[data-state="zeroed"] .dial{
+  box-shadow:
+    0 30px 60px -28px rgba(0,0,0,.88),
+    inset 0 2px 0 rgba(255,246,230,.16),
+    0 0 0 17px rgba(255,124,94,.34),
+    0 0 0 21px rgba(255,124,94,.16);
+}
+/* 侧边圆钮 */
+.mini{
+  border:1.5px solid rgba(255,244,226,.34);color:#fff6e8;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(12,16,22,.72), rgba(5,7,10,.95) 80%),
+    url("../../ui/sliced/yuan/yuan_05_circle_refresh_mint.png") center/cover no-repeat,
+    #12151a;
+  box-shadow:0 10px 18px -10px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,246,230,.18);
+}
+.mini:hover{
+  color:#fff;border-color:rgba(255,244,226,.6);
+  box-shadow:0 14px 24px -10px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,246,230,.24);
+}
+.mini .lbl,.mini.plus .lbl,.mini.minus .lbl{color:#fff6e8}
+.corner-back,.corner-setup{
+  background:rgba(16,19,24,.74);
+  border:1.5px solid rgba(255,244,226,.30);color:#fff6e8;
+  box-shadow:0 10px 20px -12px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,246,230,.14);
+}
+.corner-back:hover,.corner-setup:hover{color:#fff;border-color:rgba(255,244,226,.55)}
+.corner-back.armed{border-color:#e8c25b;color:#ffd98a}
+.back-hint{background:rgba(18,21,26,.95);border-color:rgba(255,244,226,.30);color:#fff6e8}
+.scrim{background:rgba(8,10,13,.55)}
+/* 设置抽屉 */
+.drawer{
+  background:linear-gradient(180deg, rgba(21,24,29,.97), rgba(13,15,18,.985));
+  border-left:1px solid rgba(255,244,226,.16);
+  box-shadow:-30px 0 70px -30px rgba(0,0,0,.7);
+}
+.dr-head{border-bottom:1px solid rgba(255,244,226,.14)}
+.dr-title{color:#f7f1e6}
+.dr-sub,.sec-label em{color:#a9a294}
+.sec{border-bottom:1px dashed rgba(255,244,226,.16)}
+.sec-label span{color:#f2ece1}
+.seg{background:rgba(10,12,15,.72);border:1px solid rgba(255,244,226,.16)}
+.seg button{color:#cfc7ba}
+.seg button.on{background:#e8c25b;color:#1a1712}
+.step-btn,.step-val,.chip,.tpl-item,.btn-ghost{
+  background:rgba(255,250,240,.07);border-color:rgba(255,244,226,.22);color:#f2ece1;
+}
+.step-val{color:#fff8ee}
+.chip.on{background:#e8c25b;border-color:#e8c25b;color:#1a1712}
+.tpl-item.on{border-color:#e8c25b;background:rgba(232,194,91,.16)}
+.tpl-item .t-ico{background:rgba(255,250,240,.12);color:#f7f1e6}
+.tpl-item.on .t-ico{background:#e8c25b;color:#1a1712}
+.tpl-item .t-name{color:#f7f1e6}
+.tpl-item .t-desc{color:#a9a294}
+.badge{background:rgba(255,250,240,.16);color:#f7f1e6}
+.switch-row .sw-meta b{color:#f2ece1}
+.switch-row .sw-meta small{color:#a9a294}
+.sw{background:rgba(255,250,240,.16)}
+.sw::after{background:#f7f1e6}
+.sw.on{background:#6f9a7c}
+.dir-note{background:rgba(255,250,240,.07);border-color:rgba(255,244,226,.20);color:#cfc7ba}
+.dir-note b{color:#f7f1e6}
+.btn-ghost{color:#f2ece1}
+.btn-solid{background:linear-gradient(180deg,#e8c25b,#c99a34);color:#1a1712}
+.sw-item span{color:#a9a294}
+/* 调试台 */
+.dbg{background:#131519;color:#e9e2d6;box-shadow:-30px 0 80px -30px rgba(0,0,0,.75)}
+.dbg-head{background:#131519;border-bottom:1px solid rgba(255,244,226,.14)}
+.dbg-eyebrow{color:#8f897c}
+.dbg-title{color:#f2ece1}
+.dbg-head .icon-btn{background:rgba(255,250,240,.07);border-color:rgba(255,244,226,.20);color:#f2ece1}
+.dbg-card{background:rgba(255,250,240,.05);border:1px solid rgba(255,244,226,.14)}
+.dbg-card-title{color:#8f897c}
+.kv small{color:#8f897c}
+.kv b{color:#f2ece1}
+.kv b.accent{color:#e8c25b}
+table.dbg-tbl th{color:#8f897c;border-bottom:1px solid rgba(255,244,226,.18)}
+table.dbg-tbl td{color:#e9e2d6;border-bottom:1px solid rgba(255,244,226,.10)}
+table.dbg-tbl tr.on td{background:rgba(232,194,91,.14);color:#fff6e8}
+.map{border-color:rgba(255,244,226,.20);background:radial-gradient(60% 60% at 50% 50%, rgba(255,246,230,.06), transparent)}
+.map .m-point{border-color:rgba(255,244,226,.35);color:#f2ece1;background:#191c21}
+.map .m-point.on{border-color:#e8c25b;color:#ffd98a;background:rgba(232,194,91,.16)}
+.map .m-center{border-color:rgba(255,244,226,.35);color:#f2ece1;background:#191c21}
+.dbg-input input{background:rgba(255,250,240,.06);border-color:rgba(255,244,226,.20);color:#f2ece1}
+.dbg-input button,.dbg-actions button,.dbg-states button{
+  background:rgba(255,250,240,.07);border-color:rgba(255,244,226,.20);color:#e9e2d6;
+}
+.dbg-states button.on{background:#e8c25b;border-color:#e8c25b;color:#1a1712}
+.log{background:rgba(255,250,240,.04);border-color:rgba(255,244,226,.14);color:#cfc7ba}
+.log .t{color:#8f897c}
+.log .ev{color:#e9e2d6}
+.log .ev.ok{color:#a8d8b6}
+.log .ev.warn{color:#f0c089}
+.dbg-note{color:#8f897c}
 </style>
 </head>
 <body>

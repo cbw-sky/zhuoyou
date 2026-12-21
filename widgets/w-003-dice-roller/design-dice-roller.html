@@ -57,7 +57,7 @@ body::before{
 }
 .board .dice-wrapper{margin:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .board .face-content{text-shadow:none;font-family:var(--font);font-weight:800}
-.board .face-shape{stroke-width:clamp(3px,calc(var(--dice-size) * .022),8px)}
+.board .face-shape{stroke-width:clamp(3px,calc(var(--dice-size) * .022),11px)}
 
 /* ============ 左上返回 / 右上设置 ============ */
 .corner{
@@ -174,6 +174,63 @@ body::before{
   .corner.gear{right:10px}
   .sheet{top:10px;right:10px;max-height:calc(100vh - 20px)}
 }
+
+/* ================= 皮肤层（只换视觉：底图 + 圆形切图 + 配色） ================= */
+body{
+  color:#f4eee4;
+  background:#141821 url("../../ui/sliced/背景2.png") center/cover no-repeat fixed;
+}
+body::before{
+  background:rgba(14,17,22,.50);
+  mask-image:none;-webkit-mask-image:none;
+}
+/* 骰子容器：圆形切图底座（尺寸/位置/点击全不动） */
+.board .dice-wrapper{
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 44%, rgba(10,13,17,.44), rgba(6,8,11,.80) 74%),
+    url("../../ui/sliced/yuan/yuan_08_circle_shards_pink.png") center/cover no-repeat;
+}
+.corner{
+  color:#fff6e8;background:rgba(16,19,24,.74);
+  border:1.5px solid rgba(255,244,226,.30);
+  box-shadow:0 10px 20px -12px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,246,230,.14);
+}
+.corner:hover{color:#fff;border-color:rgba(255,244,226,.55)}
+.overlay-mask{background:rgba(8,10,13,.58)}
+/* 设置面板 */
+.sheet{
+  background:linear-gradient(180deg, rgba(21,24,29,.98), rgba(13,15,18,.99));
+  border:1.5px solid rgba(255,244,226,.20);
+  box-shadow:0 30px 60px -24px rgba(0,0,0,.8);
+}
+.sheet-head{border-bottom:1px solid rgba(255,244,226,.16)}
+.eyebrow{color:#a9a294}
+.sheet-title{color:#f7f1e6}
+.x-btn{background:rgba(255,250,240,.07);border-color:rgba(255,244,226,.24);color:#f2ece1}
+.set-row{border-bottom:1px solid rgba(255,244,226,.14)}
+.set-label{color:#f2ece1}
+.set-label em{color:#a9a294}
+.stepper{background:rgba(255,250,240,.06);border-color:rgba(255,244,226,.22)}
+.stepper button{color:#f2ece1}
+.stepper button:hover:not(:disabled){background:rgba(232,194,91,.22);color:#fff}
+.stepper b{border-left:1px solid rgba(255,244,226,.20);border-right:1px solid rgba(255,244,226,.20);color:#fff8ee}
+.face-btn{background:rgba(255,250,240,.06);border-color:rgba(255,244,226,.22);color:#e9e2d6}
+.face-btn:hover:not(:disabled){border-color:rgba(255,244,226,.5);color:#fff}
+.face-btn.is-active{
+  background:linear-gradient(180deg,#e8c25b,#c99a34);
+  border-color:#e8c25b;color:#1a1712;
+  box-shadow:0 8px 14px -10px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.sheet-done{background:linear-gradient(180deg,#e8c25b,#c99a34);color:#1a1712;box-shadow:0 14px 22px -16px rgba(0,0,0,.9)}
+.sheet-note{color:#a9a294}
+/* 调试台 */
+.dbg-grid div,.dbg-last{background:rgba(255,250,240,.06);border-color:rgba(255,244,226,.16)}
+.dbg-grid span,.dbg-last span{color:#a9a294}
+.dbg-grid b{color:#f2ece1}
+.dbg-last p{color:#cfc7ba}
+.dbg-btn{background:rgba(255,250,240,.07);border-color:rgba(255,244,226,.22);color:#e9e2d6}
+.dbg-btn.primary{background:linear-gradient(180deg,#e8c25b,#c99a34);border-color:#e8c25b;color:#1a1712}
 </style>
 </head>
 <body>
@@ -281,7 +338,8 @@ body::before{
     {c:'#88a29e', d:'#86a09b', s:'#909796'}
   ];
   var NEUTRAL_DIE = {c:'#b6a390', d:'#a18d7e', s:'#ad9784'};
-  var SIZE_CAP = {1:320, 2:300, 3:280, 4:280, 5:250, 6:250, 7:220, 8:220};
+  /* 尺寸上限 = 原值 × 1.5（2026-12-21 放大需求）；实际值仍由 computeLayout 按可用视口取小，放不下时自动收到能放下的最大边长 */
+  var SIZE_CAP = {1:480, 2:450, 3:420, 4:420, 5:375, 6:375, 7:330, 8:330};
 
   var state = {
     players: 1,

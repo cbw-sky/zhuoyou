@@ -33,6 +33,7 @@
 | W-005 | 日麻牌局助手 | 手机可用的日麻线下牌局记录：三麻/四麻、d20 定庄、掷骰与王牌引导、拍照识别手牌、日麻算分、立直/流局与结算动画 | 开发中 | [widget-riichi-score.md](../widgets/w-005-riichi-score/widget-riichi-score.md) | W-005 日麻牌局助手 |
 | W-006 | 计分器 | 2–6 人通用计分：每人从 0 开始，点一下按**全场唯一一份**步长加分（默认 +1，可选 10/50/100/1000 或自定义，改一次全场生效、座位不单独设），可选「到分高亮」（默认留空，留空则任何分数都不亮），桌边 12 点座位拖动换座 | 可交互 v1.1 | [widget-score-counter.md](../widgets/w-006-score-counter/widget-score-counter.md) | W-006 计分器 |
 | W-007 | 主持台 | 需要主持人念词的线下桌游选词台：选游戏 → 选板子（角色表版本）→ 选人数 → 勾可选角色 → 实时校验好坏人头/必选角色/可选位 → 播对应配置的主持词视频；数据全在 `data/host-podium-data.js`，加游戏不改页面（阿瓦隆2 走全套，瞎掰王只播视频） | 可交互 v1.0（未上线） | [widget-host-podium.md](../widgets/w-007-host-podium/widget-host-podium.md) | W-007 主持台 |
+| W-008 | 转指针 | 开局随机选一位玩家：整页只有表盘 + 指针（`ui/sliced/yuan/yuan_05_circle_refresh_mint.png`、`ui/sliced/指针.png`），底色用 `ui/sliced/背景2.png` + 30% 压暗；点表盘/指针即转 4–5 圈缓停，停位为圆上随机角度，无人数、无座位号、无结果区、无按钮 | 可交互 v2.0（未加入启动页入口） | [widget-pointer-spinner.md](../widgets/w-008-pointer-spinner/widget-pointer-spinner.md) | W-008 转指针 |
 
 ## 新小工具标准流程
 
@@ -540,7 +541,7 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 实测（`F:\ai\zhuoyou\.tmp\w006-r4.js` 布局、`w006-r4b.js` 交互、`w006-r4c.js` 竖屏；CDP 无头 Chrome，真鼠标事件）：桌面 1194×834——8 人 279×95、7 人 279×95、8 人+卡卡颂 279×192（72 格）、回 6 人 358×122 原环；手机横屏 844×390——4 人 180×61 回归、8 人 194×66、8 人+卡卡颂 194×119、7 人+卡卡颂 194×119；竖屏 390×844 8 人 89×30。三档「两两重叠 0 / 与右上角控件相交 0 / 超出桌面 0 / 横向纵向溢出 0 / 积分格无残格 / `window.__errs` 空」。交互：8 人拖拽换座真交换（座位 2 ↔ 4）、点 2 / 点 8 钳制正常、第 8 位 2 分切 2 人再回 8 人仍是 2、阈值留空全不亮 / 填 2 只亮 2 分那张。
 - 本轮自查出并修掉的两处越界：① 人数键 5 → 7 后控件宽 60px，844×390 上压住 4 人顶排卡 12×38px → `@media (max-width:900px)` 键宽 26px / 间距 1px；② 密排卡宽下限写死 150px，390×844 竖屏 8 人 6 处重叠 + 4 张出桌 → 改按桌面宽反算、下限 60px。
 - 文档：`widget-score-counter.md` 第十节补本轮实测表；`design-score-counter.md` 第二、四节补八色与密排口径。新增坑 `PIT-0069`（总坑 `P-419`）、验收 `ZY-034`（总表 `Z-028`）。
-- 边界：W-001 / W-002 / W-003 / W-004 / W-005 / W-007 与启动页一行未动；未联网、未 commit、未推线上（线上仍是 v1.2）。未宣布验收通过。
+- 边界：W-001 / W-002 / W-003 / W-004 / W-005 / W-007 与启动页一行未动；20:0x 只留本地没推，23:3x 才推上线（commit 6ea91c3，见 V-20261221-12）。未宣布验收通过。
 
 ### V-20261221-06 W-003 掷骰子单颗尺寸放大 1.5 倍（只动 `widgets\w-003-dice-roller\`）
 
@@ -568,3 +569,54 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 底图：去掉 `blur(16px)`，恢复 `center/cover fixed` 清晰版；保留 `body::after` 压暗遮罩 `rgba(26,23,19,.30)`。
 - 实测：1440×900 `scrollWidth=1440 / scrollHeight=900`、`pageerror` 0、破图 0；390×844 `scrollWidth=390`、出屏 0；七卡 7/7；`file://` 直开图标解析正常。截图 `F:\ai\zhuoyou\.screenshots\art-20261221\icon-1440x900.png` / `icon-390x844.png` / `icon-file-1440x900.png`。
 - 提交 `f7abedb`（页面 + 七张 icon 同批入库）；新增坑 PIT-0071（总坑 P-422）、验收 ZY-038（总表 Z-033）、偏好 U-233 第 8 条。
+
+### V-20261221-10 W-008 转指针新工具（2026-12-21 22:5x）
+
+- 需求原话：新增工具「转指针」随机选定一位玩家；指针用 `F:\ai\zhuoyou\ui\sliced\指针.png`、表盘用 `F:\ai\zhuoyou\ui\sliced\yuan\yuan_05_circle_refresh_mint.png`（相对路径引用、`file://` 直开要能显示）；人数 2–8 可切换；点开始指针带缓停转几圈停在随机一位；结果区明确显示选中的玩家；390×844 与 1440×900 不溢出不出屏；只用这两张素材，不许自绘表盘或指针。启动页先不加入口。
+- 目录：`F:\ai\zhuoyou\widgets\w-008-pointer-spinner\`（`design-pointer-spinner.html` 页面 + `design-pointer-spinner.md` 设计 + `widget-pointer-spinner.md` 主文档），命名对齐 `w-00x` 规范。
+- 页面：表盘整图铺满正方形盘面，指针整图宽 = 盘面 50%、箭尾钉在盘心，外层只做 `rotate()`；座位号 2–8 沿圆周等角排布（玩家 1 在正上方、顺时针），中奖位圆片加亮放大；点开始或点表盘都能转，4–5 圈 `4.4s cubic-bezier(.13,.72,.04,1)` 缓停，落点随机偏移 ±0.18 扇区；转动中锁人数键与开始键、连点只转一次；转完按钮变「再转一次」。
+- 动画可靠性：按 PIT-0016 走「先落初始角 → `void offsetWidth` 强制布局 → `requestAnimationFrame` 写目标角」，`transitionend` + 4400+260ms 兜底双保险。
+- 实测（`F:\ai\zhuoyou\.tmp\w008-verify.mjs`，无头 Chrome + CDP，全用 `file://`）：42 项断言 **42 PASS / 0 FAIL**。四档视口 390×844 / 1440×900 / 844×390 / 1024×768：素材出图、`scrollWidth/Height` 不超视口、四区都在屏内、2–8 人座位数正确且两两不叠不出盘、7 个档位键不重叠不超容器、中段 `transform` 矩阵逐帧变化（真的在转）、停位落在中选扇区内（实测偏差 0.74°~8.54°，扇区 60°）、转完可再转、连点只转一次、无 JS 报错；另测 24 次转动出现 6 个不同赢家、换人数后结果复位。
+- 尺寸：390×844 表盘 327.6px、结果区 358×61.9、开始键 358×52；1440×900 表盘 414px、结果区 440×61.9、开始键 440×52；横向 844×390 走左右分栏，表盘 241.8px（首版挤到 163.8px，已修）。
+- 配色按 U-232 中明度暖纸基线（页底 `#9b816e`、卡面 `#ad9784`、描边 `#776b60`、主文字 `#291d17`、页底直排文字 `#1b120c`）；文字 WCAG 对比度实测最低 5.01 / 最高 6.87（`F:\ai\zhuoyou\.tmp\w008-contrast.mjs`）。
+- 边界：启动页 `F:\ai\zhuoyou\design\design-shell.html` 一行未动（按用户要求暂不加 W-008 入口）；W-001～W-007 未动；未 commit、未推线上。
+- 新增坑 PIT-0072（总坑 P-423）、验收 ZY-039（总表 Z-034）；截图 `F:\ai\zhuoyou\.screenshots\w008_390x844_*.png` / `w008_1440x900_*.png` / `w008_844x390_*.png` / `w008_1024x768_*.png`。
+
+### V-20261221-11 W-008 转指针 v2.0：只留表盘和指针 + 指针加大 + 底换背景图（2026-12-21 23:2x）
+
+- 用户原话：「人数给我去了，整个页面就一个表盘和指针，指针加大」；补一条：「背景为什么还是那个屎一样的颜色，改的图呢？」「背景图给你都不用是吧」。
+- 删除：人数 2–8 档位键、盘面上的座位数字、结果区（含「玩家 N」与提示）、开始按钮、顶栏（返回键与 W-008 标题）——页面可见元素只剩 `main#stage` / `div.dial` / `img.plate` / `div#needle` / `img`，`body.innerText` 为空、按钮与输入控件 0 个。
+- 指针：仍是 `F:\ai\zhuoyou\ui\sliced\指针.png` 原图，宽度从 0.50 倍盘径加到 **0.63 倍盘径**（390×844 盘径 296.4px / 指针 186.7px；1440×900 盘径 684px / 指针 430.9px），箭尾钉盘心，不加滤镜不加描边。
+- 交互：点表盘、点指针或舞台任意处即开始转（键盘 Enter / 空格同效），转动中再点不重复触发；仍是 4–5 圈 `4.4s cubic-bezier(.13,.72,.04,1)` 缓停；停位改为 `Math.random()×360`（圆上等概率，不再预设人数扇区）；转完可继续点。
+- 背景：`body` 改 `#20201d url("../../ui/sliced/背景2.png") center center / cover no-repeat fixed`，上叠 `body::after` 的 `rgba(26,23,19,.30)` 压暗遮罩；v1.0 的米褐径向渐变与纹理 `repeating-linear-gradient` 全部删除。选背景2 是因为四张里它最暗（深藏蓝 + 黑块占大面积），压暗后薄荷绿表盘与金色指针最清楚，且箭头图案与「转指针」呼应。
+- 版式：舞台 `min(100vw,100dvh)` 正方形、表盘 `inset:12%`（盘径 76% 舞台），指针扫过直径 0.96 舞台，任何角度不出舞台。
+- 实测（`F:\ai\zhuoyou\.tmp\w008b-verify.mjs`，无头 Chrome + CDP，全 `file://`）：28 项断言 **28 PASS / 0 FAIL**。390×844 `scroll 390/844`、舞台 390×390、盘径 296.4；1440×900 `scroll 1440/900`、舞台 900×900、盘径 684；844×390 `scroll 844/390`；背景实测 `url(file:///.../背景2.png)` + `cover` + `50% 50%` + `fixed` + 遮罩 `rgba(26, 23, 19, 0.3)`；点表盘后 620ms / 1520ms 矩阵不同（真在转）、转动中连点不重复触发、停稳后不再动、再点能继续转且停位不同、`pageerror` 0；24 次停位覆盖 8 个 45° 扇区。
+- 截图：`F:\ai\zhuoyou\.screenshots\w008b_390x844_idle.png` / `w008b_390x844_mid.png` / `w008b_390x844_done.png` / `w008b_1440x900_idle.png` / `w008b_1440x900_mid.png` / `w008b_1440x900_done.png` / `w008b_844x390_*.png`。
+- 新增坑 PIT-0073（总坑 P-424：有现成背景图不用、页面又造米褐渐变底）；新增验收 ZY-040（总表 Z-035）。
+- 边界：只动 `F:\ai\zhuoyou\widgets\w-008-pointer-spinner\`；启动页、W-001～W-007 一行未动；未 commit、未推线上。
+
+### V-20261221-12 W-001/W-002/W-003 底图换 ui/sliced 背景 + 圆形件换圆形切图（2026-12-21 23:29）
+
+- 范围：只动 `F:\ai\zhuoyou\widgets\w-001-turn-timer\design-turn-timer.html`、`F:\ai\zhuoyou\widgets\w-002-start-player\design-start-player.html`、`F:\ai\zhuoyou\widgets\w-003-dice-roller\design-dice-roller.html`；启动页与 W-004～W-008 未动。
+- 底图：W-001 `背景3.png`、W-002 `背景1.png`、W-003 `背景2.png`，`#141821 url(...) center/cover no-repeat fixed`，上叠 `body::before` 的 `rgba(14,17,22,.42~.50)` 压暗；原米褐渐变/纹理全部删除。
+- 圆形件：W-001 中央盘 `yuan_01_circle_lightning_teal.png`、座位 `1ui_33_target_blue.png`、侧边圆钮 `yuan_05_circle_refresh_mint.png`；W-002 中央圆 `yuan_03_circle_splat_blue_pink.png`、方形态 `yuan_07_circle_lightning_orange.png`、头像位 `yuan_04_circle_brick_orange_green.png`；W-003 骰子容器 `yuan_08_circle_shards_pink.png`。每个圆 = 深色径向压底 + 圆形切图，尺寸/位置/层级/点击全不变。
+- 文字：暗底统一浅字，最低实测对比 W-001 12.94 / W-002 16.69（≥7）。
+- 实测（`F:\ai\zhuoyou\.tmp\ui-skin-probe.mjs`，`file://` 直开，无头 Chrome + CDP）：1440×900 与 390×844 六组全部 `pageerror=0`、`scroll=视口`、越界 0；功能回归 W-001 `running→paused→00:35→下一位 running`、W-002 `waiting→countdown→holding→reveal`、W-003 双击重掷 `last=[3]` 且骰子容器 480px（1.5 倍未回退）。
+- 截图：`F:\ai\zhuoyou\.screenshots\ui-skin-20261221\`（6 张主图 + 2 张设置面）。
+- 新增坑 PIT-0074（总坑 P-425：多层压暗/路径漏目录/BOM），新增验收 ZY-041（总表 Z-036）。
+- 已 commit 并推送 GitHub Pages（`https://github.com/cbw-sky/zhuoyou`）。
+
+
+### V-20261221-12 W-006 计分器 8 人版推上线（2026-12-21 23:3x，commit 6ea91c3）
+
+- 触发：用户 23:2x「计分器的人数呢，我让你加到 8 个人，加的东西呢」——线上仍是 v1.2（6 人），本地 20:0x 的改动没 commit、没推。
+- 推送：只暂存 `widgets/w-006-score-counter/` 三个文件；W-001 / W-002 / W-003 的改动、`wiki/` 删除、`ui/`、`assets/`、`w-005` 未跟踪文件、`.tmp`、`.trae` 一律未动。commit `6ea91c3`，`765a9f8..6ea91c3 main -> main`。
+- 线上实测（`F:\ai\zhuoyou\.tmp\w006-r4-online.js`，结果 `w006-r4-online.out.txt`，截图 `F:\ai\zhuoyou\.screenshots\w006_r4_online_*.png`）：`https://cbw-sky.github.io/zhuoyou/widgets/w-006-score-counter/design-score-counter.html` 返回 200，内容带 `MAX_PLAYERS = 8` 与 data-n="7" / data-n="8"（人数键 2–8 共 7 个，默认只有 4 亮）；桌面 1194×834 8 人 279×95、7 人 279×95、8 人+卡卡颂 279×192（72 格）；手机横屏 844×390 8 人 194×66、8 人+卡卡颂 194×119、7 人+卡卡颂 194×119；三档重叠 / 控件相交 / 超出 / 溢出 / 积分格残格 / `window.__errs` 全 0；8 人各 +1 全为 1，回 6 人再回 8 人分数不丢。
+- 教训：U-235（用户只认线上）、P-426（只改本地等于没做）、PIT-0075、ZY-042、Z-037。
+
+### V-20261221-10 启动页删四处小字 + 底图 blur(15px)（2026-12-21 22:5x）
+
+- 用户截图点名删四处小字：`共 7 个工具 · 更多工具陆续加入`、`进入后，左上角箭头回到本页`、`点一下入口，直接进入小工具`、`线下桌游` 胶囊（文字+胶囊）；并要求底图加 `blur(15px)`、遮罩保留。
+- 落点：`design-shell.html` 删 `.tb-sub`、`.mode-chip`（含内联 svg）、整个 `<footer class="hub-foot">`；CSS 删 `.mode-chip` / `.tb-sub` / `.hub-foot` / `.hub-foot b` 与手机档两条；`body` 底图移到 `body::before`（`inset:-48px`、`center/cover`、`filter:blur(15px)`），`body::after` 遮罩 `rgba(26,23,19,.30)`；`.desk{z-index:1}` 不变。
+- 实测：小字残留 0、`blur(15px)` 1 处；1440×900 `scrollWidth=1440 / scrollHeight=900`、`pageerror` 0、破图 0；390×844 `scrollWidth=390`、出屏 0；七卡 7/7；`file://` 正常。截图 `F:\ai\zhuoyou\.screenshots\art-20261221\final-1440x900.png` / `final-390x844.png` / `final-file-1440x900.png`。
+- 提交 `836cf69` 已推送；新增坑 PIT-0072（总坑 P-423）、验收 ZY-039（总表 Z-034）、偏好 U-233 第 9 条（含「以后一律提交推送线上」）。
