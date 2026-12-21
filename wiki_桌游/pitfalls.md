@@ -660,3 +660,11 @@
 - **修法**：① 窄屏媒体查询把键宽收到 26px、间距 1px（`@media (max-width:900px)`）；② 密排卡宽按容器实测宽反算（本项目 `× 0.238`），下限只留「还能点」的量级（60px）；③ 桌面 / 手机横屏 / 竖屏三档各跑「两两重叠 / 控件相交 / 超出 / 溢出」四项，全 0 才交付。
 - **同类排查**：所有「分段选择器加档 / 加按钮」的改动（W-002 人数、W-005 番数档、W-007 人数 / 轮次）→ **必查**；纯文案、纯颜色改动 → 不适用。
 - **证据**：`F:\ai\zhuoyou\widgets\w-006-score-counter\widget-score-counter.md` 第十节；`F:\ai\zhuoyou\.tmp\w006-r4.js`、`w006-r4b.js`、`w006-r4c.js`；`F:\ai\zhuoyou\验收条件.md` ZY-034；`F:\ai\rule\总验收条件.md` Z-028；`F:\ai\rule\踩坑归档.md` P-419。
+## PIT-0070 圆形徽章整图替换图标：只换 url 不拆旧样式（白线稿叠图形、cover 切椭圆、白描边+压暗内阴影套脏边）（2026-12-21 20:3x）
+
+- **现象**：七个入口圆位从「纹理圆底 + 白色线稿 `<svg>`」换成 `ui/sliced/yuan/` 的圆形徽章整图，只改 `background-image` 时：徽章自带图形上又叠一层白线稿，48px 手机档糊成一团；`background-size:cover` 把圆徽章切/撑成不圆；原 2px 白描边 + `box-shadow: inset 0 0 0 100px rgba(26,20,14,.10)` 给徽章套出一圈脏边。
+- **根因**：旧样式（`cover`、白描边、压暗内阴影、`color:#fff` 与 `.e-ico svg`）全是给「纯底盘 + 线稿」服务的，换素材时必须整套下线。
+- **修法**：`.e-ico` 改 `background-size:contain` + `background-color:transparent` + `filter:drop-shadow(0 4px 7px rgba(0,0,0,.28))`；删掉白描边、压暗内阴影与 `.e-ico svg` 两条尺寸规则；HTML 里的 `<svg>` 整段删掉；容器尺寸不动（桌面 68px / 手机 48px）；`yuan/`、`yuan2/`、`yuan3/` 三套只选一套不混搭。
+- **同类排查**：所有「整图徽章 / 成品图标」替换旧线稿的位置 → `已触发`（启动页七卡）；仍用线稿图标的页面 → 不适用。
+- **证据**：`F:\ai\zhuoyou\design\design-shell.html`；截图 `F:\ai\zhuoyou\.screenshots\art-20261221\before-1440x900.png` / `after-1440x900.png`（另 390×844 与 file:// 各一版）；`F:\ai\zhuoyou\验收条件.md` ZY-037；`F:\ai\rule\总验收条件.md` Z-032；`F:\ai\rule\踩坑归档.md` P-421。
+

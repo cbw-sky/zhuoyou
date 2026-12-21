@@ -552,3 +552,11 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 新增坑 `PIT-0068`（总坑 `P-418`）、验收条目 `ZY-035`（总表 `Z-029`）；编号说明：与并发的 W-006 会话同时算出 PIT-0067 / P-417 / Z-028 / ZY-034，落地时 W-006 已占，本条统一顺延为 0068 / 418 / Z-029 / ZY-035。
 - 截图 `F:\ai\zhuoyou\.screenshots\w003-before-*` 与 `w003-after-*`（1440×900 的 1 / 4 / 8 颗、390×844 的 1 / 8 颗）。
 - 边界：启动页与 W-001 / W-002 / W-004 / W-005 / W-006 / W-007 一行未动；未联网、未 commit、未推线上。未宣布验收通过。
+### V-20261221-08 启动页七个入口圆形图标位换成 yuan 圆形徽章（2026-12-21 20:3x，只动 design-shell.html）
+
+- 用户原话：「圆形的F:\ai\zhuoyou\ui\sliced，这里添加了几个yuan，用那里面的」。范围：只改 `F:\ai\zhuoyou\design\design-shell.html`；W-001～W-007 一行未动；布局骨架、文案、跳转不变。
+- 选套：`ui/sliced/` 下三套圆徽章（`yuan/` 8 张、`yuan2/` 3 张扁平、`yuan3/` 6 张）只选 `yuan/` 一套 7 张，`yuan_07_circle_lightning_orange.png` 未用，不混搭。
+- 对应：回合倒计时 `yuan_01_circle_lightning_teal` / 随机起始玩家 `yuan_02_circle_star_black_red` / 掷骰子 `yuan_03_circle_splat_blue_pink` / 璀璨宝石宝可梦 `yuan_08_circle_shards_pink` / 日麻牌局助手 `yuan_04_circle_brick_orange_green` / 计分器 `yuan_05_circle_refresh_mint` / 主持台 `yuan_06_circle_wave_blue`。
+- 改法：`.e-ico` 从「cover 纹理底 + 白线稿 svg + 白描边 + 压暗内阴影」改成「contain 徽章整图 + 透明底 + drop-shadow」；七个 `<svg>` 与 `.e-ico svg` 两条尺寸规则删除；容器仍是桌面 68px / 手机 48px。
+- 实测：1440×900 `scrollWidth=1440 / scrollHeight=900`、`pageerror` 0、破图 0；390×844 `scrollWidth=390`、出屏 0、`pageerror` 0；`file://` 图标背景为 `file:///F:/ai/zhuoyou/ui/sliced/yuan/...`；七卡逐个打开 7/7。截图 `F:\ai\zhuoyou\.screenshots\art-20261221\before-1440x900.png` / `after-1440x900.png`（另各有 390×844 与 file:// 版）。
+- 新增坑 `PIT-0070`（总坑 `P-421`）；验收 `ZY-037`（总表 `Z-032`）；偏好 U-233 第 7 条；提交 `58849e2`。
