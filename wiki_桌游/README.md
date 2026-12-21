@@ -692,3 +692,11 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - W-002：手指弹出圆 46→64px（手机 56px）、牌面 82%，号字随之变大；焦点态「本轮目标 X 秒」的 `<b>` 补成 `#fff8ee` 并给焦点小字加 text-shadow，对比中位 13.0–16.7（≥7）。
 - 实测：两页 `pageerror=0`、`scroll=视口`、无越界；截图 `F:\ai\zhuoyou\.screenshots\ui-icon-20261221c\`。
 - 留痕：PIT-0079（总坑 P-430）、ZY-046（总表 Z-041）。
+
+### V-20261221-17 W-001 继续键换播放切图 + 秒数闪烁修复（2026-12-22 02:0x）
+
+- 继续键：`.table[data-state="paused"] #btnPause` 整颗换 `ui/sliced/1ui/1ui_01_play_blue.png`，`border:0`、`box-shadow:none`、`contain`，尺寸/位置/点击不变，内部 svg 隐藏。
+- 闪烁根因：`renderClock()` 原来每帧（约 60fps）无条件写 `clockEl.textContent`，即使秒数没变也重排重绘 528px 圆盘（5 层切图背景），肉眼即闪。最小修复：只在文本真正变化时写入。
+- 证据：同一 3 秒窗口内 `#clock` 变更次数 线上(修复前) 188 → 本地(修复后) 9；同秒相邻帧 25 对，数字区 0 差异、换秒时数字区变/圆盘区 0 变；同秒两帧截图逐字节一致。
+- 实测：1440×900 / 1920×1080 两档 `pageerror=0`、`scroll=视口`、四座全在屏内；截图 `F:\ai\zhuoyou\.screenshots\ui-flicker-20261222\`。
+- 留痕：PIT-0080（总坑 P-431）、ZY-047（总表 Z-042）。

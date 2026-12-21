@@ -771,3 +771,11 @@
 - 处理：`.fi-target b{color:#fff8ee!important}` + 统一 text-shadow；改用 `arr[i+1]` 并在探针里打印每颗牌文件名核对。
 - 预防：改颜色必查子元素与伪元素；切图映射表固定「1 号 = 下标 1」，改完打印映射核对。
 - 关联：`F:\ai\zhuoyou\.tmp\ui-round3-probe.mjs`、`F:\ai\zhuoyou\验收条件.md` ZY-046、`F:\ai\rule\总验收条件.md` Z-041、`F:\ai\rule\踩坑归档.md` P-430。
+
+## PIT-0080 每帧无条件写 textContent → 大背景元素重绘闪烁（2026-12-22）
+
+- 现象：倒计时秒数每秒才变，但数字与圆盘持续轻微闪烁。
+- 根因：rAF 循环里 `clockEl.textContent = fmtSec(s)` 每帧执行，值相同也会触发文本布局失效 + 整个圆盘（5 层背景图）重绘，60fps 重绘造成闪烁。
+- 处理：写入前比对新旧文本，仅变化时赋值；实测同 3 秒变更 188 → 9 次。
+- 预防：任何 rAF 驱动的 DOM 写入都先比较再写；大背景+透明文字的元件尤其。
+- 关联：`F:\ai\zhuoyou\widgets\w-001-turn-timer\design-turn-timer.html`、`F:\ai\zhuoyou\.tmp\ui-flicker-probe.mjs`、ZY-047 / Z-042 / P-431。

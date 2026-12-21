@@ -539,6 +539,12 @@ body::before{
   box-shadow:0 14px 24px -10px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,246,230,.24);
 }
 .mini .lbl,.mini.plus .lbl,.mini.minus .lbl{color:#fff6e8}
+/* 暂停态：整颗按钮就是播放键切图（去边框去阴影，尺寸/位置/点击不变） */
+.table[data-state="paused"] #btnPause{
+  background:url("../../ui/sliced/1ui/1ui_01_play_blue.png") center/contain no-repeat;
+  border:0;box-shadow:none;
+}
+.table[data-state="paused"] #btnPause svg{display:none}
 .corner-back,.corner-setup{
   background:rgba(16,19,24,.74);
   border:1.5px solid rgba(255,244,226,.30);color:#fff6e8;
@@ -1122,7 +1128,9 @@ function fmtSec(s){
 }
 function renderClock(){
   const s = Math.max(0, Math.ceil(remainingMs/1000 - 1e-6));
-  clockEl.textContent = fmtSec(s);
+  const txt = fmtSec(s);
+  /* 只在秒数真正变化时写文本：原来每帧重写一次，导致 528px 圆盘（5 层切图背景）每帧重绘，肉眼看到闪 */
+  if(clockEl.textContent !== txt) clockEl.textContent = txt;
 }
 function baseMs(){
   return cfg.mode === 'round' ? cfg.roundSec * 1000 : (playerLeft[cur] || 0);
