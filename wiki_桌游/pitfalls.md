@@ -751,3 +751,9 @@
 - 处理：字号改 `min(原clamp, var(--d)*.315)`；圆牌照缩到 22% 贴底盘下缘 `50% 100%`；`position` 只加在确实需要的 `.mini` 上（其余原本就有定位）。
 - 预防：换切图后必须量「最外侧图形到容器边界」，并确认切图层不被上层元素遮挡。
 - 关联：`F:\ai\zhuoyou\.tmp\ui-icon-probe.mjs`、`F:\ai\zhuoyou\验收条件.md` ZY-045、`F:\ai\rule\总验收条件.md` Z-040、`F:\ai\rule\踩坑归档.md` P-429。
+
+## PIT-0079 启动页加入口是纯追加：不许重排、不许漏素材、最小档不许溢出（2026-12-22 00:0x）
+
+- **现象/风险**：加第八张「转指针」时把卡插到中间或重排队列 → 违背「主持台右边接着往右加」；只加链接不把图标素材入库 → 线上 404 白卡；8 张卡在 390×844 两列时多一行压出屏。
+- **修法**：只追加在最后一张之后（本轮 `git diff` = `+5` 行，前七张零改动）；图标 `ui/sliced/yuan/yuan_05_circle_refresh_mint.png` 与页面同批 commit 推送；1440×900 与 390×844 双档截图 + `scrollWidth` 不超视口 + 出屏 0 + `pageerror` 0；八卡逐个打开 8/8。
+- **证据**：`F:\ai\zhuoyou\design\design-shell.html`；截图 `F:\ai\zhuoyou\.screenshots\art-20261221\eight-1440x900.png` / `eight-390x844.png`；`F:\ai\zhuoyou\验收条件.md` ZY-046；`F:\ai\rule\踩坑归档.md` P-430。
