@@ -668,3 +668,11 @@
 - **同类排查**：所有「整图徽章 / 成品图标」替换旧线稿的位置 → `已触发`（启动页七卡）；仍用线稿图标的页面 → 不适用。
 - **证据**：`F:\ai\zhuoyou\design\design-shell.html`；截图 `F:\ai\zhuoyou\.screenshots\art-20261221\before-1440x900.png` / `after-1440x900.png`（另 390×844 与 file:// 各一版）；`F:\ai\zhuoyou\验收条件.md` ZY-037；`F:\ai\rule\总验收条件.md` Z-032；`F:\ai\rule\踩坑归档.md` P-421。
 
+
+## PIT-0071 换素材≠删图标：擅自删掉入口原有图标、又给底图加模糊（2026-12-21 22:3x）
+
+- **现象**：用户给 `ui\sliced\yuan\` 圆徽章说「用那里面的」，我把七个入口原本的白色线稿 `<svg>` 与 `.e-ico svg` 尺寸规则一起删掉，用户反问「？谁让你把背景上面的图标删了的」；随后又自行给底图加 `blur(16px)`，被否「还是屎……不模糊」。
+- **根因**：把「换底盘素材」扩写成「替换整块图标」；把个人审美当授权，删既有可见元素与加滤镜都没问。
+- **修法**：图标位最终改成 `ui\sliced\icon\` 同名七张 PNG 单层整图（`contain`、透明底、无滤镜、不叠线稿、不垫 yuan 圆盘，因为 icon 自带圆徽章会出双环）；底图恢复清晰 `center/cover fixed`，只留 `rgba(26,23,19,.30)` 压暗遮罩。
+- **同类排查**：所有「换素材 / 换皮」任务 → 必查「有没有顺手删掉用户没让删的既有元素、有没有加用户没要的滤镜」。
+- **证据**：`F:\ai\zhuoyou\design\design-shell.html`；截图 `F:\ai\zhuoyou\.screenshots\art-20261221\icon-1440x900.png` / `icon-390x844.png` / `icon-file-1440x900.png`；`F:\ai\zhuoyou\验收条件.md` ZY-038；`F:\ai\rule\总验收条件.md` Z-033；`F:\ai\rule\踩坑归档.md` P-422。

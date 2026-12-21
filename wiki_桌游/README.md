@@ -560,3 +560,11 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 改法：`.e-ico` 从「cover 纹理底 + 白线稿 svg + 白描边 + 压暗内阴影」改成「contain 徽章整图 + 透明底 + drop-shadow」；七个 `<svg>` 与 `.e-ico svg` 两条尺寸规则删除；容器仍是桌面 68px / 手机 48px。
 - 实测：1440×900 `scrollWidth=1440 / scrollHeight=900`、`pageerror` 0、破图 0；390×844 `scrollWidth=390`、出屏 0、`pageerror` 0；`file://` 图标背景为 `file:///F:/ai/zhuoyou/ui/sliced/yuan/...`；七卡逐个打开 7/7。截图 `F:\ai\zhuoyou\.screenshots\art-20261221\before-1440x900.png` / `after-1440x900.png`（另各有 390×844 与 file:// 版）。
 - 新增坑 `PIT-0070`（总坑 `P-421`）；验收 `ZY-037`（总表 `Z-032`）；偏好 U-233 第 7 条；提交 `58849e2`。
+
+### V-20261221-09 启动页图标改 ui/sliced/icon 七张单层圆徽章、底图去模糊（2026-12-21 22:3x）
+
+- 用户原话：「还是屎。把图标去了F:\ai\zhuoyou\ui\sliced\icon直接用这套，不模糊」。只改 `F:\ai\zhuoyou\design\design-shell.html`；W-001～W-007、布局、文案、跳转不动。
+- 图标：七个 `.e-ico` 换成 `ui/sliced/icon/` 同名七张（回合倒计时 / 随机起始玩家 / 掷骰子 / 璀璨宝石宝可梦 / 日麻牌局助手 / 计分器 / 主持台），`contain` 等比、透明底、无滤镜、不叠白线稿；`yuan` 圆盘全撤（icon 自带圆徽章，叠圆盘会双环）→ **七条均为单张**。
+- 底图：去掉 `blur(16px)`，恢复 `center/cover fixed` 清晰版；保留 `body::after` 压暗遮罩 `rgba(26,23,19,.30)`。
+- 实测：1440×900 `scrollWidth=1440 / scrollHeight=900`、`pageerror` 0、破图 0；390×844 `scrollWidth=390`、出屏 0；七卡 7/7；`file://` 直开图标解析正常。截图 `F:\ai\zhuoyou\.screenshots\art-20261221\icon-1440x900.png` / `icon-390x844.png` / `icon-file-1440x900.png`。
+- 提交 `f7abedb`（页面 + 七张 icon 同批入库）；新增坑 PIT-0071（总坑 P-422）、验收 ZY-038（总表 Z-033）、偏好 U-233 第 8 条。
