@@ -522,3 +522,11 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 实测（`F:\ai\zhuoyou\.tmp\rep2-measure.mjs`，`rep16.log`；无头 Chrome 1440×900 真渲染 + 截图像素分析）：整图平均 L\* / 亮部占比 / 文字对比度（最低–最高）——启动页 60.1 / 0.00% / 4.75–5.61，W-001 58.5 / 0.00% / 5.13–6.90，W-002 60.0 / 0.00% / 4.67–5.93，W-003 58.7 / 0.00% / 6.73–6.73；四页 `pageerror` 0。对照 V-20261221-04（平均 L\* 21–27）是整体抬明度 + 换色相，不是回头。
 - 交互回归（`F:\ai\zhuoyou\.tmp\acc-r3.mjs`，17/17 通过）：启动页 7 卡逐个打开、W-001 00:30→00:29 与存档二次加载、W-002 idle→waiting、W-003 待掷→投掷中→已出结果、W-006 0→1、W-005 `file://` 正文 1524 字、W-007 1194×834 不溢出；手机 390×844 三页 `scrollWidth`=390、出屏控件 0。
 - 新增坑 `PIT-0065`（总坑 `P-415`）；验收条目 `ZY-032`（总表 `Z-026`）。截图 `F:\ai\zhuoyou\.screenshots\repaint-paper-20261221\`（`*-before.png` 改前夜色系、`*-after.png` 本版、`*-live.png` 线上）。
+
+### V-20261221-06 启动页改用素材库切图（2026-12-21 18:xx，只动 design-shell.html）
+
+- 用户原话：「这里面 F:\ai\zhuoyou\ui\sliced 有一套素材把它替换掉，现在的」「我说的是通用的这条素材，不要给我动那些工具里面的」。范围：只改 `F:\ai\zhuoyou\design\design-shell.html`；W-001 / W-002 / W-003 / W-005 / W-006 / W-007 一行未动；配色不再统一重做。
+- 视觉落点：页面底 `ui/sliced/背景1.png`（center/cover fixed）→ 卡片外框 `边框1.png` 九宫格（`96 / 30px / 0 round`，无 fill）→ 七个入口外框 `1ui_13_frame_yellow.png`（`36 / 10px / 0 stretch`）→ 图标底七张纹理切图（2ui_15 / 1ui_10 / 2ui_19 / 2ui_22 / 2ui_18 / 2ui_17 / 2ui_21）→ 标记 `1ui_33_target_blue.png`、可用态 `1ui_03_check_green.png`、分区星标 `1ui_21_star_pink.png`；全部 `../ui/sliced/...` 相对路径，`file://` 可直开。
+- 实测：1440×900 `scrollWidth=1440`、`scrollHeight=900`、`pageerror` 0、破图 0；390×844 `scrollWidth=390`、出屏控件 0、`pageerror` 0；七张卡片逐个打开 7/7；整页平均 L\* 68.8（含插画底）、内容区 L\* 99.1–99.8、文字对比 7.15–15.7。
+- 交互回归 17/17（`F:\ai\zhuoyou\.tmp\acc-r3.mjs`）。截图 `F:\ai\zhuoyou\.screenshots\art-20261221\`（before/after 双端 + after-file）。
+- 新增坑 `PIT-0066`（总坑 `P-416`）；验收 `ZY-033`（总表 `Z-027`）。文件 323 行 / `A2DFF2DE2C29`。

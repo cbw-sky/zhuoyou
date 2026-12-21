@@ -634,3 +634,11 @@
 - **正确做法**：① 接需求先翻译成两个可测数并写进口径：整图平均 L\* 区间 + 文字对比度**上下限**区间（本轮中明度暖纸：平均 L\* 45–60、文字 4.5–7）；② 交付四组数字一起报：平均 L\*、亮部（L\*≥90）占比、对比度最低值、对比度最高值，四页各一组，配 1440×900 改前 / 改后 / 线上同尺寸截图；③ 换色调要真换色相（a\*/b\* 至少一项明显变化），只挪 L\* 不算；④ 用像素取底色时别用「众数桶」——深色大字占满矩形会把文字自身当底色（本轮 `00:30` 一度报出对比度 1.0），改成「占比前 5 的桶里取最亮的」。
 - **同类排查**：所有「太亮 / 刺眼 / 调低对比度 / 眼睛疼」类需求 → `已触发`（本轮四页重做）；所有「压暗一档 / 换深色系」的配色任务 → `已触发`（本轮推翻）；所有只给一个对比度数字的配色交付 → `已触发`（本轮补上限）；W-005 / W-006 / W-007 → `不适用`（用户点名不许碰）。
 - **证据**：改动文件 `F:\ai\zhuoyou\design\design-shell.html`（323 行 / `43FBE5C187C5`）、`F:\ai\zhuoyou\widgets\w-001-turn-timer\design-turn-timer.html`（1701 / `9A67F1FC6E52`）、`F:\ai\zhuoyou\widgets\w-002-start-player\design-start-player.html`（2042 / `DAA8725A03EC`）、`F:\ai\zhuoyou\widgets\w-003-dice-roller\design-dice-roller.html`（570 / `E9954D15FA9A`）；测量脚本 `F:\ai\zhuoyou\.tmp\rep2-measure.mjs`（`rep16.log`）；截图 `F:\ai\zhuoyou\.screenshots\repaint-paper-20261221\`；对应验收条件 `F:\ai\zhuoyou\验收条件.md` ZY-032、`F:\ai\rule\总验收条件.md` Z-026、`F:\ai\rule\踩坑归档.md` P-415。
+
+## PIT-0066 切图替换 CSS 视觉：不带九宫格、fill 冒白框、白图标压浅纹理、file:// 丢图（2026-12-21 18:xx）
+
+- **现象**：启动页用 `ui\sliced\` 素材替换 CSS 渐变/纯色块，第一版 `border-image: url(边框1.png) 96 fill / 30px / 0 round` 带 `fill`，素材中心白底在内容区多画出一圈内框、正中多一条竖线；七个纹理圆贴图上的白色线稿图标没有描边，落在灰砖纹理上几乎看不见；若改用 `background-size:100% 100%` 铺帧会把整图非等比拉变形；只在本地 http 下测过，双击 `file://` 打开时切图全丢。
+- **根因**：① 没按九宫格切边框，把「fill」当成「中间透明」；② 图标与贴图底色的对比没算，白线稿直接压在高明度纹理上；③ 大背景用拉伸而不是 `cover`；④ 只验了 http，没验 `file://`。
+- **正确做法**：边框一律 `border-image` 切片 + `border-width`、不写 `fill`；大背景 `center/cover`；贴图上叠图标必须加描边/投影并与底色对比 ≥3；交付前用 `file://` 真开一次；1440×900 与 390×844 各出改前/改后截图，`scrollWidth` 不超视口、`pageerror` 0。
+- **同类排查**：所有「素材替换 CSS」的页面 → `已触发`（本轮启动页）；所有 `border-image` 使用点 → `已触发`（本轮去掉 fill）；所有背景大图 → `已触发`（改 cover）；W-001～W-007 → `不适用`（用户点名不许碰）。
+- **证据**：`F:\ai\zhuoyou\design\design-shell.html`（323 行 / `A2DFF2DE2C29`）；截图 `F:\ai\zhuoyou\.screenshots\art-20261221\`（before/after 1440×900 与 390×844、after-file）；探针 `F:\ai\zhuoyou\.tmp\art-render.mjs`；验收 `F:\ai\zhuoyou\验收条件.md` ZY-033、`F:\ai\rule\总验收条件.md` Z-027、`F:\ai\rule\踩坑归档.md` P-416。
