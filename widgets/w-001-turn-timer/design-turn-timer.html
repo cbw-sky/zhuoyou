@@ -612,6 +612,44 @@ table.dbg-tbl tr.on td{background:rgba(232,194,91,.14);color:#fff6e8}
 .log .ev.ok{color:#a8d8b6}
 .log .ev.warn{color:#f0c089}
 .dbg-note{color:#8f897c}
+/* ---- 数字与图标切图：数字用 2ui 透明描边数字，按钮用 常用 图标（尺寸/位置/交互不动） ---- */
+.clock{
+  letter-spacing:-.016em;
+  font-size:min(clamp(112px,17.4vh,158px), calc(var(--d,320px) * .315));
+  color:transparent!important;
+  text-shadow:none!important;
+  background-repeat:no-repeat;
+  background-position:
+    calc(50% - .969em) .172em,
+    calc(50% - .429em) .172em,
+    50% .34em,
+    calc(50% + .429em) .172em,
+    calc(50% + .969em) .172em;
+  background-size:auto .7em, auto .7em, auto .5em, auto .7em, auto .7em;
+}
+.table.big .clock{font-size:min(clamp(140px,20.9vh,190px), calc(var(--d,320px) * .315))}
+@media (max-width:640px) and (orientation:portrait){
+  .clock,.table.big .clock{font-size:min(clamp(30px,12.8vw,54px), calc(var(--d,180px) * .315))}
+}
+#btnPause>svg,.corner-back>svg,.corner-setup>svg{opacity:0}
+.mini.plus .lbl,.mini.minus .lbl{opacity:0}
+#btnPause::before,.mini.plus::before,.mini.minus::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background-repeat:no-repeat;background-position:center;background-size:62% 62%;
+  pointer-events:none;
+}
+#btnPause::before{background-image:url("../../ui/sliced/常用/btn_12_pause_orange.png")}
+.table[data-state="paused"] #btnPause::before{background-image:url("../../ui/sliced/常用/btn_11_fast_forward_green.png")}
+.mini.plus::before{background-image:url("../../ui/sliced/常用/btn_05_plus_red.png")}
+.mini.minus::before{background-image:url("../../ui/sliced/常用/btn_06_minus_blue.png")}
+/* 返回 / 设置：整颗按钮直接用切图，去掉自绘箭头与齿轮 */
+.corner-back,.corner-setup{
+  background:#0000!important;border:0!important;box-shadow:none!important;
+  background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important;
+}
+.corner-back{background-image:url("../../ui/sliced/常用/btn_03_arrow_left_green.png")!important}
+.corner-setup{background-image:url("../../ui/sliced/2ui/2ui_08_icon_gear_orange.png")!important}
+
 </style>
 </head>
 <body>
@@ -1850,6 +1888,24 @@ if(q.get('demo') === 'drag'){
   log('SNAP_HOVER → snap 1', 'warn');
 }
 
+/* ---------- 数字切图：只把已有文本映射成图形，文案/计时/结构一律不动 ---------- */
+const SYM_BASE = '../../ui/sliced/无背景标点数字/';
+const DG_SRC = ['sym_01_digit_0.png','sym_02_digit_1.png','sym_03_digit_2.png','sym_04_digit_3.png','sym_05_digit_4.png','sym_06_digit_5.png','sym_07_digit_6.png','sym_08_digit_7.png','sym_09_digit_8.png','sym_10_digit_9.png'];
+function paintClockDigits(){
+  const t = (clockEl.textContent || '').trim();
+  const slots = [0,1,2,3,4].map(i => {
+    const c = t[i] || '';
+    if(/[0-9]/.test(c)) return `url("${SYM_BASE}${DG_SRC[+c]}")`;
+    if(c === ':') return `url("${SYM_BASE}sym_17_colon.png")`;
+    return 'none';
+  });
+  const key = slots.join('|');
+  if(clockEl.dataset.dg === key) return;
+  clockEl.dataset.dg = key;
+  clockEl.style.backgroundImage = slots.join(',');
+}
+new MutationObserver(paintClockDigits).observe(clockEl, {childList:true, characterData:true, subtree:true});
+paintClockDigits();
 </script>
 
 </body>

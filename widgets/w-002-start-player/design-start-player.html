@@ -944,6 +944,33 @@ table.dbg-tbl tr.on td{background:rgba(232,194,91,.14);color:#fff6e8}
 .log .ev.warn{color:#f0c089}
 .dbg-note{color:#8f897c}
 .dbg-note b{color:#ffd98a}
+/* ---- 手指弹出圆：编号换成背景数字切图（1 号起）+ 一层柔和投影，把圆从底图上托起来 ---- */
+.finger-dot{
+  background-image:var(--plate,none);
+  background-size:74% 74%;
+  background-position:center;
+  background-repeat:no-repeat;
+  box-shadow:
+    0 0 0 2px rgba(255,246,232,.18),
+    0 12px 22px -8px rgba(0,0,0,.70),
+    0 24px 40px -20px rgba(0,0,0,.58),
+    0 0 16px 3px var(--fg,rgba(215,187,182,.4));
+}
+.finger-dot[style*="--plate"]{color:transparent}
+.finger-dot.win{
+  box-shadow:0 0 0 4px rgba(255,246,232,.32), 0 14px 26px -8px rgba(0,0,0,.76), 0 30px 52px -22px rgba(0,0,0,.62);
+}
+.finger-dot .fcrown{color:#ffd98a}
+
+/* ---- 返回 / 设置：整颗按钮直接用切图，去掉自绘箭头与齿轮 ---- */
+.focus-back,.tb-back,#btnSetup{
+  background:#0000!important;border:0!important;box-shadow:none!important;
+  background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important;
+}
+.focus-back,.tb-back{background-image:url("../../ui/sliced/常用/btn_03_arrow_left_green.png")!important}
+#btnSetup{background-image:url("../../ui/sliced/2ui/2ui_08_icon_gear_orange.png")!important}
+.focus-back>svg,.tb-back>svg,#btnSetup>svg{opacity:0}
+
 </style>
 </head>
 <body>
@@ -1502,6 +1529,9 @@ function renderPadLive(){
   syncDebugLive();
 }
 
+/* 背景数字切图：1 号 → num_02_digit_1，依此类推，绝不出现 0 号牌 */
+const NUM_PLATE = ['num_01_digit_0_yellow','num_02_digit_1_teal','num_03_digit_2_coral','num_04_digit_3_purple','num_05_digit_4_yellow','num_06_digit_5_blue','num_07_digit_6_green','num_08_digit_7_red','num_09_digit_8_lavender','num_10_digit_9_mint'];
+
 /* 多点触摸点：编号 + 玩家配色，位置按方框内百分比；揭晓时赢家放大、其他变暗 */
 function renderFingers(){
   const isReveal = phase === 'reveal';
@@ -1515,7 +1545,8 @@ function renderFingers(){
     if(!f.active) cls.push('done');
     if(dim) cls.push('is-dim');
     if(win) cls.push('win');
-    html.push(`<span class="${cls.join(' ')}" style="left:${f.x.toFixed(2)}%;top:${f.y.toFixed(2)}%;--fc:${p.col.s};--fd:${p.col.c};--fk:${p.col.d};--fg:${p.col.c}80">
+    const plate = NUM_PLATE[f.idx + 1];
+    html.push(`<span class="${cls.join(' ')}" style="left:${f.x.toFixed(2)}%;top:${f.y.toFixed(2)}%;--fc:${p.col.s};--fd:${p.col.c};--fk:${p.col.d};--fg:${p.col.c}80${plate ? `;--plate:url('../../ui/sliced/背景数字/${plate}.png')` : ''}">
       ${win ? `<span class="fcrown">${CROWN_SVG}</span>` : ''}
       ${f.idx + 1}
     </span>`);

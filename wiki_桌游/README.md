@@ -33,7 +33,7 @@
 | W-005 | 日麻牌局助手 | 手机可用的日麻线下牌局记录：三麻/四麻、d20 定庄、掷骰与王牌引导、拍照识别手牌、日麻算分、立直/流局与结算动画 | 开发中 | [widget-riichi-score.md](../widgets/w-005-riichi-score/widget-riichi-score.md) | W-005 日麻牌局助手 |
 | W-006 | 计分器 | 2–6 人通用计分：每人从 0 开始，点一下按**全场唯一一份**步长加分（默认 +1，可选 10/50/100/1000 或自定义，改一次全场生效、座位不单独设），可选「到分高亮」（默认留空，留空则任何分数都不亮），桌边 12 点座位拖动换座 | 可交互 v1.1 | [widget-score-counter.md](../widgets/w-006-score-counter/widget-score-counter.md) | W-006 计分器 |
 | W-007 | 主持台 | 需要主持人念词的线下桌游选词台：选游戏 → 选板子（角色表版本）→ 选人数 → 勾可选角色 → 实时校验好坏人头/必选角色/可选位 → 播对应配置的主持词视频；数据全在 `data/host-podium-data.js`，加游戏不改页面（阿瓦隆2 走全套，瞎掰王只播视频） | 可交互 v1.0（未上线） | [widget-host-podium.md](../widgets/w-007-host-podium/widget-host-podium.md) | W-007 主持台 |
-| W-008 | 转指针 | 开局随机选一位玩家：整页只有左上返回键 + 表盘 + 指针（`ui/sliced/yuan/yuan_05_circle_refresh_mint.png`、`ui/sliced/指针.png`）；底色 `ui/sliced/背景2.png` 单独一层 `blur(15px)` + 30% 压暗；点表盘/指针即顺时针转 4–5 圈缓停，指针 0.696 倍盘径带 1.5px 米白细描边；无人数、无座位号、无结果区、无开始键 | 可交互 v3.0（已上线，未加入启动页入口） | [widget-pointer-spinner.md](../widgets/w-008-pointer-spinner/widget-pointer-spinner.md) | W-008 转指针 |
+| W-008 | 转指针 | 开局随机选一位玩家：整页只有左上返回键（ui/sliced/常用/btn_03_arrow_left_green.png 切图，48/44px）+ 表盘 + 指针（`ui/sliced/yuan/yuan_05_circle_refresh_mint.png`、`ui/sliced/指针.png`）；底色 `ui/sliced/背景2.png` 单独一层 `blur(15px)` + 30% 压暗；点表盘/指针即顺时针转 4–5 圈缓停，指针 0.696 倍盘径带 1.5px 米白细描边；无人数、无座位号、无结果区、无开始键 | 可交互 v3.1（已上线，未加入启动页入口） | [widget-pointer-spinner.md](../widgets/w-008-pointer-spinner/widget-pointer-spinner.md) | W-008 转指针 |
 
 ## 新小工具标准流程
 
@@ -646,3 +646,29 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 人数键 2–8 从右上角整排搬进设定面板，七档 / 默认 4 人 / `clamp` / `setPlayerCount` 原样，只换位置；删掉 `.corner-count` 死样式。
 - 已知瑕疵：右列上卡与右上「设定」按钮相交 3.7×40.6px（原点位如此，未移点），等用户定。
 - 截图：`F:\ai\zhuoyou\.screenshots\ev_online2_1194_8p.png`、`ev_online2_844_8p.png`、`pnl_online_panel.png`、`pnl_online_main.png`；数据：`.tmp\w006b\ev_online2_1194.json`、`ev_online2_844.json`、`pnl_online.json`。
+
+### V-20261221-14 W-008 转指针 v3.0 线上复验（2026-12-22 00:1x，commit fa5dad9）
+
+- 线上：`https://cbw-sky.github.io/zhuoyou/widgets/w-008-pointer-spinner/design-pointer-spinner.html` 返回 **200**；`ui/sliced/指针.png`、`ui/sliced/yuan/yuan_05_circle_refresh_mint.png`、`ui/sliced/背景2.png` 三个素材均 **200**。
+- 提交：`a470257`（v2.0 首次上线：W-008 目录 + 补入未入库的指针素材）、`fa5dad9`（v3.0 五条改动）；远端 `main` = `fa5dad9`。直连 `github.com:443` 超时，推 `main` 走本机代理 `127.0.0.1:7890`。
+- 线上实测（`F:\ai\zhuoyou\.tmp\w008c-live.mjs`，无头 Chrome 走同一代理，1440×900 与 390×844 两档）：**16 项断言 16 PASS / 0 FAIL**。两档 `scrollW/H` = `1440/900` 与 `390/844`（不溢出）；盘径 649.8 / 281.6、指针 452.3 / 196.0；背景层 `blur(15px)` + 遮罩 `rgba(26, 23, 19, 0.3)`；返回键 `https://cbw-sky.github.io/zhuoyou/design/design-shell.html` 点击真跳转；点一下指针就转，角度采样全为正增量（顺时针）；`pageerror` 0。
+- 过程披露（已自查纠正）：线上首跑 390×844 一项 FAIL，原因是校验脚本自己把 `stage.y` 重复相加导致点在了舞台外（页面没问题）；改为 `cy = stage.y + stage.w/2` 后两档全过，对应总验收条件 Z-018「自己的校验脚本误报」。
+- 截图：`F:\ai\zhuoyou\.screenshots\w008c_live_1440x900_mid.png` / `w008c_live_1440x900_done.png` / `w008c_live_390x844_mid.png` / `w008c_live_390x844_done.png`（线上）；本地 `file://` 版见 `w008c_390x844_*.png`、`w008c_1440x900_*.png`。
+
+### V-20261221-15 W-008 转指针 v3.1：返回键换素材库绿色左箭头切图（2026-12-22 00:2x，commit eda0b13）
+
+- 改动：`a.corner` 里自绘的 SVG 箭头删除，整颗按钮换成 `<img src="../../ui/sliced/常用/btn_03_arrow_left_green.png">`（249×250，`object-fit:contain`）；原来的底板背景、1.5px 描边、内阴影、`backdrop-filter` 全去掉，只剩这张切图；尺寸/位置/href 不变——48px（手机 44px）、top/left 18/14px、仍指 `../../design/design-shell.html`；图片无滤镜无描边。
+- 素材未入库：`ui/sliced/常用/btn_03_arrow_left_green.png` 在此之前是未跟踪文件，本次随页面一并提交，否则线上必 404。
+- 线上：页面 200；返回键切图推送后首查 404，约 24s 后 GitHub Pages 构建完成转 200（轮询 3 次才拿到）。
+- 实测：本地 `file://` 脚本 `F:\ai\zhuoyou\.tmp\w008d-verify.mjs` **16 项 16 PASS**；线上脚本 `F:\ai\zhuoyou\.tmp\w008d-live.mjs` **16 项 16 PASS**。两档（1440×900 / 390×844）：返回键盒子 48/48/18/18 与 44/44/14/14、`svg` 0 个、子元素 1 个、背景透明、边框 0px、无阴影无滤镜、图片 `naturalWidth` 249 出图且 `object-fit:contain`；点返回键真跳 `https://cbw-sky.github.io/zhuoyou/design/design-shell.html`；点表盘仍顺时针缓停；`pageerror` 0；不溢出。
+- 截图：本地 `F:\ai\zhuoyou\.screenshots\w008d_1440x900_idle.png`、`w008d_390x844_idle.png`；线上 `w008d_live_1440x900_idle.png`、`w008d_live_390x844_idle.png`。
+
+### V-20261221-15 W-001/W-002/W-003 数字与图标换切图、骰子随底盘上色（2026-12-22 00:5x）
+
+- W-001：倒计时 00:30 改 `ui/sliced/无背景标点数字/sym_01`–`sym_10` + `sym_17_colon`（多层背景 + 只读同步，文案/计时/DOM 不动），字号 `min(原clamp, var(--d)*.315)` 保证整行 ≤ 盘径 0.82（实测 1440×900 0.77 / 1366×768 0.818 / 1920×1080 0.76 / 390×844 0.665）；暂停→`常用/btn_12_pause_orange`、继续→`btn_11_fast_forward_green`、+5→`btn_05_plus_red`、-5→`btn_06_minus_blue`。
+- 三页返回键整颗按钮换 `常用/btn_03_arrow_left_green.png`，设置按钮换 `2ui/2ui_08_icon_gear_orange.png`，去边框去阴影，`contain` 等比，尺寸位置与跳转不变（实测三页返回都跳 `design-shell.html`）。
+- W-002：手指弹出圆编号 1→`背景数字/num_02_digit_1_teal` … 8→`num_09_digit_8_lavender`（无 0 号牌），并加 `0 12px 22px -8px rgba(0,0,0,.70)` 柔和投影把圆托起来。
+- W-003：底盘不再是 yuan 图，改成玩家数字圆牌（22% 贴底盘下缘，避免被 263px 骰面压住）；骰面主色按圆牌取色浅化（1`#49b59d` 2`#d16c53` 3`#9271be` 4`#d8b13d` 5`#5ba5d6` 6`#70c097` 7`#c7534d` 8`#a484c7`），描边用原色，黑点对比 ≥4.5，骰子尺寸 480 与投掷逻辑未动。
+- 实测：W-001 `00:30→00:29`；W-002 两点按住出 1/2 号圆牌、`dbgSim` 揭晓 `2 号`；W-003 八人八骰、八个底盘各自对应、掷后无报错；全部 `pageerror=0`、`scroll=视口`。
+- 截图：`F:\ai\zhuoyou\.screenshots\ui-icon-20261221b\`。
+- 留痕：PIT-0078（总坑 P-429）、ZY-045（总表 Z-040）。

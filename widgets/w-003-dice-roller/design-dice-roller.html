@@ -184,12 +184,12 @@ body::before{
   background:rgba(14,17,22,.50);
   mask-image:none;-webkit-mask-image:none;
 }
-/* 骰子容器：圆形切图底座（尺寸/位置/点击全不动） */
+/* 骰子底盘：显示这颗骰子属于几号玩家的数字牌（1 号起）；底盘尺寸/位置/点击全不动 */
 .board .dice-wrapper{
   border-radius:50%;
   background:
-    radial-gradient(circle at 50% 44%, rgba(10,13,17,.44), rgba(6,8,11,.80) 74%),
-    url("../../ui/sliced/yuan/yuan_08_circle_shards_pink.png") center/cover no-repeat;
+    var(--plate, none) 50% 100% / 22% auto no-repeat,
+    radial-gradient(circle at 50% 44%, rgba(10,13,17,.28), rgba(6,8,11,.62) 74%);
 }
 .corner{
   color:#fff6e8;background:rgba(16,19,24,.74);
@@ -231,6 +231,15 @@ body::before{
 .dbg-last p{color:#cfc7ba}
 .dbg-btn{background:rgba(255,250,240,.07);border-color:rgba(255,244,226,.22);color:#e9e2d6}
 .dbg-btn.primary{background:linear-gradient(180deg,#e8c25b,#c99a34);border-color:#e8c25b;color:#1a1712}
+/* ---- 返回 / 设置：整颗按钮直接用切图，去掉自绘箭头与齿轮 ---- */
+.corner.back,.corner.gear{
+  background:#0000!important;border:0!important;box-shadow:none!important;
+  background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important;
+}
+.corner.back{background-image:url("../../ui/sliced/常用/btn_03_arrow_left_green.png")!important}
+.corner.gear{background-image:url("../../ui/sliced/2ui/2ui_08_icon_gear_orange.png")!important}
+.corner.back>svg,.corner.gear>svg{opacity:0}
+
 </style>
 </head>
 <body>
@@ -406,20 +415,34 @@ body::before{
     board.style.maxWidth = (layout.cols * layout.scale + (layout.cols - 1) * layout.gap) + 'px';
   }
 
-  function dieColorFor(index){
-    if (state.players <= 1) return NEUTRAL_DIE;
-    return PLAYER_COLORS[index % PLAYER_COLORS.length];
+  /* 骰子配色跟着底盘「背景数字」圆牌主色：1 号 → num_02 … 8 号 → num_09 */
+  var PLATE_DICE = [
+    {c:'#49b59d', f:'num_02_digit_1_teal'},
+    {c:'#d16c53', f:'num_03_digit_2_coral'},
+    {c:'#9271be', f:'num_04_digit_3_purple'},
+    {c:'#d8b13d', f:'num_05_digit_4_yellow'},
+    {c:'#5ba5d6', f:'num_06_digit_5_blue'},
+    {c:'#70c097', f:'num_07_digit_6_green'},
+    {c:'#c7534d', f:'num_08_digit_7_red'},
+    {c:'#a484c7', f:'num_09_digit_8_lavender'}
+  ];
+  function mixWhite(hex, k){
+    var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+    function m(v){ return Math.round(v + (255 - v) * k).toString(16).padStart(2,'0'); }
+    return '#' + m(r) + m(g) + m(b);
   }
 
   function applyDiceColors(dice){
     for (var i = 0; i < dice.length; i++){
-      var col = dieColorFor(i);
+      var plate = PLATE_DICE[i % PLATE_DICE.length];
+      var col = { c: mixWhite(plate.c, .58), d: plate.c };
       var el = dice[i].element;
       if (!el) continue;
+      el.style.setProperty('--plate', 'url("../../ui/sliced/背景数字/' + plate.f + '.png")');
       el.style.setProperty('--dice-color', col.c);
       el.style.setProperty('--dice-color-dark', col.d);
-      el.style.setProperty('--dice-color-bright', col.c);
-      el.style.setProperty('--dice-color-glow', col.c + '66');
+      el.style.setProperty('--dice-color-bright', mixWhite(plate.c, .78));
+      el.style.setProperty('--dice-color-glow', plate.c + '66');
       el.style.setProperty('--dice-secondary-color', col.d);
       el.style.setProperty('--dice-text-color', '#291d17');
     }
