@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#997f6c" />
+<link rel="icon" href="data:," />
+<title>W-008 转指针 · 桌游小工具</title>
+<!--
+  W-008 转指针 · 可交互页面
+  整页只有两个元素：表盘与指针。
+  素材：表盘 ../../ui/sliced/yuan/yuan_05_circle_refresh_mint.png、指针 ../../ui/sliced/指针.png
+  点表盘（或指针）即开始转，4~5 圈缓停；转动中再点不重复触发。
+-->
+<style>
+:root{
+  --box:min(100vw, 100dvh);
+  --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  min-height:100vh;
+  min-height:100dvh;
+  font-family:var(--font);
+  background:#20201d url("../../ui/sliced/背景2.png") center center / cover no-repeat fixed;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+}
+/* 与启动页一致的压暗遮罩：只压背景图，不压表盘与指针 */
+body::after{
+  content:"";position:fixed;inset:0;z-index:0;
+  background:rgba(26,23,19,.30);
+  pointer-events:none;
+}
+
+/* ============ 唯一的舞台：表盘 + 指针 ============ */
+.stage{
+  position:relative;z-index:1;
+  width:var(--box);height:var(--box);
+  display:grid;place-items:center;
+  cursor:pointer;
+  touch-action:manipulation;
+  outline:none;
+  -webkit-user-select:none;user-select:none;
+}
+.dial{
+  position:absolute;inset:12%;
+  border-radius:50%;
+}
+.plate{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  display:block;border-radius:50%;
+  -webkit-user-drag:none;
+  pointer-events:none;
+}
+.needle{
+  position:absolute;inset:0;
+  transform-origin:50% 50%;
+  transform:rotate(0deg);
+  pointer-events:none;
+  will-change:transform;
+  z-index:2;
+}
+.needle img{
+  position:absolute;left:50%;top:50%;
+  width:63%;height:auto;
+  transform:translate(-3%,-50%);
+  display:block;
+  -webkit-user-drag:none;
+}
+.needle.is-spinning{
+  transition:transform 4.4s cubic-bezier(.13,.72,.04,1);
+}
+</style>
+</head>
+<body>
+<main class="stage" id="stage" role="button" tabindex="0" aria-label="点一下开始转指针">
+  <div class="dial">
+    <img class="plate" src="../../ui/sliced/yuan/yuan_05_circle_refresh_mint.png" alt="" draggable="false" />
+    <div class="needle" id="needle">
+      <img src="../../ui/sliced/指针.png" alt="" draggable="false" />
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  var SPIN_MS = 4400;
+
+  var state = {
+    spinning: false,
+    rot: 0
+  };
+
+  var stage = document.getElementById('stage');
+  var needle = document.getElementById('needle');
+
+  function applyRotation(deg){
+    needle.style.transform = 'rotate(' + deg + 'deg)';
+    state.rot = deg;
+  }
+
+  function normalize(deg){
+    return ((deg % 360) + 360) % 360;
+  }
+
+  function spin(){
+    if (state.spinning) return;
+
+    /* 停在圆上任意角度：方位本身是随机的，玩家按自己站/坐的位置读指针 */
+    var targetMod = Math.random() * 360;
+    var cur = normalize(state.rot);
+    var delta = normalize(targetMod - cur);
+    var turns = 4 + Math.floor(Math.random() * 2); /* 4~5 圈 */
+    var nextRot = state.rot + turns * 360 + delta;
+
+    state.spinning = true;
+
+    /* 先落初始态 → 强制一次布局 → 下一帧再写目标值（避免新建元素同一帧改 transform 过渡不触发） */
+    needle.classList.remove('is-spinning');
+    needle.style.transition = 'none';
+    applyRotation(state.rot);
+    void needle.offsetWidth;
+
+    requestAnimationFrame(function(){
+      needle.style.transition = '';
+      needle.classList.add('is-spinning');
+      applyRotation(nextRot);
+    });
+
+    var done = false;
+    function finish(){
+      if (done) return;
+      done = true;
+      state.spinning = false;
+    }
+    needle.addEventListener('transitionend', function onEnd(e){
+      if (e.propertyName !== 'transform') return;
+      needle.removeEventListener('transitionend', onEnd);
+      finish();
+    });
+    setTimeout(finish, SPIN_MS + 260);
+  }
+
+  stage.addEventListener('click', spin);
+  stage.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); spin(); }
+  });
+
+  /* 供自动化核对使用的只读快照 */
+  window.__pointer = {
+    snapshot: function(){
+      return {
+        spinning: state.spinning,
+        rot: state.rot,
+        rotMod: normalize(state.rot)
+      };
+    }
+  };
+
+  if (new URLSearchParams(location.search).get('spin') === '1') setTimeout(spin, 260);
+})();
+</script>
+</body>
+</html>
