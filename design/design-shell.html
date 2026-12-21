@@ -36,9 +36,10 @@ body{
   background:#20201d url("../ui/sliced/背景1.png") center/cover no-repeat fixed;
   overflow:hidden;
 }
-body::before{
+/* 底图压暗/半透明遮罩：图案退到背景、卡片与文字浮出来（保持中明度，不发闷；底图不做模糊） */
+body::after{
   content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-  background:rgba(255,252,246,.08);
+  background:rgba(26,23,19,.30);
 }
 .desk{
   position:relative;z-index:1;
@@ -148,7 +149,6 @@ body::before{
   width:68px;height:68px;border-radius:50%;
   display:block;
   background-color:transparent;background-position:center;background-size:contain;background-repeat:no-repeat;
-  filter:drop-shadow(0 4px 7px rgba(0,0,0,.28));
   transition:transform .16s ease;
 }
 .entry:hover .e-ico{transform:translateY(-1px) scale(1.04)}
@@ -225,36 +225,36 @@ body::before{
 
       <div class="grid">
         <a class="entry" href="../widgets/w-001-turn-timer/design-turn-timer.html">
-          <span class="e-ico" style="background-image:url('../ui/sliced/yuan/yuan_01_circle_lightning_teal.png')"></span>
+          <span class="e-ico" style="background-image:url('../ui/sliced/icon/回合倒计时.png')"></span>
           <span class="e-name">回合倒计时</span>
         </a>
 
         <a class="entry" href="../widgets/w-002-start-player/design-start-player.html">
-          <span class="e-ico" style="background-image:url('../ui/sliced/yuan/yuan_02_circle_star_black_red.png')"></span>
+          <span class="e-ico" style="background-image:url('../ui/sliced/icon/随机起始玩家.png')"></span>
           <span class="e-name">随机起始玩家</span>
         </a>
 
         <a class="entry" href="../widgets/w-003-dice-roller/design-dice-roller.html">
-          <span class="e-ico" style="background-image:url('../ui/sliced/yuan/yuan_03_circle_splat_blue_pink.png')"></span>
+          <span class="e-ico" style="background-image:url('../ui/sliced/icon/掷骰子.png')"></span>
           <span class="e-name">掷骰子</span>
         </a>
 
         <a class="entry" href="../widgets/w-004-splendor-pokemon/design-splendor-pokemon.html">
-          <span class="e-ico" style="background-image:url('../ui/sliced/yuan/yuan_08_circle_shards_pink.png')"></span>
+          <span class="e-ico" style="background-image:url('../ui/sliced/icon/璀璨宝石宝可梦.png')"></span>
           <span class="e-name">璀璨宝石宝可梦</span>
         </a>
         <a class="entry" href="../widgets/w-005-riichi-score/design-riichi-room.html">
-          <span class="e-ico" style="background-image:url('../ui/sliced/yuan/yuan_04_circle_brick_orange_green.png')"></span>
+          <span class="e-ico" style="background-image:url('../ui/sliced/icon/日麻牌局助手.png')"></span>
           <span class="e-name">日麻牌局助手</span>
         </a>
 
         <a class="entry" href="../widgets/w-006-score-counter/design-score-counter.html">
-          <span class="e-ico" style="background-image:url('../ui/sliced/yuan/yuan_05_circle_refresh_mint.png')"></span>
+          <span class="e-ico" style="background-image:url('../ui/sliced/icon/计分器.png')"></span>
           <span class="e-name">计分器</span>
         </a>
 
         <a class="entry" href="../widgets/w-007-host-podium/design-host-podium.html">
-          <span class="e-ico" style="background-image:url('../ui/sliced/yuan/yuan_06_circle_wave_blue.png')"></span>
+          <span class="e-ico" style="background-image:url('../ui/sliced/icon/主持台.png')"></span>
           <span class="e-name">主持台</span>
         </a>
       </div>
