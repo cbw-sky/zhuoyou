@@ -720,8 +720,8 @@
 - **同类排查**：所有用户会点开看的页面改动 → 必查是否已上线并线上实测；纯本地脚本 / 纯文档 → 不适用。
 - **证据**：commit `6ea91c3`；`F:\ai\zhuoyou\.tmp\w006-r4-online.js`、`w006-r4-online.out.txt`；`F:\ai\zhuoyou\.screenshots\w006_r4_online_*.png`；U-235；P-426；ZY-042；Z-037。
 
-## PIT-0072 删四处小字要连空容器与死样式一起清；底图模糊层要外扩且不能盖住卡片（2026-12-21 22:5x）
+## PIT-0076 删四处小字要连空容器与死样式一起清；底图模糊层要外扩且不能盖住卡片（2026-12-21 22:5x）
 
 - **现象**：用户点名删页脚两条、副标题、`线下桌游` 胶囊；只删文字会留下空 `<footer>`、空 `.tb-sub`、空胶囊边框与底部一条分隔线，只删 HTML 不删 CSS 会攒下 `.mode-chip` / `.tb-sub` / `.hub-foot` 六条死规则。给底图加 `blur` 时若伪元素不外扩，四周露糊边；层级压到 `.desk` 就卡片一起糊。
 - **修法**：文案连容器删净 + 同步删死样式；`body::before` 做 `inset:-48px` + `filter:blur(15px)`，`body::after` 保持 `rgba(26,23,19,.30)` 遮罩，`.desk` 保持 `z-index:1`。
-- **证据**：`F:\ai\zhuoyou\design\design-shell.html`；截图 `F:\ai\zhuoyou\.screenshots\art-20261221\final-1440x900.png` / `final-390x844.png` / `final-file-1440x900.png`；`F:\ai\zhuoyou\验收条件.md` ZY-039；`F:\ai\rule\总验收条件.md` Z-034；`F:\ai\rule\踩坑归档.md` P-423。
+- **证据**：`F:\ai\zhuoyou\design\design-shell.html`；截图 `F:\ai\zhuoyou\.screenshots\art-20261221\final-1440x900.png` / `final-390x844.png` / `final-file-1440x900.png`；`F:\ai\zhuoyou\验收条件.md` ZY-043；`F:\ai\rule\总验收条件.md` Z-038；`F:\ai\rule\踩坑归档.md` P-427。
