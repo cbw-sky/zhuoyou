@@ -263,16 +263,6 @@
     position:absolute;right:16px;top:16px;z-index:7;
     display:flex;align-items:center;gap:8px;
   }
-  .corner-count{
-    display:flex;align-items:center;gap:8px;
-    padding:5px 6px 5px 13px;
-    border-radius:999px;
-    background:rgba(10,14,34,.64);
-    border:1px solid var(--line);
-    box-shadow:0 12px 26px -16px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06);
-    backdrop-filter:blur(8px);
-  }
-  .corner-count>span{font-size:10px;letter-spacing:.14em;color:var(--faint);white-space:nowrap}
   .count-seg{display:flex;gap:2px}
   .count-seg button{
     width:30px;height:28px;padding:0;
@@ -454,7 +444,6 @@
     .corner-btn{width:40px;height:40px;border-radius:12px}
     .corner-back{left:12px;top:12px}
     .corner-top-right{right:12px;top:12px;gap:6px}
-    .corner-count{padding:4px 5px 4px 11px}
   }
   @media (max-width:640px){
     .desk{padding:9px 9px 8px}
@@ -463,8 +452,6 @@
     .corner-btn svg{width:17px;height:17px}
     .corner-back{left:9px;top:9px}
     .corner-top-right{right:9px;top:9px;gap:5px}
-    .corner-count{padding:3px 4px 3px 9px;gap:6px}
-    .corner-count>span{display:none}
     .count-seg button{width:26px;height:25px;font-size:11px}
   }
   /* 矮屏（手机横屏 844×390 这类）：积分项整体再压一档，保证 6 人两排卡不互相压 */
@@ -499,18 +486,6 @@
     </a>
 
     <div class="corner-top-right">
-      <div class="corner-count">
-        <span>人数</span>
-        <div class="count-seg" id="countSeg" role="group" aria-label="玩家人数">
-          <button type="button" data-n="2" aria-pressed="false">2</button>
-          <button type="button" data-n="3" aria-pressed="false">3</button>
-          <button type="button" data-n="4" class="on" aria-pressed="true">4</button>
-          <button type="button" data-n="5" aria-pressed="false">5</button>
-          <button type="button" data-n="6" aria-pressed="false">6</button>
-          <button type="button" data-n="7" aria-pressed="false">7</button>
-          <button type="button" data-n="8" aria-pressed="false">8</button>
-        </div>
-      </div>
       <button class="corner-btn tool-btn" id="settingBtn" type="button" title="设定" aria-label="打开设定" aria-expanded="false" aria-controls="settingPanel">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7h9"/><circle cx="16.5" cy="7" r="2.2"/><path d="M18.7 7H20"/>
@@ -526,6 +501,20 @@
     <b>设定</b>
     <button id="settingClose" type="button" aria-label="收起设定">×</button>
   </div>
+
+  <div class="setting-label">人数</div>
+  <div class="setting-row">
+    <div class="count-seg" id="countSeg" role="group" aria-label="玩家人数">
+      <button type="button" data-n="2" aria-pressed="false">2</button>
+      <button type="button" data-n="3" aria-pressed="false">3</button>
+      <button type="button" data-n="4" class="on" aria-pressed="true">4</button>
+      <button type="button" data-n="5" aria-pressed="false">5</button>
+      <button type="button" data-n="6" aria-pressed="false">6</button>
+      <button type="button" data-n="7" aria-pressed="false">7</button>
+      <button type="button" data-n="8" aria-pressed="false">8</button>
+    </div>
+  </div>
+  <p class="setting-hint">只改座位数量，已经记下的分数不会丢。</p>
 
   <div class="setting-label">全场加分步长 <b id="stepNow">+1</b></div>
   <div class="step-chips" id="stepChips" role="group" aria-label="全场加分步长">
@@ -598,7 +587,10 @@
     3:[1,4,7],
     4:[1,4,7,10],
     5:[0,2,4,6,8],
-    6:[0,2,4,6,8,10]
+    6:[0,2,4,6,8,10],
+    /* 7 / 8 人只用原表里的点：底 0 与 2、顶 6 与 8、左 9 与 11、右 5 与 3 */
+    7:[2,5,11,9,0,6,3],
+    8:[2,5,11,9,0,6,3,8]
   };
 
   var players = [];
@@ -1020,9 +1012,8 @@
   function normalizeSeats(){
     var seats = activeSeats();
     var seatDefaults = defaultSeats();
+    var defaults = seatDefaults[playerCount] || seatDefaults[MAX_PLAYERS];
     var order = game === "none" ? SEAT_ORDER : [0,1,2,3,4,5];
-    /* 7 / 8 人没有专属落座表：直接用既有的补位次序当候选点，不新造坐标 */
-    var defaults = seatDefaults[playerCount] || order;
     var used = {};
     var keep = {};
     var i;
