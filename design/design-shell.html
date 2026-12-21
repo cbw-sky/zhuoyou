@@ -33,10 +33,16 @@ body{
   margin:0;
   font-family:var(--font);
   color:var(--ink);
-  background:#20201d url("../ui/sliced/背景1.png") center/cover no-repeat fixed;
+  background:#20201d;
   overflow:hidden;
 }
-/* 底图压暗/半透明遮罩：图案退到背景、卡片与文字浮出来（保持中明度，不发闷；底图不做模糊） */
+/* 页面底图单独一层做模糊（外扩 48px 防露白），卡片在 .desk（z-index 1）之上保持锐利 */
+body::before{
+  content:"";position:fixed;inset:-48px;pointer-events:none;z-index:0;
+  background:url("../ui/sliced/背景1.png") center/cover no-repeat;
+  filter:blur(15px);
+}
+/* 底图压暗/半透明遮罩：图案退到背景、卡片与文字浮出来（保持中明度，不发闷） */
 body::after{
   content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   background:rgba(26,23,19,.30);
@@ -83,13 +89,6 @@ body::after{
   font-size:16px;font-weight:800;letter-spacing:.1px;color:#231E18;
   display:flex;align-items:center;gap:9px;flex-wrap:wrap;
 }
-.mode-chip{
-  display:inline-flex;align-items:center;gap:6px;
-  height:25px;padding:0 11px;border-radius:999px;
-  font-size:11.5px;font-weight:700;letter-spacing:.2px;
-  color:#4A4033;background:#FFFDF8;border:1px solid #E4DACB;
-}
-.tb-sub{font-size:12px;color:#5E5548;margin-top:5px;letter-spacing:.3px}
 .tb-right{display:flex;align-items:center;gap:12px;flex:0 0 auto}
 .awake{
   display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 10px;
@@ -157,15 +156,6 @@ body::after{
   text-align:center;color:#2A2118;
 }
 
-/* 底栏 */
-.hub-foot{
-  position:relative;z-index:2;flex:0 0 auto;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding-top:14px;border-top:1px solid #E9E1D3;
-  font-size:11.5px;color:#5E5548;letter-spacing:.3px;
-}
-.hub-foot b{color:#2A2118;font-weight:800}
-
 /* ============ 响应式 ============ */
 @media (max-width:1100px){
   .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -179,14 +169,12 @@ body::after{
   .app{max-height:none;height:calc(100dvh - 16px);padding:14px 12px 58px;border-width:14px;border-image-width:14px}
   .sun-mark{width:44px;height:44px}
   .tpl{font-size:15px;flex-wrap:nowrap;white-space:nowrap}
-  .mode-chip{display:none}
   .awake{display:none}
   .hub{padding:16px 0 6px;justify-content:flex-start}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .entry{min-height:114px;padding:8px;border-width:8px;border-image-width:8px;gap:8px}
   .e-ico{width:48px;height:48px}
   .e-name{font-size:12.5px;letter-spacing:0}
-  .hub-foot{flex-direction:column;align-items:flex-start;gap:4px;font-size:11px}
 }
 </style>
 </head>
@@ -203,14 +191,7 @@ body::after{
           </svg>
         </div>
         <div>
-          <div class="tpl">
-            桌游小工具
-            <span class="mode-chip">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="19" rx="2"/><path d="M3 6.5v4M21 6.5v4"/></svg>
-              线下桌游
-            </span>
-          </div>
-          <div class="tb-sub">点一下入口，直接进入小工具</div>
+          <div class="tpl">桌游小工具</div>
         </div>
       </div>
       <div class="tb-right">
@@ -259,11 +240,6 @@ body::after{
         </a>
       </div>
     </main>
-
-    <footer class="hub-foot">
-      <span>共 <b>7</b> 个工具 · 更多工具陆续加入</span>
-      <span>进入后，左上角箭头回到本页</span>
-    </footer>
   </div>
 </div>
 </body>
