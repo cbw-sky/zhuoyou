@@ -383,7 +383,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     err: null, lastPhase: null, showLedger: false,
     bgmPaused: false, bgmMute: false, bgmCap: 0.7, bgmManualSlot: null,
     clearedNote: '',
-    modeSet: 'normal', xiaRound: 1, modeRound: null, hist: [], noHist: false
+    modeSet: 'normal', xiaRound: 1, modeRound: null, hist: [], noHist: false,
+    deal: null            // 导演剪辑版 4/5 人随机发牌：{ boardId, count, seats:[], aside, revealed, showTable }
   };
 
   function meta(id) { return D.roleMeta[id] || { zh: id, camp: 'pending' }; }
@@ -424,7 +425,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     var res = {
       ok: false, kind: 'bad', title: '', lines: [],
       good: 0, evil: 0, needGood: 0, needEvil: 0,
-      slotGood: 0, slotEvil: 0, usedGood: 0, usedEvil: 0
+      slotGood: 0, slotEvil: 0, usedGood: 0, usedEvil: 0,
+      deal: null
     };
 
     if (!g) return res;
@@ -457,9 +459,10 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     var id, m, i;
     var needGood = 0, needEvil = 0;
     for (id in req) { m = meta(id); if (m.camp === 'good') needGood += req[id]; else if (m.camp === 'evil') needEvil += req[id]; }
-    // 「侍从 / 捣乱者其中 1 名」这类二选一位：占一个好人位，但不是两张都上场
-    var eg = (b.either && b.either[S.count]) || null;
-    if (eg && eg.length) needGood += 1;
+    // 导演剪辑版 4/5 人：正义方从 3 张角色牌里随机取 2 张，未取的那张扣置，所以好人头按 take 算
+    var ds = dcDealSpec();
+    if (ds) needGood = ds.take;
+    res.deal = ds;
 
     var slotGood = req['loyal-servant'] || 0;   // 能被好人可选角色顶掉的忠臣位
     var slotEvil = req['minion'] || 0;          // 能被坏人可选角色顶掉的爪牙位
@@ -478,6 +481,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     res.needGood = needGood; res.needEvil = needEvil;
     res.slotGood = slotGood; res.slotEvil = slotEvil;
     res.usedGood = usedGood; res.usedEvil = usedEvil;
+    res.fixedBoard = !!b.fixed;
 
     var bad = [];
     if (unknown.length) bad.push('这几个角色数据里没有阵营，先别用：' + unknown.join('、'));
@@ -507,9 +511,16 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     }
 
     res.ok = true; res.kind = 'ok';
-    res.title = '可以开：' + S.count + ' 人，' + needGood + ' 好 ' + needEvil + ' 坏';
-    res.lines.push('好人 ' + needGood + ' 个 = 忠臣 ' + (slotGood - usedGood) + ' + 可选好人 ' + usedGood
-      + '；坏人 ' + needEvil + ' 个 = 爪牙 ' + (slotEvil - usedEvil) + ' + 可选坏人 ' + usedEvil + '。');
+    res.title = '可以开：' + S.count + ' 人，' + needGood + ' 好 ' + needEvil + ' 坏' + (ds ? '（正义方随机取 ' + ds.take + ' 张）' : '');
+    if (ds) {
+      res.lines.push('正义方 ' + needGood + ' 个 = 从 ' + ds.goodPool.map(function (x) { return meta(x).zh; }).join(' / ')
+        + ' 三张里随机取 ' + ds.take + ' 张，未取的那张扣置；邪恶方 ' + needEvil + ' 个全部发牌。');
+    } else if (b.fixed) {
+      res.lines.push('固定配置：好人 ' + needGood + ' 个 / 坏人 ' + needEvil + ' 个，全部按这套板子的官方表上场，没有可替换的位置。');
+    } else {
+      res.lines.push('好人 ' + needGood + ' 个 = 忠臣 ' + (slotGood - usedGood) + ' + 可选好人 ' + usedGood
+        + '；坏人 ' + needEvil + ' 个 = 爪牙 ' + (slotEvil - usedEvil) + ' + 可选坏人 ' + usedEvil + '。');
+    }
     return res;
   }
 
@@ -531,7 +542,29 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
   /* ---------- 段落序列 ---------- */
   function isDC() { var b = board(); return !!(b && b.dc); }
   function huntAfterWin() { return hunterInPlay() && !isDC(); }
+  /* 导演剪辑版 4/5 人发牌：[3 张正义方角色牌] 随机取 2 张 + 全部邪恶方牌洗匀发人，未用到的那张扣置 */
+  function dcDealSpec() { var b = board(); return (b && b.deal && b.deal[S.count]) || null; }
+  function ensureDeal(force) {
+    var spec = dcDealSpec();
+    if (!spec) { S.deal = null; return null; }
+    if (!force && S.deal && S.deal.boardId === S.boardId && S.deal.count === S.count) return S.deal;
+    var pool = spec.goodPool.slice(), i, j, t, k, n;
+    for (i = pool.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    var taken = pool.slice(0, spec.take), aside = pool.slice(spec.take)[0] || null;
+    var deck = taken.slice();
+    var req = (board().required && board().required[S.count]) || {};
+    for (k in req) for (n = 0; n < req[k]; n++) deck.push(k);
+    for (i = deck.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+    S.deal = { boardId: S.boardId, count: S.count, seats: deck, aside: aside, revealed: false, showTable: false };
+    return S.deal;
+  }
   function revealSeq() {
+    if (isDC()) {
+      // 6 人及以上：盲眼杀手不竖大拇指，邪恶方不知道他的身份；爪牙与摩根互认
+      if (S.count >= 6) return ['T02', 'T04', 'T05', 'T11'];
+      // 4/5 人：按基础版让盲眼杀手竖大拇指，邪恶方互认；本档没有王储，不走 T07–T10
+      return ['T02', 'T03', 'T04', 'T05', 'T06', 'T11'];
+    }
     if (S.count >= 6) {
       var a = ['T02'];
       if (hunterInPlay()) a.push('T03');
@@ -549,7 +582,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     switch (cur) {
       case 'T00': return 'T01';
       case 'T01': return 'T34';
-      case 'T34': return hunterInPlay() ? 'T35' : 'T36';
+      case 'T34': return isDC() ? victoryTail() : (hunterInPlay() ? 'T35' : 'T36');
       case 'T35': return victoryTail();
       case 'T36': return victoryTail();
       case 'T37': return S.count >= 7 ? 'T38' : 'T02';
@@ -589,7 +622,13 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     if (i < 0) return 'end';
     return i < seq.length - 1 ? seq[i + 1] : 'T12';
   }
-  function doubleFail() { return S.count >= 7 && S.round === 4; }
+  function doubleFail() {
+    // 导演剪辑版：8 人及以上任务 3、任务 4 各需 2 张失败牌；第 3 轮用屏幕提示（T17 念的是「第四次任务」）
+    if (isDC()) return S.count >= 8 && S.round === 4;
+    return S.count >= 7 && S.round === 4;
+  }
+  function dcDoubleNow() { return isDC() && S.count >= 8 && (S.round === 3 || S.round === 4); }
+  function asidePhase() { return isDC() && !!dcDealSpec() && !!(S.curId && SG[S.curId] && SG[S.curId].phase === 'hunt'); }
   /* 口吻（两个游戏通用）：新手＝全程教学；普通＝只有第 1 轮教学；老手＝全程播报。
    * 每轮开始前可以把这一轮单独改成教学或播报（S.modeRound），只影响本轮，轮次结束自动清掉。 */
   function currentRound() { return hasStep('roles') ? (S.round || 1) : (S.xiaRound || 1); }
@@ -605,6 +644,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
   // 获胜条件链收尾：4 人补一条「两次失败」，7 人以上补一条「第 4 轮双失败」，其余直接进揭露
   function victoryTail() {
     if (S.count === 4) return 'T37';
+    // 导演剪辑版的双失败口径是「8 人以上任务 3、4 各需 2 张」，T38 说的是「7 人以上只有第 4 轮」，不适用
+    if (isDC()) return 'T02';
     return S.count >= 7 ? 'T38' : 'T02';
   }
 
@@ -660,7 +701,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
   function segLineIds(id) {
     var s = LN.segments[id]; if (!s) return [];
     var a = s.ids.slice();
-    if (s.tip && teachNow()) a.push(s.tip);   // 播报模式不念「规则提醒」，教学才念
+    // 导演剪辑版三胜即终局，T23 的「没有盲眼杀手时…」提醒不适用，整条不播
+    if (s.tip && teachNow() && !(isDC() && id === 'T23')) a.push(s.tip);
     return a;
   }
   // 第 i 句之后停几秒：只看 data.audio.segments[].p，缺省 0 = 直接连读
@@ -795,6 +837,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 
   function startRun(id) {
     if (!compute().ok) return;
+    ensureDeal();
     S.mode = 'run';
     S.wait = null;
     loadSeg(id || defaultStart(), true);
@@ -929,12 +972,34 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
       var dot = m.camp === 'good' ? 'good' : (m.camp === 'evil' ? 'evil' : 'pending');
       html += '<span class="req' + (empty ? ' is-empty' : '') + '"><span class="dot ' + dot + '"></span>' + esc(m.zh) + '<span class="cnt">×' + (empty ? 0 : show) + '</span>' + (empty ? '<span class="tag">已被替换</span>' : '<span class="tag">基础位</span>') + '</span>';
     }
-    var eg2 = (b.either && b.either[S.count]) || null;
-    if (eg2 && eg2.length) {
-      var names = eg2.map(function (x) { return meta(x).zh; }).join(' 或 ');
-      html += '<span class="req"><span class="dot good"></span>' + esc(names) + '<span class="cnt">×1</span><span class="tag">二选一</span></span>';
+    var ds0 = dcDealSpec();
+    if (ds0) {
+      var poolNames = ds0.goodPool.map(function (x) { return meta(x).zh; }).join(' / ');
+      html += '<span class="req"><span class="dot good"></span>正义方随机取 ' + ds0.take + ' 张<span class="tag">' + esc(poolNames) + '</span></span>';
     }
     html += '</div></div>';
+
+    if (ds0) {
+      var d0 = S.deal || ensureDeal();
+      var asideTxt = (d0 && d0.revealed) ? ('已识别：' + esc(meta(d0.aside).zh)) : '面朝下';
+      html += '<div class="group"><div class="group-title">本局发牌 <i>官方规则 · 随机取 ' + ds0.take + ' 张 + 扣置 1 张</i></div>'
+        + '<div class="req-list">'
+        + '<span class="req"><span class="dot good"></span>正义方<span class="cnt">×' + ds0.take + '</span><span class="tag">随机取</span></span>'
+        + '<span class="req"><span class="dot evil"></span>邪恶方<span class="cnt">×' + (S.count - ds0.take) + '</span><span class="tag">全部发</span></span>'
+        + '<span class="req"><span class="dot pending"></span>扣置牌<span class="cnt">×1</span><span class="tag">' + asideTxt + '</span></span>'
+        + '</div>'
+        + '<div class="footnote">发牌张数 = ' + S.count + ' 人 + 1 张扣置 = ' + (S.count + 1) + ' 张。扣置牌在猎杀环节之前不给任何人看，猎杀时由盲眼杀手识别。</div>'
+        + '<div class="opts">'
+        + '<button class="chip" data-redeal="1">重新发牌</button>'
+        + '<button class="chip" data-dealtable="1" aria-pressed="' + !!(d0 && d0.showTable) + '">' + (d0 && d0.showTable ? '收起发牌表' : '发牌表（主持）') + '</button>'
+        + '</div>';
+      if (d0 && d0.showTable) {
+        var seatTxt = [];
+        for (var sx = 0; sx < d0.seats.length; sx++) seatTxt.push('P' + (sx + 1) + ' ' + esc(meta(d0.seats[sx]).zh));
+        html += '<div class="footnote"><b>主持发牌：</b>' + seatTxt.join('；') + '；扣置 ' + ((d0.revealed) ? esc(meta(d0.aside).zh) : '（面朝下）') + '。</div>';
+      }
+      html += '</div>';
+    }
 
     if (b.fixed) {
       if (b.dc) {
@@ -991,8 +1056,9 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     }
     if (r.kind !== 'pending' && S.count) {
       html += '<div class="tally"><span class="pill">需要 ' + r.needGood + ' 好 ' + r.needEvil + ' 坏</span>'
-        + '<span class="pill g">忠臣位剩 ' + Math.max(0, r.slotGood - r.usedGood) + '</span>'
-        + '<span class="pill e">爪牙位剩 ' + Math.max(0, r.slotEvil - r.usedEvil) + '</span></div>';
+        + (r.fixedBoard ? '' : '<span class="pill g">忠臣位剩 ' + Math.max(0, r.slotGood - r.usedGood) + '</span>'
+          + '<span class="pill e">爪牙位剩 ' + Math.max(0, r.slotEvil - r.usedEvil) + '</span>')
+        + '</div>';
     }
     html += '</div>';
     v.innerHTML = html;
@@ -1018,7 +1084,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     }
     return '<div class="ledger-head"><b>本局台账</b><span>第 ' + S.round + ' 轮 · 领袖 P' + S.leader + '</span>'
       + '<span class="sp">比分 ' + S.good + ' 好 / ' + S.bad + ' 坏（终局 ' + (S.count === 4 ? '2' : '3') + ' 负）</span></div>'
-      + '<div class="seats">' + seats + '</div>';
+      + '<div class="seats">' + seats + '</div>'
+      + (dcDealSpec() ? '<div class="footnote">扣置牌：' + ((S.deal && S.deal.revealed) ? ('已识别 · ' + esc(meta(S.deal.aside).zh)) : '面朝下 1 张（猎杀时由盲眼杀手识别）') + '</div>' : '');
   }
   function renderLedger() {
     var box = document.getElementById('ledger');
@@ -1050,7 +1117,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
       + '<div class="pick-sub">一段播完就停住，点「下一步」才走下一段；只有开场 T00 → T01 是自动接的。</div>'
       + '<div class="pick-grid">'
       + '<button class="pick-btn go" data-start="1"><b>从开场播</b><span>T00 → T01 自动衔接，之后一段一点</span></button>'
-      + '<button class="pick-btn" data-continue="1"><b>从揭露开始</b><span>' + (S.count >= 6 ? '6 人以上：爪牙与摩根互认' : '4–5 人：王储举拇指') + '</span></button>'
+      + '<button class="pick-btn" data-continue="1"><b>从揭露开始</b><span>' + (S.count >= 6 ? '6 人以上：爪牙与摩根互认' : (isDC() ? '4–5 人：盲眼杀手竖拇指' : '4–5 人：王储举拇指')) + '</span></button>'
       + '<button class="pick-btn" data-jump="reveal"><b>揭露</b><span>闭眼 → 认人 → 睁眼</span></button>'
       + '<button class="pick-btn" data-jump="quest"><b>组队</b><span>编队 + 魔法指示物</span></button>'
       + '<button class="pick-btn" data-jump="judge"><b>任务结算</b><span>判定 + 记分</span></button>'
@@ -1146,7 +1213,9 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
       html += '<div class="st-line idle">点「播本段」开始播这一段的台词。</div>';
     }
 
-    if (seg.tip && teachNow()) html += '<div class="st-tip"><b>规则提醒</b>' + esc(seg.tip) + '</div>';
+    if (seg.tip && teachNow() && !(isDC() && S.curId === 'T23')) html += '<div class="st-tip"><b>规则提醒</b>' + esc(seg.tip) + '</div>';
+    if (dcDoubleNow()) html += '<div class="st-tip"><b>导演剪辑版</b>本次任务要 2 张失败牌才算失败；只有 1 张失败牌，任务仍然算成功。</div>';
+    if (asidePhase()) html += '<div class="st-tip"><b>扣置牌</b>' + ((S.deal && S.deal.revealed) ? ('已由盲眼杀手识别：' + esc(meta(S.deal.aside).zh)) : '面朝下 1 张 · 猎杀时可由盲眼杀手识别') + '</div>';
     html += '<div class="st-next">下一段：<b>' + (nxSeg ? esc(nxSeg.label) : '流程结束') + '</b></div>';
 
     html += '<div class="st-ctrl">';
@@ -1160,6 +1229,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
       html += '<button class="mini" id="prevBtn">上一步</button>'
         + '<button class="mini" id="playBtn">' + (S.err ? '重播' : (S.playing ? '暂停' : '播放')) + '</button>'
         + '<button class="play-btn" id="nextBtn">' + (S.gapCb ? '跳过停顿（' + gapText() + ' 秒）' : '下一步') + '</button>'
+        + (asidePhase() ? '<button class="mini" id="asideBtn">' + ((S.deal && S.deal.revealed) ? '扣置牌已识别' : '识别扣置牌') + '</button>' : '')
         + '<button class="mini" id="panelBtn">选阶段</button>';
     }
     html += '<button class="mini" id="ledgerBtn" aria-pressed="' + !!S.showLedger + '">' + (S.showLedger ? '收起工具' : '工具') + '</button>';
@@ -1369,6 +1439,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
   function resetRun() {
     stopAudio();
     S.round = 1; S.good = 0; S.bad = 0; S.leader = 1; S.marks = {};
+    S.deal = null;
     render();
   }
 
@@ -1424,6 +1495,10 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
   });
 
   document.getElementById('rolesBody').addEventListener('click', function (e) {
+    var rd = e.target.closest('button[data-redeal]');
+    if (rd) { ensureDeal(true); render(); return; }
+    var dt = e.target.closest('button[data-dealtable]');
+    if (dt) { var d = ensureDeal(); if (d) d.showTable = !d.showTable; renderRoles(); return; }
     var t = e.target.closest('button.opt');
     if (!t || t.disabled) return;
     var id = t.dataset.optional;
@@ -1482,6 +1557,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     if (t.id === 'judgeBad') { afterJudge(false); return; }
     if (t.id === 'huntYes') { afterHuntChoice(true); return; }
     if (t.id === 'huntNo') { afterHuntChoice(false); return; }
+    if (t.id === 'asideBtn') { var dd = ensureDeal(); if (dd) dd.revealed = true; renderPlayer(); return; }
     if (t.dataset.continue) { startRun(revealSeq()[0]); return; }
     if (t.dataset.start) { startRun(defaultStart()); return; }
     if (t.dataset.jump) { jump(t.dataset.jump); return; }
@@ -1502,6 +1578,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 
   function render() {
     applyTheme();
+    ensureDeal();
     renderSteps();
     renderRoles();
     renderVerdict();
@@ -1516,6 +1593,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     S.boardId = bs.length ? bs[0].id : null;
     S.count = (hasStep('count') && g.counts && g.counts.length) ? g.counts[1] : null;
     window.__w007 = S;   // 只给自动化实测读状态用
+    window.__w007Api = { revealSeq: revealSeq, nextFrom: nextFrom, doubleFail: doubleFail, dcDoubleNow: dcDoubleNow, dcDealSpec: dcDealSpec };   // 只给自动化实测读流程用
     render();
   })();
 })();
