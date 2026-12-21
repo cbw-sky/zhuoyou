@@ -43,21 +43,18 @@ body::after{
   pointer-events:none;
 }
 
-/* ============ 左上返回（沿用其它工具页那一套） ============ */
+/* ============ 左上返回：整颗就是 btn_03 左箭头切图，不再自绘箭头 ============ */
 .corner{
   position:fixed;z-index:20;top:18px;left:18px;
-  width:48px;height:48px;border-radius:16px;
-  display:grid;place-items:center;
-  color:#2d211b;background:rgba(167,153,139,0.92);
-  border:1.5px solid #776b60;
-  box-shadow:0 8px 20px -14px rgba(141,120,99,0.32), inset 0 1px 0 #b39d89;
-  backdrop-filter:blur(6px);
+  width:48px;height:48px;
+  display:block;
   cursor:pointer;text-decoration:none;
-  transition:transform .16s ease,border-color .2s ease,color .2s ease;
+  border:0;padding:0;background:none;
+  transition:transform .16s ease;
 }
-.corner:hover{transform:translateY(-1px);border-color:#a4998f;color:#291d17}
+.corner img{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
+.corner:hover{transform:translateY(-1px)}
 .corner:active{transform:translateY(0) scale(.98)}
-.corner svg{width:22px;height:22px}
 
 /* ============ 舞台：表盘 + 指针 ============ */
 .stage{
@@ -102,16 +99,14 @@ body::after{
   transition:transform 4.4s cubic-bezier(.13,.72,.04,1);
 }
 @media (max-width:640px){
-  .corner{top:14px;left:14px;width:44px;height:44px;border-radius:14px}
+  .corner{top:14px;left:14px;width:44px;height:44px}
 }
 </style>
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
 <a class="corner" href="../../design/design-shell.html" aria-label="返回启动页" title="返回启动页">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M15 5l-7 7 7 7"/>
-  </svg>
+  <img src="../../ui/sliced/常用/btn_03_arrow_left_green.png" alt="返回" draggable="false" />
 </a>
 <main class="stage" id="stage" role="button" tabindex="0" aria-label="点一下开始转指针">
   <div class="dial">
