@@ -454,10 +454,7 @@
     .corner-btn{width:40px;height:40px;border-radius:12px}
     .corner-back{left:12px;top:12px}
     .corner-top-right{right:12px;top:12px;gap:6px}
-    .corner-count{padding:4px 5px 4px 9px;gap:6px}
-    /* 人数选择 2–8 共 7 个键：窄屏收一档宽度，免得整块控件压到顶排座位卡 */
-    .count-seg{gap:1px}
-    .count-seg button{width:26px;height:26px;font-size:11px}
+    .corner-count{padding:4px 5px 4px 11px}
   }
   @media (max-width:640px){
     .desk{padding:9px 9px 8px}
@@ -601,15 +598,8 @@
     3:[1,4,7],
     4:[1,4,7,10],
     5:[0,2,4,6,8],
-    6:[0,2,4,6,8,10],
-    7:[0,1,2,3,4,5,6],
-    8:[0,1,2,3,4,5,6,7]
+    6:[0,2,4,6,8,10]
   };
-
-  /* 7–8 人：卡缩小到一行能摆 4 张，上下两排各 4 点，共 8 点 */
-  var DENSE_COUNT = 7;
-  var DENSE_RING_X = [12.5, 37.5, 62.5, 87.5];
-  var DENSE_RING_ORDER = [0,1,2,3,4,5,6,7];
 
   var players = [];
   for (var i = 0; i < MAX_PLAYERS; i++) players.push({ name:"玩家 " + (i + 1), score:0, base:0, picks:{} });
@@ -687,9 +677,7 @@
     3:[0,2,4],
     4:[0,2,3,5],
     5:[0,1,2,3,5],
-    6:[0,1,2,3,4,5],
-    7:[0,1,2,3,4,5,6],
-    8:[0,1,2,3,4,5,6,7]
+    6:[0,1,2,3,4,5]
   };
   var GAME_RING_X = [20, 50, 80];
 
@@ -714,8 +702,7 @@
   var seatNos = {};
   var snapEls = [];
   var drag = null;
-  var reachedPlayed = [];
-  for (var rp = 0; rp < MAX_PLAYERS; rp++) reachedPlayed.push(false);
+  var reachedPlayed = [false,false,false,false,false,false];
   var audioCtx = null;
 
   var table = document.getElementById("table");
@@ -1033,8 +1020,9 @@
   function normalizeSeats(){
     var seats = activeSeats();
     var seatDefaults = defaultSeats();
-    var defaults = seatDefaults[playerCount] || seatDefaults[MAX_PLAYERS];
-    var order = isDense() ? DENSE_RING_ORDER : (game === "none" ? SEAT_ORDER : [0,1,2,3,4,5]);
+    var order = game === "none" ? SEAT_ORDER : [0,1,2,3,4,5];
+    /* 7 / 8 人没有专属落座表：直接用既有的补位次序当候选点，不新造坐标 */
+    var defaults = seatDefaults[playerCount] || order;
     var used = {};
     var keep = {};
     var i;
@@ -1089,11 +1077,9 @@
   }
 
   function buildSnaps(){
-    SEAT_SNAPS = isDense()
-      ? buildDenseRing()
-      : (game === "none"
-        ? buildSnapRing(PER_SIDE, SEAT_INSET_X, SEAT_INSET_Y, topInset())
-        : buildGameRing());
+    SEAT_SNAPS = game === "none"
+      ? buildSnapRing(PER_SIDE, SEAT_INSET_X, SEAT_INSET_Y, topInset())
+      : buildGameRing();
     snapLayer.innerHTML = "";
     snapEls = SEAT_SNAPS.map(function(snap, index){
       var point = document.createElement("div");
@@ -1130,48 +1116,6 @@
     GAME_RING_X.forEach(function(x){ ring.push({ x:x, y:bottom, side:"bottom" }); });
     GAME_RING_X.forEach(function(x){ ring.push({ x:x, y:top, side:"top" }); });
     return ring;
-  }
-
-  /* 7–8 人：一行 4 张、上下两排各 4 点；边距同样按实测卡高反算，顶排让开右上角控件 */
-  function buildDenseRing(){
-    var rect = table.getBoundingClientRect();
-    var cardH = 0;
-    for (var i = 0; i < seatEls.length; i++) {
-      if (!seatEls[i].hidden) { cardH = seatEls[i].offsetHeight; break; }
-    }
-    var H = rect.height || 1;
-    var padY = cardH ? (cardH / 2 + 6) / H * 100 : SEAT_INSET_Y;
-    var top = padY;
-    var bottom = 100 - padY;
-    var ctl = document.querySelector(".corner-top-right");
-    if (ctl && rect.height) {
-      var need = (ctl.getBoundingClientRect().bottom - rect.top + cardH / 2 + 6) / H * 100;
-      if (need > top) top = need;
-    }
-    top = clamp(top, 6, 46);
-    bottom = clamp(bottom, 54, 94);
-    /* 兜底：两排卡之间至少留 10px，宁可顶排上移也不让卡叠在一起 */
-    var rowsGap = cardH ? (cardH + 10) / H * 100 : 40;
-    if (top + rowsGap > bottom) top = Math.max(4, bottom - rowsGap);
-    var ring = [];
-    DENSE_RING_X.forEach(function(x){ ring.push({ x:x, y:bottom, side:"bottom" }); });
-    DENSE_RING_X.forEach(function(x){ ring.push({ x:x, y:top, side:"top" }); });
-    return ring;
-  }
-
-  /* 7–8 人：把卡缩到「一行 4 张不重叠」的宽度（按桌面实测宽反算），普通 / 游戏两种模式共用 */
-  function isDense(){
-    return playerCount >= DENSE_COUNT;
-  }
-
-  function applyDense(){
-    if (!isDense()) {
-      table.style.removeProperty("--card-w");
-      return;
-    }
-    var rect = table.getBoundingClientRect();
-    var width = Math.round(clamp(rect.width * 0.238, 60, 320));
-    table.style.setProperty("--card-w", width + "px");
   }
 
   /* ---------- 拖动换座 ---------- */
@@ -1319,7 +1263,6 @@
       button.setAttribute("aria-pressed", on ? "true" : "false");
     });
     normalizeSeats();
-    applyDense();
     buildSnaps();
     layoutCards();
   }
@@ -1508,7 +1451,6 @@
 
   window.addEventListener("resize", function(){
     if (drag) return;
-    applyDense();
     buildSnaps();
     layoutCards();
   });
