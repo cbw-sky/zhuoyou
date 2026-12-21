@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#332c23" />
+<meta name="theme-color" content="#997f6c" />
 <link rel="icon" href="data:," />
 <title>W-003 掷骰子 · 桌游小工具</title>
 <!--
@@ -15,15 +15,15 @@
 <link rel="stylesheet" href="../../assets/dice-roller/style.css" />
 <style>
 :root{
-  --paper:#332e27;
-  --card:#373634;
-  --line:#433d33;
-  --line-2:#48433c;
-  --ink:#cdc6bf;
-  --ink-2:#aba297;
-  --ink-3:#b3aca2;
-  --accent:#603e39;
-  --accent-deep:#5a3934;
+  --paper:#997f6c;
+  --card:#ad9784;
+  --line:#776b60;
+  --line-2:#82756a;
+  --ink:#291d17;
+  --ink-2:#2d211b;
+  --ink-3:#30261f;
+  --accent:#b28f78;
+  --accent-deep:#a78876;
   --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -33,14 +33,14 @@ body{
   font-family:var(--font);
   color:var(--ink);
   background:
-    radial-gradient(120% 85% at 50% -10%, #373530 0%, #342d24 42%, #2e2519 78%, #453a2c 100%);
+    radial-gradient(120% 85% at 50% -10%, #8f8880 0%, #8d8277 42%, #8f8275 78%, #ad9784 100%);
   overflow:hidden;
 }
 body::before{
   content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   background:
-    repeating-linear-gradient(91deg, rgb(107,72,31,.07) 0 1.5px, transparent 1.5px 9px),
-    repeating-linear-gradient(1deg, rgb(89,59,24,.04) 0 1px, transparent 1px 34px);
+    repeating-linear-gradient(91deg, rgba(146,119,94,0.028) 0 1.5px, transparent 1.5px 9px),
+    repeating-linear-gradient(1deg, rgba(143,120,97,0.016) 0 1px, transparent 1px 34px);
   mask-image:radial-gradient(125% 100% at 50% 42%, transparent 38%, #181818 100%);
 }
 
@@ -64,14 +64,14 @@ body::before{
   position:fixed;z-index:20;top:18px;
   width:48px;height:48px;border-radius:16px;
   display:grid;place-items:center;
-  color:var(--ink-2);background:rgb(55,54,50,0.92);
+  color:var(--ink-2);background:rgba(167,153,139,0.92);
   border:1.5px solid var(--line);
-  box-shadow:0 8px 20px -14px rgb(90,63,29,.8), inset 0 1px 0 #373737;
+  box-shadow:0 8px 20px -14px rgba(141,120,99,0.32), inset 0 1px 0 #b39d89;
   backdrop-filter:blur(6px);
   cursor:pointer;text-decoration:none;
   transition:transform .16s ease,border-color .2s ease,color .2s ease;
 }
-.corner:hover{transform:translateY(-1px);border-color:#3d372e;color:var(--ink)}
+.corner:hover{transform:translateY(-1px);border-color:#a4998f;color:var(--ink)}
 .corner:active{transform:translateY(0) scale(.98)}
 .corner svg{width:22px;height:22px}
 .corner.back{left:18px}
@@ -81,16 +81,16 @@ body::before{
 .overlay{position:fixed;inset:0;z-index:40;display:none}
 .overlay.is-open{display:block}
 .overlay-mask{
-  position:absolute;inset:0;background:rgb(45,33,22,.26);
+  position:absolute;inset:0;background:rgba(70,60,51,0.104);
   backdrop-filter:blur(4px);
 }
 .sheet{
   position:absolute;right:18px;top:78px;
   width:min(348px,calc(100vw - 36px));
   max-height:calc(100vh - 96px);overflow:auto;
-  background:#373634;border:1.5px solid var(--line);
+  background:#ad9784;border:1.5px solid var(--line);
   border-radius:24px;padding:18px 18px 16px;
-  box-shadow:0 30px 60px -24px rgb(54,36,16,.55);
+  box-shadow:0 30px 60px -24px rgba(137,121,107,0.22);
   animation:sheet-in .22s ease;
 }
 @keyframes sheet-in{0%{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
@@ -99,59 +99,59 @@ body::before{
 .sheet-title{font-size:18px;font-weight:800;margin-top:4px}
 .x-btn{
   width:32px;height:32px;flex:0 0 auto;border-radius:10px;
-  border:1.5px solid var(--line);background:#373531;color:var(--ink-2);
+  border:1.5px solid var(--line);background:#b6a390;color:var(--ink-2);
   font-size:18px;line-height:1;cursor:pointer;
 }
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line-2)}
 .set-row:last-of-type{border-bottom:0}
 .set-label{font-size:13px;font-weight:700;color:var(--ink-2);white-space:nowrap}
 .set-label em{font-style:normal;font-weight:500;font-size:11px;color:var(--ink-3);margin-left:4px}
-.stepper{display:flex;align-items:center;overflow:hidden;border-radius:13px;background:#373430;border:1.5px solid var(--line)}
+.stepper{display:flex;align-items:center;overflow:hidden;border-radius:13px;background:#a8927f;border:1.5px solid var(--line)}
 .stepper button{
   width:38px;height:38px;border:0;background:transparent;color:var(--ink-2);
   font-size:20px;line-height:1;cursor:pointer;font-family:var(--font);
   transition:background .16s ease,color .16s ease;
 }
-.stepper button:hover:not(:disabled){background:#353029;color:var(--ink)}
+.stepper button:hover:not(:disabled){background:#8c8279;color:var(--ink)}
 .stepper button:disabled{opacity:.35;cursor:default}
 .stepper b{min-width:52px;text-align:center;font-size:19px;font-weight:800;line-height:38px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
 .faces{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .face-btn{
   height:38px;border-radius:11px;cursor:pointer;padding:0;
   font-family:var(--font);font-size:12.5px;font-weight:700;letter-spacing:.3px;
-  color:var(--ink-2);background:#373430;border:1.5px solid var(--line);
+  color:var(--ink-2);background:#a8927f;border:1.5px solid var(--line);
   transition:background .16s ease,color .16s ease,border-color .16s ease;
 }
-.face-btn:hover:not(:disabled){border-color:#3d372e;color:var(--ink)}
+.face-btn:hover:not(:disabled){border-color:#a4998f;color:var(--ink)}
 .face-btn.is-active{
-  color:#dddddd;background:linear-gradient(180deg,var(--accent),var(--accent-deep));
+  color:#291d17;background:linear-gradient(180deg,var(--accent),var(--accent-deep));
   border-color:var(--accent-deep);
-  box-shadow:0 8px 14px -10px rgb(155,105,30,.9), inset 0 1px 0 rgb(78,78,78,0.32);
+  box-shadow:0 8px 14px -10px rgba(182,149,115,0.9), inset 0 1px 0 rgba(127,117,109,0.18);
 }
 .face-btn:disabled{cursor:default;opacity:.6}
 .sheet-done{
   margin-top:14px;width:100%;height:44px;border:0;border-radius:14px;cursor:pointer;
-  font-family:var(--font);font-size:15px;font-weight:800;letter-spacing:.5px;color:#dddddd;
+  font-family:var(--font);font-size:15px;font-weight:800;letter-spacing:.5px;color:#291d17;
   background:linear-gradient(180deg,var(--accent),var(--accent-deep));
-  box-shadow:0 14px 22px -16px rgb(155,105,30,.95), inset 0 1px 0 rgb(78,78,78,0.32);
+  box-shadow:0 14px 22px -16px rgba(182,149,115,0.95), inset 0 1px 0 rgba(127,117,109,0.18);
 }
 .sheet-note{margin-top:10px;font-size:10.5px;line-height:1.5;color:var(--ink-3)}
 
 /* ============ 调试台（仅 ?view=debug，正常界面不出现） ============ */
 .dbg-sheet .dbg-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:13px 0}
-.dbg-grid div{background:#373430;border:1px solid var(--line-2);border-radius:12px;padding:9px 11px}
+.dbg-grid div{background:#a8927f;border:1px solid var(--line-2);border-radius:12px;padding:9px 11px}
 .dbg-grid span{display:block;font-size:10.5px;color:var(--ink-3);letter-spacing:.4px}
 .dbg-grid b{display:block;font-size:15px;margin-top:3px}
-.dbg-last{background:#373430;border:1px solid var(--line-2);border-radius:12px;padding:10px 12px}
+.dbg-last{background:#a8927f;border:1px solid var(--line-2);border-radius:12px;padding:10px 12px}
 .dbg-last span{font-size:10.5px;color:var(--ink-3);letter-spacing:.4px}
 .dbg-last p{margin:5px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2);word-break:break-all}
 .dbg-actions{display:flex;gap:8px;margin-top:12px}
 .dbg-btn{
   flex:1;height:40px;border-radius:12px;cursor:pointer;font-family:var(--font);
-  font-size:13px;font-weight:700;color:var(--ink-2);background:#373430;
+  font-size:13px;font-weight:700;color:var(--ink-2);background:#a8927f;
   border:1.5px solid var(--line);
 }
-.dbg-btn.primary{color:#dddddd;background:linear-gradient(180deg,var(--accent),var(--accent-deep));border-color:var(--accent-deep)}
+.dbg-btn.primary{color:#291d17;background:linear-gradient(180deg,var(--accent),var(--accent-deep));border-color:var(--accent-deep)}
 .dbg-btn:disabled{opacity:.55;cursor:default}
 
 /* ============ 响应式 ============ */
@@ -271,16 +271,16 @@ body::before{
 
   /* 与 W-001 回合倒计时同一套 8 色玩家配色 */
   var PLAYER_COLORS = [
-    {c:'#603e39', d:'#5a3934', s:'#372c29'},
-    {c:'#35485e', d:'#2c3f57', s:'#2c3036'},
-    {c:'#345141', d:'#294837', s:'#2b322e'},
-    {c:'#5b4f35', d:'#52452c', s:'#363123'},
-    {c:'#473e58', d:'#3d354e', s:'#302d35'},
-    {c:'#5f434b', d:'#553842', s:'#362d2f'},
-    {c:'#5c4632', d:'#523c29', s:'#372d22'},
-    {c:'#284e49', d:'#1e453f', s:'#293230'}
+    {c:'#b28f78', d:'#a78876', s:'#a89284'},
+    {c:'#929eae', d:'#909bae', s:'#93969b'},
+    {c:'#8ea396', d:'#8aa193', s:'#919794'},
+    {c:'#a89e8b', d:'#a79b89', s:'#9a968a'},
+    {c:'#a098ac', d:'#9d96aa', s:'#97959c'},
+    {c:'#897271', d:'#ac959d', s:'#9c9496'},
+    {c:'#ad9a8b', d:'#ab9889', s:'#9e948b'},
+    {c:'#88a29e', d:'#86a09b', s:'#909796'}
   ];
-  var NEUTRAL_DIE = {c:'#373531', d:'#544634', s:'#373634'};
+  var NEUTRAL_DIE = {c:'#b6a390', d:'#a18d7e', s:'#ad9784'};
   var SIZE_CAP = {1:320, 2:300, 3:280, 4:280, 5:250, 6:250, 7:220, 8:220};
 
   var state = {
@@ -306,9 +306,9 @@ body::before{
   var roller = new DiceRoller.DiceRoller(board, 160);
   roller.updateSettings({
     theme: 'theme-solid',
-    baseColor: '#373531',
-    secondaryColor: '#544634',
-    textColor: '#1b1712',
+    baseColor: '#b6a390',
+    secondaryColor: '#a18d7e',
+    textColor: '#291d17',
     animation: 'standard',
     layoutMode: 'grid',
     speed: 1.1,
@@ -363,7 +363,7 @@ body::before{
       el.style.setProperty('--dice-color-bright', col.c);
       el.style.setProperty('--dice-color-glow', col.c + '66');
       el.style.setProperty('--dice-secondary-color', col.d);
-      el.style.setProperty('--dice-text-color', '#dfd9cb');
+      el.style.setProperty('--dice-text-color', '#291d17');
     }
   }
 

@@ -513,3 +513,12 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - DC 实测（`F:\ai\zhuoyou\.tmp\w007r19-dc.mjs`，11/11 通过）：6/7/8/9/10 人张数=人数且校验「可以开」，4/5 人显示新文案（含「随机取 2 张」「面朝下扣在版图下」「等你确认」），脚注不再出现「张数对不上 / 少哪张」，全程无脚本报错；截图 `F:\ai\zhuoyou\.screenshots\w007r19_dc_6_1194x834.png`、`w007r19_dc_10_1194x834.png`。
 - 文档同步：`design\design-shell.md`、`widgets\w-001-turn-timer\design-turn-timer.md`、`widgets\w-002-start-player\design-start-player.md`、`widgets\w-003-dice-roller\design-dice-roller.md` 的配色表改成夜色系（旧压暗版值标注「已由夜色系取代」保留）；W-007 文档里 4/5 人旧说法已全文搜过，0 命中。
 - 新增坑 `PIT-0064`（总坑 `P-414`）；验收条目沿用 `ZY-031`。截图 `F:\ai\zhuoyou\.screenshots\palette-night-20261221\`（`*-r3.png` 本轮改后、`*-r1.png` 上一版夜色系）。
+
+### V-20261221-05 夜色系作废，四页改「中明度暖纸」（2026-12-21 17:0x）
+
+- 用户退回原话：「太暗了，太丑了让你调低一点对比度，你全他妈调得暗的，你有病是吗」。上一版（V-20261221-04 深褐夜色系）整轮作废，不再是微调。口径改回「对比度低一点」：整图平均 L\* 45–60，文字 WCAG 对比度最低 ≥4.5、最高 ≤7，亮部（L\*≥90）占比 <1%；解法是「底色抬到中明度 + 文字压成深墨」，不是整张图往下压。
+- 只动四页、只换颜色字面量：`F:\ai\zhuoyou\design\design-shell.html`（323 行 / `43FBE5C187C5`）、`F:\ai\zhuoyou\widgets\w-001-turn-timer\design-turn-timer.html`（1701 / `9A67F1FC6E52`）、`F:\ai\zhuoyou\widgets\w-002-start-player\design-start-player.html`（2042 / `DAA8725A03EC`）、`F:\ai\zhuoyou\widgets\w-003-dice-roller\design-dice-roller.html`（570 / `E9954D15FA9A`）。现行令牌：`--paper #967c69`、`--card #a18672`、`--line #72665b`、`--ink #291d17`、`--ink-2 #2d211b`、`--ink-3 #30261f`、点睛 `--accent #a77d64`。W-005 / W-006 / W-007 的配色与结构一行未动。
+- 改法：按角色重算全部颜色字面量（`#hex` 与 `rgb()/rgba()` 各一遍）；`rgb()/rgba()` 按落地属性分角色——`color:` 类换深墨、`background` 且不透明度 ≥0.85 的当实底、<0.85 的当光泽、`box-shadow` 当淡影；改完逐行比对「去掉颜色后完全一致」= 411/411，零非颜色改动。
+- 实测（`F:\ai\zhuoyou\.tmp\rep2-measure.mjs`，`rep16.log`；无头 Chrome 1440×900 真渲染 + 截图像素分析）：整图平均 L\* / 亮部占比 / 文字对比度（最低–最高）——启动页 60.1 / 0.00% / 4.75–5.61，W-001 58.5 / 0.00% / 5.13–6.90，W-002 60.0 / 0.00% / 4.67–5.93，W-003 58.7 / 0.00% / 6.73–6.73；四页 `pageerror` 0。对照 V-20261221-04（平均 L\* 21–27）是整体抬明度 + 换色相，不是回头。
+- 交互回归（`F:\ai\zhuoyou\.tmp\acc-r3.mjs`，17/17 通过）：启动页 7 卡逐个打开、W-001 00:30→00:29 与存档二次加载、W-002 idle→waiting、W-003 待掷→投掷中→已出结果、W-006 0→1、W-005 `file://` 正文 1524 字、W-007 1194×834 不溢出；手机 390×844 三页 `scrollWidth`=390、出屏控件 0。
+- 新增坑 `PIT-0065`（总坑 `P-415`）；验收条目 `ZY-032`（总表 `Z-026`）。截图 `F:\ai\zhuoyou\.screenshots\repaint-paper-20261221\`（`*-before.png` 改前夜色系、`*-after.png` 本版、`*-live.png` 线上）。
