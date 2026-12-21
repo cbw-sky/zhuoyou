@@ -685,3 +685,10 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 用户原话：「直接把右上角那个几个工具可用直接删掉」。只改 `design-shell.html`：删 `.tb-right` 容器 + `.awake` 胶囊 + `.awake i`，并清掉 `.tb-right` / `.awake` / `.awake i` / 手机档 `.awake` 四条专用样式；`git diff` = `-14` 行。
 - 实测：残留搜索 0；1440×900 / 390×844 双档无溢出、`pageerror` 0、破图 0；八卡 8/8 打开；`file://` 正常。截图 `F:\ai\zhuoyou\.screenshots\art-20261221\noawake-1440x900.png` / `noawake-390x844.png` / `noawake-file-1440x900.png`。
 - 提交 `27e69c6` 已推送；线上轮询到「个工具可用 / awake」为 False（Pages 构建延迟约 20–30 秒）。新增坑 PIT-0080（总坑 P-431）、验收 ZY-047、偏好 U-233 第 11 条。
+
+### V-20261221-16 W-001 座位号/上下一位换切图 + W-002 圆点放大与小字改浅（2026-12-22 01:2x）
+
+- W-001：座位圆里的号数改 `背景数字/num_02`–`num_09`（1–8 号），文字透明、圆底色与拖动不动；上一位 `常用/btn_03_arrow_left_green.png`、下一位 `btn_04_arrow_right_purple.png`，整颗按钮 contain，实测 0→1→0。
+- W-002：手指弹出圆 46→64px（手机 56px）、牌面 82%，号字随之变大；焦点态「本轮目标 X 秒」的 `<b>` 补成 `#fff8ee` 并给焦点小字加 text-shadow，对比中位 13.0–16.7（≥7）。
+- 实测：两页 `pageerror=0`、`scroll=视口`、无越界；截图 `F:\ai\zhuoyou\.screenshots\ui-icon-20261221c\`。
+- 留痕：PIT-0079（总坑 P-430）、ZY-046（总表 Z-041）。

@@ -971,6 +971,27 @@ table.dbg-tbl tr.on td{background:rgba(232,194,91,.14);color:#fff6e8}
 #btnSetup{background-image:url("../../ui/sliced/2ui/2ui_08_icon_gear_orange.png")!important}
 .focus-back>svg,.tb-back>svg,#btnSetup>svg{opacity:0}
 
+/* ---- 手指弹出圆放大 + 中间号字加大（位置/交互不动） ---- */
+.finger-dot{
+  width:64px;height:64px;margin:-32px 0 0 -32px;
+  background-size:82% 82%;
+  box-shadow:
+    0 0 0 2px rgba(255,246,232,.18),
+    0 14px 24px -8px rgba(0,0,0,.72),
+    0 26px 42px -20px rgba(0,0,0,.58),
+    0 0 18px 4px var(--fg,rgba(215,187,182,.4));
+}
+.finger-dot .fcrown{top:-19px}
+.finger-dot .fcrown svg{width:18px;height:18px}
+@media (max-width:640px){
+  .finger-dot{width:56px;height:56px;margin:-28px 0 0 -28px;background-size:82% 82%}
+  .finger-dot .fcrown{top:-16px}
+}
+/* ---- 焦点态小字改浅色高对比（原来 <b> 里的秒数还是深色） ---- */
+.fi-target,.fi-target b,.fi-sub{color:#fff8ee!important}
+.fi-sub{color:rgba(255,248,238,.94)!important}
+.fi-target,.fi-target b,.fi-main,.fi-sub,.pad-top,.pad-sub{text-shadow:0 2px 10px rgba(0,0,0,.82), 0 0 3px rgba(0,0,0,.55)}
+
 </style>
 </head>
 <body>

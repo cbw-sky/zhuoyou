@@ -650,6 +650,20 @@ table.dbg-tbl tr.on td{background:rgba(232,194,91,.14);color:#fff6e8}
 .corner-back{background-image:url("../../ui/sliced/常用/btn_03_arrow_left_green.png")!important}
 .corner-setup{background-image:url("../../ui/sliced/2ui/2ui_08_icon_gear_orange.png")!important}
 
+/* 座位圆圈里的号数：换成带背景数字切图（圆底色/边框保持现状） */
+.seat .no{
+  width:66%;height:66%;
+  color:transparent!important;font-size:0;
+  background-repeat:no-repeat;background-position:center;background-size:contain;
+}
+/* 上一位 / 下一位：整颗按钮用箭头切图 */
+#btnPrev,#btnNext{
+  background:#0000!important;border:0!important;box-shadow:none!important;
+  background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important;
+}
+#btnPrev{background-image:url("../../ui/sliced/常用/btn_03_arrow_left_green.png")!important}
+#btnNext{background-image:url("../../ui/sliced/常用/btn_04_arrow_right_purple.png")!important}
+
 </style>
 </head>
 <body>
@@ -1176,6 +1190,8 @@ function buildSnaps(){
     return d;
   });
 }
+/* 座位号数切图：1 号 → num_02_digit_1_teal … 8 号 → num_09_digit_8_lavender */
+const SEAT_PLATE = ['', 'num_02_digit_1_teal','num_03_digit_2_coral','num_04_digit_3_purple','num_05_digit_4_yellow','num_06_digit_5_blue','num_07_digit_6_green','num_08_digit_7_red','num_09_digit_8_lavender'];
 function buildSeats(animate){
   seatLayer.innerHTML = '';
   seatEls = players.map((p,i)=>{
@@ -1185,7 +1201,7 @@ function buildSeats(animate){
     el.style.setProperty('--c', p.col.c);
     el.style.setProperty('--d', p.col.d);
     el.style.setProperty('--s', p.col.s);
-    el.innerHTML = `<span class="no">${labelOf(i)}</span>`;
+    el.innerHTML = `<span class="no"${SEAT_PLATE[i+1] ? ` style="background-image:url('../../ui/sliced/背景数字/${SEAT_PLATE[i+1]}.png')"` : ''}>${labelOf(i)}</span>`;
     el.addEventListener('pointerdown', e=>onDown(e, i));
     seatLayer.appendChild(el);
     return el;

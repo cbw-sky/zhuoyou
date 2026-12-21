@@ -763,3 +763,11 @@
 - **现象**：删启动页右上角「7 个工具可用」胶囊，只删文字会留下空 `.tb-right` 与 4 条死样式（`.tb-right` / `.awake` / `.awake i` 挂着 `1ui_03_check_green.png` / 手机档 `.awake{display:none}`）；推完立刻查线上读到旧文件，误判没生效（Pages 约 20–30 秒构建）。
 - **修法**：节点 → 父容器 → 同名选择器 → 专用素材 URL 四层搜清零；`git diff` 只允许删除行；线上校验轮询到目标字符串消失。
 - **证据**：`F:\ai\zhuoyou\design\design-shell.html`（`-14` 行）；截图 `F:\ai\zhuoyou\.screenshots\art-20261221\noawake-1440x900.png` / `noawake-390x844.png`；`F:\ai\zhuoyou\验收条件.md` ZY-047；`F:\ai\rule\踩坑归档.md` P-431。
+
+## PIT-0079 只改父元素颜色漏掉 <b>、切图数组下标错一位（2026-12-22）
+
+- 现象一：焦点态「本轮目标 5 秒」父级 `color` 已改浅，但 `5` 在 `<b>` 里且 `<b>` 自带深色，用户看到的仍是黑字。
+- 现象二：`SEAT_PLATE` 从下标 0 放空字符串，取牌用 `arr[i]`，整体错一位：1 号座位没牌、2 号座位挂 1 号。
+- 处理：`.fi-target b{color:#fff8ee!important}` + 统一 text-shadow；改用 `arr[i+1]` 并在探针里打印每颗牌文件名核对。
+- 预防：改颜色必查子元素与伪元素；切图映射表固定「1 号 = 下标 1」，改完打印映射核对。
+- 关联：`F:\ai\zhuoyou\.tmp\ui-round3-probe.mjs`、`F:\ai\zhuoyou\验收条件.md` ZY-046、`F:\ai\rule\总验收条件.md` Z-041、`F:\ai\rule\踩坑归档.md` P-430。
