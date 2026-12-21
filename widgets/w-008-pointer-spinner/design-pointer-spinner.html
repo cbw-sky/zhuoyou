@@ -24,21 +24,44 @@ body{
   min-height:100vh;
   min-height:100dvh;
   font-family:var(--font);
-  background:#20201d url("../../ui/sliced/背景2.png") center center / cover no-repeat fixed;
+  background:#20201d;
   overflow:hidden;
   display:grid;
   place-items:center;
 }
+/* 背景单独一层：外扩 30px 后模糊 15px，四周不会露白边 */
+.bg{
+  position:fixed;inset:-30px;z-index:0;
+  background:#20201d url("../../ui/sliced/背景2.png") center center / cover no-repeat fixed;
+  filter:blur(15px);
+  pointer-events:none;
+}
 /* 与启动页一致的压暗遮罩：只压背景图，不压表盘与指针 */
 body::after{
-  content:"";position:fixed;inset:0;z-index:0;
+  content:"";position:fixed;inset:0;z-index:1;
   background:rgba(26,23,19,.30);
   pointer-events:none;
 }
 
-/* ============ 唯一的舞台：表盘 + 指针 ============ */
+/* ============ 左上返回（沿用其它工具页那一套） ============ */
+.corner{
+  position:fixed;z-index:20;top:18px;left:18px;
+  width:48px;height:48px;border-radius:16px;
+  display:grid;place-items:center;
+  color:#2d211b;background:rgba(167,153,139,0.92);
+  border:1.5px solid #776b60;
+  box-shadow:0 8px 20px -14px rgba(141,120,99,0.32), inset 0 1px 0 #b39d89;
+  backdrop-filter:blur(6px);
+  cursor:pointer;text-decoration:none;
+  transition:transform .16s ease,border-color .2s ease,color .2s ease;
+}
+.corner:hover{transform:translateY(-1px);border-color:#a4998f;color:#291d17}
+.corner:active{transform:translateY(0) scale(.98)}
+.corner svg{width:22px;height:22px}
+
+/* ============ 舞台：表盘 + 指针 ============ */
 .stage{
-  position:relative;z-index:1;
+  position:relative;z-index:2;
   width:var(--box);height:var(--box);
   display:grid;place-items:center;
   cursor:pointer;
@@ -47,7 +70,7 @@ body::after{
   -webkit-user-select:none;user-select:none;
 }
 .dial{
-  position:absolute;inset:12%;
+  position:absolute;inset:13.9%; /* 76% → 72.2%，比上一版小 5% */
   border-radius:50%;
 }
 .plate{
@@ -65,19 +88,31 @@ body::after{
   will-change:transform;
   z-index:2;
 }
+/* 63% × 1.05 ≈ 69.6%（相对新盘径），换算成绝对长度比上一版长 5% */
 .needle img{
   position:absolute;left:50%;top:50%;
-  width:63%;height:auto;
+  width:69.6%;height:auto;
   transform:translate(-3%,-50%);
   display:block;
   -webkit-user-drag:none;
+  /* 跟着指针外形走的一圈细描边（四向 1.5px 投影叠出轮廓），米白，涂鸦底上分得开且不糊黑边 */
+  filter:drop-shadow(1.5px 0 0 #f4efe6) drop-shadow(-1.5px 0 0 #f4efe6) drop-shadow(0 1.5px 0 #f4efe6) drop-shadow(0 -1.5px 0 #f4efe6);
 }
 .needle.is-spinning{
   transition:transform 4.4s cubic-bezier(.13,.72,.04,1);
 }
+@media (max-width:640px){
+  .corner{top:14px;left:14px;width:44px;height:44px;border-radius:14px}
+}
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"></div>
+<a class="corner" href="../../design/design-shell.html" aria-label="返回启动页" title="返回启动页">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 5l-7 7 7 7"/>
+  </svg>
+</a>
 <main class="stage" id="stage" role="button" tabindex="0" aria-label="点一下开始转指针">
   <div class="dial">
     <img class="plate" src="../../ui/sliced/yuan/yuan_05_circle_refresh_mint.png" alt="" draggable="false" />
@@ -116,7 +151,9 @@ body::after{
     /* 停在圆上任意角度：方位本身是随机的，玩家按自己站/坐的位置读指针 */
     var targetMod = Math.random() * 360;
     var cur = normalize(state.rot);
+    /* CSS rotate 正角 = 顺时针；顺向差值恒为正，保证每次都顺时针转 */
     var delta = normalize(targetMod - cur);
+    if (delta < 24) delta += 360; /* 别刚起步就停，至少多走 24° */
     var turns = 4 + Math.floor(Math.random() * 2); /* 4~5 圈 */
     var nextRot = state.rot + turns * 360 + delta;
 
