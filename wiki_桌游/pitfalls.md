@@ -1,0 +1,620 @@
+# 踩坑归档（Pitfalls）
+
+> 用途：记录已经发生的错误，并在同类任务开工前复查，避免重复踩坑。
+> 规则：错误发生当天登记；**做相关任务前先读本文件**；编号 `PIT-NNNN` 只增不减。
+
+## 登记流程
+
+1. 出错 → 先止血，再记录，不凭记忆口头带过。
+2. 按下方模板新增条目，编号顺延。
+3. 写清“预防检查项”，必须能直接执行（例如“改圆角前先确认安全区避让”）。
+4. 在索引表补一行，并把关联文件 / 小工具填上。
+5. 排查同类位置是否还有相同问题，结果写入条目。
+
+## 索引
+
+| 编号 | 标题 | 关联 | 日期 |
+| --- | --- | --- | --- |
+| PIT-0001 | flex 子项 min-width:auto 导致窄屏横向溢出被裁切 | W-001 / 外壳 | 2026-11-28 |
+| PIT-0002 | fixed + left:50% 的居中浮条宽度被半屏挤压 | 外壳 | 2026-11-28 |
+| PIT-0003 | 无头 Chrome 390 宽截图实际按约 500 布局 | 外壳 / W-002 / 截图流程 | 2026-11-28 |
+| PIT-0004 | 仅改 URL hash 不会重载页面，演示参数不生效 | W-002 / 截图流程 | 2026-11-28 |
+| PIT-0005 | `.is-hidden em` 选择器误伤目标卡状态文案 | W-002 | 2026-11-28 |
+| PIT-0006 | border-radius 不改变命中区域，圆形按钮实际命中方形 | W-002 | 2026-11-28 |
+| PIT-0007 | 透明覆盖层没设 pointer-events 拦掉下层全部点击 | W-001 | 2026-11-29 |
+| PIT-0008 | 归零态 stage::after 放射环挡住大圆点击 | W-001 | 2026-11-29 |
+| PIT-0009 | 「按住计时」误把实时时长当反馈显示 | W-002 | 2026-11-29 |
+| PIT-0010 | 牌桌画布写死 16:9；编辑器只存 dataURL 会抹掉 URL 贴图 | W-005 | 2026-12-14 |
+| PIT-0011 | 导入无贴图档 → 46 槽贴图清零、排山退回旧横带 | W-005 | 2026-12-14 |
+| PIT-0012 | 「已贴 42/46」是分母用了可见槽位，不是丢图 | W-005 | 2026-12-14 |
+| PIT-0013 | 编辑器多出横贯桌心的牌带（双渲染 + 竖排双旋转） | W-005 | 2026-12-14 |
+| PIT-0014 | 发布/分享 127.0.0.1 本地服务页被拒（dynamic target port not allowed） | W-005 | 2026-12-14 |
+| PIT-0015 | 同一目录两组体积数字都对，差的是测量时间点（见条目区） | W-005 | 2026-12-14 |
+| PIT-0016 | 开局转盘「指针不转」：新建元素同一帧改 transform，过渡不触发 | W-005 | 2026-12-14 |
+| PIT-0028 | 负号看不见：`负.png` 是棕色圆角块不是减号，3px 硬投影又把细横杠拆成「=」 | W-005 终局页 / 牌桌分数 | 2026-12-16 |
+| PIT-0029 | 「看不出牌局结束」：终局页 cqw 字号在手机缩到 4.7px，被飞原因混在小字里 | W-005 终局页 | 2026-12-16 |
+| PIT-0030 | 按钮「点了没反应」先查绝对定位遮罩：`.lockmask` 盖住整条步进器 | W-005 条件页 | 2026-12-16 |
+| PIT-0031 | 改值函数只重算不重画，输入框永远显示旧数字；连庄不重置 `S.deal` 会卡住下一局 | W-005 记分 / 开局流程 | 2026-12-16 |
+| PIT-0032 | 布局里 `hidden` 的模板槽不进渲染循环；牌桌走 `slotContent()` 不是 `baked*`；`z=23` 会被中央板(25)/局名(36)盖住 | W-005 牌桌 / ALL LAST | 2026-12-16 |
+| PIT-0040 | 三麻只有三面牌山，布局里那条上侧 `wall_top` 不在 `wallSideKeys()` 里 → 序号落到 0 号，与下侧重号，王牌/宝牌在两条墙同时出现 | W-005 牌桌 / 三麻 | 2026-12-18 |
+| PIT-0041 | 记分页点一张牌就整页重绘：滚动归零＋和牌张行高变化 → 牌库整排位移，连点必点错；长按删除还要吃掉补发的 click | W-005 记分页 / 手动录牌 | 2026-12-18 |
+| PIT-0042 | 计分页按座位旋转：`transform:rotate()` 会整体覆盖 `.sheet` 的 `translate(-50%,-50%)`，弹层跑出屏幕；手机端 `margin:auto` 也不给负值，必须用 `left:calc(50% - 100dvh/2)` 重新居中 | W-005 记分页 / 朝向 | 2026-12-19 |
+| PIT-0043 | 打补丁时锚点落在「同段新增函数」上 → 只搬了后半段，前面的 `pushMeld` 没进线上文件，运行时报 `pushMeld is not defined`；锚点必须落在改动区外 | 双文件同步 / patch 脚本 | 2026-12-19 |
+| PIT-0047 | 座位数组只建到「当前人数」：6 张卡里第 5 张没位置，布局循环在 index 4 抛错中断，看起来像多出一张空白卡 | W-006 计分器 / 座位布局 | 2026-12-20 |
+| PIT-0048 | 只看「卡与卡不重叠」漏掉「卡压到角落控件」：6 人时右上角卡片被人数 / 设定控件盖住一半 | W-006 计分器 / 6 人布局 | 2026-12-20 |
+| PIT-0056 | 积分项网格的「宽项」排在中间留空洞 → 多出一整行；上下两排按百分比各算边距会叠 8px | W-006 计分器 / 积分项布局 | 2026-12-20 |
+| PIT-0058 | 「整站压暗一档」只改 CSS 变量不够：颜色大多是硬编码字面量；匀速压暗会压低大面积中灰底上的深字对比度，深色要按比例收 | 启动页 / W-001 / W-002 / W-003 配色基线 | 2026-12-20 |
+
+## 条目模板
+
+```markdown
+## PIT-0001 一句话标题
+
+- 日期：YYYY-MM-DD
+- 场景：在做什么任务时发生
+- 现象：看到的错误表现，保留原始报错关键行
+- 原因：根因，不确定就写“待查”并注明假设
+- 处理：怎么修的
+- 预防：下次做同类任务的检查项（可执行）
+- 同类排查：其他位置是否也有该问题，结论
+- 关联：小工具 / 文件 / 文档
+```
+
+## 记录区
+
+## PIT-0001 flex 子项 min-width:auto 导致窄屏横向溢出被裁切
+
+- 日期：2026-11-28
+- 场景：做启动页与 W-001 计时器设计稿，需要在手机 390px 宽视口下验收
+- 现象：手机视口下右侧卡片与玩家格被裁掉，页面实际宽约 470px；`body{overflow:hidden}` 直接切掉超出部分，且没有任何滚动提示
+- 原因：`.app` 是 `.desk`（`display:flex`）的子项，flex 子项默认 `min-width:auto`，`width:min(1240px,100%)` 无法收缩到内容最小宽度以下
+- 处理：给 `.app` 显式加 `min-width:0`，两页同时修复
+- 预防：任何放在 flex 容器内的主容器（卡片、面板）一律显式写 `min-width:0`；窄屏验收必须用真实 390×844 视口渲染，不能只看桌面截图缩略
+- 同类排查：`design-shell.html`、`w-001-turn-timer/design-turn-timer.html` 均已加；`.tb-left` 原本已有 `min-width:0`
+- 关联：外壳、W-001 回合倒计时
+
+## PIT-0002 fixed + left:50% 的居中浮条宽度被半屏挤压
+
+- 日期：2026-11-28
+- 场景：给外壳增加第三个预览入口（起始玩家），在 390 宽视口复核
+- 现象：底部预览条的“设计稿预览”被压成两行竖排，浮条整体变高并压住底栏文字
+- 原因：`.preview-bar` 为 `position:fixed; left:50%` 且未定宽，fixed 元素的 shrink-to-fit 可用宽度只按“从 left 到容器右缘”计算（约半屏），flex 子项因此把标签挤到换行
+- 处理：给浮条显式 `width:max-content` + `max-width:calc(100vw - 16px)`，标签 `white-space:nowrap`；手机端卡片底部内边距 54 → 62
+- 预防：任何 `left:50%` 居中的 fixed 胶囊/浮条，一律显式写 `width:max-content`（或定宽），并用真实 390 视口确认单行、不压内容
+- 同类排查：外壳预览条已修；W-001 / W-002 页面无同类固定居中浮条
+- 关联：外壳
+
+## PIT-0003 无头 Chrome 390 宽截图实际按约 500 布局
+
+- 日期：2026-11-28
+- 场景：用 `chrome --headless --window-size=390,844` 复核手机视口
+- 现象：截图文件宽 390，但页面按两列大卡渲染，第二张卡在右侧被裁掉，容易误判成 CSS 横向溢出
+- 原因：桌面 Chrome 有最小窗口宽度（约 500px），`--window-size` 低于它时布局视口仍是约 500，截图只截了左侧 390
+- 处理：改用 CDP `Emulation.setDeviceMetricsOverride({width:390,height:844,mobile:true})`，再 `Page.captureScreenshot`
+- 预防：手机视口验收必须走设备模拟；看到“右侧整块被裁”先确认布局视口宽度，不要直接改 CSS
+- 同类排查：外壳手机图、W-002 `ui-mobile.png` 均已用 CDP 重拍
+- 关联：外壳、W-002、截图流程
+
+## PIT-0004 仅改 URL hash 不会重载页面，演示参数不生效
+
+- 日期：2026-11-28
+- 场景：用 CDP 给 W-002 v2 的各演示态连续截图，地址只有 `#state=...` 在变
+- 现象：第一张之后状态全部不生效，`phase` 仍停留在上一张的状态（例如一直是一人一次），截图与预期不符
+- 原因：同一文档仅改变 `location.hash` 不会重新加载页面，`applyParams()` 不会再次执行，状态自然保留
+- 处理：每次导航加唯一查询参数 `?t=<时间戳>` 再带 hash，强制重新加载；截图与自动化脚本都按此处理
+- 预防：任何依赖 URL 参数直达的演示页，截图/验收时必须加 cache-busting 查询参数；导航后先读页面内状态变量确认已生效
+- 同类排查：W-002 的截图脚本已改为 `?t=n#state=...`；其他工具的 hash 演示若接入截图流程需同样处理
+- 关联：W-002 随机起始玩家、截图流程
+
+## PIT-0005 `.is-hidden em` 选择器误伤目标卡状态文案
+
+- 日期：2026-11-28
+- 场景：W-002 v2 需要在目标卡右上角显示“已抽取 · 隐藏中”
+- 现象：揭晓前右上角状态文案完全不显示，只有“隐藏秒数”标题
+- 原因：v1 写的 `.target-card.is-hidden em{display:none}` 本意只隐藏单位“秒”，实际命中卡片内所有 `<em>`，把状态文案一起隐藏
+- 处理：收窄为 `.target-card.is-hidden .tc-main em{display:none}`，`.revealed` 同理
+- 预防：用后代选择器隐藏局部元素时，先确认该类名下是否还有同标签的语义元素；优先加专属类名，不用裸标签选择器
+- 同类排查：`target-card` 内 `tc-head` / `tc-main` 两处 `<em>` 已逐一核对
+- 关联：W-002 随机起始玩家
+
+## PIT-0006 border-radius 不改变命中区域，圆形按钮实际命中方形
+
+- 日期：2026-11-28
+- 场景：W-002 同时按住改为“中央方框内任意位置可按”，一人一次仍需“只认圆形”
+- 现象：pointerdown 绑到方框后，一人一次模式在圆外四角按下也会开始计时
+- 原因：CSS `border-radius` 只影响绘制与裁剪，不改变元素命中测试；圆形按钮的点击区域仍是整个矩形
+- 处理：一人一次分支用圆心距离判断（`Math.hypot(dx,dy) <= 半径`），圆外直接 return；同时按住则不判断，方框全区域有效
+- 预防：凡是“视觉是圆形、只允许圆内响应”的交互，不能依赖 `border-radius` 当命中边界，必须做几何判断或 `clip-path`
+- 同类排查：W-001 的大圆按钮若需要严格圆内点击，也应加同样判断；当前未出现误触反馈，暂不改
+- 关联：W-002 随机起始玩家
+
+## PIT-0007 透明覆盖层没设 pointer-events 拦掉下层全部点击
+
+- 日期：2026-11-29
+- 场景：W-001 部署到 GitHub Pages 后，用户实测「点中间大圆不开始计时」「返回键没反应」
+- 现象：页面渲染正常、无控制台报错，但大圆、暂停、上一位/下一位、+5/-5 全部点击无响应；返回键单击也没反馈
+- 原因：`.seat-layer` 是 `position:absolute;inset:0;z-index:4` 的全卡片透明容器，未设 `pointer-events:none`。它盖在舞台（z-index 2）和侧边按钮（z-index 3）之上，命中测试全部落在它身上，点击无法到达大圆与按钮；返回键虽在 z-index 6 可点，但当时是「连点两次」交互，单击只弹提示，看起来像没反应
+- 处理：`.seat-layer` 加 `pointer-events:none`，`.seat` 单独加 `pointer-events:auto`；返回键改为单击直接返回，并显示 0.9 秒「已返回开局」反馈
+- 预防：任何 `position:absolute;inset:0` 的全屏/全卡片容器，只要本身不接收事件，必须显式写 `pointer-events:none`，需要交互的子元素再单独开 `auto`；验收时不能只看截图，要用 `document.elementFromPoint(中心)` 确认命中的是目标元素
+- 同类排查：`.table::after` 已设 `pointer-events:none`；`.snap`、`.ghost` 也已设；`#snapLayer` 无定位不覆盖。全项目其余覆盖层逐一核对无此问题
+- 关联：W-001 回合倒计时；验证参数 `#probe=1` 输出 `PROBE:dial`
+
+## PIT-0008 归零态 stage::after 放射环挡住大圆点击
+
+- 日期：2026-11-29
+- 场景：W-001 线上实测「倒计时归零后点中间大圆不进入下一位」
+- 现象：归零显示正常，但点大圆毫无反应；点击中心命中的是 `.stage`，不是 `#dial`
+- 原因：`.table[data-state="zeroed"] .stage::after` 用 `inset:-38px` 画出旋转虚线环，但没有 `pointer-events:none`。伪元素属于 `.stage`，命中后事件目标是 stage，挂在 `#dial` 上的 click 不触发
+- 处理：给该伪元素补 `pointer-events:none`
+- 预防：任何作为“装饰覆盖”的伪元素（`::before/::after`）都必须显式 `pointer-events:none`；归零、暂停等状态专属装饰要单独检查，不能只看默认态
+- 同类排查：`.table::after`、`.ghost`、`.snap`、`.seat-layer` 均已设；全项目其余状态伪元素核对无同类问题
+- 关联：W-001 回合倒计时；验证参数 `#state=zeroed&clicktest=1`、`#sec=2&autostart=1&clicktest=late`
+
+
+## PIT-0008 桌面三栏布局在平板竖版被压扁
+
+- 日期：2026-11-29
+- 场景：W-002 在 iPad 竖版（820×1180、768×1024）打开
+- 现象：三栏被挤成窄条，文字换行、面板互相叠压，整体看起来“竖版全乱”
+- 原因：布局只为桌面（1440）和手机（≤640）写了断点，641–1120px 竖版没有专门规则；仅靠 `max-width:1120px` 的两栏网格在平板竖版仍放不下三块内容，且 `min(94%, …)` 在窄 flex 容器里把方框压小
+- 处理：新增 `@media (min-width:641px) and (max-width:1120px) and (orientation:portrait)` 单列堆叠；再为 `max-height:1080px` 的矮平板把“玩家顺序 / 目标+玩法”并排，配 `grid-template-areas:"pad pad" "queue side"`；方框用 `min(100%, …)` 避免被压缩
+- 预防：响应式验收必须覆盖“桌面 / 平板竖版 / 手机”三档；断点不能只按宽度，竖版平板要叠加 `orientation:portrait`；截图后用 `document.documentElement.scrollWidth === clientWidth` 与 `arena.scrollHeight` 判断有无横向溢出或纵向裁切
+- 关联：W-002 随机起始玩家；截图脚本 iPad 视口必须 `mobile:true`（见 PIT-0003）
+
+## PIT-0009 “按住计时”玩法误把实时时长当作反馈显示
+
+- 日期：2026-11-29
+- 场景：W-002 同时按住模式，在中央持续显示已按住秒数（如 4.28）与进度环
+- 现象：用户反馈“游戏进行中显示持续时间，这个游戏还有什么意义”，玩法本质被破坏
+- 原因：把“计时器需要实时读数”的通用做法套到“心中默数、尽量贴近目标秒数”的玩法上；玩家可以直接读数，不再需要默数
+- 处理：进行中框内只保留目标数字与“保持按住”提示，隐藏实时秒数、持续时间、按压时长与进度环；全部手指离开后才统计并揭晓差值
+- 预防：涉及“凭感觉/默数”的玩法，先确认哪些数值是给玩家看的、哪些只用于判定；判定值在结束前不得反馈到界面
+- 关联：W-002 随机起始玩家
+
+## PIT-0010 牌桌画布写死 16:9，预览纵向被压 0.805；编辑器只存 dataURL 会抹掉 URL 贴图
+
+- 日期：2026-12-14
+- 场景：W-005 编辑器 1194×834 平板预览 vs 牌桌页逐槽比对
+- 现象：横向差值全 0，纵向 y/h 全部 ×0.805；编辑器打开一次后 ui-layout.json 里 26 个 `texture.src` 全变空
+- 原因：牌桌 `.mj.baked` 写死 `aspect-ratio:16/9`，1194×834 的 iframe 里画布只有 1194×671；编辑器 `devicePayload()` 导出贴图只写 `{name,dataURL}`，URL 型贴图被当成 dataURL 写回，下一次读 `texture.src` 就没了
+- 处理：画布改用 `--sw/--sh` 舞台比例，`?stage=WxH` 时画布正好 W×H；编辑器导出按 `^data:` 分流，URL 保留为 `src`、只有内嵌图才写 `dataURL`
+- 预防：凡是「预览与编辑器 1:1」的验收，先打印画布实际 rect（不是 CSS 声明值）；贴图字段导出/导入必须成对检查 `src` 与 `dataURL` 两种形态
+- 关联：W-005 rev27；断言脚本 `_tmp_r27.js`（46 槽 rect 差 0.02px、牌山 8 条几何断言）
+
+## PIT-0011 导入无贴图档 → 46 槽贴图清零、排山退回旧横带
+
+- 日期：2026-12-14
+- 场景：W-005 用「frames-only（只有坐标没贴图）」存档在编辑器导入后自动 POST 回磁盘
+- 现象：`ui-layout.json` 46 槽 `texture` 全为 null；`wall_right` 807,217 rot0、`wall_left` 340,207 rot180；牌桌只剩分数数字/牌山/场风
+- 原因：编辑器进页 GET `/api/layout` 按「磁盘即真相」import，保存时 `devicePayload()` 整包回写，`texture:null` 原样落回磁盘；旧存档里排山只有一副 179×16 / 593×53 横带，照抄就只剩一副
+- 处理：数据只取用户最后存档 `F:\ai\zhuoyou\麻将参考\ui\ui-layout (2).json`（先备份、只读）；非排山槽位照抄，排山按定值重建四条独立槽位（597,647 / 597,187 / 367,417 / 827,417，400×40 / 40×400，rot 0/180/90/270，R230，17 幢）；缺图 20 张从 `麻将参考\ui`、`assets\riichi-score\ui`、`mjpface_default/back.png` 裁，写前自检 46 槽 46 图
+- 预防：改布局前先数 `slots.length` 与 `texture.src` 非空数，两个都必须 46；空图存档禁止整包回写；改完必须浏览器整屏看牌桌页 + 编辑器
+- 关联：W-005 rev28；`F:\ai\zhuoyou\.tmp\w005\verify.js`、`build-layout.js`、`gen-textures.ps1`
+
+## PIT-0012 「已贴 42/46」是统计分母用了可见槽位，不是丢图
+
+- 日期：2026-12-14
+- 场景：W-005 编辑器右下角贴图统计
+- 现象：文件里 46 个 `texture.src` 全非空，编辑器显示「已贴 42」/「42/46」
+- 原因：`renderSlotList()` 用 `visibleSlots()` 做分母；三麻预览跳过上家 4 个座位槽 + 上边牌山共 5 个，隐藏槽也不在可见集，分母缩成 41/42
+- 处理：分母固定 `state.slots.length`，分子统计全量 `effTex`；另外显示「舞台显示 N」「隐藏 X」，`title` 列出未贴图槽位名
+- 预防：所有「已贴 X/Y」类统计分母用全集；数量旁必须能列出缺哪几个
+- 关联：`ui-editor.html` build 2026-12-14-0252
+
+## PIT-0013 编辑器多出一条横贯桌心的牌带（贴图＋内置牌背两套渲染、竖排双旋转）
+
+- 日期：2026-12-14
+- 场景：W-005 编辑器舞台 vs 牌桌页
+- 现象：编辑器 y≈417 有橙色牌带从 x≈170 横到 x≈1030 穿过桌心，牌桌页没有
+- 原因：牌山槽位同时画 `.tex` 贴图与 `.wrow` 内置牌背排；`.wrow` 竖排用了 `.v{flex-direction:column}` 又叠 `rotate(90deg)`，两次旋转抵消成横排
+- 处理：有贴图时不再生成 `.wrow`（只画贴图，与牌桌同源）；无贴图兜底牌排竖排不再叠加角度
+- 检验：`#slots` 可见 `.wrow` = 0；`elementFromPoint` 桌心只命中骰子区/舞台；两页同区域裁块并排比对
+- 关联：`ui-editor.html` build 2026-12-14-0259
+
+
+
+
+
+## PIT-0014 发布/分享 127.0.0.1 本地服务页被拒（dynamic target port not allowed）
+
+- 日期：2026-12-14
+- 场景：W-005 要发布 / 分享 `http://127.0.0.1:8770/widgets/w-005-riichi-score/design-riichi-score.html`
+- 现象：发布流程直接返回 `{"error":"dynamic target port not allowed"}`；该页本身还依赖同目录 `ui-layout.json`（46 槽坐标与贴图 src）与 `/api/events`，换端口也带不走贴图，脱离 8770 就是空桌
+- 原因：发布端只接受固定域名 / 静态文件，回环地址 + 动态端口的「本机预览服务」不在允许范围；页面按编辑器实时联动设计，布局与贴图都靠运行时读盘
+- 处理：另出单文件版 `design-riichi-score_standalone_20261214.html`（12.08 MB）：`ui-layout.json` 平板档 46 槽内联成 `STANDALONE_LAYOUT`（px→百分比），46 槽贴图去重成 35 张 dataURL 索引表，字体 / 桌布 / 分数条 / 牌背 / 数字 / 场风 / 骰子库全部内嵌；`ensureLayout()` 优先套内联快照，`loadEditorLayout()` 与 `watchLayout()` 在 `window.__RIICHI_STANDALONE__` 下首行返回
+- 预防：凡是要发布 / 分享的页面，先问「`file://` 双击能不能自己打开」；不能就先导单文件版，并用 CDP 抓 `Network.requestWillBeSent` 确认除文档外只有 `data:`，同时数 46 槽可视内容与四面牌山朝向
+- 同类排查：`widgets/*/serve.js` + `8770` 下的所有页面（W-001~W-005、`ui-editor.html`）→ 分享/发布前都要走单文件导出 → **可能触发**；`ui-editor.html` 属编辑器工具，不对外分享，保持本地服务形态 → **不适用**
+- 关联：`F:\ai\zhuoyou\widgets\w-005-riichi-score\design-riichi-score_standalone_20261214.html`、`F:\ai\zhuoyou\.tmp\w005\build-standalone.js`、`F:\ai\zhuoyou\.tmp\w005\verify-standalone.js`、截图 `F:\ai\zhuoyou\.screenshots\w005_standalone_1194x834_20261214.png`
+
+## PIT-0015 同一目录两组体积数字都对，差的是测量时间点
+
+- 日期：2026-12-14
+- 场景：W-005 交接 v3 §1.1 写 `F:\ai\zhuoyou\麻将参考` 的体量
+- 现象：交接文档按 v2 写成「24 张实体牌照片」；用户口径 88,766 MB / 84,654 文件（含 `ui\blender\chajian` 87,445 MB / 77,087 文件）；2026-12-14 04:00 实测只剩 97 个文件 / 52.9 MB（55,452,867 B），`chajian` 目录不存在——三组数字互相矛盾
+- 原因：用户在 03:48~04:00 之间自行删除了 `F:\ai\zhuoyou\麻将参考\ui\blender\chajian`（Blender 插件与资产库，含 24,268 MB 未完成下载残档 `.qkdownloading`、`asset.zip` 14,256 MB、`EasyEnv.zip` 6,024 MB），删除前后同一路径差 87 GB；交接只记了一个时间点的结果，没标测量时间
+- 处理：现状按 04:00 实测写（97 个文件 / 52.9 MB，根 31 张 PNG、`ui\` 66 个文件，含只读基准 `ui-layout (2).json`），同时补历史注记（删除前 87,445 MB / 77,087 文件，全仓 88,766 MB → 2,434.4 MB / 33,885 文件，2026-12-14 04:00 实测），两组数字都带时间点
+- 预防：体积 / 文件数 / 目录清单类数字必须带测量时间（YYYY-MM-DD HH:MM）；目录被删除或迁移后，交接只改现状、不删历史注记；两组数字对不上时先问「是不是不同时间点」，不要直接判对方错
+- 关联：`F:\ai\zhuoyou\widgets\w-005-riichi-score\交接_W-005日麻牌局助手_v3_20261214.md` §1.1 / §1.3
+
+## PIT-0016 开局转盘「指针不转」：新建元素同一帧改 transform，CSS 过渡不触发
+
+- 日期：2026-12-14
+- 场景：W-005 牌桌页点「开始」走开局定风转盘（`beginDeal()` → `spinDealWheel()`）
+- 现象：转盘一点都不转，直接定格在结果扇区；从第一帧起 `getComputedStyle(#wheelDisc).transform` 就是终点矩阵（例如 `matrix(0.707107,-0.707107,0.707107,0.707107,0,0)` ≡ 315°），控制台无报错，节拍音效照响
+- 原因：`renderDealStage()` 用 `innerHTML` 新建 `#wheelDisc`（本身没有初始 `transform`），`spinDealWheel()` 在同一个任务里紧接着写 `style.transition` + `style.transform = rotate(2475deg)`。元素还没有「改动前的计算样式」，过渡拿不到起点，浏览器直接把终点值当终值渲染；顺带 `none → rotate(2160°+)` 这种跨写法即使插值也会按矩阵分解抄近路
+- 处理：生成 `#wheelDisc` 时带 `style="transform:rotate(0deg)"`；`spinDealWheel()` 改为先写 `transition:none` + `rotate(0deg)`、读一次 `offsetWidth` 强制布局，再在 `requestAnimationFrame` 里写 `transition:transform 2.7s cubic-bezier(.12,.86,.05,1)` 与 `rotate(360*6 + (360-center))deg`
+- 预防：任何「动态插入 + 立刻加动效」的元素，先落初始态 → 强制一次布局 → 下一帧再写目标值；验收必须采样动画中段的 `getComputedStyle().transform`（矩阵要逐帧变化）+ 截中间帧，不能只看最后停在哪
+- 同类排查：本页其余动效——`.die` 的 `dieShake` 走 CSS `animation`、`.all-last` 出场走 `animation`、`.lizhi-pop` 走 opacity/transform 但元素是常驻的 → **不适用**；`ui-editor.html` 没有「新建即过渡」写法 → **不适用**；`.wheel-disc` 本身是当前唯一「重建后立刻过渡」的位置 → **已触发**（1 处，已修）
+- 关联：`F:\ai\zhuoyou\widgets\w-005-riichi-score\design-riichi-score.html` L1159（初始 0°）、L1196-1217（rAF 起转）；单文件版 `design-riichi-score_standalone_20261214.html` 重建后同源；探针 `F:\ai\zhuoyou\.tmp\w005\probe-wheel.js`、`probe-crop.js`
+
+## PIT-0017 牌山开局指示左右全反：按「DOM 序号」算堆位，没按牌山这一圈的物理手性
+
+- 日期：2026-12-14
+- 场景：W-005 牌桌页开局掷骰后，牌山上高亮「起始牌堆 · 第 N 幢」与金色王牌区（宝牌 4 幢 + 杠牌堆 3 幢）
+- 现象：用户连发多张截图——骰 6 时指示跑到右柱中段、骰 9 时落到第 8~11 幢、骰 4 时起始牌堆与宝牌区整体错位；越靠边的点数错得越多，且四面墙错的方向还不一样
+- 原因：旧实现把「四面墙各自 1..17 的 DOM 序号」直接当堆位用（`breakIndexForSide` 里 bottom/left 用 `count-stacks+1`、right/top 用 `stacks`），既没有把四面接成一圈，也没处理各家「右手端」在哪、更没处理牌山槽位 rot180 会翻转 DOM 的画⾯顺序；王牌还写死成「本面最后 7 幢」，跨角就整个错
+- 正确做法：把四面牌山接成一个环，按行牌方向（逆时针＝下→右→上→左）连续编号 0..4N-1（下 左→右、右 下→上、上 右→左、左 上→下）；每家右手端固定是「本面 base+count-1」，出目 S 的断点＝右手端−(S−1)；断点往逆时针 7 幢＝王牌（前 4 幢宝牌指示牌、后 3 幢杠牌堆），往顺时针 4 幢＝起始牌堆；所有判定都用「环上偏移 off」做，跨角自然成立
+- 以后怎么检查：不要只截图肉眼看。用 CDP 把四面的 `.ws` 坐标读出来，按「各面从右手端数第几幢」反推期望集合（dead 7 / start 4 / brk 1 / kan 3），与渲染出来的 class 集合逐一比对；同一套断言至少覆盖 4 个开门者 × 多种点数（本项目 `verify-wall.js` 默认跑 庄3点4 / 庄0点6 / 庄0点9 / 庄1点7 / 庄2点11）
+- 证据位置：`F:\ai\zhuoyou\widgets\w-005-riichi-score\design-riichi-score.html` 的 `wallRing() / wallIndex() / ringOffset() / breakIndexForSide() / wallInner()`；探针 `F:\ai\zhuoyou\.tmp\w005\verify-wall.js`；截图 `F:\ai\zhuoyou\.screenshots\w005_wall_d3_s4.png`、`w005_wall_d0_s6.png`、`w005_wall_d0_s9.png`
+- 同类排查：三麻（`wallSideKeys()` 只给下/右/左、每面 18 幢，环长 54）同样按本条走 → **已覆盖**；`ui-editor.html` 只画圆点不判开局 → **不适用**
+
+## PIT-0018 贴图是绝对定位、文字是静态流：底图把名牌文字整个盖住，看着像「字太暗」
+
+- 日期：2026-12-14
+- 场景：W-005 牌桌四家名牌（`gen-name.png` 深蓝底金边）+ 名字文字，用户反馈「玩家1/2/3/4 座位上方那行字根本看不清」
+- 现象：文字能看见轮廓但整体发暗、对比极低，像蒙了一层深色玻璃；改文字颜色、加 `text-shadow` 都没明显改善
+- 原因：`.texfill{position:absolute;inset:0}` 是定位元素，`.seat-name` 是普通静态流元素；同一层里定位元素永远画在静态元素之上，于是深色名牌底图盖在文字上面，只透出一点轮廓
+- 正确做法：让文字进入定位层并抬高（`.seat-name{position:relative;z-index:2}`），再补对比（亮字 + `-webkit-text-stroke` 细深描边 + 双层暗投影）；凡是「底图 div + 文字 div」同槽的结构都要检查这一条
+- 以后怎么检查：放大截一块名牌区域看名称是否锐利可读；用 `getComputedStyle` 确认文字元素 `position` 不是 `static`、`z-index` 高于底图
+- 证据位置：`F:\ai\zhuoyou\widgets\w-005-riichi-score\design-riichi-score.html` 的 `.seat-name` / `.texfill` 规则；截图 `F:\ai\zhuoyou\.screenshots\w005_name_zoom.png`
+- 同类排查：同页所有 `slotContent()` 里先铺 `plate` 再写文字的分支（局名 / 本场已按用户要求去掉底图，只剩文字）→ 已逐条看过；编辑器预览面板若也套底图+文字，同样适用 → **可能触发**
+
+## PIT-0019 选择项只刷结果不重渲染：点了没反应，用户以为「选不了」
+
+- 日期：2026-12-14
+- 场景：W-005 记分弹窗「和牌方式 → 荣和 → 放铳者」
+- 现象：点「玩家3」「玩家4」没有任何视觉变化，选中态一直停在默认那家；算分结果其实按新的人算了，但用户看不到，反馈成「荣胡选不了玩家」
+- 原因：`setDiscarder(i)` 只写了 `draft.discarder = i` 再 `refreshScoreResult()`（只改结果区 DOM），而选中态的 class 是在 `renderScoreSheet()` 里生成的；同页其它 setter（`setMethod` / `setWinner` / `setSub`）都走重渲染，只有这一个漏了
+- 正确做法：凡是「选中态写在整块重渲染里」的选项，点击一律走重渲染（`renderScoreSheet()`）；只刷局部结果的老写法要一起清掉，避免两套并存
+- 以后怎么检查：点一次选项，断言「该键带 on 类」+「其余键不带」，再断言 `draft` 里的值与高亮一致；只对 `draft` 断言不够
+- 证据位置：`F:\ai\zhuoyou\widgets\w-005-riichi-score\design-riichi-score.html` 的 `setDiscarder()`；探针 `F:\ai\zhuoyou\.tmp\w005\verify-r2b.js`（before 玩家2* → after 玩家4*）；截图 `F:\ai\zhuoyou\.screenshots\w005_r2_method.png`
+- 同类排查：弹窗里所有 `setXxx()` 都要扫一遍是否只写了 state → `setDiscarder` 已修；`toggleDraftRiichi` / `toggleHaitei` / `setDraftNum` 是复选框与数字输入，值的显示靠 `value`/`checked` 属性本身，重渲染与否都能看出来 → **不适用**
+
+## PIT-0020 手牌「总张数」没算副露：统计口径要写清门前/副露/杠
+
+- 日期：2026-12-14
+- 场景：W-005 记分弹窗「手牌 / 和牌张」页的张数提示
+- 现象：录了 4 张门前牌 + 一组刻子，提示还写「暗手牌 4/11 张 · 副露 1 组」，用户以为总数算错——总数应该把副露算进去
+- 原因：`tileCountHint()` 只报 `draft.tiles.length`，副露张数完全没参与；且分母写死 `14 - 3*melds`，遇到杠（实体 4 张）口径也对不上
+- 正确做法：总数＝门前手牌＋各副露实体张数（`m.tiles.length`，杠按 4 张），分母＝14＋杠数；文案写清「门前 A ＋ 副露 B」，别只给一个总数
+- 以后怎么检查：构造「4 张门前 + 刻子 + 杠」断言显示 11/15；只断言 `draft.tiles.length` 会漏
+- 证据位置：`F:\ai\zhuoyou\widgets\w-005-riichi-score\design-riichi-score.html` 的 `tileCountHint()`；截图 `F:\ai\zhuoyou\.screenshots\w005_r3_hand.png`
+- 同类排查：所有「X/Y 张」「已贴 X/46」这类计数（编辑器槽位计数、识别张数、宝牌计数）都要按本条复核口径 → **可能触发**
+
+## PIT-0021 全局替换 CSS 作用域时，先确认「弹窗类名」在 JS 里也有同名字符串
+
+- 日期：2026-12-14
+- 场景：W-005 把 `.score-sheet` 的样式提升为 `.sheet`（让所有弹窗统一换皮）
+- 现象：直接对整份文件做 `.score-sheet → .sheet` 替换，56 处命中；但要先确认 JS 里的类名字符串（`cls: 'score-sheet'`）不带点，否则会被一起改坏
+- 原因：类名在 CSS 里带点、在 HTML/JS 里不带点，盲目全量替换容易把 `'score-sheet'` 改成 `'sheet'` 后与既有 `.sheet` 基础样式打架
+- 正确做法：只替换带点的选择器（`.score-sheet`），改完跑语法检查 + 开两个不同类型的弹窗（记分、设置/流局）看背景与按钮是否都变；同时重建单文件版再验一次
+- 以后怎么检查：替换后 `grep` 统计带点/不带点两种写法，各弹窗各开一张截图
+- 证据位置：`F:\ai\zhuoyou\widgets\w-005-riichi-score\design-riichi-score.html`；截图 `w005_settings_sheet.png`、`w005_four_riichi_draw.png`
+- 同类排查：任何「局部作用域样式提升为全局」的改动 → **可能触发**
+
+## PIT-0022 改「某个页面」前先确认那个页面还在渲染分支里
+
+- 日期：2026-12-14
+- 场景：W-005 被要求「把首页和开局设置两屏换成素材风格」
+- 现象：``S.screen`` 默认值是 ``'setup'``，但 ``render()`` 里只有 ``finished`` 与 ``else → table`` 两条分支，设置 ``S.screen='setup'`` 后仍进牌桌，``#screen`` 里没有任何 ``.card``/``.btn``
+- 原因：早期版本的首页/设置屏已被删掉，默认值成了死代码；用户说的「两屏」其实是牌桌外壳（顶栏、卡片、弹窗）的旧样式
+- 正确做法：先在 ``render()`` 里确认分支，再定位真正在渲染的元素；把皮肤作用域从 ``body:not(.table-mode)`` 提到 ``body`` 覆盖牌桌外壳
+- 以后怎么检查：``S.screen`` 赋值后打印 ``#screen`` 内 ``.card``/``.btn`` 数量，为 0 就说明该屏已不存在
+- 证据位置：``F:\ai\zhuoyou\widgets\w-005-riichi-score\design-riichi-score.html`` ``render()``；截图 ``w005_skin_table_check.png``
+- 同类排查：任何「改某个页面」的需求 → **可能触发**
+
+### PIT-0023　旋转图被牌框裁成一条：要按「旋转后的视觉宽高」反推原尺寸
+
+- **触发**：牌桌左右两面（竖着的牌山）宝牌指示牌横躺、与牌背对不齐、看着像没翻面。
+- **原因**：`rotate(90deg)` 不改变布局尺寸，`width:100%;height:100%` 的图转完视觉变成 25×40，超出 38×24 的牌框被 `overflow:hidden` 裁掉。
+- **解法**：把图的 `width` 设成牌框的**高**（用 `cqh`）、`height` 设成牌框的**宽**（用 `cqw`），再旋转；方向按牌顶朝桌外（左 90°、右 270°）。
+- **自查**：`getBoundingClientRect()` 打印旋转元素与父框尺寸，两者不相等就会裁。
+- **证据**：`.tmp/w005/verify-wall-allsides.js`、`.screenshots/w005_wall_dead_sheet.png`。
+
+### PIT-0024　模型文件「存在」不等于「完整」：先量字节再怀疑代码
+
+- **触发**：拍照识别一律抛 `Can't create a session. ERROR_CODE: 7 … protobuf parsing failed`。
+- **原因**：`assets/riichi-score/model/mahjong-yolos-best.onnx` 被截断成 13,762,816 B（上游应为 37,963,138 B），文件头里 graph 字段声明的长度对不上，ORT 解析到一半就报错。
+- **解法**：与上游 `nikmomo/Mahjong-YOLO` models/small 的 tree size 对齐；`raw.githubusercontent.com` 走不通时用 GitHub blobs API（`Accept: application/vnd.github.raw`）拿完整 blob 覆盖。
+- **自查**：`[IO.File]::ReadAllBytes(path).Length` + 前 32 字节（`08 06 12 07 70 79 74 6f 72 63 68` 才是真 onnx）；ERROR_CODE 7 基本都是文件本身坏了，不是 runtime 配错。
+- **证据**：`.tmp/w005/recog-batch.js` warmup、`.tmp/w005/recog-batch.json`（30 张 0 失败）。
+
+### PIT-0025　重模型 + 云端视觉模型的三条新坑（2026-12-15）
+
+1. **CDP 30s 超时**：`cdp-lib.js` 的 `cdp()` 默认 30s deadline，large 单图 16.7–30.6s，批跑第 9 张就 `WS timeout`。→ deadline 提到 240s。
+2. **云端视觉模型返回空**：`deepseek-flash` 默认 reasoning，思考链写在 `reasoning_content`，正文最后才出，`max_tokens` 给小了就只有思考没有答案。→ `max_tokens:16000` + `response_format:{type:'json_object'}`，并把失败张数单独统计。
+3. **牌码两套写法**：提示词 `1m`、内部 `m1`，不 normalize 会让对照准确率变成 7.4%（假低）。→ 比对前统一成「花色+数字」、赤 5 去 r。
+- **证据**：`.tmp/w005/recog-batch-large.json`、`recog-deepseek.json`、`recog-compare.json`。
+
+### PIT-0026　本地页「Failed to fetch」先怀疑 file://，别怀疑服务（2026-12-15）
+
+- `fetch()` 读同目录 JSON，在 `file://` 下必然 `Failed to fetch`，而 `curl` 服务端却是 200。排查顺序：curl 服务 → 看 `location.protocol` → 页面是否给了可操作提示。
+- 交付带数据的本地页时，同时给两份：**服务版**（可写服务端状态）＋**内联数据版**（`window.__PROOFREAD_DATA__` 注入，双击即用，只存 localStorage）。
+
+### PIT-0027　过滤即丢弃 = 漏检；先问「这些数据该归谁」（2026-12-15）
+
+- 以用户手改结果为标准答案测：张级 87.4%、漏检 51/435。主因不是模型，是 `zoneLayout` 把「不像副露的组」（≥5 张/单张）和 `classifyMeld` 判不成的组直接扔掉。
+- 修法：不合规则的组**退回手牌**，最后统一按 `14 − 副露 − 和牌张` 截断 → 漏检 51→40、张级 87.4%→89.9%。
+- 负结果（别再试）：上调置信度阈值净亏、窄条框过滤零效果、2 倍放大重跑数量不变。
+
+### PIT-0028　负号看不见：`负.png` 是棕色圆角块不是减号，硬投影又把细横杠拆成「=」（2026-12-16）
+
+- **触发**：一家被打到负分，牌桌与终局页的「-1000」只看得到 1000，用户看不出是负分。
+- **原因（三层，叠在一起）**：① `麻将参考\ui\负.png` 实际是一块 38×18 的棕色圆角块（#a9803f 附近、透明底），贴在深蓝分数条上既不像减号、对比度也低；② 终局页 `.fin-score` 原来挂 `filter:drop-shadow(0 3px 0 …)` 硬投影，负号这种 2~3px 细横杠会被投出第二条同形影子，看起来像「=」或按钮；③ 牌桌 `.baked-digits .neg` 字号 3.4cqh 偏小、颜色 #ffd9c1 与金色数字不搭，两侧留白把它推得离数字很远。
+- **解法**：三处 `NEG_IMG` 全部改文字减号 `<span class="neg">−</span>`；终局页给 `.fin-score .fin-neg` 自带金色渐变 + `background-clip:text` + 2.2px 深棕描边（手机档降到 1px，否则 16px 字号下描边把笔画吃掉变棕色），`.fin-score` 硬投影改柔和 `0 2px 4px`；牌桌 `.baked-digits .neg` 提到 `5cqh` + `#ffcf6b`。
+- **预防**：① 参考目录里带「负/正/加/减」字样的 png 先量尺寸、取色、看像不像字形，别凭文件名当字形用；② 细横杠、细线类元素不许叠 0 模糊硬投影，要投影就用模糊或描边；③ 描边宽度跟字号走（≤0.14em），小字号先降到 1px 再截图看。
+- **同类排查**：`.s-sc-digits .neg`、`.baked-digits .neg`、`.fin-score .fin-neg` 三处已全改（`已触发`）；`NEG_IMG` 常量在 `index.html` 里还在但已无引用（`不适用`：build.py 仍会注入，删了下次重建还会回来）。
+- **证据**：`F:\ai\zhuoyou\.screenshots\w005_neg_row_zoom.png`、`w005_table_neg_1194x834.png`、`w005_neg_*.png`（五种字形对照）；脚本 `.tmp\w005\probe-neg-glyph.js`、`probe-table-neg.js`。
+
+### PIT-0029　「看不出牌局结束」：终局页 cqw 字号在手机缩到 4.7px，被飞原因混在小字里（2026-12-16）
+
+- **触发**：一家被飞到负分，用户说界面没有任何终局提示、看不出结束没结束。
+- **原因**：终局页 `.finish-wrap` 按背景图等比（1024/736），手机 390 宽时容器只有 374×269，所有字号用 cqw：标题 2.1cqw≈7.9px、被飞原因所在的 `.sub` 1.25cqw≈4.7px、按钮 1.5cqw≈5.6px；数据层 `screen=finished`、`finishWrap=1` 都正常，但「被飞，牌局直接结束」这句话等于看不见，用户以为还能继续打。
+- **解法**：被飞原因从 `.sub` 里拆出来单独一行 `.finish-note`（金色 #ffd9a0、`max(12px,1.5cqw)`、900 字重），桌面/平板在头部右侧一行放完、手机 `flex:1 1 100%` 独占一行；手机档（`max-width:640px`）给标题 13px、副行 9px、按钮 21px/11px、记录行 10px 的下限，同时收 `.finish-wrap` 内边距与 `.fin-list` 宽度（50%）把多出来的高度补回去；另在 `render()` 加兜底：`S.screen!=='finished' && bustedSeats().length` 一律 `finishByBust()`。
+- **预防**：① 用 cqw/cqh 做整页等比的页面，**每个字号都要在 390 宽实测**，2cqw 以下基本等于没有；② 保费高度时先量 `scrollHeight` 与容器高，改完两档（390×844 / 1194×834）都要 `scrollHeight<=height`；③ 媒体查询里的规则必须写在随后出现的同名普通规则**之后**，否则同权重被覆盖（本轮 `.fin-list` 第一次就没生效）。
+- **同类排查**：`.finish-head`/`.finish-foot`/`.finish-hist` 已加手机下限（`已触发`）；其它用 cqw 的弹窗（记分页、番种表）手机上偏小但可读，未动（`可能触发`，待用户提了再改）。
+- **证据**：`F:\ai\zhuoyou\.screenshots\w005_online_bust_390x844.png`（线上手机终局页）、`.tmp\w005\probe-bust.js`、`probe-fin-boxes.js`（两档 `scrollHeight` 实测 269/736 与容器相等）。
+
+### PIT-0030　按钮「点了没反应」先查绝对定位遮罩：`.lockmask` 盖住整条步进器（2026-12-16）
+
+- **触发**：记分弹窗条件页的 `−` / `+` 点了数字不动，用户只能用数字框自带的上下箭头。
+- **原因**：`.stepper` 外面套了 `.lockwrap{position:relative}`，里面一层 `.lockmask{position:absolute;inset:0}` 是「长按 1 秒解锁」的手势层，它把整个步进器（含加减号与输入框）都盖住了；轻点被判成按住 0 秒，既不解锁也不触发按钮。
+- **解法**：步进器、场风/自风、赤 5 全部去掉 `.lockwrap` + `.lockmask`，参数直接可调；`unlocked`/`holdUnlock`/`cancelHold` 保留未删但已不参与渲染。
+- **预防**：① 任何 `inset:0` 的透明层都要先看它盖住了谁、`pointer-events` 与点击优先级；② 交互验收到「点一下值变没变」为止，不能只看元素在不在；③ 用 CDP 直接 `click()` 目标按钮并读回输入框值，可把「看着有、点了不动」一类问题一次测出来。
+- **同类排查**：记分页 `.lockmask` 实测 0 个（`已触发`）；其它弹窗未用 lockmask（`不适用`）。
+- **证据**：`.tmp\w005\probe-r7.js`（`lockmask:0`、本场 0→1）、`F:\ai\zhuoyou\.screenshots\w005_r7_cond.png`。
+
+### PIT-0031　改值函数只重算不重画 + 连庄不重置发牌状态（2026-12-16）
+
+- **触发**：一是加减号修好遮罩后数字仍不变；二是东三局打完后没有开始键、没有骰子、没有 ALL LAST，整局卡住。
+- **原因**：① `stepDraftNum()` 只调 `setDraftNum()` → `refreshScoreResult()`，只重算分数、不重画条件页，输入框停在旧值；② `confirmScore()` 里庄家连庄走的是空分支 `else { }`，`S.deal` 留在上一局的 phase，中央既不是 `idle`（没有开始键）也不是 `dice`（没有骰子）；`advanceKyoku()` 开头的 `if (!rotate) return;` 让流局连庄同样不重置。
+- **解法**：`stepDraftNum` 末尾补 `renderScoreSheet()`；新增 `resetNextDeal()`（`S.opening=null; S.deal=newDeal('dice')`），连庄分支调用它；`advanceKyoku` 去掉早退，收尾统一 `S.deal = newDeal('dice')`，并把 `S.opening=null` 提到最前。
+- **预防**：① 状态函数分「只算」和「算完要重画」两类，步进器这种直接改值的一定要重画；② 每个结束分支（荣和/自摸/流局/连庄/轮庄）都要问一句「下一局靠什么开始」，缺一个分支就是卡死；③ 用「连庄」和「轮庄」两条路径各跑一遍再算完成。
+- **同类排查**：`toggleHaitei`/`toggleDraftRiichi`/`setWindOv` 都已带 `renderScoreSheet()`（`不适用`）；`confirmDraw` 同样走 `advanceKyoku`，已被同一次修复覆盖（`已触发`）。
+- **证据**：`.tmp\w005\probe-r7.js`（`honba:1`、连庄后 `phase:'dice'`、东三→东四 `allLast:true`）、`F:\ai\zhuoyou\.screenshots\w005_r7_east3.png`。
+
+### PIT-0032　布局里的 hidden 模板槽 + z-index：ALL LAST 贴图「位置对了但看不见」（2026-12-16）
+
+- **触发**：用户早就在 UI 编辑器里摆好了 `all last` 贴图（槽位 `cmxksm0b1an`，x 26.05%、y 37.29%、w 46.9%、h 22.42%），代码却仍画文字横幅；按槽位铺图后又发现只露出左右两截。
+- **原因**：① 该槽位在布局里是 `hidden:true`，`renderTable()` 遍历 `LAYOUT.order` 时直接 `if (s.hidden) return;` 跳过，`slotBox()` 也拒渲染 hidden，所以必须先 `slotForce`/单独 push 才出得来；② 牌桌真实渲染是 `slotContent()` 逐槽拼串，`bakedCenterSlots()` / `bakedSeatName()` 那批 `baked*` 是旧路径，改它们等于白改；③ 槽位自身 `z=23`，被中央场风板(25)、局名(36)、本场(37)压住，位置再对也被盖掉中间。
+- **解法**：`renderTable()` 末尾在 `isAllLast()` 且不在 dice/roll/marking 阶段时，用 `Object.assign({}, als, {z:41})` 交给 `slotWrap` 铺图（位置尺寸不动，只抬层级）；桌面配色改到 `slotContent()` 的名牌/分数条分支与 `seatWindSlot()`。
+- **预防**：① 动牌桌外观前先确认走的是哪条渲染链（`slotContent` vs `baked*`）；② 布局槽位 `hidden` 是「模板」，要用就显式渲染，别指望循环带出来；③ 元素位置对但被遮住时，先比 `z-index` 再怀疑坐标；④ 用户摆好的东西优先用他的槽位，不要另造 DOM。
+- **同类排查**：`分数条`/`名牌`/`自风指示物` 都在 `slotContent` 里改（`已触发`）；`bakedCenterSlots` 里的旧代码保留但已不参与牌桌渲染（`不适用`）。
+- **证据**：`.tmp\w005\probe-r8.js`（rect 312,311,559,187）、`F:\ai\zhuoyou\.screenshots\w005_r8_table.png`、`w005_r8_dice.png`、`w005_r8_draw.png`。
+
+## PIT-0033　单文件产物新增贴图/音效只写相对路径 → 线上破图、没声音（2026-12-16 19:26）
+
+- 结算页左上返回 `back.png` 线上显示破图；新加的名次音效本地响、线上不响。原因是 `index.html` 里贴图必须 data URI、音效必须进 `SFX_DATA` 表，`assets` 不随仓库发布。
+- 改法：新增贴图转 data URI 内联；新增音效补 `SFX_DATA['audio_mj/xxx.mp3']`。总踩坑 P-055。
+
+## PIT-0034　平面元素加 rotate3d 冒充 3D → 只看得见一个面（2026-12-16 19:26）
+
+- 骰子用平面 `.die` 做 `rotate3d` 翻滚，用户反馈「一张一片儿贴图在那儿晃」。真立体要六面拼接（cube）或直接复用成品实现；本页现用 W-003 的 `@gnuton/css-dice-roller`，`mountDealDice()` 挂载，`rollAll()` 出点数。总踩坑 P-056。
+
+## PIT-0035　大段 CSS 用「首行特征」替换只替掉半条规则（2026-12-16 19:26）
+
+- 结算页删底图时只替换了 `.finish-wrap{` 的前三行，后面 `background:url(score-bg…)` 与 `padding` 原样留着，页面看着「底图没删掉」。替换多行规则必须整条匹配，改完回读规则全文核对。
+
+## PIT-0036　恢复入口页时继续引 `assets` → 线上 404、字体贴图全掉（2026-12-16 21:23）
+
+- 建房页原本指向 `assets/riichi-score/ui/crop2/room_bg.png`、`room_on/off.png` 与 `assets/riichi-score/fonts/fonts/FZHT.ttf`；`assets` 不进仓库，线上访问这些路径一律 404（同日 `back.png` 破图同因）。
+- 改法：整页自包含——字体按页面用字重新取子集后 data URI 内联、背景用已内联的桌布、规则图转 webp 内联；页面里不再出现 `../../assets`。总踩坑 P-057。
+
+## PIT-0037　在 `--hide-scrollbars` 或移动模拟下量滚动条宽度 → 恒为 0，误判「CSS 没生效」（2026-12-16 21:23）
+
+- 探针里 `offsetWidth - clientWidth` 一直是 0，看着像自定义滚动条没生效；实际是 headless 带 `--hide-scrollbars`，以及 `Emulation.setDeviceMetricsOverride({mobile:true})` 会切到覆盖式滚动条。
+- 正确量法：去掉 `--hide-scrollbars`、用桌面档，并在弹层里塞一个 `overflow:scroll` 的测试块对比「弹层内 10px vs 弹层外 15px」，才能证明规则命中。
+- 注意 `scrollbar-width:thin` 与 `::-webkit-scrollbar` 同时写时 Chrome 走标准属性（≈10px），视觉更细；两者都保留可兼容 Firefox。
+
+## PIT-0038　线上 Pages 慢到 7 KB/s，3.3 MB 单文件长时间白屏 → 别当成脚本报错（2026-12-16 21:23）
+
+- 现象：无头浏览器打开线上 `index.html` 后 `document.body` 为 null、`typeof S === 'undefined'`，像脚本挂了。
+- 真相：`curl -w "%{time_total}"` 实测本站单文件下载 326 秒（约 7 KB/s），HTML 还没解析到 `<body>`；`Network.responseReceived` 里 `content-length 2303028 / gzip` 正常。
+- 排查顺序：先把线上那份字节下载下来用本地服务器跑一遍（同字节能跑通 → 内容没问题，是传输慢）；再比对 `git cat-file -s HEAD:<path>` 与实际下载字节数。
+
+## PIT-0039　「到点消失」的效果只写在渲染函数里 → 不重绘就永远不消失（2026-12-16 21:49）
+
+- 现象：一局档 ALL LAST 贴图常挂。代码里明明有 `passed >= 2400 ? ' out' : ''` 和 `passed < 3100` 两道判断，看着逻辑没错。
+- 根因：这两道判断只在 `bakedCenterSlots()` 重绘时求值。一局档没有下一局、玩家也不一定操作，DOM 不会再重算，`out` 类永远加不上。
+- 修法：渲染后额外挂定时器（`scheduleAllLastFade()`：2.4 s 加 `.out`、3.1 s `remove()`），渲染函数里的时间判断只负责「中途重绘不闪回」。
+- 以后怎么检查：所有「N 秒后淡出/自动关闭」的效果，验收必须做到「页面放着不碰」也能消失；只靠连续手动重绘的探针会漏掉这类问题。
+- 同类排查：W-005 的 ALL LAST（**已触发**）、其它提示气泡/临时横幅 → **可能触发**。
+
+## PIT-0040　三麻那条上侧牌山序号落到 0 号：王牌/宝牌在两条墙同时出现（2026-12-18 23:35）
+
+- 现象：三麻牌桌上金色王牌高亮、宝牌指示牌在「下侧」与「上侧」两条牌山同时出现，被当成「宝牌复制了一份」；四麻看不出问题。
+- 根因：`wallIndex()` 用 `wallSideKeys().indexOf(sideName) * count` 当该面起始序号。三麻的 `wallSideKeys()` 只有 `bottom / right / left`，而布局文件是四麻建的、多留了 `wall_top` 槽位 → `indexOf('top') = -1` → `base = 0`，与下侧完全同号，上下两条墙算出同一个断点与王牌格。
+- 修法：`wallInner()` 里加 `ghost = playerCount() === 3 && sideName === 'top'`，这条墙照旧画牌背、但不参与断点/王牌/起始牌堆分类（`breakIdx = -1`）。
+- 以后怎么检查：每种人数各跑一次，把每个墙槽算出 `.ws.dead` / 牌面次数打印出来；三麻必须是 `wall_top:0`、下+左=7 幢王牌。布局里存在但该模式不存在的槽位，一律在渲染入口显式排除，别指望 `indexOf` 兜底。
+- 关联：`design-riichi-score.html` 的 `wallInner()` / `wallIndex()` / `wallSideKeys()`；总踩坑 P-061。
+
+## PIT-0041　记分页每次整页重绘：滚动归零＋行高变化，连点必点错（2026-12-18 23:35）
+
+- 现象：手动录手牌时同一张牌快速连点两下，会加进另一张牌或多出一张，用户描述「点快了会误触」。
+- 根因：`addTile()` 每加一张就 `innerHTML` 重画整个弹层：① 弹层 `scrollTop` 归零；② 「和牌张」行从纯文字变成 48 px 缩略图，行高变 14 px。两次点击之间整排牌库发生位移。
+- 修法：`openSheet(html, {keepScroll})` 同页重绘保滚动（翻页仍回顶部）；和牌张行写死 `height:48px`、手牌行 `height:58px` + `tiles scroll`（nowrap 横向滚动）；`addTile()` 加 40 ms 同牌去重（防浏览器补发，人手连点 ≥60 ms 不受影响）。
+- 长按删除：手牌轻点＝打开替换页、长按 0.45 s＝删除（`.tile.holding` 放大＋红边做按压反馈，指针移动 >12 px 即取消，保证横滑）；删除后 500 ms 内吃掉 `openTileSheet('hand', i)`，否则会打开一张已经位移的牌。
+- 以后怎么检查：录牌前记 `.tile-picker` 的 `getBoundingClientRect().top`，连加 6 张后再量，位移必须为 0。
+- 关联：`design-riichi-score.html` 的 `openSheet()` / `renderScoreSheet()` / `addTile()` / `holdTileStart()`；总踩坑 P-062。
+
+## PIT-0042　按座位旋转计分页：rotate 会吃掉 translate，手机 margin:auto 也不给负值（2026-12-19 02:37）
+
+- 现象：给 `.sheet` 加 `transform: rotate(90deg)` 后，弹层整块跑到屏幕右下、大半在屏幕外；换成 `inset:0;margin:auto` 在手机上又只往右溢出（不居中）。
+- 根因：① `.sheet` 本身是 `position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)`，`transform` 是整体覆盖，写 `rotate()` 就把平移丢了；② 绝对定位元素的 `margin:auto` 在「元素比容器宽」时算 0，不会给负值去居中。
+- 修法：旋转版同时给出盒子的位置和尺寸——`left:calc(50% - 100dvh/2); top:calc(50% - 100dvw/2); width:100dvh; height:100dvw; transform: rotate(±90deg)`，让盒子中心正好落在视口中心；`rotate` 只管方向。方向口径：右侧那家逆时针 90°（字顶朝左＝朝他远侧），左侧那家顺时针 90°，对家 180°。
+- 以后怎么检查：`getBoundingClientRect()` 在旋转后必须是 `[0,0,vw,vh]`（桌面 1194×834、手机 390×844 各测一次），只看 class 有没有加上不算过。
+- 关联：`design-riichi-score.html` 的 `.score-sheet.face-right / face-left / face-top` 与 `openSheet()`；总踩坑 P-063。
+
+## PIT-0043　补丁锚点落在「同段新增函数」上：只搬了后半段（2026-12-19 02:37）
+
+- 现象：R18 把「投放区」那段从设计页同步到线上单文件，脚本报 13 段全 OK，但线上运行 `pushMeld is not defined`。
+- 根因：设计页那段是 `pushMeld()` 在前、`addMeld()` 在后，而锚点写的是 `function addMeld(...)`；`find` 找到的是设计页里**新增代码之后**的 addMeld，于是 `[addMeld, removeMeld)` 区间只覆盖了 addMeld，pushMeld 根本没被搬过去。索引页的旧 addMeld 被正确替换，所以「看起来都成功」。
+- 修法：补一个「把 pushMeld 段插回 addMeld 之前」的小补丁（`patch-r18b.py`）。原则：**锚点必须落在改动区之外**；如果同一段里新增了多个函数，锚点要取这一整段前面的第一行（注释头）而不是中间某个函数名。
+- 以后怎么检查：补丁跑完先在目标文件里 `grep` 新增函数的定义（本例 `function pushMeld(`），再跑一次页面探针；只看「13 段 OK」不算过。
+- 关联：`F:\ai\zhuoyou\.tmp\w005\patch-r18.py` / `patch-r18b.py`；总踩坑 P-064。
+
+## PIT-0044　原生 HTML5 拖放在平板/手机上完全不触发（2026-12-19 19:47）
+
+- 现象：桌面鼠标能拖牌进吃/碰/杠，平板上手指按住牌只是滚动页面，格子里永远不出现牌。
+- 根因：`draggable="true"` + `dragstart/dragover/drop` 是桌面拖放模型，触屏浏览器不派发 `dragstart`；再把 `touch-action` 留给默认值，手指手势直接被当成滚动。
+- 修法：统一走 pointer 事件——`onpointerdown/onpointermove/onpointerup/onpointercancel`，按下 `setPointerCapture(e.pointerId)`，移动超 8 px 才建 `.drag-ghost` 跟手，`document.elementFromPoint()` 判落点给格子加 `.hot`，松手命中就放牌；牌库按钮加 `touch-action:none` 防止手势被页面滚动吃掉。
+- 以后怎么检查：用 CDP `Input.dispatchTouchEvent`（touchStart → 8 次 touchMove → touchEnd）在 820×1180 的移动档跑一遍，断言 `melds` 里出现刻子且 `scrollY` 仍为 0；只用鼠标事件测不算过。
+- 关联：`design-riichi-score.html` 的 `dzPointerDown/dzPointerMove/dzPointerUp`、`.drag-ghost`、`probe-r19-touch.js`；总踩坑 P-065。
+
+## PIT-0045　拖拽落格时重置缓冲：同一格每拖一张就把前面的清掉（2026-12-19 19:47）
+
+- 现象：连拖 s3、s4、s5 进「吃」，格子里永远只有最后一张，副露永远成不了；点选方式（tapZone + 轻点）却正常。
+- 根因：`dzPointerUp()` 先写 `draft.zoneBuf = { type, tiles: [] }` 再调 `dzAdd()`，每次落格都把该格已攒的牌清空。
+- 修法：落格只设 `draft.dropTarget = type` 再 `dzAdd(t)`；缓冲清空只在换格时由 `dzAdd()` 判断 `zoneBuf.type !== type` 时做，攒够一副后由 `pushMeld()` 清。
+- 以后怎么检查：探针里连续拖三张断言 `melds` 出现 `sequence/s3s4s5`，而不是只看第一张进没进格子（`buf:['s3']` 就以为好了）。
+- 关联：`design-riichi-score.html` 的 `dzPointerUp()` / `dzAdd()`；总踩坑 P-066。
+
+## PIT-0046　三个投放区用 flex 三等分：手机窄屏每格只剩一个字宽（2026-12-19 19:47）
+
+- 现象：390×844 下「吃 / 碰 / 杠」三格并排，每格约 104 px，提示「顺子：同色连着的 3 张」被挤成竖排，牌面也塞不下。
+- 根因：`.zone-row{display:flex}` + `.drop-zone{flex:1 1 0}` 强制三等分，窄屏不给换行。
+- 修法：`.zone-row` 改 `display:grid;grid-template-columns:repeat(3,minmax(0,1fr))`；`@media (max-width:520px)` 里改两列，`.drop-zone[data-type="quad"]{grid-column:1 / -1}` 让杠独占一行。实测三格 `155/155/318`、`documentElement.scrollWidth` 仍等于 390。
+- 以后怎么检查：手机档必须同时量三格 rect 与 `scrollWidth`，只看有没有横向滚动条不够（格子仍可能挤成竖排字）。
+- 关联：`design-riichi-score.html` 的 `.zone-row` / `.drop-zone[data-type]`；总踩坑 P-067。
+
+## PIT-0047　座位数组只建到"当前人数"：6 张卡里第 5 张没位置，布局循环在 index 4 抛错中断（2026-12-20 05:42）
+
+- 现象：W-006 首版 4 人开局，页面上多出一张无位置、无内容的空座位卡；卡片之间的重叠检测全是 0，控制台也没有报错。
+- 根因：`seatOf` 由 `DEFAULT_SEATS[4]` 初始化只有 4 个元素，而卡片固定建 6 张；`layoutCards()` 转第 5 张时 `seatOf[4]` 是 `undefined`，`SEAT_SNAPS[undefined].x` 抛 `TypeError`，整个 `forEach` 中断在 index 4（第 5 张已 `hidden`、第 6 张还在初始态），异常没被上报所以"看不出错"。
+- 修法：座位数组按卡片总数初始化并补齐不冲突的点；`normalizeSeats()` 改成先把默认点给启用玩家、再给隐藏玩家补空位；布局循环不再依赖"当前启用人数"。
+- 以后怎么检查：改人数上限 / 座位数后，控制台打印每张卡的 `hidden / left / top`，出现"隐藏但没位置"或"可见但没位置"就是循环被中断，别只看截图里卡多卡少。
+- 关联：`design-score-counter.html` 的 `seatOf` / `normalizeSeats()` / `layoutCards()`；诊断脚本 `F:\ai\zhuoyou\.tmp\w006\diag.js`；总踩坑 P-385。
+
+## PIT-0048　只看"卡与卡不重叠"漏掉"卡压到角落控件"：6 人时右上角卡片被控件盖住一半（2026-12-20 05:42）
+
+- 现象：W-006 加到 6 人，右上角那张座位卡被人数 / 设定控件压住，卡片两两重叠检测却全是 0。
+- 根因：12 点吸附环是 W-004 按 2～4 人（每边最多一张、顶排居中）调的；6 人时长边要摆两张，顶排被推到 33.5% / 66.5%，正好落在右上角控件的位置。
+- 修法：5 人以上顶排内缩改成动态值 `topInset = max(12%, (控件底边 − 桌面顶边 + 卡高/2 + 10) / 桌面高)`；实测桌面 16.58%、手机横屏 25.69%，卡与控件相交面积为 0。
+- 以后怎么检查：验收最多人数档时两组矩形相交断言都要跑——卡与卡、卡与 `.corner-top-right`，两组都必须为 0。
+- 关联：`design-score-counter.html` 的 `topInset()` / `buildSnaps()`；探针 `F:\ai\zhuoyou\.tmp\w006\probe.js`；截图 `w006_02_six_players_1194x834.png`；总踩坑 P-386。
+
+## PIT-0049　满屏牌桌按固定画布等比缩放，竖屏直接缩成中间一条、按键点不准（2026-12-20 05:45）
+
+- 现象：W-005 390×844 竖屏下 `#mjStage` 只有 390×272，整桌卡在屏幕中间、上下黑底，「开始」33×12、「胡」25×16，手指点不中。
+- 根因：`.mj.baked` 写 `width:min(100vw,100dvh*--sw/--sh)` + `aspect-ratio:1194/834`，竖屏按宽度算高度，所有槽位与按键同比缩到 0.327 倍，没有朝向分支。
+- 修法：竖屏不再支持缩放，`@media (orientation:portrait)` 里整页只显示 `#rotateTip` 提示卡（米白卡 + 棕描边 + 圆角 26px，跟 `.sheet` 同一套材质），`body.table-mode .tablecard` 与 `.float-btns` 一起隐藏；横屏逻辑不动。
+- 以后怎么检查：竖屏断言「提示可见 + 牌桌 rect 全 0 + 没有小于 40×40 的可点键」；横屏必须真跑开局→记分→确定，别只看截图。
+- 关联：`design-riichi-score.html` / `index.html` 的 `.rotate-tip` / `#rotateTip`；探针 `F:\ai\zhuoyou\.tmp\w005\probe-r20-portrait.js`；截图 `w005_r20_portrait_390x844_live.png`；总踩坑 P-387。
+
+## PIT-0050　单文件发布件里算分页「确定」键又写回 assets 路径，线上 404（2026-12-20 05:45）
+
+- 现象：线上算分页右下「确定」是破图方块，`#confirmScoreBtn img` 的 `naturalWidth/naturalHeight` 都是 0；本地源页同一行 150×59 正常。
+- 根因：`index.html` 的贴图走 `ASSET_DATA` 内联表，这次新增的 `<img src="../../assets/riichi-score/ui/user/live/btn-ok.png">` 没进表；`assets` 不进仓库，Pages 上必然 404（P-055 / P-057 同族第三次）。
+- 修法：`btn-ok.png`（9,285 B）base64 写进 `ASSET_DATA`，`src` 改 `${A('../../assets/riichi-score/ui/user/live/btn-ok.png')}`；源页保持 assets 路径，用 `patch-r20.py` 锚点搬。
+- 以后怎么检查：线上断言该图 `naturalWidth > 0`、整页 `naturalWidth===0` 的图片数为 0；发布前 grep 单文件产物里不该再出现 `src="../../assets`。
+- 关联：`index.html` 的 `const ASSET_DATA` 与 `confirmScoreBtn`；探针 `probe-r20-portrait.js`（`btnImg.nw=150`、`broken: []`）；截图 `w005_r20_landscape_844x390_score_live.png`；总踩坑 P-388。
+
+## PIT-0051　全屏按压区（或全屏底图）铺满后右缘出现暗带：收起状态的侧抽屉还在投影（2026-12-20 05:43）
+
+- 现象：W-002 改成 `100vw × 100dvh` 全屏按压区后，截图右缘约 50 px 有一条由浅到深的暗带（像素实测 y=200 时 x=843 为 `150,93,82`，屏幕中部 `224,138,126`）；改成纯色背景 `#e08a7e` 复测暗带仍在，说明不是渐变。
+- 根因：`.drawer`（设置抽屉，`right:0` + `translateX(103%)`）和 `.dbg`（调试台，同款）都把 `box-shadow:-30px 0 70~80px` 写在基础类上，元素虽然移出视口，投影仍从屏幕右缘漏进来；改用 `position:fixed` 铺满后整块背景更亮，这条影子就显眼了。
+- 修法：阴影只在展开态出现——`.drawer.show{transform:translateX(0);box-shadow:…}`、`.dbg.show{transform:translateX(0);box-shadow:…}`，基础类删掉 `box-shadow`；改后同点取样与中部一致。
+- 以后怎么检查：全屏/整屏铺底的页面，拿 `Page.captureScreenshot` 后在右缘和中部各取一个像素点比对 RGB，差值 >10 就查周边 off-canvas 固定元素的阴影；别只看肉眼看截图（缩放后只剩一条淡淡的边）。
+- 关联：`F:\ai\zhuoyou\widgets\w-002-start-player\design-start-player.html` 的 `.drawer` / `.dbg` / `.st-card.is-focus .hold-stage`；探针 `F:\ai\zhuoyou\.tmp\w002-probe.js`、`w002-probe2.js`；截图 `F:\ai\zhuoyou\.screenshots\w002-after-1194x834.png`。
+
+## PIT-0052　「整屏可点」与「圆角视觉块」做成同一个元素，改圆角必然二选一：要么四角点不到，要么圆角看不出来（2026-12-20 06:10）
+
+- 现象：W-002 全屏按压区第一版按「整屏就是按钮」把 `.hold-stage` 和 `.pad` 都写成 `100vw × 100dvh`、`border-radius:0`，用户看到的是一块贴边直角块，要求「有 4 个圆角的那种全屏」。若直接把 `.pad` 缩进并加圆角，四角与四边缝隙就落在 `.pad` 之外，点下去没有任何反应。
+- 根因：命中层（谁接收 `pointerdown`）和视觉层（画颜色与圆角）被合成一个元素。缩视觉块 = 缩命中区；扩命中区 = 圆角被撑平。
+- 修法：两层分开——`.hold-stage` 保持 `position:fixed;inset:0` 作整屏命中层（事件监听仍挂在它上面，`touch-action:none`），`.pad` 改 `.hold-stage` 的绝对定位子元素：`position:absolute;inset:var(--pad-gap);width:auto;height:auto;aspect-ratio:auto;border-radius:clamp(...)`。缝隙里的 `pointerdown` 命中 `holdStage` 本身，照样冒泡到同一个监听器；手指点百分比仍按整屏 `holdStage.getBoundingClientRect()` 换算，所以「整屏可摆玩家点」不受影响。
+- 以后怎么检查：改完别只看截图，要同时给三个数——① `pad` 与视口的四边 `gap`；② `getComputedStyle(pad).borderRadius` 实际像素；③ 四个角与缝隙各点一次的 `phase` 变化，并用 `document.elementFromPoint(x,y)` 打印实际命中的元素（本次四角都命中 `holdStage`，`phase` 从 `idle` 变 `waiting`）。
+- 关联：`F:\ai\zhuoyou\widgets\w-002-start-player\design-start-player.html` 的 `.st-card.is-focus .hold-stage` / `.hold-stage.is-square .pad`；探针 `F:\ai\zhuoyou\.tmp\w002r27-probe.js`；截图 `F:\ai\zhuoyou\.screenshots\w002r27-desktop_idle_1194x834.png`、`w002r27-desktop_waiting_1194x834.png`、`online_r27_02_w002_1194x834.png`。
+
+## PIT-0053　把「全场唯一参数」的当前值挂在每张卡上，用户会当成「每人一套规则」（2026-12-20 06:16）
+
+- 现象：W-006 首版在每张座位卡右上角挂一个 `+N` 步长胶囊（实现上只是显示全局 `step`，并不能单独设），用户直接理解成每张卡各有一个可单独设的步长；加上上线截图里出现「设定写 +100、红家分数还是 1」的画面（探针先 +1 再切 +100 造成，界面本身没说明关系），更像每人一套规则。
+- 根因：把「全场参数」的当前值画在每一个作用对象（座位卡）上，位置本身就在暗示「这是这张卡的设置」；可选条件（阈值）默认态也没有在控件上写明「空着 = 不生效」。
+- 修法：删掉卡上胶囊，参数只在设定浮层里留一份，标题写「全场加分步长 +N」并实时显示当前值，补一行「全场只有这一份步长，改一次所有人都按它加减；座位卡上没有单独的步长」；设定按钮 `title` / `aria-label` 也带当前步长；`+ / −` 的 `aria-label` 带玩家号但仍共用同一个 `step`。阈值输入框默认无值、初值 0 = 不触发，控件文案「留空 = 不高亮」。
+- 以后怎么检查：任何「全场参数」落地后断言四件事——① 每张卡 / 每个对象里没有该参数的可设控件或显示副本（`document.querySelectorAll('.p-step').length === 0`）；② 改一次后连点三个不同对象，增量数组必须全等（本次 `[10,10,10,10,10,10]`、终值 10/20/30）；③ 可选条件在默认态下把值推到远大于阈值的量级（如 100 分）仍不触发（`anyReached=false`）；④ 换人数、换座位后参数既不重置也不分叉（6 人改 100 → 回 4 人再点 `+` 仍是 100）。
+- 关联：`F:\ai\zhuoyou\widgets\w-006-score-counter\design-score-counter.html`；探针 `F:\ai\zhuoyou\.tmp\w006\probe-r2.js`；截图 `w006_r2_03_step10_three_seats_1194x834.png`、`w006_r2_04_no_threshold_100_1194x834.png`；总踩坑 P-391。
+
+## PIT-0054　用户说「某个交互保持不变」，先量——W-002 触点圈其实从来不跟手（2026-12-20 07:04）
+
+- 现象：用户要求 W-002「手指按住时那个圈稍微变大、更明显一点，跟手的行为保持不变」。实读代码：`holdStage` 只挂了 `pointerdown` / `pointerup` / `pointercancel`，全文件 0 处 `pointermove`，`fingers` 的 `x/y` 只在按下那一刻写一次；探针把触点从 `(0.62W, 0.44H)` 拖到 `(0.42W, 0.58H)`，圆心位移实测 `0` px（1194×834 与 844×390 都一样）。
+- 根因：用户描述的是预期（圈出现在手指底下，看起来像在跟手），不是当前实现；照着话头回「已保持跟手不变」等于替不存在的功能背书。
+- 修法：只改外观，不擅自加交互——`.finger-dot` 从 `36×36 / margin -18px / 2px solid var(--fd) / 外白圈 3px 32%` 改成 `46×46 / margin -23px / 3px solid var(--fk)（玩家深色 col.d）/ 外白圈 2px 95% + 同色光晕 0 0 16px 3px`，投影加深、编号 `13→15px`；`renderFingers()` 内联变量补 `--fk:${p.col.d};--fg:${p.col.c}80`。按压区（`holdStage` 命中层 + `.pad` 视觉层）、跟手逻辑、`transition .2s`、`dotWin 0.7s` / `winHalo 1.6s` 全部不动。回复里如实写「现在不跟手，本次没加也没删」。
+- 以后怎么检查：① 把用户提到的「已有行为」列一行，逐条给「实测有 / 实测无 + 证据」，动态行为真发事件量，不看代码猜；② 外观类改动前后给同一组数（本次 `36→46px`、`2→3px`、`rgb(234,150,137)→rgb(217,129,118)`、`3px/32%→2px/95%`、新增光晕）；③ 改完再验四角与缝隙仍能触发、揭晓态赢家 `59.8px` 不溢出、三人按住三圈不压叠（本次间距 102~126px）。
+- 关联：`F:\ai\zhuoyou\widgets\w-002-start-player\design-start-player.html`（`.finger-dot` / `renderFingers()`）；探针 `F:\ai\zhuoyou\.tmp\w002r28-dot.js`（看 `follow.movedPx`）、`w002r28-states.js`；截图 `w002r28_before_hold_1194x834.png`、`w002r28_after_hold_1194x834.png`、`w002r28_live_hold_1194x834.png`、`w002r28_live_hold_844x390.png`、`w002r28_after_reveal_1194x834.png`；提交 `7058bec`；总踩坑 P-392。
+
+## PIT-0055　数据文件用 fetch 加载 → 双击 HTML 就白屏；实测起的静态服务被命令结束回收（2026-12-20 07:5x）
+
+- 现象：W-007 主持台第一版实测脚本连报「页面没加载出来：http://127.0.0.1:8799/design/design-shell.html」，同一 URL 用 `Invoke-WebRequest` 探活却是 200；换成后台常驻服务后一次通过（23/23）。另一头，数据若走 `fetch('data/host-podium-data.json')`，用户双击 HTML（`file://`，origin 为 `null`）必被浏览器拒绝，页面只剩空壳。
+- 根因：① `file://` 页面不允许 `fetch` 本地文件（同 PIT-0026）；② Agent Shell 每条命令跑在作业对象里，命令一结束整棵子进程树被终止，`Start-Process python -m http.server` 不足以脱离（同总踩坑 P-001）。
+- 修法：数据文件改成 `data/host-podium-data.js` + `<script src>` 写全局变量 `window.HOST_PODIUM_DATA`，`file://` 与 `http://` 都能读，以后加游戏只改这一个 JS；实测脚本改成先起后台常驻服务、开头先打印 `document.title` 与 `readyState`，把「服务没了」和「页面报错」分开。
+- 以后怎么检查：① 所有「数据外置」的静态页，验收必须包含一次 `file://` 双击打开（不是只看 `http://`）；② 实测报「页面没加载出来」先 `curl` 同 URL，再判断是服务、网络还是脚本；③ 数据外置文件只用 `<script>` 或内联 JSON，不写 `fetch`。
+- 关联：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`（末尾 `<script src="data/host-podium-data.js">`）、`data/host-podium-data.js`；脚本 `F:\ai\zhuoyou\.tmp\w007-verify.mjs`；日志 `F:\ai\zhuoyou\.tmp\w007-verify.out.txt`；总踩坑 P-395。
+
+## PIT-0056　积分项网格「宽项」排在半路会留空洞多出一整行；两排卡按百分比各算上下边距会叠 8px（2026-12-20 08:3x）
+
+- 现象：W-006 R3 卡卡颂 9 个积分项在 6 人手机横屏下，卡片比预期高 15px（151 vs 136），两排卡底边与顶排重叠 8px（探针 `overlap` 读到 `[0,2,236,8]` 三对）。
+- 根因：① 「未完成修道院」是 `grid-column:1 / -1` 的宽项，原顺序排在第 8 项中间，稀疏排布不会回填前面的空单元格 → 9 项占 6 行而不是 5 行；② 顶排 y 由「控件底边 + 卡高/2 + 8」算、底排 y 由「100 − (卡高/2 + 8)/桌面高」算，两边各留 8px 看起来有缝，实际两排合计超出可用高度 8~9px，百分比各自算完不会互相让位。
+- 修法：① 宽项挪到 `items` 末尾（农田放到宽项之前），网格不再留空洞；② `buildGameRing()` 里先算底排，再兜底 `if (top + (卡高+8)/桌面高*100 > bottom) top = max(6, bottom − 该值)`，顶排宁可上移也不让卡叠；③ 矮屏 `@media (max-height:520px)` 再压一档（行高 13px、分数行 `.108 × 卡宽`、内边距 `.026 × 卡宽`），实测卡卡颂 128px、拉斯维加斯 143px，两档 6 人重叠全为 0。
+- 以后怎么检查：① 加积分项后先量 `getComputedStyle(grid).gridTemplateRows`，行数与「向上取整(项数/2) + 宽项数」对不上就是有空洞；② 6 人两档必须同时给「重叠矩形、控件相交、超出桌面、横向溢出」四个数，缺一不算验过；③ 百分比定位的双向布局不能只看单侧边距，要断言两排矩形不相交。
+- 关联：`F:\ai\zhuoyou\widgets\w-006-score-counter\design-score-counter.html` 的 `GAMES.carcassonne.items` / `buildGameRing()` / `@media (max-height:520px)`；脚本 `F:\ai\zhuoyou\.tmp\w006-r3.js`；结果 `F:\ai\zhuoyou\.tmp\w006-r3-local.out.txt`；截图 `w006_r3_08_six_carcassonne_1194x834.png`、`w006_r3_09_six_carcassonne_844x390.png`、`w006_r3_10_six_vegas_844x390.png`；总踩坑 P-399。
+
+## PIT-0057　2026-12-20 当轮 14 起事故 → 验收条件回写台账（一拍一条，2026-12-21 00:00）
+
+- 现象：2026-12-20 这一天里用户当场抓到 14 起错：三麻选牌里出现 2～8 万、同种牌超过 4 张还能放进副露、吃碰杠放一张不自动补齐、闭眼段要人手动点下一步、台词相邻重复念两遍、BGM 关了窗口还在响（残留无头实例 + 页面不释放音轨）、音频文件名与代码拼的路径不一致导致 404 只跳数字、选中态整块变黄看不出阵营色、宝牌指示牌位置放错、三麻杠牌堆数量不对、线上破图（assets 相对路径）、手机竖屏硬塞横屏画布、没核实就报「已上线 / 在跑了」、会话停了自己没发现还说在跑。
+- 根因：四类重复犯错——① 只验静态不验交互（牌理、自动补齐、连点重复）；② 资源路径靠猜、发布件没脱本地依赖；③ 交付前不自己打开成品看；④ 状态类断言（在跑 / 上线）没有实测证据就敢说。
+- 修法：把 14 起错逐条拆成可执行验收条目，能跨项目复发的进 F:\ai\rule\总验收条件.md（Z-001 状态核实、Z-002 进程存活、Z-003 资源 404、Z-004 assets 相对路径、Z-006 残留实例与音轨、Z-007 重复触发、Z-008 竖屏硬塞、Z-009 选中态盖语义色），只属于本项目的进 F:\ai\zhuoyou\验收条件.md（ZY-001 三麻 2–8 万、ZY-002 副露 4 张上限、ZY-003 自动补齐、ZY-004 连续段自动衔接、ZY-005 宝牌指示位置、ZY-006 王牌 14 张）；两份清单都定了权重与 95 分门槛，按 F:\ai\rule\绝对准则.md 第 9 条执行，只增不减。
+- 以后怎么检查：交付前把「总验收条件 + 本项目验收条件」两份按条目逐条打勾并算加权分，任一致命未过直接判不合格；每条都要给可执行证据（行号 / 断言 / 截图），只写「已修」不算过。
+- 关联：F:\ai\rule\总验收条件.md、F:\ai\zhuoyou\验收条件.md、F:\ai\rule\绝对准则.md 第 9 / 10 条、F:\ai\rule\WIKI.md 2026-12-21 00:00 条、F:\ai\zhuoyou\wiki_桌游\README.md V-20261221-01。
+
+## PIT-0058　「整站压暗一档」只改 CSS 变量不够：硬编码色值一大片，匀速压暗还会压低中灰底上的深字对比度（2026-12-20 23:5x）
+
+- 现象：用户要求「用默认配色的页面统一压暗一档」。只看 `:root` 以为是改 8 个变量的事，实读后发现启动页 42 个、W-001 110 个不同的颜色字面量，卡片渐变、按钮高光、`rgba(255,255,255,.9)` 描边全是硬编码，只改变量则大片亮部照旧；而按统一 `L* -= 12` 匀速压暗后，W-002 大面积珊瑚底上的深棕字对比度从 7.03 掉到 4.88（大面积中灰底与深字同时压暗，WCAG 比值反而缩小）。
+- 根因：① 这套设计稿的颜色既有令牌也有大量字面量，令牌只覆盖一部分；② WCAG 比值含 `+0.05` 的眩光项，两侧同时压暗时「亮暗差」缩小的速度快于比值不变的直觉，落在大面积中色块上的深字最敏感。
+- 修法：写一次性换算脚本按 CIELAB 处理全文件颜色字面量——亮部（L\* ≥ 50）`L* -= 12`，深色（L\* < 50）`L* × 0.70`（比例收，保住文字与底色的亮度差），`a*/b*` 不动以保冷暖与色相关系，`rgba()` 同样处理并保留 alpha；改完逐个页面量「整图平均 L\*」「亮部 ≥90 的像素占比」「每块可见文字的对比度」，W-002 由 4.88 拉回 5.84。
+- 以后怎么检查：① 做「整体压暗/换肤」类需求，先用脚本统计目标文件里的**颜色字面量总数**（不能只看 `:root`），数量级对不上就别承诺「改几个变量搞定」；② 验收必须给三类数：整图平均 L\*、亮部（L\*≥90）像素占比、最低文字对比度，并给改前改后同尺寸截图；③ 最低对比度出现下降时，先看它是不是落在大面积中色块上，改「深色按比例收」而不是继续加码压亮部。
+- 关联：`F:\ai\zhuoyou\design\design-shell.html`、`F:\ai\zhuoyou\widgets\w-001-turn-timer\design-turn-timer.html`、`F:\ai\zhuoyou\widgets\w-002-start-player\design-start-player.html`、`F:\ai\zhuoyou\widgets\w-003-dice-roller\design-dice-roller.html`、`F:\ai\zhuoyou\widgets\w-005-riichi-score\samples\annotate.html`；换算与量测脚本在 `C:\Users\52586\AppData\Local\Temp\zy-tools\`（`dim.mjs` / `contrast.mjs` / `stats.mjs` / `swatch.mjs`，一次性工具，未入库）；截图 `F:\ai\zhuoyou\.screenshots\palette-dim-20261220\`；项目版本记录 `V-20261220-16`；总踩坑 P-407。
+
+## PIT-0059　设计页字体还在指 assets：`design-riichi-score.html` 的 FZHT.ttf 线上 404（2026-12-21 00:2x）
+
+- 现象：线上 `design-riichi-score.html` 返回 200，但它的 `@font-face` 写的是 `url('../../assets/riichi-score/fonts/fonts/FZHT.ttf')`，该 URL 线上实测 404；整链路跑下来控制台留 3 条 `net::ERR_ABORTED`（FZHT.ttf / HYWH.ttf / tip.png），牌桌本身能显示，所以肉眼容易判「没问题」。
+- 根因：仓库里 `assets/riichi-score` 一个文件都没提交（`git ls-files` = 0），发布件 `index.html` 早把字体贴图内联成 `data:` URI，设计页这份没跟着内联，仍留相对路径。
+- 修法：把设计页那个 `@font-face` 的 `src` 换成与 `index.html` 同一份 `MJFont` 的 `data:font/ttf;base64`；或整段删掉指向 assets 的 @font-face，统一吃内联字体。
+- 以后怎么检查：对**发布件和设计页都**跑「静态引用枚举 → 线上 HTTP 状态」：`src=` / `href=` / `url(` 里非 `data:`、非 `http`、不含模板变量的引用逐条 curl，非 200 数必须为 0；只看页面能不能打开会漏掉这一条。
+- 关联：`F:\ai\zhuoyou\widgets\w-005-riichi-score\design-riichi-score.html`、`index.html`（`const ASSET_DATA` / `const A = p => (ASSET_DATA[p] || p)`）、验收条目 `F:\ai\rule\总验收条件.md` Z-004、旧版对照提交 `45ce0ab`（`btn-ok.png` 线上 404）。
+
+## PIT-0060　流程跳转写死段号字符串，段号改名后「跳过」直接卡死（2026-12-21 00:2x）
+
+- **现象**：瞎掰王看答案倒计时点「跳过」不动。倒计时结束逻辑还写着 loadSeg('X03')，这一版把 X01–X03 拆成教学版 X01T/X02T/X03T 与播报版 X01B/X02B/X03B，段表里已没有 X03；loadSeg 查不到段就静默 return，界面停在倒计时结束、没有任何按钮可走。
+- **根因**：跳转目标是字符串字面量，和段表是两份真相；改段名时只改数据文件与 nextFrom()，漏了倒计时里的硬编码。
+- **正确做法**：① 所有跳转走统一入口，目标必须在段表里查得到（goSeg 里先判 SG[id]，不存在就报错回退）；② 测试里加「每个跳转目标 ∈ 段表」的静态断言；③ 跳过 / 重播 / 跳到某阶段必须真点一次，断言落入期望段号。
+- **证据**：W-007 v9 修前后 .tmp/w007r15-verify.mjs 的「点跳过进 X02E」一项；对应验收条件 ZY-027、F:\ai\rule\踩坑归档.md P-410。
+
+## PIT-0061　规则 / 角色数据表的格子靠推理填，被官方 FAQ 直接推翻（2026-12-21 00:2x）
+
+- **现象**：导演剪辑版被写成「正义方三胜之后仍要猎杀」，还据此加了流程分支。实际 RulesPal 收录的官方 FAQ（dc-no-hunt-on-good-win，引 BGG 2783387）写明：勘误里「三胜后仍要猎杀」是给「非 DC + 可选盲眼杀手」的补丁，原文末尾就写着不适用导演剪辑版。
+- **根因**：上一轮只核到勘误正文，没核到 FAQ 的适用范围；数据表没有「每格必须有出处」的强制字段，缺的格子就按直觉补。
+- **正确做法**：① 规则数据每一格带 source 链接，查不到就写「未取到公开依据」并在页面标未冻结；② 交付给「格子 → 出处」对照表，缺出处单列并写清试过哪些源；③ 未冻结的档不参与校验、不出主持词。
+- **证据**：W-007 v9 的 huntAfterWin() 与 required[10].minion=3；对应验收条件 ZY-028、F:\ai\rule\踩坑归档.md P-411。
+
+## PIT-0062　文档改了口径，旧段落没同步，同一份文档两套说法（2026-12-21 01:1x）
+
+- **现象**：导演剪辑版在 v9 更正为「三胜直接获胜、不触发猎杀」，但文档里 298、303 行仍写着「三胜后进猎杀」并附了当时的实测记录；验收时按哪一条都能自圆其说。
+- **根因**：只在新章节写更正，没有回头扫旧章节；文档没有「同一结论只允许一处权威表述」的约束。
+- **正确做法**：① 改口径时全局搜关键词，把所有出现处列出来；② 旧结论保留但加删除线与「已于 vX 更正，见第 N 行」；③ 交付前做一次「同一关键词多处结论比对」。
+- **证据**：W-007 v10 文档第 298 / 303 / 432 行；对应验收条件 ZY-029、F:\ai\rule\踩坑归档.md P-412。
+
+## PIT-0063　游戏界面堆玩家用不到的控件，还留点不动的空格（2026-12-21 01:1x）
+
+- **现象**：游戏进行界面除了播放/暂停、上一步/下一步、音量条，还塞了「本轮口吻：教学/播报」与 BGM 选曲（1-1 / 2-1 / 自动 / 静音 / 音乐暂停）；瞎掰王建房页还留了一格什么都改不了的「轮次」chip。
+- **根因**：把配置项默认放在最显眼的位置，没有按「这一刻玩家要做什么」筛控件；删功能时只删逻辑没删控件。
+- **正确做法**：① 游戏界面每个可点控件都要能说清使用场景；② 摆盘前的配置（选曲、口吻、静音）放回建房页；③ 建房页不许留 disabled / 无效控件；④ 两档尺寸实测 scrollHeight ≤ innerHeight。
+- **证据**：W-007 v10 的 .tmp/w007r17-verify.mjs（12/12）；对应验收条件 ZY-030、F:\ai\rule\踩坑归档.md P-413。
