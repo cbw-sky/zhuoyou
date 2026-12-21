@@ -757,3 +757,9 @@
 - **现象/风险**：加第八张「转指针」时把卡插到中间或重排队列 → 违背「主持台右边接着往右加」；只加链接不把图标素材入库 → 线上 404 白卡；8 张卡在 390×844 两列时多一行压出屏。
 - **修法**：只追加在最后一张之后（本轮 `git diff` = `+5` 行，前七张零改动）；图标 `ui/sliced/yuan/yuan_05_circle_refresh_mint.png` 与页面同批 commit 推送；1440×900 与 390×844 双档截图 + `scrollWidth` 不超视口 + 出屏 0 + `pageerror` 0；八卡逐个打开 8/8。
 - **证据**：`F:\ai\zhuoyou\design\design-shell.html`；截图 `F:\ai\zhuoyou\.screenshots\art-20261221\eight-1440x900.png` / `eight-390x844.png`；`F:\ai\zhuoyou\验收条件.md` ZY-046；`F:\ai\rule\踩坑归档.md` P-430。
+
+## PIT-0080 删控件要四层清干净（节点/容器/专用样式/专用素材），线上还有构建延迟（2026-12-22 00:4x）
+
+- **现象**：删启动页右上角「7 个工具可用」胶囊，只删文字会留下空 `.tb-right` 与 4 条死样式（`.tb-right` / `.awake` / `.awake i` 挂着 `1ui_03_check_green.png` / 手机档 `.awake{display:none}`）；推完立刻查线上读到旧文件，误判没生效（Pages 约 20–30 秒构建）。
+- **修法**：节点 → 父容器 → 同名选择器 → 专用素材 URL 四层搜清零；`git diff` 只允许删除行；线上校验轮询到目标字符串消失。
+- **证据**：`F:\ai\zhuoyou\design\design-shell.html`（`-14` 行）；截图 `F:\ai\zhuoyou\.screenshots\art-20261221\noawake-1440x900.png` / `noawake-390x844.png`；`F:\ai\zhuoyou\验收条件.md` ZY-047；`F:\ai\rule\踩坑归档.md` P-431。

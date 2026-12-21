@@ -679,3 +679,9 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 实测：1440×900 八卡 5+3、`scrollWidth=1440 / scrollHeight=900`、`pageerror` 0、破图 0；390×844 两列 4 行、出屏 0；八卡逐个打开 8/8（第 8 张正文 1563）；`file://` 正常。截图 `F:\ai\zhuoyou\.screenshots\art-20261221\eight-1440x900.png` / `eight-390x844.png` / `eight-file-1440x900.png`。
 - 提交 `e015e0e` 已推送；线上页面 200 且含 `w-008-pointer-spinner`，`yuan_05` 200、`design-pointer-spinner.html` 200。新增坑 PIT-0079（总坑 P-430）、验收 ZY-046、偏好 U-233 第 10 条。
 - 未动：顶栏「7 个工具可用」胶囊（用户未点名，已在汇报中标出待拍板）。
+
+### V-20261222-12 启动页删掉右上角「N 个工具可用」胶囊（2026-12-22 00:4x）
+
+- 用户原话：「直接把右上角那个几个工具可用直接删掉」。只改 `design-shell.html`：删 `.tb-right` 容器 + `.awake` 胶囊 + `.awake i`，并清掉 `.tb-right` / `.awake` / `.awake i` / 手机档 `.awake` 四条专用样式；`git diff` = `-14` 行。
+- 实测：残留搜索 0；1440×900 / 390×844 双档无溢出、`pageerror` 0、破图 0；八卡 8/8 打开；`file://` 正常。截图 `F:\ai\zhuoyou\.screenshots\art-20261221\noawake-1440x900.png` / `noawake-390x844.png` / `noawake-file-1440x900.png`。
+- 提交 `27e69c6` 已推送；线上轮询到「个工具可用 / awake」为 False（Pages 构建延迟约 20–30 秒）。新增坑 PIT-0080（总坑 P-431）、验收 ZY-047、偏好 U-233 第 11 条。
