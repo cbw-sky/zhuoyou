@@ -700,3 +700,12 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 证据：同一 3 秒窗口内 `#clock` 变更次数 线上(修复前) 188 → 本地(修复后) 9；同秒相邻帧 25 对，数字区 0 差异、换秒时数字区变/圆盘区 0 变；同秒两帧截图逐字节一致。
 - 实测：1440×900 / 1920×1080 两档 `pageerror=0`、`scroll=视口`、四座全在屏内；截图 `F:\ai\zhuoyou\.screenshots\ui-flicker-20261222\`。
 - 留痕：PIT-0080（总坑 P-431）、ZY-047（总表 Z-042）。
+
+### V-20261221-18 W-001 播放态按钮去掉叠加层（2026-12-22 02:3x）
+
+- 现象：暂停后按钮上除蓝色播放切图外还压着一张绿色快进图。
+- 根因：上一轮给 `.mini` 加了 `::before` 内嵌图标（62% 大小），其中 `.table[data-state="paused"] #btnPause::before` 指向 `常用/btn_11_fast_forward_green.png`，与整颗切图叠在一起。
+- 修复：该伪元素在暂停态 `content:none; background-image:none`；按钮本体仍只有 `1ui_01_play_blue.png` 一张、`contain` 居中、`background-color` 透明、`box-shadow:none`、无边框、内部 svg `display:none`。
+- 实测：computed `background-image` 仅 1 条、`::before/::after` 均 `content:none`、`bg none`；按钮 56×56 位置不变；`pageerror=0`。
+- 截图：`F:\ai\zhuoyou\.screenshots\ui-playbtn-20261222\playbtn-zoom.png`、`w001-paused-1440x900.png`。
+- 提交：`68e7bfe`，已推送；线上页面 200 且含该改法。
