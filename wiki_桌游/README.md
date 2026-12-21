@@ -33,7 +33,7 @@
 | W-005 | 日麻牌局助手 | 手机可用的日麻线下牌局记录：三麻/四麻、d20 定庄、掷骰与王牌引导、拍照识别手牌、日麻算分、立直/流局与结算动画 | 开发中 | [widget-riichi-score.md](../widgets/w-005-riichi-score/widget-riichi-score.md) | W-005 日麻牌局助手 |
 | W-006 | 计分器 | 2–6 人通用计分：每人从 0 开始，点一下按**全场唯一一份**步长加分（默认 +1，可选 10/50/100/1000 或自定义，改一次全场生效、座位不单独设），可选「到分高亮」（默认留空，留空则任何分数都不亮），桌边 12 点座位拖动换座 | 可交互 v1.1 | [widget-score-counter.md](../widgets/w-006-score-counter/widget-score-counter.md) | W-006 计分器 |
 | W-007 | 主持台 | 需要主持人念词的线下桌游选词台：选游戏 → 选板子（角色表版本）→ 选人数 → 勾可选角色 → 实时校验好坏人头/必选角色/可选位 → 播对应配置的主持词视频；数据全在 `data/host-podium-data.js`，加游戏不改页面（阿瓦隆2 走全套，瞎掰王只播视频） | 可交互 v1.0（未上线） | [widget-host-podium.md](../widgets/w-007-host-podium/widget-host-podium.md) | W-007 主持台 |
-| W-008 | 转指针 | 开局随机选一位玩家：整页只有表盘 + 指针（`ui/sliced/yuan/yuan_05_circle_refresh_mint.png`、`ui/sliced/指针.png`），底色用 `ui/sliced/背景2.png` + 30% 压暗；点表盘/指针即转 4–5 圈缓停，停位为圆上随机角度，无人数、无座位号、无结果区、无按钮 | 可交互 v2.0（未加入启动页入口） | [widget-pointer-spinner.md](../widgets/w-008-pointer-spinner/widget-pointer-spinner.md) | W-008 转指针 |
+| W-008 | 转指针 | 开局随机选一位玩家：整页只有左上返回键 + 表盘 + 指针（`ui/sliced/yuan/yuan_05_circle_refresh_mint.png`、`ui/sliced/指针.png`）；底色 `ui/sliced/背景2.png` 单独一层 `blur(15px)` + 30% 压暗；点表盘/指针即顺时针转 4–5 圈缓停，指针 0.696 倍盘径带 1.5px 米白细描边；无人数、无座位号、无结果区、无开始键 | 可交互 v3.0（已上线，未加入启动页入口） | [widget-pointer-spinner.md](../widgets/w-008-pointer-spinner/widget-pointer-spinner.md) | W-008 转指针 |
 
 ## 新小工具标准流程
 
@@ -620,3 +620,29 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 落点：`design-shell.html` 删 `.tb-sub`、`.mode-chip`（含内联 svg）、整个 `<footer class="hub-foot">`；CSS 删 `.mode-chip` / `.tb-sub` / `.hub-foot` / `.hub-foot b` 与手机档两条；`body` 底图移到 `body::before`（`inset:-48px`、`center/cover`、`filter:blur(15px)`），`body::after` 遮罩 `rgba(26,23,19,.30)`；`.desk{z-index:1}` 不变。
 - 实测：小字残留 0、`blur(15px)` 1 处；1440×900 `scrollWidth=1440 / scrollHeight=900`、`pageerror` 0、破图 0；390×844 `scrollWidth=390`、出屏 0；七卡 7/7；`file://` 正常。截图 `F:\ai\zhuoyou\.screenshots\art-20261221\final-1440x900.png` / `final-390x844.png` / `final-file-1440x900.png`。
 - 提交 `836cf69` 已推送；新增坑 PIT-0076（总坑 P-427）、验收 ZY-043（总表 Z-038）、偏好 U-233 第 9 条（含「以后一律提交推送线上」）。
+
+### V-20261221-11 W-006 计分器：人数键扩到 2–8，锚点与尺寸全部保持原版（2026-12-21 23:5x）
+
+- 用户两连否上一版擅自改锚点与卡尺寸（「谁允许你改锚点位置」「记分板大小谁允许你改」），已 `git checkout 6ea91c3^ -- widgets/w-006-score-counter/` 全部回滚到 v1.2。
+- 本轮只做人数：人数键 2–8；`MAX_PLAYERS` 6 → 8；`PLAYER_COLORS` 按原格式补两色；`normalizeSeats` 的 7/8 落座兜底复用既有 `order`（SEAT_ORDER 补位次序），不新增坐标、不改尺寸公式。
+- 2–6 人实测与改动前逐值一致（锚点 33.5/50/66.5/10/90 %、卡 358.2×121.8、字号 56.6/18.7、圆角 24.18px、底排间距 28.6px、人数键宽 30px；手机横屏卡 179.9×61.2 同样一致）。
+- 8 人按原锚点放不下：桌面左下 / 右下角各缺 162.3 / 172.3px，手机横屏缺 71.0 / 84.9px；用 12 点环则 4 处重叠、底排间距 -164.8px。已按用户要求先报结论，未推线上，等指示。
+- 教训：U-236、P-428、PIT-0077、ZY-044、Z-039。
+
+### V-20261221-12 W-008 转指针 v3.0：返回键 + 背景模糊 + 指针顺时针/放大/描边 + 上线（2026-12-21 23:5x）
+
+- 上线：`https://cbw-sky.github.io/zhuoyou/widgets/w-008-pointer-spinner/design-pointer-spinner.html`；提交 `a470257`（v2.0 首次上线）+ 本轮 v3.0 提交（见下条）；推 `main` 需走本机代理 `127.0.0.1:7890`（直连 443 超时）。
+- 用户五条：① 加回左上返回键（样式沿用其它工具页：桌面 48px / 手机 44px 圆角键，`href=../../design/design-shell.html`）；② 底图单独一层 `blur(15px)`、四周外扩 30px 防露白、压暗遮罩保留、表盘指针在模糊层之上保持锐利；③ 指针顺时针；④ 表盘 ×0.95、指针 ×1.05（以 v2.0 线上版为基准）；⑤ 指针加一圈细描边，颜色要在涂鸦底上分得开、不糊黑边。
+- 实现：`.bg` 固定层 `inset:-30px` + `filter:blur(15px)` + `背景2.png` cover/center/fixed，`body::after` 压暗 `rgba(26,23,19,.30)`，`.stage` 抬到 `z-index:2`；表盘 `inset:12% → 13.9%`（盘径 76% → 72.2%）；指针 `width:63% → 69.6%`（相对新盘径，绝对长度 +5%）；描边用四向 `drop-shadow(±1.5px 0 0 #f4efe6)` 叠出跟形细边；转向显式注明「CSS 正角 = 顺时针」，`delta<24°` 时补一圈。
+- 实测（`F:\ai\zhuoyou\.tmp\w008c-verify.mjs`，无头 Chrome + CDP，全 `file://`）：32 项断言 **32 PASS / 0 FAIL**。390×844 盘径 296.4→281.6（×0.9501）、指针 186.7→196.0（×1.0496）；1440×900 盘径 684→649.8（×0.95）、指针 430.9→452.3（×1.0496）；背景层 `blur(15px)` + `inset:-30px` + 遮罩 `rgba(26, 23, 19, 0.3)`；转动中每 240ms 采角度、11 个区间全为正增量（净转 1060.8° / 807.4°）；返回键点击落到 `file:///F:/ai/zhuoyou/design/design-shell.html`；`scrollW/H` 等于视口；`pageerror` 0。
+- 指针边界（`F:\ai\zhuoyou\.tmp\w008c-bounds.mjs`，全角度 5° 步进）：390×844 最右 388.9px（右边距 1.1px）、最左 1.1px；1440×900 最右 1167.5px、最上 2.5px——都在视口内，未出现裁切。
+- 截图：`F:\ai\zhuoyou\.screenshots\w008c_390x844_idle.png` / `_mid` / `_done` / `w008c_1440x900_*.png` / `w008c_844x390_*.png`；`file://` 直开截图同上（脚本全走 `file://`）。
+- 踩坑：本轮无新增坑（总归档已记「无新增坑」一行）。
+- 边界：只动 `F:\ai\zhuoyou\widgets\w-008-pointer-spinner\`；启动页、W-001～W-007 未动。
+
+### V-20261221-13 W-006 计分器：8 人按原表 8 点落位 + 人数键搬进设定面板（2026-12-22 00:1x，commit 4cb161e）
+
+- 8 人只加两行座位表（`7:[2,5,11,9,0,6,3]`、`8:[2,5,11,9,0,6,3,8]`，全为原吸附点），坐标 / 尺寸 / 朝向来源不动；线上实测桌面 1194×834 与手机横屏 844×390 均 0 重叠、0 出界，6 人六锚点与 v1.2 逐值一致。
+- 人数键 2–8 从右上角整排搬进设定面板，七档 / 默认 4 人 / `clamp` / `setPlayerCount` 原样，只换位置；删掉 `.corner-count` 死样式。
+- 已知瑕疵：右列上卡与右上「设定」按钮相交 3.7×40.6px（原点位如此，未移点），等用户定。
+- 截图：`F:\ai\zhuoyou\.screenshots\ev_online2_1194_8p.png`、`ev_online2_844_8p.png`、`pnl_online_panel.png`、`pnl_online_main.png`；数据：`.tmp\w006b\ev_online2_1194.json`、`ev_online2_844.json`、`pnl_online.json`。
