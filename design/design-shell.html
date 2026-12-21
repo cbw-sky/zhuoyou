@@ -125,7 +125,7 @@ body::before{
   flex:0 0 auto;
 }
 
-/* 入口卡片：切图外框 + 切图按钮图标 + 名称 */
+/* 入口卡片：切图外框 + 圆形徽章切图（yuan）+ 名称 */
 .entry{
   position:relative;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
@@ -146,15 +146,12 @@ body::before{
 .entry:active{transform:translateY(0) scale(.99)}
 .e-ico{
   width:68px;height:68px;border-radius:50%;
-  display:grid;place-items:center;
-  color:#FFFFFF;
-  background-color:#F1E7D4;background-position:center;background-size:cover;background-repeat:no-repeat;
-  border:2px solid rgba(255,255,255,.85);
-  box-shadow:inset 0 0 0 100px rgba(26,20,14,.10), 0 6px 14px -8px rgba(0,0,0,.5);
+  display:block;
+  background-color:transparent;background-position:center;background-size:contain;background-repeat:no-repeat;
+  filter:drop-shadow(0 4px 7px rgba(0,0,0,.28));
   transition:transform .16s ease;
 }
 .entry:hover .e-ico{transform:translateY(-1px) scale(1.04)}
-.e-ico svg{width:30px;height:30px;stroke-width:2.2;stroke:#FFFFFF;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45)) drop-shadow(0 0 1px rgba(0,0,0,.5))}
 .e-name{
   font-size:15px;font-weight:800;letter-spacing:.2px;
   text-align:center;color:#2A2118;
@@ -188,7 +185,6 @@ body::before{
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .entry{min-height:114px;padding:8px;border-width:8px;border-image-width:8px;gap:8px}
   .e-ico{width:48px;height:48px}
-  .e-ico svg{width:22px;height:22px}
   .e-name{font-size:12.5px;letter-spacing:0}
   .hub-foot{flex-direction:column;align-items:flex-start;gap:4px;font-size:11px}
 }
@@ -229,82 +225,36 @@ body::before{
 
       <div class="grid">
         <a class="entry" href="../widgets/w-001-turn-timer/design-turn-timer.html">
-          <span class="e-ico" style="background-image:url('../ui/sliced/2ui/2ui_15_texture_stripe_orange.png')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="13" r="8"/>
-              <path d="M12 9v4.2l2.8 1.7"/>
-              <path d="M9.4 2.6h5.2"/>
-            </svg>
-          </span>
+          <span class="e-ico" style="background-image:url('../ui/sliced/yuan/yuan_01_circle_lightning_teal.png')"></span>
           <span class="e-name">回合倒计时</span>
         </a>
 
         <a class="entry" href="../widgets/w-002-start-player/design-start-player.html">
-          <span class="e-ico" style="background-image:url('../ui/sliced/1ui/1ui_10_texture_shards_green.png')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9.5 11.5V6.8a1.5 1.5 0 0 1 3 0v4.3"/>
-              <path d="M12.5 11V5.2a1.5 1.5 0 0 1 3 0v5.6"/>
-              <path d="M15.5 11V7.4a1.5 1.5 0 0 1 3 0v5.4c0 3.9-2.3 6.7-5.8 6.7-2.6 0-4.2-1.2-5.4-3.3l-1.4-2.5a1.5 1.5 0 0 1 2.5-1.6l1.6 2"/>
-            </svg>
-          </span>
+          <span class="e-ico" style="background-image:url('../ui/sliced/yuan/yuan_02_circle_star_black_red.png')"></span>
           <span class="e-name">随机起始玩家</span>
         </a>
 
         <a class="entry" href="../widgets/w-003-dice-roller/design-dice-roller.html">
-          <span class="e-ico" style="background-image:url('../ui/sliced/2ui/2ui_19_texture_splash_blue.png')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/>
-              <circle cx="8.6" cy="8.6" r="1.15" fill="currentColor" stroke="none"/>
-              <circle cx="15.4" cy="8.6" r="1.15" fill="currentColor" stroke="none"/>
-              <circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none"/>
-              <circle cx="8.6" cy="15.4" r="1.15" fill="currentColor" stroke="none"/>
-              <circle cx="15.4" cy="15.4" r="1.15" fill="currentColor" stroke="none"/>
-            </svg>
-          </span>
+          <span class="e-ico" style="background-image:url('../ui/sliced/yuan/yuan_03_circle_splat_blue_pink.png')"></span>
           <span class="e-name">掷骰子</span>
         </a>
 
         <a class="entry" href="../widgets/w-004-splendor-pokemon/design-splendor-pokemon.html">
-          <span class="e-ico" style="background-image:url('../ui/sliced/2ui/2ui_22_texture_graffiti_purple.png')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="8.2"/>
-              <path d="M3.8 12h16.4"/>
-              <circle cx="12" cy="12" r="3"/>
-            </svg>
-          </span>
+          <span class="e-ico" style="background-image:url('../ui/sliced/yuan/yuan_08_circle_shards_pink.png')"></span>
           <span class="e-name">璀璨宝石宝可梦</span>
         </a>
         <a class="entry" href="../widgets/w-005-riichi-score/design-riichi-room.html">
-          <span class="e-ico" style="background-image:url('../ui/sliced/2ui/2ui_18_texture_stripe_green.png')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4.5" y="2.8" width="15" height="18.4" rx="3.2"/>
-              <circle cx="12" cy="12" r="3.1"/>
-              <path d="M12 6.9v2.2M12 14.9v2.2M6.9 12h2.2M14.9 12h2.2"/>
-            </svg>
-          </span>
+          <span class="e-ico" style="background-image:url('../ui/sliced/yuan/yuan_04_circle_brick_orange_green.png')"></span>
           <span class="e-name">日麻牌局助手</span>
         </a>
 
         <a class="entry" href="../widgets/w-006-score-counter/design-score-counter.html">
-          <span class="e-ico" style="background-image:url('../ui/sliced/2ui/2ui_17_texture_stripes_color.png')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3.6" y="4.4" width="16.8" height="15.2" rx="3.4"/>
-              <path d="M7.4 9.2h4.6M7.4 12.6h3.1M7.4 16h5.2"/>
-              <path d="M15.6 9.2h2.2M16.7 8.1v2.2"/>
-              <path d="M15.6 15.7h2.2"/>
-            </svg>
-          </span>
+          <span class="e-ico" style="background-image:url('../ui/sliced/yuan/yuan_05_circle_refresh_mint.png')"></span>
           <span class="e-name">计分器</span>
         </a>
 
         <a class="entry" href="../widgets/w-007-host-podium/design-host-podium.html">
-          <span class="e-ico" style="background-image:url('../ui/sliced/2ui/2ui_21_texture_caution_yellow.png')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="9.2" y="2.8" width="5.6" height="10.4" rx="2.8"/>
-              <path d="M5.4 11.4a6.6 6.6 0 0 0 13.2 0"/>
-              <path d="M12 18v3.2M9.2 21.2h5.6"/>
-            </svg>
-          </span>
+          <span class="e-ico" style="background-image:url('../ui/sliced/yuan/yuan_06_circle_wave_blue.png')"></span>
           <span class="e-name">主持台</span>
         </a>
       </div>
