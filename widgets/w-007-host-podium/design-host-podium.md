@@ -82,3 +82,16 @@
 角色表结构（用户 2026-12-22 标注图）：左上「备选区」（正义方 / 邪恶方两个框）→ 右上「预览位」（方形牌，点一下弹出）→ 下方「上场区」（正义/邪恶分块，一位一牌）。交互三段：预览（`pvIn`）→ 确认（`pv-glow` 光效 + Web Audio 音效 + `pv-shred` 向下被上场区吃掉）→ 上场区头像 `slotPop` 弹出；取消 / 换人各有独立动画，总时长 ≈ 0.7s。拖拽走 HTML5 DnD，只允许落到同阵营的 `[data-dropcamp]`。
 
 未用到的素材（记缺口，不自绘替代）：箭头 up/down/left/right、声音、竖条 pause、徽章 banner 这 6 张；音量滑块 / 滚动条 / 进度条没有对应素材，保留 CSS 纯色。
+
+### 2026-12-23 补充：预览位改用官方方形角色卡（`assets/awcard/`）
+
+- 素材：`F:\ai\zhuoyou\ui\awalong\卡牌\awalongcard_01..37`（303×424，按英文卡名命名，37 张里最后一个 `awalongcard_37_token_banner_crown` 是王冠 banner 不是角色卡）。
+- 映射：26 个数据角色全部有卡，按角色 id 转存成 `assets/awcard/<角色id>.jpg`（同名多份取第一张；兰斯洛特成对取好人那张，仅备查）。例如 `scion→crown_prince(32)`、`youth→squire(34)`、`cleric→priest(10)`、`trickster→deceiver(35)`、`morgan→morgana(25)`、`blind-hunter→blind_assassin(06)`、`changeling→shapeshifter(09)`、`loyal-servant→loyal_servant(18)`、`minion→mordred_minion(14)`、`archduke→archduke(03)`、`boaster→braggart(07)`、`brute→barbarian(08)`、`lunatic→madman(24)`、`mutineer→traitor(26)`、`percivale→percival(28)`、`guardian→guard(33)`。
+- 用法：预览位 `.pvcard` 直接放 `<img class="pv-art" src="assets/awcard/<id>.jpg">`，宽 172px、高度按 303:424 自适应，不再叠金框与圆头像；`pvIn / pvSwap / pvGlow / pvShred / pvOut` 动效与音效不变。
+- 缺卡：无。
+
+### 触屏与单层滚动（2026-12-23）
+
+- 外层 `html,body` 锁死不滚；`#rolesBody` 是角色表唯一滚动容器（`.zone-pool` 取消内滚、`.zone-top` 高度自适应），`touch-action:pan-y` + `-webkit-overflow-scrolling:touch` + `overscroll-behavior:contain`。
+- 触摸拖拽用 pointer 事件：按住 160ms 不动进入拖拽（ghost 跟手、同阵营高亮、边缘自动滚动、松手落位）；按下后移动 >10px 即判定为滑动，交给内容区滚动。拖拽/滑动后短时间忽略 click，避免误触点选。
+- 瞎掰王音效：document 级 click 监听覆盖所有按钮（主按钮 confirm 音、其余短音），首次手势在 pointerdown/touchstart 时解锁 AudioContext。

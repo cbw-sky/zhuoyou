@@ -769,3 +769,12 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 截图：`F:\ai\zhuoyou\.screenshots\w007r25_panel_*.png`、`w007r25_preview_*`、`w007r25_shred_*`、`w007r25_after_*`、`w007r25_slotedit_*`、`w007r25_drag_*`、`w007r25_dc4_*`、`w007r25_dc6_*`、`w007r25_xbw_{panel,run,cd}_*`、`w007r25_online_*`。
 - 线上：`https://cbw-sky.github.io/zhuoyou/widgets/w-007-host-podium/design-host-podium.html`（commit `a87dae2` 已推 `main`）。
 - 留痕：坑 PIT-0085 / PIT-0086（总坑 P-441 / P-442）、验收 ZY-054、偏好 U-243、总 WIKI 2026-12-22 21:2x 条。
+
+## W-007 主持台 · 瞎掰王音效 / 触屏单层滚动 / 预览位方卡（2026-12-23，commit `5c75e2b`）
+
+- 瞎掰王全按钮接清亮音：document 级 click 监听（主按钮 confirm 语义、其余短音），首次手势 pointerdown/touchstart/mousedown/keydown 解锁 AudioContext；阿瓦隆石头音未动。
+- 触屏：外层页面锁死不滚，角色表只剩 `#rolesBody` 一层滚动（备选区不再内滚），`touch-action:pan-y` + 惯性滚动 + `overscroll-behavior:contain`；按住 160ms 不动＝触摸拖拽（ghost/同阵营高亮/自动滚动/落位），一滑即放行滚动；拖拽与滑动后短时间内忽略 click。
+- 预览位改整张官方方卡：`assets\awcard\<角色id>.jpg`（26 张，303×424，由 `ui\awalong\卡牌\awalongcard_01..37` 转出），按原比例显示、无金框圆头像；三段动效与音效保留；无缺卡。
+- 实测：`w007r32-touch-audio.mjs` 19/19、`w007r34-preview.mjs` 7/7、`w007r25-check.mjs` 50/50、`w007r30-check.mjs` 27/27、`w007r35-online.mjs` 线上 5/5。
+- 截图：`w007r32_*.png`、`w007r34_preview_apprentice_1440x900.png`、`w007r34_preview_galahad_1440x900.png`、`w007r35_online_*.png`。
+- 留痕：总 WIKI 2026-12-23 条、偏好 U-247/U-248。
