@@ -336,8 +336,7 @@ body.table-mode .mj{border:0;border-radius:0;padding:18px}
 .wallslot[data-slot="wall_left"] .wall-tag.t-break{left:auto;right:calc(100% + 6px);bottom:auto;top:78%;transform:translateY(-50%)}
 .wallslot[data-slot="wall_right"] .wall-tag.t-break{left:calc(100% + 6px);right:auto;bottom:auto;top:78%;transform:translateY(-50%)}
 
-/* 宝牌指示牌托盘：贴在中央块下方，点牌位录入 */
-/* 宝牌指示牌只在牌山那 5 幢上点选录入，不额外加浮层 UI */
+/* 宝牌指示牌：只画在牌山宝牌区那 5 幢上，点那一幢就录那一张，不额外加浮层 UI */
 
 /* 开局标注：开门玩家那一侧朝桌心弹出 */
 .open-mark{
@@ -1061,27 +1060,6 @@ body.finish-mode #tipBtn{display:none}
   content:"";position:absolute;left:50%;bottom:6%;width:48%;height:9%;transform:translateX(-50%);
   border-radius:99px;background:#ffd473;box-shadow:0 0 8px rgba(255,205,90,1);
 }
-.dora-panel{display:flex;align-items:center;gap:.2cqw;width:100%;height:100%;padding:.08cqw .1cqw;border:1px solid rgba(255,214,130,.6);border-radius:8px;background:rgba(14,26,20,.62);box-shadow:0 3px 8px rgba(0,0,0,.5)}
-.dora-cap{flex:0 0 auto;width:1.3cqw;font-size:.56cqw;font-weight:900;line-height:1.15;letter-spacing:0;color:#ffe0a0;text-align:center}
-.dora-row{display:flex;align-items:center;gap:.2cqw;height:100%}
-.dora-tile{position:relative;flex:0 0 auto;height:100%;aspect-ratio:37/56;padding:0;border:0;border-radius:3px;background:transparent;cursor:pointer}
-.dora-tile img{width:100%;height:100%;object-fit:fill;display:block;border-radius:3px;box-shadow:0 2px 4px rgba(0,0,0,.55)}
-.dora-tile:hover img{outline:1px solid #ffe8aa}
-/* 宝牌指示牌托盘：固定在桌心下方一条横带，5 格＝宝牌 + 每杠各 1 张。
-   永远一行、不跨牌山、不旋转，避免「面对面 / 两个牌山都显示」；不占牌山格位，牌山照旧可以点。 */
-.dora-hud{position:absolute;left:50%;top:27.5%;transform:translateX(-50%);z-index:36;display:flex;align-items:center;gap:.25cqw;padding:.22cqw .4cqw;border:1px solid rgba(255,214,130,.55);border-radius:9px;background:rgba(14,26,20,.74);box-shadow:0 4px 10px rgba(0,0,0,.55)}
-.dora-hud .dora-cap{width:2.2cqw;font-size:.7cqw;line-height:1.2}
-.dora-hud .dora-row{gap:.18cqw;height:auto}
-.dora-hud .dora-tile{height:5cqh}
-.dora-idx{position:absolute;right:-.1cqw;top:-.1cqw;min-width:.9cqw;height:.9cqw;border-radius:999px;background:rgba(20,14,8,.9);color:#ffe0a0;font-size:.52cqw;line-height:.9cqw;text-align:center;font-weight:900}
-.dora-hud .dora-tile.filled .dora-idx{background:rgba(226,152,40,.95);color:#2a1a05}
-.dora-plus{
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:1.05cqw;height:1.05cqw;border-radius:50%;display:grid;place-items:center;
-  font-size:.86cqw;font-weight:900;line-height:1;color:#3a2a0c;
-  background:linear-gradient(180deg,#ffe3a1,#e0a95f);border:1px solid #b7822f;
-  box-shadow:0 1px 3px rgba(0,0,0,.65);
-}
 .kan-col{display:flex;flex-direction:column;gap:.1cqw;width:100%;height:100%;padding:.08cqw;border:1px solid rgba(255,210,120,.55);border-radius:4px;background:rgba(10,18,14,.4);box-shadow:0 3px 8px rgba(0,0,0,.5)}
 .kan-col i{flex:1 1 0;min-height:0;display:block;border-radius:2px;background:url("../../assets/riichi-score/table/sprites/mjtable_default/back.png") center/100% 100% no-repeat;box-shadow:0 1px 2px rgba(0,0,0,.6), inset 0 -4px 6px -4px rgba(0,0,0,.8)}
 .kan-row{display:flex;gap:.12cqw;width:100%;height:100%;align-items:center;justify-content:center;padding:.08cqw;border:1px solid rgba(255,210,120,.55);border-radius:4px;background:rgba(10,18,14,.4);box-shadow:0 3px 8px rgba(0,0,0,.5)}
@@ -1473,7 +1451,7 @@ function resetGameState() {
   S.screen = 'table';
 }
 
-/* 开局骰流程：idle（等点「开始」）→ dealer（每人 2d6 定庄）→ d6（庄家 2d6 开门）→ marking → done（牌山与宝牌托盘留在桌上） */
+/* 开局骰流程：idle（等点「开始」）→ dealer（每人 2d6 定庄）→ d6（庄家 2d6 开门）→ marking → done（牌山留在桌上，宝牌指示牌就在宝牌堆上） */
 function newDeal(phase = 'idle') {
   return { phase, turn: 0, results: [], dice: [], tied: [], round: 1, busy: false };
 }
@@ -1944,7 +1922,7 @@ function openFanTable(p, keepOpen) {
 /* 右上「提示」：教程改成翻页式，一页一步 + 对应规则图 */
 const TIP_STEPS = [
   '① 整局开始点中央「开始」，转盘转到谁就谁做东；之后每一小局开始，骰子框先摆两颗空白骰子，点一下才出点数定开门。',
-  '② 宝牌指示牌托盘在桌心下方：第一格是宝牌，后面四格是杠宝牌，点格子录入；宝牌张数＝宝牌 1 张＋每杠各 1 张（三麻一样），多录的杠宝牌不计。',
+  '② 宝牌指示牌就在宝牌堆那 5 幢上：点那一幢就录那一张（第 1 幢是宝牌，后面四幢是杠宝牌），录了原地翻面；宝牌张数＝宝牌 1 张＋每杠各 1 张（三麻一样），多录的杠宝牌不计。',
   '③ 四边的自摸 / 胡 / 流局键各自独立，点谁算谁；立直点中央四边的白色立直棒，再点撤销。',
   '④ 中央场风块显示场风牌 + 局名 + 本场 / 供托；四个角的东南西北就是四家的自风。'
 ];
@@ -2095,6 +2073,7 @@ function wallInner(s) {
   const ghost = playerCount() === 3 && sideName === 'top';
   /* 断点只有一个，但起始牌堆与王牌会跨到相邻那面，所以四面都要按断点分类 */
   const breakIdx = (open && !ghost) ? breakIndexForSide(openSide, count, clamp(open.stacks, 1, count)) : -1;
+  const inds = (open && open.doraIndicators) || [];
   const [W, H] = LAYOUT.stage;
   const bw = s.w / 100 * W, bh = s.h / 100 * H;
   /* 牌带方向由槽位长宽决定：横边沿水平铺、竖边沿垂直叠（不再整体旋转 90°） */
@@ -2102,6 +2081,8 @@ function wallInner(s) {
   let tiles = '';
   for (let k = 1; k <= count; k++) {
     let cls = 'ws';
+    let inner = '';
+    let hit = '';
     let tip = '';
     if (breakIdx >= 0) {
       const gi = wallIndex(sideName, k);
@@ -2112,16 +2093,27 @@ function wallInner(s) {
       if (gi === breakIdx) cls += ' brk';
       /* 王牌 7 幢：断点本身 + 往逆时针 6 幢（off = 0 … 6），可跨角；
          前 5 幢（off 0…4）是宝牌区（5 幢 = 上下 10 张），后 2 幢（off 5…6）是杠牌区（岭上牌 2 幢 = 4 张）。
-         指示牌不再画在牌山格位上（会跨两面墙、侧墙还要转 90°），只留高亮，牌面统一走桌心下方的宝牌托盘 */
+         宝牌指示牌就画在宝牌区这 5 幢上（用户口径：不许再单独拎一个出来）：录入后原地翻面，
+         点哪一幢就录／换哪一张；侧墙那幢按 doraFaceStyle 把图转 90° 塞回牌框 */
       if (off < 7) {
         cls += ' dead';
         /* 王牌 7 幢＝宝牌指示区 5 幢（10 张）＋ 岭上·杠牌堆 2 幢（4 张），三麻四麻都是这个数 */
-        tip = off >= 5 ? `王牌 · 岭上（杠牌堆）第 ${off - 4}/2 幢` : `王牌 · 宝牌指示区第 ${off + 1}/5 幢`;
-        if (off >= 5) cls += ' kanpos';
+        if (off < 5) {
+          cls += ' dora-hit';
+          if (inds[off]) {
+            cls += ' dora-face';
+            const fs = fit.horiz ? '' : ` style="${doraFaceStyle(fit, sideName)}"`;
+            inner = `<img src="${tileFaceSrc(inds[off])}" alt="宝牌指示牌"${fs} />`;
+          }
+          hit = ` onclick="openDoraPicker(${off})" title="宝牌堆第 ${off + 1}/5 幢 · 点此录入宝牌指示牌"`;
+        } else {
+          cls += ' kanpos';
+          tip = `王牌 · 岭上（杠牌堆）第 ${off - 4}/2 幢`;
+        }
       }
     }
     /* 一幢只露上面那一张牌背 */
-    tiles += `<i class="${cls}"${tip ? ` title="${tip}"` : ''} style="${wallTileStyle(fit, k === count)}"></i>`;
+    tiles += `<i class="${cls}"${hit}${tip ? ` title="${tip}"` : ''} style="${wallTileStyle(fit, k === count)}">${inner}</i>`;
   }
   const deg = ((Math.round(+s.rot || 0) % 360) + 360) % 360;
   const flip = (fit.horiz && deg === 180) ? ' style="transform:rotate(180deg)"' : '';
@@ -2134,23 +2126,16 @@ function wallSlotHtml(s) {
   return `<div class="slot wallslot" data-slot="${s.id}" style="left:${s.x}%;top:${s.y}%;width:${s.w}%;height:${s.h}%;z-index:${s.z}">${wallInner(s)}</div>`;
 }
 
-/* 宝牌指示牌托盘：固定摆在桌心下方一条横带（不再贴着牌山走）。
-   旧版把指示牌摊在牌山那 5 幢上，断点靠近拐角时 5 张会跨到相邻那面墙、左右两面都出现，
-   而且侧墙那张要转 90°，看起来像「面对面」；用户口径是宝牌必须一处、一行、看得明白。
-   5 格＝宝牌 1 张＋每杠各 1 张（杠数按本手副露里的杠算，见 autoDoraCount）。 */
-function bakedDora() {
-  if (!S.opening) return '';
-  const inds = S.opening.doraIndicators || [];
-  const cells = [0, 1, 2, 3, 4].map(i => {
-    const t = inds[i];
-    const inner = t
-      ? `<img class="dora-face" src="${tileFaceSrc(t)}" alt="${esc(tileName(t))}" />`
-      : `<img class="dora-back" src="${TILE_BACK}" alt="牌背" /><b class="dora-plus">+</b>`;
-    const label = i ? `${i}杠` : '宝';
-    /* 空格子点一下＝按顺序接下一格（宝牌 → 第 1 杠 → …）；已填的格子点一下＝只换那一张 */
-    return `<button class="dora-tile${t ? ' filled' : ''}" onclick="openDoraPicker(${t ? i : -1})" title="点此录入${i ? `第 ${i} 杠宝牌` : '宝牌'}指示牌（空格自动接顺序，已填的是替换）">${inner}<i class="dora-idx">${label}</i></button>`;
-  }).join('');
-  return `<div class="dora-hud" data-slot="dora_indicator"><span class="dora-cap">宝牌<br>指示</span><div class="dora-row">${cells}</div></div>`;
+/* 横躺那一面（左右）的指示牌：把图本身转 90° 再塞回牌框。
+   旋转后视觉宽高＝牌框宽高，所以要先把图的宽高换成牌框的「高×宽」再转；
+   方向按牌顶朝桌外定：左面牌顶朝右（90°）、右面牌顶朝左（270°）。 */
+function doraFaceStyle(fit, sideName) {
+  const W = LAYOUT.stage[0], H = LAYOUT.stage[1];
+  const boxW = fit.thick, boxH = fit.along;   /* 牌框宽 / 高（舞台 px） */
+  const deg = sideName === 'right' ? 270 : 90;
+  const imgW = (boxH / H * 100).toFixed(4) + 'cqh';   /* 转完变成视觉高度 */
+  const imgH = (boxW / W * 100).toFixed(4) + 'cqw';   /* 转完变成视觉宽度 */
+  return `position:absolute;left:50%;top:50%;width:${imgW};height:${imgH};transform:translate(-50%,-50%) rotate(${deg}deg)`;
 }
 
 function bakedSeatName(i) {
@@ -2344,8 +2329,6 @@ function renderTable() {
     }
     html.push(slotWrap(s, '', slotContent(s, n)));
   });
-  /* 宝牌指示牌托盘：开局定完开门才出现（S.opening 为空时不画） */
-  html.push(bakedDora());
   /* 最后一场：用用户摆好的 all last 贴图（hidden 模板槽，按它自己的位置/尺寸铺） */
   if (isAllLast()) {
     const ph = (S.deal || newDeal('idle')).phase;
