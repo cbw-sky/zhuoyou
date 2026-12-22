@@ -16,32 +16,39 @@
 :root{
   --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
 }
-/* 阿瓦隆2：夜色圆桌 —— 暗石板底、暗金与铜色描边、朱红点缀、暖白字 */
+/* 阿瓦隆2：皇家紫金 —— 整页画框、金框面板、金框按钮、阵营徽记全部走 ui\awalong 素材（页面里不再自画一套边框） */
 body[data-theme="avalon"]{
-  --page:radial-gradient(120% 78% at 50% -10%, #262d38 0%, #1b212a 38%, #151a21 72%, #0f1318 100%);
-  --glow:radial-gradient(52% 40% at 50% -2%, rgba(214,158,86,.16), transparent 72%);
-  --app:linear-gradient(168deg,#242b34 0%,#1e242c 48%,#191f26 100%);
-  --app-border:rgba(201,162,92,.30);
-  --app-shadow:0 34px 74px -22px rgba(0,0,0,.78),0 0 0 1px rgba(201,162,92,.10) inset,0 1px 0 rgba(255,255,255,.05) inset;
-  --texture:repeating-linear-gradient(93deg, rgba(201,162,92,.05) 0 1px, transparent 1px 11px),repeating-linear-gradient(1deg, rgba(255,255,255,.016) 0 1px, transparent 1px 42px);
-  --ink:#f4ead8; --ink-2:#c6b7a0; --ink-3:#8e8272;
-  --panel:#1e242c; --panel-border:rgba(201,162,92,.20); --panel-line:rgba(255,255,255,.06);
-  --gold:#c9a25c; --copper:#a9713f; --gold-soft:rgba(201,162,92,.13); --gold-line:rgba(201,162,92,.34);
-  --accent:#c2503a; --accent-deep:#98362a; --accent-text:#ffe1cd;
-  --chip-bg:#262d37; --chip-border:rgba(255,255,255,.08);
-  --chip-on:linear-gradient(180deg,#8f3527,#6d2a1f); --chip-on-border:rgba(201,162,92,.56); --chip-on-text:#ffe2cd;
-  --req-bg:#232a33; --req-border:rgba(201,162,92,.18); --req-text:#ddd0bb;
-  --cnt-bg:rgba(201,162,92,.16); --cnt-text:#e6c489; --min-bg:rgba(255,255,255,.06); --min-text:#a99b86;
-  --good:#7fae94; --evil:#d0684f; --pending:#c9a25c;
-  --ok-bg:rgba(80,140,105,.15); --ok-border:rgba(127,174,148,.45); --ok-text:#cfe6d6;
-  --bad-bg:rgba(168,58,42,.16); --bad-border:rgba(208,104,79,.45); --bad-text:#f3c8bc;
-  --pend-bg:rgba(201,162,92,.13); --pend-border:rgba(201,162,92,.40); --pend-text:#eed6a6;
-  --pill-bg:rgba(255,255,255,.06); --pill-border:rgba(255,255,255,.09);
-  --btn:linear-gradient(180deg,#c2503a,#8f3225); --btn-text:#fff2e4;
-  --btn-shadow:0 16px 28px -18px rgba(194,80,58,.95),0 0 0 1px rgba(201,162,92,.35) inset,0 1px 0 rgba(255,255,255,.16) inset;
-  --seek-track:rgba(255,255,255,.09); --seek-fill:linear-gradient(90deg,#a9713f,#d8b070);
-  --player-bg:#1a2029; --player-border:rgba(201,162,92,.22);
-  --note:#d7b177; --scroll:#3d4551; --empty-ink:#8e8272;
+  --page:#0b0810;
+  --glow:none;
+  --app:transparent;
+  --app-border:transparent;
+  --app-shadow:none;
+  --texture:none;
+  --ink:#f4e8d2; --ink-2:#cfbc9c; --ink-3:#9d8b73;
+  --panel:rgba(26,17,33,.90); --panel-border:rgba(217,178,106,.28); --panel-line:rgba(217,178,106,.22);
+  --gold:#e0bb78; --copper:#a9713f; --gold-soft:rgba(217,178,106,.14); --gold-line:rgba(217,178,106,.45);
+  --accent:#c2503a; --accent-deep:#8f3225; --accent-text:#ffe6cf;
+  --chip-bg:transparent; --chip-border:transparent;
+  --chip-on:#2b1c36; --chip-on-border:rgba(217,178,106,.72); --chip-on-text:#ffe6b8;
+  --req-bg:rgba(45,30,54,.72); --req-border:rgba(217,178,106,.26); --req-text:#efdfc4;
+  --cnt-bg:rgba(217,178,106,.20); --cnt-text:#f3d79c; --min-bg:rgba(255,255,255,.08); --min-text:#b3a48c;
+  --good:#4f9a8e; --evil:#c05a3f; --pending:#d9b26a;
+  --ok-bg:rgba(28,68,66,.55); --ok-border:rgba(79,154,142,.75); --ok-text:#d9f0e7;
+  --bad-bg:rgba(88,30,26,.55); --bad-border:rgba(192,90,63,.80); --bad-text:#f7d1c3;
+  --pend-bg:rgba(66,48,26,.60); --pend-border:rgba(217,178,106,.50); --pend-text:#f2dcab;
+  --pill-bg:rgba(255,255,255,.07); --pill-border:rgba(217,178,106,.30);
+  --btn:transparent; --btn-text:#ffe9c4;
+  --btn-shadow:none;
+  --seek-track:rgba(255,255,255,.12); --seek-fill:linear-gradient(90deg,#a9713f,#e8c98d);
+  --player-bg:rgba(18,12,24,.66); --player-border:rgba(217,178,106,.26);
+  --note:#e6bd7d; --scroll:#4a3a55; --empty-ink:#9d8b73;
+  /* 素材路径：全部来自 F:\ai\zhuoyou\ui\awalong，转成网页尺寸后放在本工具 assets\ 下 */
+  --img-bg:url("assets/bg/page-frame.png");
+  --img-frame:url("assets/ui/frame-square.png");
+  --img-bar-wide:url("assets/ui/bar-wide.png");
+  --img-bar-small:url("assets/ui/bar-small.png");
+  --img-ring-gear:url("assets/ui/ring-gear.png");
+  --img-ring-small:url("assets/ui/ring-small.png");
 }
 /* 瞎掰王：原暖奶油纸感，不跟阿瓦隆串色 */
 body[data-theme="cream"]{
@@ -73,26 +80,27 @@ body[data-theme="cream"]{
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{
-  margin:0;font-family:var(--font);color:var(--ink);background:var(--page);
-  overflow:hidden;transition:background .35s ease,color .35s ease;
+  margin:0;font-family:var(--font);color:var(--ink);
+  background:var(--page) var(--img-bg) center center / 100% 100% no-repeat;
+  overflow:hidden;
 }
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:var(--texture);mask-image:radial-gradient(125% 100% at 50% 42%, transparent 38%, #000 100%)}
-body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-events:none;z-index:0;background:var(--glow)}
-.desk{position:relative;z-index:1;height:100%;display:flex;align-items:center;justify-content:center;padding:18px}
+/* 画框已经是素材，页面里不再叠纹理与光晕 */
+body::before,body::after{content:none}
+/* 内容摆在画框的内窗里：上 11vh、下 5.9vh、左右 9.4vw（按 1920×1080 画框实测换算，画框随视口等比拉伸） */
+.desk{position:relative;z-index:1;height:100%;display:flex;align-items:stretch;justify-content:center;padding:11vh 9.4vw 5.9vh}
 .app{
-  position:relative;width:min(1180px,100%);height:100%;max-height:calc(100vh - 36px);
-  background:var(--app);border:1px solid var(--app-border);border-radius:30px;box-shadow:var(--app-shadow);
-  padding:18px 24px 16px;display:flex;flex-direction:column;gap:12px;overflow:hidden;
-  transition:background .35s ease,border-color .35s ease;
+  position:relative;width:100%;height:100%;
+  background:var(--app);border:0;border-radius:0;box-shadow:none;
+  padding:0 2px;display:flex;flex-direction:column;gap:10px;overflow:hidden;
 }
 /* ===== 顶栏 ===== */
-.topbar{display:flex;align-items:center;gap:14px;flex:0 0 auto;padding-bottom:12px;border-bottom:1px solid var(--panel-line)}
+.topbar{display:flex;align-items:center;gap:14px;flex:0 0 auto;padding:0 2px 10px;border-bottom:1px solid var(--panel-line)}
 .back{
   width:38px;height:38px;flex:0 0 auto;border-radius:13px;display:grid;place-items:center;
-  color:var(--ink-2);text-decoration:none;background:var(--chip-bg);border:1.5px solid var(--chip-border);
+  color:var(--ink-2);text-decoration:none;background:var(--chip-bg);border:1.5px solid var(--gold-line);
   transition:transform .15s ease,border-color .2s ease,color .2s ease;
 }
-.back:hover{transform:translateX(-2px);border-color:var(--gold-line);color:var(--ink)}
+.back:hover{transform:translateX(-2px);border-color:var(--gold);color:var(--ink)}
 .tb-title{font-size:17px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:9px}
 .tb-title em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--gold);background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:999px;padding:3px 10px}
 .tb-sub{font-size:11.5px;color:var(--ink-3);margin-top:4px;letter-spacing:.3px}
@@ -109,22 +117,30 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 .step{display:flex;align-items:center;gap:10px;min-width:0}
 .step-label{flex:0 0 auto;width:66px;font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.6px;text-align:right;padding-right:2px}
 .chips{display:flex;flex-wrap:wrap;gap:7px;min-width:0}
+/* 选项胶囊：底纹用素材里的金框长条（awalong_19），选中＝把同一条压亮 */
 .chip{
   appearance:none;font-family:inherit;cursor:pointer;
-  height:34px;padding:0 14px;border-radius:11px;font-size:13px;font-weight:600;letter-spacing:.2px;
-  color:var(--ink-2);background:var(--chip-bg);border:1.5px solid var(--chip-border);
-  transition:transform .13s ease,background .18s ease,border-color .18s ease,color .18s ease;
+  height:36px;padding:0 18px;border-radius:10px;font-size:13px;font-weight:700;letter-spacing:.2px;
+  color:var(--ink-2);background:var(--img-bar-small) center/100% 100% no-repeat;border:0;
+  transition:transform .13s ease,color .18s ease,filter .18s ease;
   text-decoration:none;display:inline-flex;align-items:center;
 }
-.chip:hover{transform:translateY(-1px);border-color:var(--gold-line)}
-.chip[aria-pressed="true"]{color:var(--chip-on-text);background:var(--chip-on);border-color:var(--chip-on-border);box-shadow:0 8px 16px -12px rgba(0,0,0,.6)}
+.chip:hover{transform:translateY(-1px);color:var(--ink);filter:brightness(1.15)}
+.chip[aria-pressed="true"]{color:var(--chip-on-text);filter:brightness(1.35) saturate(1.1);text-shadow:0 0 10px rgba(255,214,140,.55)}
 .chip small{font-size:10.5px;font-weight:600;opacity:.75;margin-left:6px}
-.chip[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.chip[disabled]{opacity:.45;cursor:not-allowed;transform:none;filter:none}
 
 /* ===== 主体两栏 ===== */
 .body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:14px}
-.panel{background:var(--panel);border:1.5px solid var(--panel-border);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;min-height:0;overflow:hidden;transition:background .35s ease,border-color .35s ease}
-.panel-head{display:flex;align-items:baseline;gap:8px;flex:0 0 auto;margin-bottom:10px}
+/* 面板外框直接用素材里的金框（awalong_01），不再自画圆角卡片 */
+.panel{
+  background:var(--panel);border:14px solid transparent;
+  border-image:var(--img-frame) 30 fill / 14px stretch;
+  padding:2px 10px 10px;display:flex;flex-direction:column;min-height:0;overflow:hidden;
+}
+.panel-head{display:flex;align-items:baseline;gap:8px;flex:0 0 auto;flex-wrap:wrap;margin-bottom:9px;padding-bottom:7px;border-bottom:1px solid var(--panel-line)}
+.panel-head b{flex:0 0 auto;white-space:nowrap}
+.panel-head span{flex:1 1 auto;min-width:0}
 .panel-head b{font-size:13.5px;letter-spacing:.3px}
 .panel-head span{font-size:11px;color:var(--ink-3);letter-spacing:.3px}
 .scroll{overflow:auto;min-height:0;padding-right:4px}
@@ -135,7 +151,10 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 .group-title{font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.6px;margin-bottom:8px;display:flex;align-items:center;gap:7px}
 .group-title i{font-style:normal;font-size:10.5px;font-weight:600;color:var(--ink-3);background:var(--gold-soft);border-radius:999px;padding:1px 7px}
 .req-list{display:flex;flex-wrap:wrap;gap:7px}
-.req{display:flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:12px;background:var(--req-bg);border:1.5px solid var(--req-border);font-size:12.5px;font-weight:600;color:var(--req-text)}
+.req{display:flex;align-items:center;gap:7px;height:44px;padding:0 12px 0 5px;border-radius:12px;background:var(--req-bg);border:1.5px solid var(--req-border);font-size:12.5px;font-weight:600;color:var(--req-text)}
+/* 角色头像：素材里的圆形角色标记（awalong 圆形标示物），外套一圈金环（awalong_18） */
+.tokwrap{width:34px;height:34px;flex:0 0 auto;display:grid;place-items:center;background:var(--img-ring-small) center/100% 100% no-repeat}
+.tokwrap img{width:25px;height:25px;border-radius:50%;display:block;filter:saturate(1.05)}
 .req .cnt{font-size:11.5px;font-weight:700;color:var(--cnt-text);background:var(--cnt-bg);border-radius:7px;padding:1px 6px}
 .req .dot,.opt .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
 .req .dot.good,.opt .dot.good{background:var(--good)}
@@ -147,10 +166,12 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 .opts{display:flex;flex-wrap:wrap;gap:7px}
 .opt{
   appearance:none;font-family:inherit;cursor:pointer;text-align:left;display:flex;align-items:center;gap:7px;
-  min-height:36px;padding:5px 11px;border-radius:12px;font-size:12.5px;font-weight:600;
-  color:var(--ink-2);background:var(--chip-bg);border:1.5px solid var(--chip-border);
+  min-height:42px;padding:4px 11px 4px 5px;border-radius:12px;font-size:12.5px;font-weight:600;
+  color:var(--ink-2);background:rgba(45,30,54,.66);border:1.5px solid var(--req-border);
   transition:transform .13s ease,border-color .18s ease,background .18s ease;
 }
+.opt .tokwrap{width:30px;height:30px}
+.opt .tokwrap img{width:22px;height:22px}
 .opt:hover{transform:translateY(-1px);border-color:var(--gold-line)}
 .opt .min{font-size:10.5px;font-weight:600;color:var(--min-text);background:var(--min-bg);border-radius:6px;padding:1px 5px}
 .opt .flag{font-size:10px;font-weight:700;color:var(--pend-text);background:var(--pend-bg);border:1px solid var(--pend-border);border-radius:6px;padding:1px 5px}
@@ -160,7 +181,9 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 .footnote b{color:var(--note);font-weight:700}
 
 /* ===== 校验区 ===== */
-.verdict{border-radius:16px;padding:11px 13px;font-size:12.5px;line-height:1.7;border:1.5px solid;flex:0 0 auto}
+.verdict{position:relative;border-radius:16px;padding:11px 13px;font-size:12.5px;line-height:1.7;border:1.5px solid;flex:0 0 auto}
+/* 阵营徽记：素材里的正义方（青底太阳鸟）/ 邪恶方（红底魔龙），圆形裁切当印章 */
+.verdict .crest{float:right;width:46px;height:46px;border-radius:50%;object-fit:cover;margin:0 0 4px 10px;box-shadow:0 0 0 1px var(--gold-line),0 0 12px rgba(0,0,0,.5)}
 .verdict[data-ok="1"]{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok-text)}
 .verdict[data-ok="0"]{background:var(--bad-bg);border-color:var(--bad-border);color:var(--bad-text)}
 .verdict[data-ok="2"]{background:var(--pend-bg);border-color:var(--pend-border);color:var(--pend-text)}
@@ -178,17 +201,20 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 .ledger-head b{color:var(--ink);font-size:12.5px}
 .ledger-head .sp{margin-left:auto;font-weight:600;color:var(--ink-3);letter-spacing:.2px}
 .seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-.seat{display:flex;align-items:center;gap:4px;background:var(--req-bg);border:1px solid var(--req-border);border-radius:9px;padding:3px 5px 3px 7px;--sc:#c9a25c}
+.seat{display:flex;align-items:center;gap:3px;background:var(--req-bg);border:1px solid var(--req-border);border-radius:9px;padding:3px 4px 3px 6px;--sc:#c9a25c}
 .seat[data-sc="0"]{--sc:#c9a25c}
 .seat[data-sc="1"]{--sc:#6f9aa8}
 .seat[data-sc="2"]{--sc:#c2503a}
 .seat[data-sc="3"]{--sc:#7fae94}
 .seat .sdot{width:9px;height:9px;border-radius:50%;background:var(--sc);flex:0 0 auto}
 .seat b{font-size:11px;font-weight:700;color:var(--ink-2);min-width:20px;font-variant-numeric:tabular-nums}
-.mk{appearance:none;font-family:inherit;cursor:pointer;width:19px;height:19px;border-radius:5px;font-size:10px;font-weight:700;line-height:1;color:var(--ink-3);background:transparent;border:1px solid var(--panel-line);padding:0}
+.mk{appearance:none;font-family:inherit;cursor:pointer;width:18px;height:18px;border-radius:5px;font-size:10px;font-weight:700;line-height:1;color:var(--ink-3);background:transparent;border:1px solid var(--panel-line);padding:0}
 /* 选中态不换色：保留这个人自己的颜色，只加一圈描边 + 勾 */
 .mk[aria-pressed="true"]{color:var(--sc);background:transparent;border-color:var(--sc);box-shadow:inset 0 0 0 1px var(--sc)}
-.ld{appearance:none;font-family:inherit;cursor:pointer;height:19px;padding:0 6px;border-radius:5px;font-size:10px;font-weight:700;color:var(--ink-3);background:transparent;border:1px solid var(--panel-line)}
+.ld{appearance:none;font-family:inherit;cursor:pointer;height:18px;padding:0 4px;border-radius:5px;font-size:10px;font-weight:700;color:var(--ink-3);background:transparent;border:1px solid var(--panel-line)}
+/* 领袖用素材里的王冠标示物（mark\crown.png） */
+.ld::before{content:"";display:inline-block;width:11px;height:11px;vertical-align:-2px;margin-right:2px;background:url("assets/mark/crown.png") center/contain no-repeat;opacity:.45}
+.ld[aria-pressed="true"]::before{opacity:1}
 .ld[aria-pressed="true"]{color:var(--sc);background:transparent;border-color:var(--sc);box-shadow:inset 0 0 0 1px var(--sc)}
 .ld[aria-pressed="true"]::after{content:"✓";margin-left:3px;font-size:9px}
 .ld[disabled]{opacity:.35;cursor:not-allowed}
@@ -196,17 +222,22 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 /* ===== 播放区 ===== */
 .playbox{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:9px;margin-top:12px;overflow:hidden}
 .play-btn{
-  appearance:none;font-family:inherit;cursor:pointer;flex:0 0 auto;height:44px;border-radius:14px;border:none;
-  color:var(--btn-text);font-size:14.5px;font-weight:700;letter-spacing:.5px;background:var(--btn);box-shadow:var(--btn-shadow);
-  transition:transform .14s ease,box-shadow .2s ease,filter .2s ease;
+  appearance:none;font-family:inherit;cursor:pointer;flex:0 0 auto;height:50px;border-radius:0;
+  border:9px solid transparent;border-image:var(--img-bar-wide) 30 / 9px stretch;
+  background:rgba(24,15,31,.92);color:var(--btn-text);font-size:15px;font-weight:800;letter-spacing:.6px;
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 10px;
+  transition:filter .18s ease,transform .14s ease;
 }
-.play-btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
-.play-btn:active{transform:translateY(0) scale(.995)}
-.play-btn[disabled]{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;filter:none}
+.play-btn:hover{filter:brightness(1.16)}
+.play-btn:active{transform:translateY(1px)}
+.play-btn[disabled]{opacity:.4;cursor:not-allowed;filter:none;transform:none}
+.play-btn .ic{width:26px;height:26px;flex:0 0 auto;object-fit:contain}
+.play-btn.alt{background:rgba(48,16,16,.9);color:#ffd9c9}
+.mini .ic{width:18px;height:18px;flex:0 0 auto;object-fit:contain;vertical-align:-4px;margin-right:5px}
 .pctrl{display:flex;gap:8px;align-items:stretch;flex:0 0 auto}
 .pctrl .play-btn{flex:1 1 auto}
-.mini{appearance:none;font-family:inherit;cursor:pointer;flex:0 0 auto;padding:0 11px;border-radius:12px;font-size:12px;font-weight:600;color:var(--ink-2);background:var(--chip-bg);border:1.5px solid var(--chip-border);transition:transform .13s ease,border-color .18s ease,color .18s ease}
-.mini:hover{transform:translateY(-1px);border-color:var(--gold-line);color:var(--ink)}
+.mini{appearance:none;font-family:inherit;cursor:pointer;flex:0 0 auto;padding:0 11px;border-radius:12px;font-size:12px;font-weight:600;color:var(--ink-2);background:rgba(45,30,54,.72);border:1.5px solid var(--req-border);transition:transform .13s ease,border-color .18s ease,color .18s ease}
+.mini:hover{transform:translateY(-1px);border-color:var(--gold);color:var(--ink)}
 .mini[disabled]{opacity:.38;cursor:not-allowed;transform:none}
 .player{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;background:var(--player-bg);border:1.5px solid var(--player-border);border-radius:16px;padding:11px 12px;overflow:hidden}
 .phead{display:flex;align-items:baseline;gap:9px;flex:0 0 auto}
@@ -233,7 +264,13 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 /* 选择面板 */
 .pick{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:auto}
 .cd-wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.cd-num{font-size:52px;font-weight:800;letter-spacing:1px;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.05}
+/* 倒计时：数字压在素材的齿轮金环（awalong_02）里 */
+.cd-num{
+  width:214px;height:198px;display:grid;place-items:center;
+  background:var(--img-ring-gear) center/contain no-repeat;
+  font-size:56px;font-weight:800;letter-spacing:1px;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1;
+  text-shadow:0 2px 10px rgba(0,0,0,.85);
+}
 .cd-num.hot{color:var(--accent)}
 .cd-label{font-size:12px;color:var(--ink-3);letter-spacing:.3px}
 .cd-bar{width:min(260px,80%);height:6px;border-radius:99px;background:var(--seek-track);overflow:hidden;margin-top:6px}
@@ -243,14 +280,14 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 .pick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .pick-btn{
   appearance:none;font-family:inherit;cursor:pointer;text-align:left;padding:9px 11px;border-radius:12px;
-  background:var(--chip-bg);border:1.5px solid var(--chip-border);color:var(--ink);
+  background:rgba(45,30,54,.72);border:1.5px solid var(--req-border);color:var(--ink);
   transition:transform .13s ease,border-color .18s ease;
 }
 .pick-btn:hover{transform:translateY(-1px);border-color:var(--gold-line)}
 .pick-btn b{display:block;font-size:12.5px;font-weight:700;letter-spacing:.2px}
 .pick-btn span{display:block;font-size:10.5px;color:var(--ink-3);margin-top:3px;letter-spacing:.2px}
-.pick-btn.go{grid-column:1 / -1;background:var(--btn);border-color:transparent;color:var(--btn-text);box-shadow:var(--btn-shadow)}
-.pick-btn.go span{color:rgba(255,255,255,.72)}
+.pick-btn.go{grid-column:1 / -1;background:rgba(24,15,31,.92);border:1.5px solid var(--gold);color:var(--btn-text)}
+.pick-btn.go span{color:rgba(255,233,196,.72)}
 .empty-note{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px;color:var(--empty-ink);font-size:12.5px;line-height:1.7}
 .empty-note b{font-size:13.5px;color:var(--note);font-weight:700}
 .src-line{font-size:11px;color:var(--ink-3);letter-spacing:.2px;word-break:break-all;flex:0 0 auto}
@@ -259,18 +296,27 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 .app[data-mode="run"] .steps,
 .app[data-mode="run"] .body{display:none}
 .app[data-mode="run"] .tb-sub{display:none}
-.stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.stage{
+  flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;justify-content:safe center;gap:9px;
+  background:rgba(22,14,29,.94);overflow:auto;
+  border:18px solid transparent;border-image:var(--img-frame) 30 fill / 18px stretch;padding:4px 16px 12px;
+}
+/* 外层 #stage 只是容器，画框由里面那层 .stage 承担，避免框套框 */
+#stage{border-width:0;border-image:none;padding:0}
 .stage[hidden]{display:none}
 .st-top{flex:0 0 auto;display:flex;align-items:baseline;gap:10px}
 .st-seg{font-size:12.5px;font-weight:700;letter-spacing:.6px;color:var(--gold);background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:999px;padding:3px 11px}
 .st-no{margin-left:auto;font-size:11.5px;color:var(--ink-3);letter-spacing:.3px;font-variant-numeric:tabular-nums}
 .st-bgm{font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--ink-2);background:var(--pill-bg);border:1px solid var(--pill-border);border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
-.st-act{flex:0 0 auto;font-size:clamp(30px,5.2vw,58px);font-weight:800;letter-spacing:3px;line-height:1.12;color:var(--ink)}
+.st-act{flex:0 0 auto;font-size:clamp(28px,4.4vw,50px);font-weight:800;letter-spacing:3px;line-height:1.12;color:var(--ink)}
 .st-line{flex:0 0 auto;font-size:clamp(19px,2.4vw,27px);line-height:1.5;letter-spacing:.5px;color:var(--ink);max-height:34vh;overflow:auto;padding-right:4px}
 .st-line.idle{color:var(--ink-3);font-size:clamp(16px,1.9vw,20px)}
 .st-line.err{color:var(--bad-text);font-size:16px}
-.st-tip{flex:0 0 auto;font-size:clamp(14px,1.55vw,17px);line-height:1.5;color:var(--ink-2);background:var(--gold-soft);border-left:3px solid var(--gold);border-radius:0 10px 10px 0;padding:9px 13px}
+.st-tip{flex:0 0 auto;font-size:clamp(14px,1.55vw,17px);line-height:1.5;color:var(--ink-2);background:var(--gold-soft);border-left:3px solid var(--gold);border-radius:0 10px 10px 0;padding:7px 12px}
 .st-tip b{color:var(--note);margin-right:6px}
+/* 4/5 人私密看牌：把桌上那张角色卡直接亮出来（素材 卡牌\card_*.jpg） */
+.cardrow{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:16px}
+.cardface{height:min(190px,22vh);border-radius:12px;box-shadow:0 0 0 1px var(--gold-line),0 14px 32px rgba(0,0,0,.62)}
 .st-next{flex:0 0 auto;font-size:12.5px;color:var(--ink-3);letter-spacing:.3px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .st-next b{color:var(--ink-2);font-weight:700}
 .st-mode{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-3)}
@@ -283,7 +329,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 .st-ctrl{flex:0 0 auto;display:flex;gap:9px;align-items:stretch}
 .st-ctrl .play-btn{flex:1 1 auto}
 .st-ctrl .mini{height:44px;padding:0 15px;font-size:13px}
-.play-btn.alt{background:var(--chip-bg);color:var(--ink);box-shadow:0 0 0 1.5px var(--chip-border) inset}
+.play-btn.alt{background:rgba(56,18,18,.9);color:#ffd9c9}
 .st-bgmbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--panel-border);border-radius:14px;padding:7px 10px}
 .st-bgmbar .bgmbtn{height:40px;min-width:60px;padding:0 12px;font-size:13px}
 .st-bgmbar .bgmbtn[aria-pressed="true"]{color:var(--chip-on-text);background:var(--chip-on);border-color:var(--chip-on-border)}
@@ -291,7 +337,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 .bgm-vol input[type=range]{width:150px;height:26px;accent-color:var(--gold)}
 .bgm-vol b{font-variant-numeric:tabular-nums;color:var(--ink-2);min-width:40px;font-size:12px}
 .st-bgmbar .now{margin-left:auto;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
-.st-foot{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:var(--ink-3);letter-spacing:.3px;font-variant-numeric:tabular-nums;border-top:1px solid var(--panel-line);padding-top:9px}
+.st-foot{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:var(--ink-3);letter-spacing:.3px;font-variant-numeric:tabular-nums;border-top:1px solid var(--panel-line);padding-top:6px}
 .st-foot #stTime{margin-left:auto}
 .st-tools{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:auto;border-top:1px solid var(--panel-line);padding-top:8px}
 .st-route{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -300,8 +346,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 
 @media (max-width:900px){
   .body{grid-template-columns:minmax(0,1fr)}
-  .app{max-height:none;height:calc(100vh - 24px);padding:14px 14px 12px;border-radius:24px}
-  .desk{padding:10px}
+  .app{height:100%;padding:0}
+  .desk{padding:7vh 5vw 4vh}
   .step{align-items:flex-start}
   .step-label{width:56px;padding-top:8px}
 }
@@ -395,6 +441,17 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
   function hasStep(name) { var g = game(); return !!g && g.flow.indexOf(name) >= 0; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
   function pickedList() { var out = []; for (var k in S.picked) if (S.picked[k]) out.push(k); return out.sort(); }
+
+  /* 纯视觉素材表：角色 -> 圆形角色标记 / 角色卡面。只用来贴图，不参与任何流程与校验判断。
+   * 素材来源：F:\ai\zhuoyou\ui\awalong\阿瓦隆2_切图_20261222（转成网页尺寸后放在 assets\ 下）。 */
+  var ART_TOK = {
+    'loyal-servant': 1, minion: 1, morgan: 1, scion: 1, changeling: 1, duke: 1, archduke: 1,
+    cleric: 1, 'blind-hunter': 1, troublemaker: 1, youth: 1, apprentice: 1, brute: 1, lunatic: 1,
+    mutineer: 1, arthur: 1, revealer: 1, galahad: 1, percivale: 1, guardian: 1, boaster: 1,
+    'reluctant-leader': 1, outsider: 1, saboteur: 1, lancelot: 1
+  };
+  var ART_CARD = { cleric: 1, duke: 1, youth: 1, morgan: 1, 'blind-hunter': 1, minion: 1 };
+  function tokHtml(id) { return ART_TOK[id] ? ('<span class="tokwrap"><img src="assets/token/' + id + '.png" alt=""></span>') : ''; }
 
   /* 换人数后：已勾但不合法的角色自动清掉，并在角色表顶部写明清了谁、为什么 */
   function prunePicked(n) {
@@ -639,9 +696,12 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     var d = ensureDeal(); if (!d) return '';
     var h = '';
     if (d.openSeat !== null && d.openSeat !== undefined) {
-      var r = meta(d.seats[d.openSeat]);
+      var seatRole = d.seats[d.openSeat], r = meta(seatRole);
+      var coverBtn = '<button class="mini" id="seatCoverBtn">盖回</button>';
       h += '<div class="st-tip"><b>P' + (d.openSeat + 1) + ' 的角色：' + esc(r.zh) + '</b>（' + (r.camp === 'good' ? '正义方' : '邪恶方') + '）· 只给本人看，记住后点「盖回」</div>'
-        + '<div class="st-ctrl"><button class="mini" id="seatCoverBtn">盖回</button></div>';
+        + (ART_CARD[seatRole]
+          ? ('<div class="cardrow"><img class="cardface" src="assets/card/' + seatRole + '.jpg" alt="">' + coverBtn + '</div>')
+          : ('<div class="st-ctrl">' + coverBtn + '</div>'));
     } else {
       h += '<div class="st-tip"><b>开局看牌</b>各自点自己的座位，只看自己那一张，看完盖回；没有主持也能用。</div><div class="st-ctrl">';
       for (var i = 0; i < d.seats.length; i++) h += '<button class="mini" data-seat="' + i + '">P' + (i + 1) + ((d.seen && d.seen[i]) ? ' 已看' : ' 未看') + '</button>';
@@ -993,7 +1053,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
       if (id === 'loyal-servant') { show = Math.max(loyalLeft, 0); empty = show === 0; }
       if (id === 'minion') { show = Math.max(minionLeft, 0); empty = show === 0; }
       var dot = m.camp === 'good' ? 'good' : (m.camp === 'evil' ? 'evil' : 'pending');
-      html += '<span class="req' + (empty ? ' is-empty' : '') + '"><span class="dot ' + dot + '"></span>' + esc(m.zh) + '<span class="cnt">×' + (empty ? 0 : show) + '</span>' + (empty ? '<span class="tag">已被替换</span>' : '<span class="tag">基础位</span>') + '</span>';
+      html += '<span class="req' + (empty ? ' is-empty' : '') + '">' + tokHtml(id) + '<span class="dot ' + dot + '"></span>' + esc(m.zh) + '<span class="cnt">×' + (empty ? 0 : show) + '</span>' + (empty ? '<span class="tag">已被替换</span>' : '<span class="tag">基础位</span>') + '</span>';
     }
     var ds0 = dcDealSpec();
     if (ds0) {
@@ -1023,7 +1083,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
       for (var ei = 0; ei < eg0.length; ei++) {
         var eid = eg0[ei], em = meta(eid);
         html += '<button class="opt" data-either="' + eid + '" aria-pressed="' + (chose === eid) + '" title="' + esc(em.zh + '：占一个好人位，二选一') + '">'
-          + '<span class="dot good"></span>' + esc(em.zh) + '<span class="flag">二选一</span></button>';
+          + tokHtml(eid) + '<span class="dot good"></span>' + esc(em.zh) + '<span class="flag">二选一</span></button>';
       }
       html += '</div><div class="footnote">' + (chose ? ('已选：' + esc(meta(chose).zh) + '（要改直接点另一个）') : '还没选：全桌定好后点一下记录；不选也能正常播流程，好坏人头不受影响。') + '</div></div>';
     }
@@ -1055,7 +1115,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
           var tip = om2.zh + '（' + S.count + ' 人局：可选替换位，勾上就顶掉一个' + (om2.camp === 'good' ? '忠臣' : '爪牙') + '）'
             + (om2.note ? '：' + om2.note : '') + (om2.source ? '｜来源：' + om2.source : '');
           html += '<button class="opt" data-optional="' + oid2 + '" aria-pressed="' + !!S.picked[oid2] + '" title="' + esc(tip) + '">'
-            + '<span class="dot ' + dotc + '"></span>' + esc(om2.zh)
+            + tokHtml(oid2) + '<span class="dot ' + dotc + '"></span>' + esc(om2.zh)
             + '<span class="flag">可选替换位</span>'
             + '</button>';
         }
@@ -1075,7 +1135,9 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     var r = compute();
     var v = document.getElementById('verdict');
     var cls = r.kind === 'ok' ? '1' : (r.kind === 'pending' ? '2' : '0');
-    var html = '<div class="verdict" data-ok="' + cls + '"><div class="verdict-t">' + esc(r.title) + '</div>';
+    // 纯视觉：能开盖正义方徽记，开不了盖邪恶方徽记（素材 crest\good-crest.jpg / evil-crest.jpg）
+    var crest = r.kind === 'ok' ? 'good-crest.jpg' : (r.kind === 'bad' ? 'evil-crest.jpg' : '');
+    var html = '<div class="verdict" data-ok="' + cls + '">' + (crest ? '<img class="crest" src="assets/crest/' + crest + '" alt="">' : '') + '<div class="verdict-t">' + esc(r.title) + '</div>';
     if (r.lines.length) {
       html += '<ul>';
       for (var i = 0; i < r.lines.length; i++) html += '<li>' + esc(r.lines[i]) + '</li>';
@@ -1249,16 +1311,16 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
 
     html += '<div class="st-ctrl">';
     if (S.wait === 'judge') {
-      html += '<button class="play-btn" id="judgeOk">任务成功</button>'
-        + '<button class="play-btn alt" id="judgeBad">任务失败</button>';
+      html += '<button class="play-btn" id="judgeOk"><img class="ic" src="assets/ui/btn-check.png" alt="">任务成功</button>'
+        + '<button class="play-btn alt" id="judgeBad"><img class="ic" src="assets/ui/btn-close.png" alt="">任务失败</button>';
     } else if (S.wait === 'hunt') {
-      html += '<button class="play-btn" id="huntYes">发动猎杀</button>'
-        + '<button class="play-btn alt" id="huntNo">放弃猎杀</button>';
+      html += '<button class="play-btn" id="huntYes"><img class="ic" src="assets/ui/btn-exclaim.png" alt="">发动猎杀</button>'
+        + '<button class="play-btn alt" id="huntNo"><img class="ic" src="assets/ui/btn-o.png" alt="">放弃猎杀</button>';
     } else {
-      html += '<button class="mini" id="prevBtn">上一步</button>'
-        + '<button class="mini" id="playBtn">' + (S.err ? '重播' : (S.playing ? '暂停' : '播放')) + '</button>'
-        + '<button class="play-btn" id="nextBtn">' + (S.gapCb ? '跳过停顿（' + gapText() + ' 秒）' : '下一步') + '</button>'
-        + (asidePhase() ? '<button class="mini" id="asideBtn">' + ((S.deal && S.deal.revealed) ? '扣置牌已识别' : '识别扣置牌') + '</button>' : '')
+      html += '<button class="mini" id="prevBtn"><img class="ic" src="assets/ui/btn-rewind.png" alt="">上一步</button>'
+        + '<button class="mini" id="playBtn"><img class="ic" src="assets/ui/' + (S.playing ? 'btn-pause.png' : 'btn-play.png') + '" alt="">' + (S.err ? '重播' : (S.playing ? '暂停' : '播放')) + '</button>'
+        + '<button class="play-btn" id="nextBtn"><img class="ic" src="assets/ui/btn-forward.png" alt="">' + (S.gapCb ? '跳过停顿（' + gapText() + ' 秒）' : '下一步') + '</button>'
+        + (asidePhase() ? '<button class="mini" id="asideBtn"><img class="ic" src="assets/ui/btn-exclaim.png" alt="">' + ((S.deal && S.deal.revealed) ? '扣置牌已识别' : '识别扣置牌') + '</button>' : '')
         + '<button class="mini" id="panelBtn">选阶段</button>';
     }
     html += '<button class="mini" id="ledgerBtn" aria-pressed="' + !!S.showLedger + '">' + (S.showLedger ? '收起工具' : '工具') + '</button>';
