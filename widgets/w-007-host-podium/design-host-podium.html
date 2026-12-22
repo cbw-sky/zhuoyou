@@ -475,18 +475,23 @@ body[data-theme="xbw"] .camp-block.evil{border-color:#e2574c;background:#fdeeea}
 .pv-empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px;text-align:center;border:1.5px dashed var(--panel-line);border-radius:12px;color:var(--ink-3);font-size:11px;line-height:1.55}
 .pv-empty b{font-size:11.5px;color:var(--ink-2);letter-spacing:.5px}
 /* 预览位＝整张官方方形角色卡 + 外层方形金框（assets/ui/frame-square.png，取自 ui\awalong\sliced\awalong_01_frame_square_empty.png）：
- * 卡面按原比例嵌在框内（width:100%、height:auto，不拉伸），金框用 .pv-frame 绝对定位压在图上层（z-index:2，指针穿透），
- * 卡面不遮框、框不裁卡；width:188 含 13px 内边距，内容 162×226.7 + 框 = 188×252.7，加 top:8 共占 260.7，预览位 min-height 放到 270 不裁底、叉按钮不裁顶。 */
+ * 金框位置与尺寸固定为 188×252.7（top:8，不随卡面变化）；卡面按原比例放大到 1.10 倍（162×226.7 → 178.2×249.4）居中压在框下，
+ * 金框用 .pv-frame 绝对定位压在图上层（z-index:2，指针穿透）；卡面仍旧完整落在金框外沿以内、303:424 不变形。 */
 .pvcard{
-  position:absolute;left:50%;top:8px;width:188px;padding:13px;transform:translateX(-50%);
+  position:absolute;left:50%;top:8px;width:188px;height:252.67px;transform:translateX(-50%);
   border:0;background:transparent;cursor:pointer;border-radius:0;
   filter:drop-shadow(0 10px 20px rgba(0,0,0,.55));
   animation:pvIn .18s ease-out both;
 }
-.pvcard .pv-art{position:relative;z-index:1;display:block;width:100%;height:auto;border-radius:0}
+/* 卡面比金框内圈大 10%，四角会从框内圈圆角处露出黑角（方卡 jpg 四角本身是黑的）：
+ * 用 .pv-clip 按框内圈圆角（10px）裁切 + overflow:hidden，四角完全藏进框里 */
+.pvcard .pv-clip{position:absolute;left:50%;top:50%;z-index:1;width:calc((188px - 26px) * 1.10);aspect-ratio:303 / 424;transform:translate(-50%,-50%);border-radius:10px;overflow:hidden}
+.pvcard .pv-art{display:block;width:100%;height:100%;object-fit:cover;border-radius:0}
 .pvcard .pv-frame{position:absolute;inset:0;z-index:2;pointer-events:none;border:13px solid transparent;border-image:var(--img-frame) 30 fill / 13px stretch}
-.pvcard .pv-x{position:absolute;right:-5px;top:-5px;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid var(--gold-line);background:var(--field-2);color:var(--ink);font-size:12px;line-height:1;cursor:pointer;display:grid;place-items:center;z-index:3}
-.pvcard .pv-x:hover{color:var(--ink);border-color:var(--gold)}
+/* 预览位关闭叉：阿瓦隆直接用素材图本身当按钮（assets/ui/btn-close.png ← ui\awalong\sliced\awalong_10_btn_close_x.png），
+ * 不自画圆底/描边/底板；图标显示 22px，按钮点击区 30×30（比图标略大一点），卡在框右上角不压住卡面中间。 */
+.pvcard .pv-x{position:absolute;right:-5px;top:-5px;width:30px;height:30px;padding:0;border:0;border-radius:0;background:transparent url("assets/ui/btn-close.png") center / 22px 22px no-repeat;color:transparent;font-size:0;line-height:0;cursor:pointer;display:block;z-index:3}
+.pvcard .pv-x:hover{filter:brightness(1.12)}
 @keyframes pvIn{from{opacity:0;transform:translateX(-50%) translateY(-8px) scale(.88)}to{opacity:1;transform:translateX(-50%)}}
 .pvcard.pv-swap{animation:pvSwap .2s ease-out both}
 @keyframes pvSwap{from{opacity:0;transform:translateX(-50%) rotate(6deg) scale(.84)}to{opacity:1;transform:translateX(-50%)}}
@@ -1532,9 +1537,11 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
     var cardSrc = ART_PVCARD[S.preview] ? ('assets/awcard/' + S.preview + '.jpg') : '';
     return '<div class="pvcard ' + pc + (S.pvAnim === 'swap' ? ' pv-swap' : '') + '" data-preview="' + S.preview + '" title="' + esc(pm.zh) + '：再点一下＝确认上场（点右上角叉＝取消）">'
       + '<button class="pv-x" data-pvclose="1" aria-label="取消预览">×</button>'
+      + '<span class="pv-clip">'
       + (cardSrc
         ? '<img class="pv-art" src="' + cardSrc + '" alt="' + esc(pm.zh) + '">'
         : '<span class="pv-art">' + (ART_TOK[S.preview] ? '<img src="assets/token/' + S.preview + '.png" alt="">' : esc(pm.zh)) + '</span>')
+      + '</span>'
       + '<span class="pv-frame" aria-hidden="true"></span>'
       + '</div>';
   }
