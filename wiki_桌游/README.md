@@ -852,3 +852,12 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 音效实测（阿瓦隆 wav 44100Hz 立体声，离线解码；瞎掰王 OfflineAudioContext 48000Hz 渲染）：click 峰值 0.453 / 活跃 RMS 0.058 / 最大 50ms RMS 0.096；pick 0.969 / 0.159 / 0.219；confirm 0.816 / 0.093 / 0.226；cancel 0.533 / 0.072 / 0.094。瞎掰王旧短音 0.05 → 峰值 0.047 / RMS 0.010（-40.4 dBFS），旧 confirm 0.12 → 峰值 0.119 / RMS 0.018（-35.1 dBFS）。新短音 0.45 → 峰值 0.409 / RMS 0.074（-22.7 dBFS）/ 最大 50ms 0.104（-19.7 dBFS）；新 confirm 0.8 → 峰值 0.793 / RMS 0.104（-19.7 dBFS）/ 最大 50ms 0.212（-13.5 dBFS）。
 - 流程：`data/host-podium-data.js` T01 加 `auto: 3`；实测 T00→T01→T34 自动衔接，T01 三句 L003/L004/L005 全播、p 停顿 8s/5s、提示 L006 后停 3s 自动进 T34 L007，未点「下一步」。
 - 截图：`.screenshots\w007-auto-step-ref-20261223.png`。留痕：验收 ZY-061、ZY-062。
+
+## W-007 主持台 · 终局误判修复 / 自动推进统一 / 领袖随机顺延 / T18 去重（2026-12-23 06:40）
+
+- 终局误判根因：`startRun()`/`jump()` 从配置页开新局未清 `S.good/S.bad`，上一局比分残留；`afterJudge` 先判 `S.good>=3`，所以点「任务失败」也跳 T23（截图比分 5 好 2 坏）。修复：新增 `resetNewGame()` 在 `startRun/jump`（panel 进入）与配置变更时清零 `round/good/bad/marks/hist/deal/either`。
+- 自动化 `.tmp\w007-batch-test.js` 21/21：①两次失败 → T19 继续 → 第 2 轮再失败 → T19 → 第 3 轮 T12；②三次失败 → T25「进入最终任务」（bad=3/good=0，文案「邪恶方已经造成足够多的任务失败，本局进入最终任务阶段。」；按规则稿 §4.2 三次失败触发最终任务，不是立即判邪恶方胜）；③三次成功 → T23「正义方三胜」（good=3/bad=0，文案「正义方获胜」）；④7 人第 4 轮 `doubleFail()=true`、T16→T17 显示「两张失败牌」，count7 round3 / count6 round4 为 false；另验残留比分清零。
+- 自动推进：阿瓦隆 `auto` 全部改 `true`，`autoHoldSec` 有播报＝音频 ended 后 1.5s、无播报＝按字数 4 字/秒最低 8s；自动段 T00/T01、T34–T38、T02–T11、T17、T22、T23/T24/T29/T32/T33；保留按钮 T12–T16、T18–T21、T25–T28、T31。实测 T04 缓冲 1.5s（总 9.384+1.5=10.884s）、T11 4.3s 自动进 T12、T22 15.3s 后 round 2 / leader 3→4 进 T12。
+- 领袖：`drawFirstLeader()` Math.random 1..人数（30 次实测出现 6 种座位）；舞台顶栏「本轮领袖：P#」，T12 首句「本轮领袖：P#。」；`leaveRound` 顺延下一座位（6→1、2→3）并给旧领袖打退伍标记。
+- T18：规则提醒 L043 播到时正文隐藏，只留「规则提醒」条（L042/L043 文案不同，未改音频）。
+- 截图：`.screenshots\w007-judge-bug1-ref-20261223.png`、`w007-judge-bug2-ref-20261223.png`、`w007-auto-step-ref-20261223.png`、`w007-auto-step2-ref-20261223.png`、`w007-auto-hold-ref-20261223.png`、`w007-leader-ref-20261223.png`、`w007-t18-dup-tip-ref-20261223.png`。留痕：验收 ZY-063/064/065。

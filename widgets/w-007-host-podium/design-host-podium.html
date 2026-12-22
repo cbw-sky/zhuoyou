@@ -723,6 +723,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 .st-seg{font-size:12.5px;font-weight:700;letter-spacing:.6px;color:var(--gold);background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:999px;padding:3px 11px}
 .st-no{margin-left:auto;font-size:11.5px;color:var(--ink-3);letter-spacing:.3px;font-variant-numeric:tabular-nums}
 .st-bgm{font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--ink-2);background:var(--pill-bg);border:1px solid var(--pill-border);border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
+.st-leader{font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--gold);background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
 .st-act{flex:0 0 auto;font-size:clamp(28px,4.4vw,50px);font-weight:800;letter-spacing:3px;line-height:1.12;color:var(--ink)}
 .st-line{flex:0 0 auto;font-size:clamp(19px,2.4vw,27px);line-height:1.5;letter-spacing:.5px;color:var(--ink);max-height:34vh;overflow:auto;padding-right:4px}
 .st-line.idle{color:var(--ink-3);font-size:clamp(16px,1.9vw,20px)}
@@ -1033,6 +1034,9 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
   }
   function mark(seat) { return S.marks[seat] || (S.marks[seat] = { vet: false, amu: false, chk: false }); }
   function leaderLocked(seat) { var m = mark(seat); return m.vet || m.amu; }
+  /* 领袖：第一轮随机抽一位（用页面自己的 Math.random，不写死），每轮结束顺延到下一座位 */
+  function seatCount() { return Math.max(1, S.count || (S.deal && S.deal.seats && S.deal.seats.length) || 1); }
+  function drawFirstLeader() { S.leader = 1 + Math.floor(Math.random() * seatCount()); }
 
   /* ---------- 段落序列 ---------- */
   function isDC() { var b = board(); return !!(b && b.dc); }
@@ -1228,6 +1232,17 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     var v = arr[i];
     return typeof v === 'number' ? v : 0;
   }
+  /* 自动推进停留时长（用户 2026-12-23 定，阿瓦隆流程统一，不写死秒数）：
+   *   · 有播报的段：finishSegment 由最后一句音频的 ended 事件触发（不按固定时长截断），播完再停 1.5 秒缓冲；
+   *   · 没有播报的段：按本段显示文字字数估算阅读时间（4 字/秒），最低 8 秒。 */
+  function autoHoldSec(cur) {
+    var seg = SG[cur] || {};
+    var lines = (S.lines && S.lines.length) ? S.lines : segLineIds(cur);
+    for (var i = 0; i < lines.length; i++) if (LN.lines[lines[i]]) return 1.5;
+    var txt = String(seg.act || '') + String((seg.say || []).join('')) + String(seg.tip || '');
+    var chars = txt.replace(/\s/g, '').length;
+    return Math.max(8, Math.ceil(chars / 4));
+  }
   function gapText() { return Math.max(1, Math.round(S.gapLeft)); }
   function gapTick() {
     var n = document.getElementById('stHoldNum');
@@ -1275,8 +1290,9 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     renderPlayer();
     au.play().catch(function () { S.playing = false; renderPlayer(); });
   }
-  // 一段播完：默认停在这里等人点「下一步」；带 auto 的段（开场 T00 / T01、获胜条件 T34–T38、揭露 T02–T10、护身符 T21）自动接下一段
-  // T01「看身份牌」2026-12-23 按用户要求补 auto:3：三句播报与 p=[8,5] 停顿照旧，播完不再拦「下一步」，停 3 秒自动进 T34 阵营与获胜条件
+  // 一段播完：带 auto 的段自动接下一段（停留时长见 autoHoldSec）；不带 auto 的段停在这里等人点「下一步」。
+  // 阿瓦隆带 auto（纯提示/念资料）：开场 T00/T01、获胜条件 T34–T38、揭露 T02–T11、双失败 T17、下一轮 T22、终局/收场 T23/T24/T29/T32/T33；
+  // 保留按钮（需要玩家动手）：编队 T12、魔法指示物 T13、出牌 T14、收牌 T15、判定 T16、记分 T18、下任领袖 T19、护身符 T20/T21、讨论 T25、猎杀 T26/T31、最后机会 T27/T28。瞎掰王流程不变。
   function finishSegment() {
     S.playing = false;
     S.doneSeg = true;
@@ -1291,12 +1307,18 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       renderSteps(); renderPlayer();
       return;
     }
-    var auto = SG[cur] && SG[cur].auto;
-    if (auto) {
-      S.autoGap = true;   // 只有开场这一段是「自动衔接的空档」，不算玩家动作，BGM 不额外压低
-      setGap(auto, function () {
+    if (SG[cur] && SG[cur].auto) {
+      // 阿瓦隆 auto:true 走统一口径（ended+1.5s / 无播报按字数最低 8s）；瞎掰王仍保留它自己的数字秒数（auto:1.2），流程不动
+      var hold = (typeof SG[cur].auto === 'number') ? SG[cur].auto : autoHoldSec(cur);
+      S.autoGap = true;   // 自动衔接的空档，不算玩家动作，BGM 不额外压低
+      setGap(hold, function () {
         S.autoGap = false;
+        if (S.curId !== cur) return;
+        if (cur === 'T22') leaveRound();   // 下一轮：轮次 +1、领袖顺延到下一座位后再进 T12
         var nx = nextFrom(cur);
+        if (nx === 'panel' || nx === 'end') { stopCd(); S.mode = 'panel'; S.wait = null; if (nx === 'end') S.curId = null; renderPlayer(); renderStage(); return; }
+        if (nx === 'countdown') { startCd(); return; }
+        if (nx === 'judge' || nx === 'hunt') { S.wait = nx; renderPlayer(); return; }
         if (nx && SG[nx]) loadSeg(nx, true); else renderPlayer();
       });
       return;
@@ -1354,6 +1376,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 
   function startRun(id) {
     if (!compute().ok) return;
+    if (S.mode === 'panel') resetNewGame();   // 每次从配置页开新局：比分/轮次/标记清零、第一轮领袖随机抽，避免上一局比分残留导致提前进终局
     ensureDeal();
     S.mode = 'run';
     S.wait = null;
@@ -1362,6 +1385,8 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 
   function jump(kind) {
     if (!compute().ok) return;
+    if (S.mode === 'panel') resetNewGame();   // 配置页阶段跳转同样按新开一局处理，清掉上一局比分
+    ensureDeal();
     if (kind === 'reveal') { S.mode = 'run'; loadSeg(revealSeq()[0], true); return; }
     if (kind === 'quest') { beginQuestRound(); return; }
     if (kind === 'judge') { S.mode = 'run'; loadSeg('T16', true); return; }
@@ -1386,6 +1411,8 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
   function leaveRound() {
     var m = mark(S.leader);
     m.vet = true;
+    var n = seatCount();
+    S.leader = (S.leader % n) + 1;   // 每轮结束顺延到下一座位（末尾回到 1 号位）
     S.round += 1;
     S.wait = null;
     renderLedger();
@@ -1973,6 +2000,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 
     var html = '<div class="stage">';
     html += '<div class="st-top"><span class="st-seg">' + esc(stageOf(S.curId)) + ' · ' + esc(S.curId || '') + '</span>'
+      + (skinOf() === 'avalon' ? '<span class="st-leader" id="stLeader">本轮领袖：P' + S.leader + '</span>' : '')
       + '<span class="st-bgm" id="stBgm">BGM</span>'
       + '<span class="st-no">第 ' + S.round + ' 轮 · 段 ' + segIndexOf(S.curId) + ' / ' + (A.segments || []).length + '</span></div>';
 
@@ -1987,7 +2015,14 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     } else if (S.doneSeg) {
       html += '<div class="st-line idle">本段播完，点「下一步」继续' + (nxSeg ? '：' + esc(nxSeg.label) : '') + '</div>';
     } else if (l) {
-      html += '<div class="st-line">' + esc(l.t) + '</div>';
+      var tipLineId = LN.segments[S.curId] && LN.segments[S.curId].tip;
+      var tipShown = !!(seg.tip && teachNow() && !(isDC() && S.curId === 'T23'));
+      // 记分 T18：规则提醒本身有音频，播到它时正文和下面「规则提醒」条会把同一句显示两遍；正文这行去掉，只留规则提醒条
+      if (!(S.curId === 'T18' && tipShown && S.curLine === tipLineId && l.t === seg.tip)) {
+        var lineText = esc(l.t);
+        if (S.curId === 'T12' && S.lineIdx === 0) lineText = '<b>本轮领袖：P' + S.leader + '。</b>' + lineText;   // 播报带上本轮领袖
+        html += '<div class="st-line">' + lineText + '</div>';
+      }
     } else {
       html += '<div class="st-line idle">点「播本段」开始播这一段的台词。</div>';
     }
@@ -2226,10 +2261,17 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
   });
 
   /* ---------- 交互 ---------- */
+  /* 新开一局的状态清零（配置变更 / 从配置页开播 / 阶段跳转都走这里）：
+   * 比分、轮次、标记全部归零，第一轮领袖随机抽一位（Math.random，不写死）。 */
+  function resetNewGame() {
+    S.round = 1; S.good = 0; S.bad = 0; S.marks = {};
+    S.deal = null; S.either = null;
+    S.hist = []; S.noHist = false;
+    drawFirstLeader();
+  }
   function resetRun() {
     stopAudio();
-    S.round = 1; S.good = 0; S.bad = 0; S.leader = 1; S.marks = {};
-    S.deal = null; S.either = null;
+    resetNewGame();
     render();
   }
 
@@ -2594,8 +2636,9 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     var bs = boards();
     S.boardId = bs.length ? bs[0].id : null;
     S.count = (hasStep('count') && g.counts && g.counts.length) ? g.counts[1] : null;
+    drawFirstLeader();   // 第一轮领袖随机抽一位（不写死 P1）
     window.__w007 = S;   // 只给自动化实测读状态用
-    window.__w007Api = { revealSeq: revealSeq, nextFrom: nextFrom, doubleFail: doubleFail, dcDoubleNow: dcDoubleNow, dcDealSpec: dcDealSpec };   // 只给自动化实测读流程用
+    window.__w007Api = { revealSeq: revealSeq, nextFrom: nextFrom, doubleFail: doubleFail, dcDoubleNow: dcDoubleNow, dcDealSpec: dcDealSpec, afterJudge: afterJudge, autoHoldSec: autoHoldSec, loadSeg: loadSeg, leaveRound: leaveRound, resetNewGame: resetNewGame };   // 只给自动化实测读流程用
     render();
   })();
 })();
