@@ -145,15 +145,15 @@ body[data-theme="xbw"] .stage{
   border:3px solid #1d1d1d; border-image:none; border-radius:14px;
   background:transparent; padding:10px 16px 14px;
 }
-/* 选项块：用用户新给的 xbw_14_btn_square_solid_teal2（橙款方糖块）九宫格拉成条，选中换青款好区分 */
+/* 选项块（用户 2026-12-22 口径：颜色反了就换回来）——未选中＝青款方糖块 + 白字，选中＝橙款方糖块 + 深字 */
 body[data-theme="xbw"] .chip{
   height:36px; padding:0 8px; border:8px solid transparent;
-  border-image:url("assets/xbw/chip-block.png") 34 fill / 8px stretch;
-  background:transparent; color:#fff8ef; text-shadow:0 1px 0 rgba(0,0,0,.38);
+  border-image:url("assets/xbw/square-teal.png") 34 fill / 8px stretch;
+  background:transparent; color:#f6fffe; text-shadow:0 1px 0 rgba(0,0,0,.34);
 }
 body[data-theme="xbw"] .chip[aria-pressed="true"]{
-  border-image-source:url("assets/xbw/square-teal.png");
-  color:#f6fffe; text-shadow:0 1px 0 rgba(0,0,0,.32); filter:saturate(1.05) brightness(1.06);
+  border-image-source:url("assets/xbw/chip-block.png");
+  color:#3a2200; text-shadow:none; filter:saturate(1.05) brightness(1.04);
 }
 body[data-theme="xbw"] .chip small{color:inherit;opacity:.85}
 body[data-theme="xbw"] .back{background:rgba(255,241,206,.86);border:2.5px solid #1d1d1d;color:#22222a}
