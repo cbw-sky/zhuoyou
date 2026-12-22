@@ -67,7 +67,7 @@ body[data-theme="avalon"]{
   --pill-bg:rgba(255,255,255,.07); --pill-border:rgba(217,178,106,.30);
   --btn:transparent; --btn-text:#ffe9c4;
   --btn-shadow:none;
-  --seek-track:rgba(255,255,255,.12); --seek-fill:linear-gradient(90deg,#a9713f,#e8c98d);
+  --seek-track:rgba(255,255,255,.12); --seek-fill:#d9b26a;
   --player-bg:rgba(18,12,24,.66); --player-border:rgba(217,178,106,.26);
   --note:#e6bd7d; --scroll:#4a3a55; --empty-ink:#9d8b73;
   /* 承载色：面板底色、次级按钮底、主按钮底、界面底、危险按钮（都做成变量，两套皮肤各给一套） */
@@ -131,10 +131,11 @@ body[data-theme="xbw"]::before{
   background:var(--img-bg) center center / cover no-repeat;
   filter:blur(5px);transform:scale(1.03);
 }
-body[data-theme="xbw"] .desk{padding:6.2vh 4.4vw 6.6vh}
+/* 工作区尺寸统一（用户 2026-12-22 定为长期规则）：所有游戏的主持台都走阿瓦隆那套 .desk 安全区与 .app 外框尺寸，
+ * 瞎掰王不再单独改 padding / 撑满，只保留自己的紫框与配色，内容在里面自适应 */
 body[data-theme="xbw"] .app{
-  border:18px solid transparent; border-image:var(--img-frame) 40 fill / 18px stretch;
-  background:var(--face); padding:8px 14px 12px;
+  border:14px solid transparent; border-image:var(--img-frame) 40 fill / 14px stretch;
+  background:var(--face); padding:8px 12px 10px;
 }
 body[data-theme="xbw"] .panel{
   border:3px solid #1d1d1d; border-image:none; border-radius:14px;
@@ -157,9 +158,17 @@ body[data-theme="xbw"] .chip[aria-pressed="true"]{
 body[data-theme="xbw"] .chip small{color:inherit;opacity:.85}
 body[data-theme="xbw"] .back{width:40px;height:40px;border:0;border-radius:12px;background:transparent url("assets/xbw/btn-left.png") center / contain no-repeat}
 body[data-theme="xbw"] .back:hover{border:0;transform:translateX(-2px);filter:brightness(1.06)}
-/* 删掉「能不能开 · 实时校验」整块：标题行 + 绿勾结论面板（#ledger/#playbox 是选段区，必须留着） */
-body[data-theme="xbw"] #verdictPanel > .panel-head,
-body[data-theme="xbw"] #verdictPanel > #verdict{display:none}
+/* 阿瓦隆返回键：箭头素材本身当按钮，不套框、不加底板（与瞎掰王一致） */
+body[data-theme="avalon"] .back{
+  width:44px;height:44px;border:0;border-radius:0;background:transparent url("assets/ui/arrow-left.png") center / contain no-repeat;
+  color:transparent;filter:drop-shadow(0 1px 3px rgba(0,0,0,.55));
+}
+body[data-theme="avalon"] .back svg{display:none}
+body[data-theme="avalon"] .back:hover{transform:translateX(-2px);filter:drop-shadow(0 1px 3px rgba(0,0,0,.55)) brightness(1.12)}
+/* 删掉「能不能开 · 实时校验」整块（两套皮肤都删）：标题行 + 结论面板 + 台账药丸（#playbox 选段区必须留着） */
+#verdictPanel > .panel-head,
+#verdictPanel > #verdict,
+#verdictPanel > #ledger{display:none}
 /* 清掉主持台底部小字：副标题与 W-007 版本号、以及两条 src-line 说明 */
 body[data-theme="xbw"] .tb-sub,
 body[data-theme="xbw"] .tb-title em,
@@ -183,10 +192,6 @@ body[data-theme="xbw"] .mini{
 }
 body[data-theme="xbw"] .mini:hover{filter:brightness(1.07)}
 body[data-theme="xbw"] .mini.on{border-image-source:url("assets/xbw/chip-block.png");color:#3a2200;text-shadow:none}
-/* 静音：喇叭素材，默认亮（有声），按下转灰 */
-body[data-theme="xbw"] .bgm-sound{width:44px;justify-content:center;padding:0 6px}
-body[data-theme="xbw"] .bgm-sound img{width:22px;height:22px;display:block}
-body[data-theme="xbw"] .bgm-sound[aria-pressed="true"] img{filter:grayscale(1) brightness(1.55);opacity:.55}
 body[data-theme="xbw"] .play-btn{
   border:10px solid transparent; border-image:var(--img-bar-small) 34 fill / 10px stretch;
   background:transparent; color:#f6fffe; text-shadow:0 1px 0 rgba(0,0,0,.32); border-radius:0;
@@ -197,21 +202,21 @@ body[data-theme="xbw"] .play-btn.alt{
 }
 body[data-theme="xbw"] .player{background:rgba(255,241,206,.80);border:3px solid #1d1d1d;border-radius:14px}
 body[data-theme="xbw"] .seat{background:rgba(255,241,206,.66);border:1.5px solid rgba(29,29,29,.28)}
-/* BGM 行：把音量条底下那块底去掉（透明、无描边、无圆角），只留音量条本体；轨道与滑块加大一档，整行垂直居中 */
-body[data-theme="xbw"] .st-bgmbar{background:transparent;border:0;border-radius:0;padding:0;gap:16px;align-items:center}
-body[data-theme="xbw"] .bgm-vol{gap:12px;font-size:13px;align-items:center}
-body[data-theme="xbw"] .bgm-vol input[type=range]{
-  -webkit-appearance:none;appearance:none;width:260px;height:32px;margin:0;background:transparent;
-}
-body[data-theme="xbw"] .bgm-vol input[type=range]::-webkit-slider-runnable-track{
-  height:16px;border-radius:9px;border:2px solid #1d1d1d;
-  background:linear-gradient(to right,#bf3f26 0 var(--p,70%),#ecdfb2 var(--p,70%) 100%);
-}
-body[data-theme="xbw"] .bgm-vol input[type=range]::-webkit-slider-thumb{
-  -webkit-appearance:none;width:28px;height:28px;border-radius:50%;
-  background:#bf3f26;border:3px solid #1d1d1d;margin-top:-8px;
-}
-body[data-theme="xbw"] .bgm-vol b{font-size:13px;min-width:44px}
+/* BGM 行（两套皮肤统一，用户 2026-12-22 定为长期规则）：没有按钮底板，只留音量条 + 一个喇叭键
+ * 音量条放大一档、行内垂直居中；喇叭键默认亮＝有声，按下转灰发淡＝静音（真实把 BGM 置零） */
+.st-bgmbar{background:transparent;border:0;border-radius:0;padding:0;gap:16px;align-items:center}
+.bgm-vol{gap:12px;font-size:13px;align-items:center}
+.bgm-vol b{font-size:13px;min-width:44px}
+.bgm-sound{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0;
+  background:transparent;border:0;border-radius:0;cursor:pointer}
+.bgm-sound img{width:30px;height:30px;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.bgm-sound:hover img{filter:drop-shadow(0 1px 2px rgba(0,0,0,.45)) brightness(1.08)}
+.bgm-sound[aria-pressed="true"] img{filter:grayscale(1) brightness(1.2);opacity:.42}
+/* 瞎掰王这一行按用户口径再放大一档：音量条 260px 宽 / 16px 轨道 / 28px 滑块，喇叭图标 34px，整块图标即点击区 */
+body[data-theme="xbw"] .bgm-vol input[type=range]{width:260px;height:32px}
+body[data-theme="xbw"] .bgm-vol input[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:9px}
+body[data-theme="xbw"] .bgm-vol input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-6px}
+body[data-theme="xbw"] .bgm-sound img{width:34px;height:34px}
 body[data-theme="xbw"] .verdict{border-width:2.5px}
 body[data-theme="xbw"] .verdict .crest{
   width:52px;height:52px;border-radius:0;object-fit:contain;box-shadow:none;background:transparent;
@@ -233,10 +238,36 @@ body{
 }
 /* 画框已经是素材，页面里不再叠纹理与光晕 */
 body::before,body::after{content:none}
-/* 内容摆在画框的内窗里：上 15.1vh、下 9.1vh、左 7.3vw、右 7.9vw
- * （用户 2026-12-22 在 1920×1080 画框图上用红框标了内容安全区，右侧花纹最宽所以右边多留一点；
- *   背景图按 100% 100% 铺满视口，所以百分比 padding 在 1440×900 与 1920×1080 同比例，任何内容都不压花纹） */
-.desk{position:relative;z-index:1;height:100%;display:flex;align-items:stretch;justify-content:center;padding:15.1vh 7.9vw 9.1vh 7.3vw}
+/* ===== 系统默认外观一律不出现（用户 2026-12-22 定为长期规则）=====
+ * 1) 滚动条：不滚就不滚；必须滚时用细窄自绘轨道，滚动条本身不露系统样式。
+ * 2) range 滑块：轨道与圆钮全部自绘，不出现浏览器默认灰条灰点。 */
+*{scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}
+*::-webkit-scrollbar{width:7px;height:7px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+*::-webkit-scrollbar-thumb:hover{background:var(--gold-line);background-clip:padding-box}
+*::-webkit-scrollbar-corner{background:transparent}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;background:transparent;height:26px;margin:0;cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:8px;border-radius:99px;border:1px solid var(--gold-line);
+  background:linear-gradient(to right,var(--seek-fill) 0 var(--p,70%),var(--seek-track) var(--p,70%) 100%);
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;margin-top:-5px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff3d6,var(--gold) 62%,var(--copper));
+  border:1px solid rgba(0,0,0,.45);box-shadow:0 1px 3px rgba(0,0,0,.5);
+}
+input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--gold);outline-offset:2px}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--seek-track)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.45);background:var(--gold)}
+/* 内容摆在背景画框的内窗里。内窗边界不是按目测猜的：直接读 assets/bg/page-frame.png 的像素，
+ * 用「每行/每列的亮度标准差」找花边与内窗的分界（花边 25–44，内窗 2–8），量到 1920×1080 上
+ * 内窗为 左 169 / 右 160 / 上 160 / 下 128 px，即 8.8vw / 8.3vw / 14.8vh / 11.8vh；
+ * 百分比随视口等比，1440×900 与 1920×1080 落点一致，底部不再压到下方花纹。 */
+.desk{position:relative;z-index:1;height:100%;display:flex;align-items:stretch;justify-content:center;padding:14.8vh 8.3vw 11.8vh 8.8vw}
 .app{
   position:relative;width:100%;height:100%;
   background:var(--app);border:0;border-radius:0;box-shadow:none;
@@ -463,19 +494,12 @@ body[data-theme="xbw"] .camp-block.evil{border-color:#e2574c;background:#fdeeea}
 .slot.empty{background:transparent;border-style:dashed;border-color:var(--panel-line);opacity:.65;justify-content:center;gap:6px;min-height:106px}
 .ph-c{display:block;width:52px;height:52px;border-radius:50%;border:2px dashed var(--ink-3);opacity:.55}
 .ph-s{display:block;width:44px;height:13px;border-radius:3px;border:2px dashed var(--ink-3);opacity:.45}
-/* 点上场区可替换位后弹出的「能换上谁」 */
-.slot-edit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 8px;padding:7px 9px;border-radius:12px;border:1px dashed var(--gold-line);background:var(--field)}
-.slot-edit.good{border-color:rgba(79,154,142,.55)}
-.slot-edit.evil{border-color:rgba(192,90,63,.55)}
-.se-t{font-size:11px;font-weight:700;color:var(--ink-2)}
-.se-list{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.se-none{font-size:10.5px;color:var(--ink-3)}
-.slot.mini2{width:auto;min-width:64px;padding:4px 6px;flex-direction:row;gap:5px}
-.slot.mini2 .tokwrap{width:28px;height:28px}
-.slot.mini2 .tokwrap img{width:24px;height:24px}
-.slot.mini2 .nm{font-size:10.5px;min-height:0}
-.se-x{margin-left:auto;height:24px;padding:0 9px;border-radius:8px;border:1px solid var(--gold-line);background:transparent;color:var(--ink-3);font-size:11px;cursor:pointer;font-family:inherit}
-.se-x:hover{color:var(--ink);border-color:var(--gold)}
+/* 点上场区的可替换位 → 不弹列表，直接在左上备选区把「能上这个位的角色」点亮，其余压暗 */
+.slot.can-take{box-shadow:0 0 0 2px var(--gold) inset,0 0 14px rgba(217,178,106,.55);animation:takePulse 1.15s ease-in-out infinite}
+.slot.can-take .nm{color:var(--gold)}
+.slot.dim{opacity:.32;filter:saturate(.5)}
+@keyframes takePulse{0%,100%{box-shadow:0 0 0 2px var(--gold) inset,0 0 10px rgba(217,178,106,.35)}50%{box-shadow:0 0 0 2px var(--gold) inset,0 0 18px rgba(217,178,106,.7)}}
+.pool-camp.editing{outline:2px dashed var(--gold);outline-offset:2px}
 .slot-msg{margin:0 0 8px;padding:6px 10px;border-radius:10px;border:1px solid var(--pend-border);background:var(--pend-bg);color:var(--pend-text);font-size:11px;font-weight:600}
 .slot.dragging{opacity:.45}
 .camp-block.drop-hover{outline:2px dashed var(--gold);outline-offset:2px}
@@ -640,7 +664,7 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
 .st-bgmbar .bgmbtn{height:40px;min-width:60px;padding:0 12px;font-size:13px}
 .st-bgmbar .bgmbtn[aria-pressed="true"]{color:var(--chip-on-text);background:var(--chip-on);border-color:var(--chip-on-border)}
 .bgm-vol{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3);letter-spacing:.3px}
-.bgm-vol input[type=range]{width:150px;height:26px;accent-color:var(--gold)}
+.bgm-vol input[type=range]{width:170px;height:26px}
 .bgm-vol b{font-variant-numeric:tabular-nums;color:var(--ink-2);min-width:40px;font-size:12px}
 .st-bgmbar .now{margin-left:auto;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .st-foot{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:var(--ink-3);letter-spacing:.3px;font-variant-numeric:tabular-nums;border-top:1px solid var(--panel-line);padding-top:6px}
@@ -1370,31 +1394,71 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
    *       预览牌还在时点别的角色＝换牌（切换动画）。
    * 只影响界面表现与勾选时机，最终仍只改 S.picked，校验与播报流程一行没动。 */
   var actx = null;
+  var noiseBuf = null;
+  function stoneHit(at, f0, f1, dur, bodyGain, hitHz, hitGain) {
+    // 阿瓦隆这套音效：低频正弦当「石头/木头的鼓体」，一小段低通噪声当「敲击面」
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f0, at);
+    o.frequency.exponentialRampToValueAtTime(Math.max(38, f1), at + dur * 0.82);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(bodyGain, at + 0.007);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + dur + 0.03);
+
+    if (!noiseBuf) {
+      var len = Math.floor(actx.sampleRate * 0.14), buf = actx.createBuffer(1, len, actx.sampleRate), d0 = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d0[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      noiseBuf = buf;
+    }
+    var n = actx.createBufferSource(), lp = actx.createBiquadFilter(), ng = actx.createGain();
+    n.buffer = noiseBuf;
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(hitHz, at); lp.Q.value = 0.7;
+    ng.gain.setValueAtTime(0.0001, at);
+    ng.gain.exponentialRampToValueAtTime(hitGain, at + 0.004);
+    ng.gain.exponentialRampToValueAtTime(0.0001, at + dur * 0.7);
+    n.connect(lp); lp.connect(ng); ng.connect(actx.destination); n.start(at); n.stop(at + dur);
+  }
   function sfx(kind) {
-    // 站内做法：不引外部音频文件，用 WebAudio 现合成一个短音；在点击手势里创建/恢复，满足自动播放策略
+    // 站内做法：不引外部音频文件，用 WebAudio 现合成；在点击手势里创建/恢复，满足自动播放策略。
+    // 两套皮肤各一套音色：瞎掰王＝原来那套偏卡通的清亮音；阿瓦隆＝低沉厚重的石头/木头敲击，短、干净、不刺耳。
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       if (!actx) actx = new AC();
       if (actx.state === 'suspended' && actx.resume) actx.resume();
       var t = actx.currentTime;
-      var o = actx.createOscillator(), g = actx.createGain();
-      o.connect(g); g.connect(actx.destination);
-      if (kind === 'confirm') {
-        o.type = 'triangle';
-        o.frequency.setValueAtTime(540, t);
-        o.frequency.exponentialRampToValueAtTime(920, t + 0.1);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.12, t + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
-        o.start(t); o.stop(t + 0.21);
-      } else {
-        o.type = 'sine';
-        o.frequency.setValueAtTime(420, t);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.05, t + 0.008);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-        o.start(t); o.stop(t + 0.1);
+      if (document.body.getAttribute('data-theme') === 'xbw') {
+        var o = actx.createOscillator(), g = actx.createGain();
+        o.connect(g); g.connect(actx.destination);
+        if (kind === 'confirm') {
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(540, t);
+          o.frequency.exponentialRampToValueAtTime(920, t + 0.1);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.12, t + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+          o.start(t); o.stop(t + 0.21);
+        } else {
+          o.type = 'sine';
+          o.frequency.setValueAtTime(420, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.05, t + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+          o.start(t); o.stop(t + 0.1);
+        }
+        return;
+      }
+      if (kind === 'pick') {          // 选牌：一张牌放到预览位的轻磕
+        stoneHit(t, 208, 150, 0.10, 0.10, 820, 0.045);
+      } else if (kind === 'confirm') { // 确认上场：更沉的一下，落子到位
+        stoneHit(t, 158, 90, 0.20, 0.15, 1250, 0.055);
+        stoneHit(t + 0.055, 112, 74, 0.14, 0.07, 620, 0.02);
+      } else if (kind === 'cancel') {  // 取消/退回：往下走的闷音，收得干净
+        stoneHit(t, 132, 68, 0.17, 0.09, 560, 0.02);
+      } else {                          // 换人：两下交替的木头声
+        stoneHit(t, 190, 132, 0.10, 0.10, 900, 0.04);
+        stoneHit(t + 0.085, 150, 104, 0.11, 0.09, 760, 0.035);
       }
     } catch (e) {}
   }
@@ -1491,9 +1555,12 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
     }
     var poolCard = function (oid2, om2) {
       var on2 = S.preview === oid2;
+      var c2 = om2.camp === 'good' ? 'good' : 'evil';
+      var hi = !!S.slotEdit && S.slotEdit === c2;   // 正在给这个阵营的可替换位挑人 → 备选区点亮能上这个位的角色
+      var dim = !!S.slotEdit && !hi;                // 另一端整体压暗，不再额外弹列表
       var tip = om2.zh + '（' + S.count + ' 人局：点一下先在右边出牌，再点一下才上场；也可以直接拖到下面的上场区）'
-        + (om2.note ? '：' + om2.note : '') + (om2.source ? '｜来源：' + om2.source : '');
-      return '<button class="slot swap ' + (om2.camp === 'good' ? 'good' : 'evil') + (on2 ? ' on' : '') + '" data-optional="' + oid2 + '" draggable="true" aria-pressed="' + on2 + '" title="' + esc(tip) + '">'
+        + (hi ? '｜现在点它就是换到这个可替换位上' : '') + (om2.note ? '：' + om2.note : '') + (om2.source ? '｜来源：' + om2.source : '');
+      return '<button class="slot swap ' + c2 + (on2 ? ' on' : '') + (hi ? ' can-take' : '') + (dim ? ' dim' : '') + '" data-optional="' + oid2 + '" draggable="true" aria-pressed="' + on2 + '" title="' + esc(tip) + '">'
         + '<span class="tokwrap swap">' + (ART_TOK[oid2] ? '<img src="assets/token/' + oid2 + '.png" alt="">' : '') + '</span>'
         + '<span class="nm">' + esc(om2.zh) + '</span>'
         + '<span class="sub"><span class="tag">' + (ART_TOK[oid2] ? '可替换位' : '可替换位 · 缺头像素材') + '</span></span></button>';
@@ -1505,7 +1572,7 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
       var inner = list.length
         ? '<div class="slot-grid">' + list.map(function (x) { return poolCard(x, meta(x)); }).join('') + '</div>'
         : '';
-      return '<div class="pool-camp ' + camp + '"><div class="pool-t"><span class="dot ' + camp + '"></span>' + t
+      return '<div class="pool-camp ' + camp + (S.slotEdit === camp ? ' editing' : '') + '"><div class="pool-t"><span class="dot ' + camp + '"></span>' + t
         + ' <b>' + list.length + '</b></div>' + inner + '</div>';
     };
     html += '<div class="zone-top' + (hasPool ? '' : ' no-pool') + '">'
@@ -1550,7 +1617,7 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
       var sub = '<span class="sub"><span class="tag">' + tag + '</span></span>';
       var pop = (S.popIn === cid ? ' pop' : '');
       if (taken) return '<button class="slot swap ' + camp + ' taken' + pop + '" data-optional="' + cid + '" aria-pressed="true" title="点一下把这个角色退回备选区">' + wrap + nm + sub + '</button>';
-      if (swap) return '<button class="slot swap ' + camp + pop + '" data-slotedit="' + camp + '" title="点一下看这个位能换成谁">' + wrap + nm + sub + '</button>';
+      if (swap) return '<button class="slot swap ' + camp + pop + '" data-slotedit="' + camp + '" title="点一下：左上备选区会点亮能换到这个位上的角色">' + wrap + nm + sub + '</button>';
       return '<span class="slot ' + camp + ' fix" data-fixslot="1" title="固定位，规则里不能换">' + wrap + nm + sub + '</span>';
     };
     for (i = 0; i < posList.length; i++) {
@@ -1565,26 +1632,14 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
         + '<span class="nm">随机 ' + ds0.take + ' 张</span><span class="sub"><span class="tag">发牌决定 · 固定位</span></span></span>';
       gSeats += ds0.take; gFill += ds0.take;
     }
-    // 点上场区的角色：可替换的位列出「能换上的人」，固定位给一句提示
-    var editHtml = '';
-    if (S.slotEdit) {
-      var editCamp = S.slotEdit;
-      var list = editCamp === 'good' ? goodPool : evilPool;
-      editHtml = '<div class="slot-edit ' + editCamp + '"><span class="se-t">' + (editCamp === 'good' ? '正义方' : '邪恶方')
-        + '这个位可以换上谁：</span><span class="se-list">'
-        + (list.length ? list.map(function (x) { return '<button class="slot swap ' + editCamp + ' mini2" data-optional="' + x + '" title="' + esc(meta(x).zh) + '">'
-          + '<span class="tokwrap swap">' + (ART_TOK[x] ? '<img src="assets/token/' + x + '.png" alt="">' : '') + '</span>'
-          + '<span class="nm">' + esc(meta(x).zh) + '</span></button>'; }).join('') : '<span class="se-none">这个阵营已经没有可换上的人了（替换位占满或本档没有可选角色）</span>')
-        + '</span><button class="se-x" data-slotclose="1">收起</button></div>';
-    }
+    // 点上场区的角色：固定位给一句提示；可替换位不弹列表，改成在左上备选区点亮能上这个位的角色（见 poolCard）
     html += '<div class="zone-stage" data-zone="stage"><div class="group-title">上场区 <i>本局需要 ' + (r0.needGood || 0) + ' 正义 / ' + (r0.needEvil || 0) + ' 邪恶 · 已排 ' + gFill + ' 正义 + ' + eFill + ' 邪恶</i></div>'
       + (S.slotMsg ? ('<div class="slot-msg">' + esc(S.slotMsg) + '</div>') : '')
-      + editHtml
       + '<div class="camp-row">'
       + '<div class="camp-block good" data-dropcamp="good"><div class="camp-t"><span class="dot good"></span>正义方 <b>' + gFill + '</b> / ' + (r0.needGood || 0) + ' 位</div><div class="slot-grid">' + campCards.good + '</div></div>'
       + '<div class="camp-block evil" data-dropcamp="evil"><div class="camp-t"><span class="dot evil"></span>邪恶方 <b>' + eFill + '</b> / ' + (r0.needEvil || 0) + ' 位</div><div class="slot-grid">' + campCards.evil + '</div></div>'
       + '</div>'
-      + '<div class="footnote">细圆环框＝可以被左上角备选区替换的位（点它看能换上谁，也可以直接把备选区的人拖进来）；齿轮框＝固定位，不能换；只画框不画人的是待选位。</div></div>';
+      + '<div class="footnote">细圆环框＝可以被左上角备选区替换的位（点一下这个位，左上会把能换上来的人点亮，点那个人即完成替换）；齿轮框＝固定位，不能换；只画框不画人的是待选位。</div></div>';
 
     if (ds0) {
       var d0 = S.deal || ensureDeal();
@@ -1762,20 +1817,11 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
     var cap = (S.bgmCap !== null && S.bgmCap !== undefined) ? S.bgmCap : (d.base || 0);
     var vol = '<label class="bgm-vol"><span>音量</span><input type="range" id="bgmVol" min="0" max="100" step="1" style="--p:' + Math.round(cap * 100) + '%" value="' + Math.round(cap * 100) + '"><b id="bgmVolNum">' + Math.round(cap * 100) + '%</b></label>';
     if (compact) return '<div class="st-bgmbar">' + vol + '</div>';
-    // 瞎掰王：去掉「暂停音乐 / 1-1 / 2-1 / 自动」，静音改成喇叭图标（亮＝有声，灰＝静音），音量条保留
-    if (document.body.getAttribute('data-theme') === 'xbw') {
-      return '<div class="st-bgmbar">' + vol
-        + '<button class="mini bgmbtn bgm-sound" id="bgmMute" aria-pressed="' + !!S.bgmMute + '" title="' + (S.bgmMute ? '已静音，点一下恢复' : '有声，点一下静音') + '"><img src="assets/xbw/sound.png" alt=""></button>'
-        + '<span class="now" id="bgmNow"></span>'
-        + '</div>';
-    }
-    return '<div class="st-bgmbar">'
-      + '<button class="mini bgmbtn" id="bgmPause" aria-pressed="' + !!S.bgmPaused + '">' + (S.bgmPaused ? '继续播放' : '暂停音乐') + '</button>'
-      + vol
-      + '<button class="mini bgmbtn" id="bgmA" aria-pressed="' + (S.bgmManualSlot === 'track1') + '">1-1</button>'
-      + '<button class="mini bgmbtn" id="bgmB" aria-pressed="' + (S.bgmManualSlot === 'track2') + '">2-1</button>'
-      + '<button class="mini bgmbtn" id="bgmAuto" aria-pressed="' + (!S.bgmManualSlot && S.bgmCap === null && !S.bgmMute) + '">自动</button>'
-      + '<button class="mini bgmbtn" id="bgmMute" aria-pressed="' + !!S.bgmMute + '">静音</button>'
+    // 两套皮肤同一种做法（用户 2026-12-22 定为长期规则）：音量条 + 一个喇叭键 + 曲目名，不留任何按钮底板；
+    // 喇叭键默认亮＝有声，点一下转灰发淡＝静音（真实把 BGM 置零），再点恢复。
+    var sndIco = document.body.getAttribute('data-theme') === 'xbw' ? 'assets/xbw/sound.png' : 'assets/ui/btn-sound.png';
+    return '<div class="st-bgmbar">' + vol
+      + '<button class="bgm-sound" id="bgmMute" aria-pressed="' + !!S.bgmMute + '" title="' + (S.bgmMute ? '已静音，点一下恢复' : '有声，点一下静音') + '"><img src="' + sndIco + '" alt=""></button>'
       + '<span class="now" id="bgmNow"></span>'
       + '</div>';
   }
@@ -2105,7 +2151,14 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
     if (pv) { confirmPreview(); return; }
     if (e.target.closest('[data-slotclose]')) { S.slotEdit = ''; renderRoles(); return; }
     var se = e.target.closest('button[data-slotedit]');
-    if (se) { S.slotEdit = se.dataset.slotedit; S.slotMsg = ''; renderRoles(); return; }
+    if (se) {   // 点同一个可替换位＝取消高亮；点另一个位＝切到那个阵营
+      var want = se.dataset.slotedit;
+      S.slotEdit = (S.slotEdit === want) ? '' : want;
+      S.slotMsg = '';
+      sfx(S.slotEdit ? 'pick' : 'cancel');
+      renderRoles();
+      return;
+    }
     if (e.target.closest('[data-fixslot]')) {
       S.slotMsg = '这是固定位：规则里这个角色每局必上场、不能被备选区换掉。';
       renderRoles();
@@ -2115,10 +2168,10 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
     var t = e.target.closest('button.opt,button.slot[data-optional]');
     if (!t || t.disabled) return;
     var id = t.dataset.optional;
-    if (t.classList.contains('taken')) { S.picked[id] = false; S.preview = null; S.slotEdit = ''; resetRun(); return; }  // 上场区里的可选角色：直接退回
-    if (S.slotEdit) { S.slotEdit = ''; applyPick(id); return; }                                                          // 从「能换上谁」里点一个人：直接换
+    if (t.classList.contains('taken')) { S.picked[id] = false; S.preview = null; S.slotEdit = ''; sfx('cancel'); resetRun(); return; }  // 上场区里的可选角色：直接退回
+    if (S.slotEdit) { S.slotEdit = ''; sfx('swap'); applyPick(id); return; }                                                 // 高亮状态下点备选区的角色：直接换到这个位
     if (S.preview === id) { confirmPreview(); return; }                                                // 同一张再点一下＝确认上场
-    sfx('tick');
+    sfx('pick');
     S.pvAnim = S.preview ? 'swap' : '';
     S.preview = id;
     renderRoles();
