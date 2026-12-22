@@ -197,7 +197,21 @@ body[data-theme="xbw"] .play-btn.alt{
 }
 body[data-theme="xbw"] .player{background:rgba(255,241,206,.80);border:3px solid #1d1d1d;border-radius:14px}
 body[data-theme="xbw"] .seat{background:rgba(255,241,206,.66);border:1.5px solid rgba(29,29,29,.28)}
-body[data-theme="xbw"] .st-bgmbar{background:rgba(255,241,206,.72);border:2px solid #1d1d1d;border-radius:12px}
+/* BGM 行：把音量条底下那块底去掉（透明、无描边、无圆角），只留音量条本体；轨道与滑块加大一档，整行垂直居中 */
+body[data-theme="xbw"] .st-bgmbar{background:transparent;border:0;border-radius:0;padding:0;gap:16px;align-items:center}
+body[data-theme="xbw"] .bgm-vol{gap:12px;font-size:13px;align-items:center}
+body[data-theme="xbw"] .bgm-vol input[type=range]{
+  -webkit-appearance:none;appearance:none;width:260px;height:32px;margin:0;background:transparent;
+}
+body[data-theme="xbw"] .bgm-vol input[type=range]::-webkit-slider-runnable-track{
+  height:16px;border-radius:9px;border:2px solid #1d1d1d;
+  background:linear-gradient(to right,#bf3f26 0 var(--p,70%),#ecdfb2 var(--p,70%) 100%);
+}
+body[data-theme="xbw"] .bgm-vol input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:28px;height:28px;border-radius:50%;
+  background:#bf3f26;border:3px solid #1d1d1d;margin-top:-8px;
+}
+body[data-theme="xbw"] .bgm-vol b{font-size:13px;min-width:44px}
 body[data-theme="xbw"] .verdict{border-width:2.5px}
 body[data-theme="xbw"] .verdict .crest{
   width:52px;height:52px;border-radius:0;object-fit:contain;box-shadow:none;background:transparent;
@@ -433,8 +447,9 @@ body[data-theme="xbw"] .camp-block.evil{border-color:#e2574c;background:#fdeeea}
 @keyframes slotPop{0%{transform:scale(.35);opacity:0}62%{transform:scale(1.08)}100%{transform:none;opacity:1}}
 /* ===== 备选区按阵营分两个框（左正义 / 右邪恶） ===== */
 .pool-camp{border-radius:12px;padding:7px 8px 8px;border:1px dashed transparent;margin-bottom:8px}
-.pool-camps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
-.pool-camps .pool-camp{margin-bottom:0}
+/* 两个阵营框等宽等高：列宽 1fr 已等宽，行高靠 stretch 拉平，空的那边也撑到同高 */
+.pool-camps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
+.pool-camps .pool-camp{display:flex;flex-direction:column;margin-bottom:0}
 .pool-camp.good{border-color:rgba(79,154,142,.45);background:rgba(28,68,66,.16)}
 .pool-camp.evil{border-color:rgba(192,90,63,.45);background:rgba(88,30,26,.16)}
 .pool-t{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--ink-2);margin-bottom:6px}
@@ -442,7 +457,8 @@ body[data-theme="xbw"] .camp-block.evil{border-color:#e2574c;background:#fdeeea}
 .pool-t .dot{width:8px;height:8px;border-radius:50%}
 .pool-t .dot.good{background:var(--good)}
 .pool-t .dot.evil{background:var(--evil)}
-.pool-none{font-size:10.5px;line-height:1.5;color:var(--ink-3);padding:2px 0 3px}
+/* 空的一方不留占位文字，框本身撑满同高 */
+.pool-camp .slot-grid{flex:1 1 auto;align-content:start}
 /* 待选位：只画一个圆框 + 一个方框，不放头像不放名字 */
 .slot.empty{background:transparent;border-style:dashed;border-color:var(--panel-line);opacity:.65;justify-content:center;gap:6px;min-height:106px}
 .ph-c{display:block;width:52px;height:52px;border-radius:50%;border:2px dashed var(--ink-3);opacity:.55}
@@ -1460,7 +1476,7 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
     var freeGood = Math.max(0, slotGood - usedGood), freeEvil = Math.max(0, slotEvil - usedEvil);
 
     /* --- 左上：备选区（按阵营分成两个框；点一下先出预览牌，拖进上场区也能直接落位） --- */
-    var legal = [], fullBySlot = 0, hasPool = !!(b.optional && b.optional.length && !b.fixed);
+    var legal = [], hasPool = !!(b.optional && b.optional.length && !b.fixed);
     if (hasPool) {
       for (var k = 0; k < b.optional.length; k++) {
         var oid = b.optional[k];
@@ -1468,7 +1484,7 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
         var om = meta(oid);
         if (om.min && S.count < om.min) continue;          // 人数不够的不出现（不置灰、不报错）
         var campFree = om.camp === 'good' ? freeGood : (om.camp === 'evil' ? freeEvil : 0);
-        if (campFree <= 0) { fullBySlot += 1; continue; }  // 同阵营替换位被占满 → 同阵营剩下的可选角色一起从备选区消失
+        if (campFree <= 0) continue;  // 同阵营替换位被占满 → 同阵营剩下的可选角色一起从备选区消失
         legal.push(oid);
       }
       if (S.preview && legal.indexOf(S.preview) < 0) { S.preview = null; S.pvAnim = ''; }
@@ -1488,17 +1504,14 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
       var t = camp === 'good' ? '正义方可选' : '邪恶方可选';
       var inner = list.length
         ? '<div class="slot-grid">' + list.map(function (x) { return poolCard(x, meta(x)); }).join('') + '</div>'
-        : '<div class="pool-none">' + (camp === 'good' ? '正义方' : '邪恶方') + '的替换位已经占满或本档没有可选角色</div>';
+        : '';
       return '<div class="pool-camp ' + camp + '"><div class="pool-t"><span class="dot ' + camp + '"></span>' + t
         + ' <b>' + list.length + '</b></div>' + inner + '</div>';
     };
     html += '<div class="zone-top' + (hasPool ? '' : ' no-pool') + '">'
       + '<div class="zone-pool" data-zone="pool"><div class="group-title">备选区 <i>只列 ' + S.count + ' 人局能上场、还没上场的可选角色</i></div>'
       + (hasPool
-        ? ('<div class="pool-camps">' + poolBox('good', goodPool) + poolBox('evil', evilPool) + '</div>'
-          + '<div class="footnote">' + (legal.length
-            ? '点一下卡片，右边先弹出这张牌，再点一下（或点那张牌）才确认上场；也可以直接把卡片拖到下面的上场区。同阵营的替换位被占满后，同阵营剩下的可选角色会一起消失。'
-            : (fullBySlot ? '本局可替换的位置已经占满（正义方 ' + slotGood + ' 个 / 邪恶方 ' + slotEvil + ' 个），备选区没有可选的角色了。想换就点上场区里的可选角色卡放回来。' : '这个人数没有可选替换位，全部按基础配比上场。')) + '</div>')
+        ? ('<div class="pool-camps">' + poolBox('good', goodPool) + poolBox('evil', evilPool) + '</div>')
         : '')
       + '</div>'
       + (hasPool ? ('<aside class="zone-preview" data-zone="preview">' + previewHtml(S.count) + '</aside>') : '')
@@ -1747,7 +1760,7 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
     if (!BGC || !BGC.enabled) return '';
     var d = bgmDesired();
     var cap = (S.bgmCap !== null && S.bgmCap !== undefined) ? S.bgmCap : (d.base || 0);
-    var vol = '<label class="bgm-vol"><span>音量</span><input type="range" id="bgmVol" min="0" max="100" step="1" value="' + Math.round(cap * 100) + '"><b id="bgmVolNum">' + Math.round(cap * 100) + '%</b></label>';
+    var vol = '<label class="bgm-vol"><span>音量</span><input type="range" id="bgmVol" min="0" max="100" step="1" style="--p:' + Math.round(cap * 100) + '%" value="' + Math.round(cap * 100) + '"><b id="bgmVolNum">' + Math.round(cap * 100) + '%</b></label>';
     if (compact) return '<div class="st-bgmbar">' + vol + '</div>';
     // 瞎掰王：去掉「暂停音乐 / 1-1 / 2-1 / 自动」，静音改成喇叭图标（亮＝有声，灰＝静音），音量条保留
     if (document.body.getAttribute('data-theme') === 'xbw') {
@@ -2232,6 +2245,7 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
   document.getElementById('stage').addEventListener('input', function (e) {
     if (e.target.id !== 'bgmVol') return;
     S.bgmCap = parseInt(e.target.value, 10) / 100;
+    e.target.style.setProperty('--p', e.target.value + '%');
     var n = document.getElementById('bgmVolNum');
     if (n) n.textContent = e.target.value + '%';
     bgmApply();
