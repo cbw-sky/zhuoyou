@@ -155,18 +155,38 @@ body[data-theme="xbw"] .chip[aria-pressed="true"]{
   color:#3a2200; text-shadow:none; filter:saturate(1.05) brightness(1.04);
 }
 body[data-theme="xbw"] .chip small{color:inherit;opacity:.85}
-body[data-theme="xbw"] .back{background:rgba(255,241,206,.86);border:2.5px solid #1d1d1d;color:#22222a}
-body[data-theme="xbw"] .back:hover{border-color:#fa921f;color:#b1401d}
+body[data-theme="xbw"] .back{width:40px;height:40px;border:0;border-radius:12px;background:transparent url("assets/xbw/btn-left.png") center / contain no-repeat}
+body[data-theme="xbw"] .back:hover{border:0;transform:translateX(-2px);filter:brightness(1.06)}
+/* 删掉「能不能开 · 实时校验」整块：标题行 + 绿勾结论面板（#ledger/#playbox 是选段区，必须留着） */
+body[data-theme="xbw"] #verdictPanel > .panel-head,
+body[data-theme="xbw"] #verdictPanel > #verdict{display:none}
+/* 清掉主持台底部小字：副标题与 W-007 版本号、以及两条 src-line 说明 */
+body[data-theme="xbw"] .tb-sub,
+body[data-theme="xbw"] .tb-title em,
+body[data-theme="xbw"] .src-line{display:none}
 body[data-theme="xbw"] .stage-chip{background:rgba(255,241,206,.86);border:2.5px solid #1d1d1d;color:#8a3a12;border-radius:12px}
-body[data-theme="xbw"] .pick-btn{background:rgba(255,241,206,.80);border:2.5px solid #1d1d1d;border-radius:12px}
-body[data-theme="xbw"] .pick-btn:hover{border-color:#fa921f}
+/* 所有按钮统一贴未选中的青款方糖块，不再留默认黄/奶油底；选中态仍是橙款 */
+body[data-theme="xbw"] .pick-btn{
+  border:11px solid transparent; border-image:url("assets/xbw/square-teal.png") 34 fill / 11px stretch;
+  background:transparent; border-radius:0; color:#f6fffe;
+}
+body[data-theme="xbw"] .pick-btn:hover{filter:brightness(1.06)}
+body[data-theme="xbw"] .pick-btn .pick-t{color:#f6fffe}
+body[data-theme="xbw"] .pick-btn .pick-sub{color:rgba(246,255,254,.88)}
 body[data-theme="xbw"] .pick-btn.go{
   background:transparent; border:12px solid transparent;
   border-image:var(--img-bar-small) 34 fill / 12px stretch; color:#f6fffe; border-radius:0;
 }
-body[data-theme="xbw"] .mini{background:rgba(255,241,206,.80);border:2.5px solid #1d1d1d;border-radius:11px;color:#3c3c46}
-body[data-theme="xbw"] .mini:hover{border-color:#fa921f;color:#8a3a12}
-body[data-theme="xbw"] .mini.on{background:#fa921f;border-color:#1d1d1d;color:#3a2200}
+body[data-theme="xbw"] .mini{
+  border:7px solid transparent; border-image:url("assets/xbw/square-teal.png") 34 fill / 7px stretch;
+  background:transparent; border-radius:0; color:#f6fffe; text-shadow:0 1px 0 rgba(0,0,0,.3);
+}
+body[data-theme="xbw"] .mini:hover{filter:brightness(1.07)}
+body[data-theme="xbw"] .mini.on{border-image-source:url("assets/xbw/chip-block.png");color:#3a2200;text-shadow:none}
+/* 静音：喇叭素材，默认亮（有声），按下转灰 */
+body[data-theme="xbw"] .bgm-sound{width:44px;justify-content:center;padding:0 6px}
+body[data-theme="xbw"] .bgm-sound img{width:22px;height:22px;display:block}
+body[data-theme="xbw"] .bgm-sound[aria-pressed="true"] img{filter:grayscale(1) brightness(1.55);opacity:.55}
 body[data-theme="xbw"] .play-btn{
   border:10px solid transparent; border-image:var(--img-bar-small) 34 fill / 10px stretch;
   background:transparent; color:#f6fffe; text-shadow:0 1px 0 rgba(0,0,0,.32); border-radius:0;
@@ -214,7 +234,10 @@ body::before,body::after{content:none}
   width:38px;height:38px;flex:0 0 auto;border-radius:13px;display:grid;place-items:center;
   color:var(--ink-2);text-decoration:none;background:var(--chip-bg);border:1.5px solid var(--gold-line);
   transition:transform .15s ease,border-color .2s ease,color .2s ease;
+  background-image:url("assets/ui/arrow-left.png");background-repeat:no-repeat;background-position:center;background-size:20px auto;
 }
+/* 返回键统一用素材，不再用内联 SVG（阿瓦隆用 assets/ui 自己那套，瞎掰王用 assets/xbw 那套） */
+.back svg{display:none}
 .back:hover{transform:translateX(-2px);border-color:var(--gold);color:var(--ink)}
 .tb-title{font-size:17px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:9px}
 .tb-title em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--gold);background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:999px;padding:3px 10px}
@@ -1726,6 +1749,13 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
     var cap = (S.bgmCap !== null && S.bgmCap !== undefined) ? S.bgmCap : (d.base || 0);
     var vol = '<label class="bgm-vol"><span>音量</span><input type="range" id="bgmVol" min="0" max="100" step="1" value="' + Math.round(cap * 100) + '"><b id="bgmVolNum">' + Math.round(cap * 100) + '%</b></label>';
     if (compact) return '<div class="st-bgmbar">' + vol + '</div>';
+    // 瞎掰王：去掉「暂停音乐 / 1-1 / 2-1 / 自动」，静音改成喇叭图标（亮＝有声，灰＝静音），音量条保留
+    if (document.body.getAttribute('data-theme') === 'xbw') {
+      return '<div class="st-bgmbar">' + vol
+        + '<button class="mini bgmbtn bgm-sound" id="bgmMute" aria-pressed="' + !!S.bgmMute + '" title="' + (S.bgmMute ? '已静音，点一下恢复' : '有声，点一下静音') + '"><img src="assets/xbw/sound.png" alt=""></button>'
+        + '<span class="now" id="bgmNow"></span>'
+        + '</div>';
+    }
     return '<div class="st-bgmbar">'
       + '<button class="mini bgmbtn" id="bgmPause" aria-pressed="' + !!S.bgmPaused + '">' + (S.bgmPaused ? '继续播放' : '暂停音乐') + '</button>'
       + vol
