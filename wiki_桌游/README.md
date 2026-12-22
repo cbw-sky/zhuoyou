@@ -802,3 +802,12 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 实测：`w007r48-compare-9-10.mjs` 本地 6/6（+9%/+10% 对比）；`w007r49-online-enlarge10.mjs` 线上 14/14（两档 178.2×249.4、303:424、框 188×252.7、26 张方卡 200、弹出/换牌/确认/点叉取消通过、无溢出、pageerror 0）。
 - 截图：`w007r49_online_enlarge10_open_1440x900.png`、`w007r49_online_enlarge10_swap_1440x900.png`。
 - 留痕：总 WIKI 2026-12-23 定稿条、偏好 U-252、坑 P-445、验收 ZY-058。
+
+## W-007 主持台 · 阿瓦隆真 wav 音效 / 外投影 / 局部模糊 / 界面收敛（2026-12-23，commit `bbcf643`）
+
+- 阿瓦隆音效改真 wav：`assets/sfx/{click,pick,confirm,cancel}.wav`（复制自 `ui\awalong\Sound\`），每档 4 个 `<audio>` 轮转，音量跟 BGM 静音开关联动；瞎掰王合成音不变。
+- 阿瓦隆外投影同规格（深紫主影＋金色环境扩散）；工作区累计上移 12px；两套皮肤背景都做 `linear-gradient(150deg, transparent 0 46%, #000 56% 100%)` mask 局部模糊。
+- 顶部口吻 3 按钮一行短文案；删除显示的 W-007 与说明小字；右下选阶段按钮改阿瓦隆 bar-wide / bar-small 素材。
+- 实测：`w007r51-local-wav-layout.mjs` 本地 36/36；`w007r52-online-all.mjs` 线上 36/36（两档四 wav currentTime 递增、无溢出、pageerror 0）。
+- 截图：`w007r52_online_avalon_1440x900.png`、`w007r52_online_xbw_1440x900.png`。
+- 留痕：总 WIKI 2026-12-23 条、偏好 U-253、坑 P-446、验收 ZY-059。

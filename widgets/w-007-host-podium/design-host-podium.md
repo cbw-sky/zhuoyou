@@ -103,3 +103,13 @@
 - 动效与音效不变：`pvIn / pvSwap / pvGlow / pvShred / pvOut` 仍挂在 `.pvcard` 上，框随整张牌一起动。
 - 定稿（2026-12-23）：卡面统一放大 10%——`.pv-clip` 宽 `calc((188px - 26px) * 1.10)`＝178.2px、`aspect-ratio:303 / 424`（高 249.4px），居中压框下，比例不变；四角按框内圈 10px 圆角 `border-radius:10px; overflow:hidden` 裁切，不露方卡 jpg 的黑角；金框仍 188×252.7 位置尺寸不动。
 - 关闭叉改用素材图本身当按钮：`assets/ui/btn-close.png`（与 `ui\awalong\sliced\awalong_10_btn_close_x.png` 同一张，哈希一致），图标显示 22px、按钮点击区 30×30，`border:0`、无自画圆底/底板；`.pv-x` 置 z-index:3 于框右上角。
+
+### 2026-12-23 定稿批次：阿瓦隆真 wav 音效 / 外投影 / 局部模糊 / 界面收敛（commit `bbcf643`）
+
+- 阿瓦隆音效改为真音频：`ui\awalong\Sound\` 四个 wav 复制为 `assets/sfx/{click,pick,confirm,cancel}.wav`（点击按钮/选择角色/确定角色/取消选择）；每档 4 个 `<audio>` 轮转，首次手势解锁预加载池，音量跟 `S.bgmMute` 联系（静音时 0）；按钮点击全页统一 click.wav（角色表内选中/确认/取消/换人不重复出声），瞎掰王仍用原 WebAudio 合成音。
+- 阿瓦隆外投影与瞎掰王同规格：`0 18px 46px 8px rgba(8,3,18,.82), 0 36px 96px 22px rgba(8,3,18,.55), 0 0 68px 16px rgba(217,178,106,.18)`。
+- 工作区累计上移 12px：`.desk` `calc(14.8vh - 12px)` / `calc(11.8vh + 12px)`，高度不变。
+- 两套皮肤背景都做 150° 局部模糊：清晰底 + 常驻 `blur(5px)` 模糊层（阿瓦隆 `body[data-theme="avalon"]::after` 叠在 body 背景上；瞎掰王 `::before` 清晰底 / `::after` 模糊层），`mask-image: linear-gradient(150deg, transparent 0 46%, #000 56% 100%)`。
+- 顶部「默认口吻」三个按钮一行短文案：新手 全程教学模式 / 普通 只有第 1 段教学 / 老手 无教学全程播报模式（两套皮肤共用）。
+- 删掉显示中的 W-007（标题与顶栏徽标）与说明小字（右栏 `.pick-sub` 整行，含瞎掰王同类说明行）。
+- 右下选阶段按钮全部换阿瓦隆按钮素材：`.pick-btn.go` 用 `assets/ui/bar-wide.png`（awalong_17），其余 `.pick-btn` 用 `assets/ui/bar-small.png`（awalong_19）。
