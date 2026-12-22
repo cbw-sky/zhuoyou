@@ -10,11 +10,39 @@
   定位：线下桌游「主持人照着念」的选词台。选游戏 → 选板子 → 选人数 → 勾角色 → 校验 → 按阶段播主持词。
   主持词是预合成的本地 mp3（audio/T00–T33.mp3），页面只播本地文件，不联网、不放视频。
   台词按官方规则重写：说明书正文（.tmp/quest/quest_zh.txt 五～七）+ 规则核准 §二、§4 + 角色配置对照表。
-  配色：阿瓦隆走夜色圆桌（暗石板 + 暗金铜 + 朱红 + 暖白），瞎掰王保留原来的暖奶油纸感，两者互不串色。
+  皮肤：两套素材各归各的游戏，互不串图 ——
+        阿瓦隆2 走 ui\awalong（皇家紫金：整页画框 + 金框面板/按钮 + 圆形角色标示物 + 阵营徽记）；
+        瞎掰王 走 ui\xbw（漫画爆点：漫画底图 + 紫框 + 圆/方彩色按钮 + 红环倒计时）。
+        皮肤只切 data-theme 与图标路径，不参与任何流程、规则、台词判断。
 -->
 <style>
 :root{
   --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+}
+/* 兜底（JS 起来之前用）：不挂任何一套素材，避免在瞎掰王页面上先拉阿瓦隆那张 3.6MB 画框底图 */
+body[data-theme="boot"]{
+  --page:#141018; --glow:none; --app:transparent; --app-border:transparent; --app-shadow:none; --texture:none;
+  --ink:#f4e8d2; --ink-2:#cfbc9c; --ink-3:#9d8b73;
+  --panel:rgba(26,17,33,.9); --panel-border:transparent; --panel-line:transparent;
+  --gold:#e0bb78; --copper:#a9713f; --gold-soft:transparent; --gold-line:transparent;
+  --accent:#c2503a; --accent-deep:#8f3225; --accent-text:#ffe6cf;
+  --chip-bg:transparent; --chip-border:transparent;
+  --chip-on:#2b1c36; --chip-on-border:transparent; --chip-on-text:#ffe6b8;
+  --req-bg:rgba(45,30,54,.72); --req-border:transparent; --req-text:#efdfc4;
+  --cnt-bg:transparent; --cnt-text:#f3d79c; --min-bg:rgba(255,255,255,.08); --min-text:#b3a48c;
+  --good:#4f9a8e; --evil:#c05a3f; --pending:#d9b26a;
+  --ok-bg:transparent; --ok-border:transparent; --ok-text:#d9f0e7;
+  --bad-bg:transparent; --bad-border:transparent; --bad-text:#f7d1c3;
+  --pend-bg:transparent; --pend-border:transparent; --pend-text:#f2dcab;
+  --pill-bg:transparent; --pill-border:transparent;
+  --btn:transparent; --btn-text:#ffe9c4; --btn-shadow:none;
+  --seek-track:rgba(255,255,255,.12); --seek-fill:#a9713f;
+  --player-bg:transparent; --player-border:transparent;
+  --note:#e6bd7d; --scroll:#4a3a55; --empty-ink:#9d8b73;
+  --field:rgba(45,30,54,.66); --field-2:rgba(45,30,54,.72); --solid:rgba(24,15,31,.92);
+  --danger-bg:rgba(56,18,18,.9); --danger-text:#ffd9c9; --stage-bg:rgba(22,14,29,.94);
+  --img-bg:none; --img-frame:none; --img-bar-wide:none; --img-bar-small:none;
+  --img-ring-big:none; --img-ring-small:none;
 }
 /* 阿瓦隆2：皇家紫金 —— 整页画框、金框面板、金框按钮、阵营徽记全部走 ui\awalong 素材（页面里不再自画一套边框） */
 body[data-theme="avalon"]{
@@ -42,41 +70,115 @@ body[data-theme="avalon"]{
   --seek-track:rgba(255,255,255,.12); --seek-fill:linear-gradient(90deg,#a9713f,#e8c98d);
   --player-bg:rgba(18,12,24,.66); --player-border:rgba(217,178,106,.26);
   --note:#e6bd7d; --scroll:#4a3a55; --empty-ink:#9d8b73;
-  /* 素材路径：全部来自 F:\ai\zhuoyou\ui\awalong，转成网页尺寸后放在本工具 assets\ 下 */
+  /* 承载色：面板底色、次级按钮底、主按钮底、界面底、危险按钮（都做成变量，两套皮肤各给一套） */
+  --field:rgba(45,30,54,.66); --field-2:rgba(45,30,54,.72); --solid:rgba(24,15,31,.92);
+  --danger-bg:rgba(56,18,18,.9); --danger-text:#ffd9c9; --stage-bg:rgba(22,14,29,.94);
+  /* 素材路径：全部来自 F:\ai\zhuoyou\ui\awalong，放在本工具 assets\ 下 */
   --img-bg:url("assets/bg/page-frame.png");
   --img-frame:url("assets/ui/frame-square.png");
   --img-bar-wide:url("assets/ui/bar-wide.png");
   --img-bar-small:url("assets/ui/bar-small.png");
-  --img-ring-gear:url("assets/ui/ring-gear.png");
+  --img-ring-big:url("assets/ui/ring-gear.png");
   --img-ring-small:url("assets/ui/ring-small.png");
 }
-/* 瞎掰王：原暖奶油纸感，不跟阿瓦隆串色 */
-body[data-theme="cream"]{
-  --page:radial-gradient(130% 80% at 50% -10%, #fff9ee 0%, #f0dfc8 42%, #ddc5a6 78%, #c9ab88 100%);
-  --glow:radial-gradient(52% 40% at 50% -2%, rgba(255,255,255,.5), transparent 72%);
-  --app:radial-gradient(90% 60% at 50% 0%, #fffdf8 0%, #fffbf2 55%, #fdf7ec 100%);
-  --app-border:rgba(255,255,255,.9);
-  --app-shadow:0 34px 70px -18px rgba(122,92,56,.34),0 10px 24px -12px rgba(122,92,56,.22),inset 0 1px 0 #fff,inset 0 0 0 1px rgba(232,217,193,.55);
-  --texture:repeating-linear-gradient(91deg, rgba(146,106,64,.075) 0 1.5px, transparent 1.5px 9px),repeating-linear-gradient(1deg, rgba(120,86,50,.045) 0 1px, transparent 1px 34px);
-  --ink:#4a4137; --ink-2:#8a7c6a; --ink-3:#b4a591;
-  --panel:#fffdf7; --panel-border:#f2e7d5; --panel-line:#f2e7d5;
-  --gold:#a9752c; --copper:#8a6a3e; --gold-soft:#fdf0d6; --gold-line:#f3e1bb;
-  --accent:#ea9689; --accent-deep:#d98176; --accent-text:#7d4038;
-  --chip-bg:#fffdf8; --chip-border:#f2e7d5;
-  --chip-on:linear-gradient(180deg,#ffe6e0,#fbd3cb); --chip-on-border:#f0bdb2; --chip-on-text:#7d4038;
-  --req-bg:#faf4e9; --req-border:#f0e2ca; --req-text:#6a5c49;
-  --cnt-bg:#fdf0d6; --cnt-text:#8a6a3e; --min-bg:#f8f1e4; --min-text:#a2937d;
-  --good:#7cb894; --evil:#d98a80; --pending:#d5ac63;
-  --ok-bg:#eaf5ed; --ok-border:#cfe5d6; --ok-text:#2f6a48;
-  --bad-bg:#fbebe8; --bad-border:#f1cdc6; --bad-text:#a2463d;
-  --pend-bg:#fdf2dc; --pend-border:#f0dcb4; --pend-text:#8c6420;
-  --pill-bg:rgba(255,255,255,.72); --pill-border:rgba(0,0,0,.05);
-  --btn:linear-gradient(180deg,#ea9689,#d98176); --btn-text:#fff;
-  --btn-shadow:0 14px 24px -16px rgba(200,110,95,.95),inset 0 1px 0 rgba(255,255,255,.45);
-  --seek-track:rgba(120,86,50,.14); --seek-fill:linear-gradient(90deg,#d98176,#ea9689);
-  --player-bg:#fbf5ea; --player-border:#f0e2ca;
-  --note:#a9752c; --scroll:#e3d3ba; --empty-ink:#b4a591;
+/* 瞎掰王：漫画爆点 —— 整页背景、最外层画框、圆形按钮、倒计时环全部走 ui\xbw 素材；不跟阿瓦隆串一张图 */
+body[data-theme="xbw"]{
+  --page:#f2ab24;
+  --glow:none;
+  --app:transparent;
+  --app-border:transparent;
+  --app-shadow:none;
+  --texture:none;
+  --ink:#22222a; --ink-2:#4c4c56; --ink-3:#8a8a94;
+  --panel:#fffdf3; --panel-border:#1d1d1d; --panel-line:#e2dcc9;
+  --gold:#bf3f26; --copper:#b1401d; --gold-soft:rgba(250,146,31,.16); --gold-line:rgba(29,29,29,.34);
+  --accent:#21aaa0; --accent-deep:#17827a; --accent-text:#eafffb;
+  --chip-bg:#fffdf3; --chip-border:#1d1d1d;
+  --chip-on:#fa921f; --chip-on-border:#1d1d1d; --chip-on-text:#3a2200;
+  --req-bg:#fff9e9; --req-border:#e6dfca; --req-text:#3c3c46;
+  --cnt-bg:#ffe6bd; --cnt-text:#a8541a; --min-bg:#f1ece0; --min-text:#6f6f7a;
+  --good:#4aa36a; --evil:#e2574c; --pending:#e2952c;
+  --ok-bg:#e9f8ea; --ok-border:#7cc189; --ok-text:#1f5f2e;
+  --bad-bg:#fdece7; --bad-border:#e2574c; --bad-text:#8f2a1d;
+  --pend-bg:#fff5da; --pend-border:#e2b04a; --pend-text:#8a5a10;
+  --pill-bg:#fffdf3; --pill-border:#d8d2c0;
+  --btn:transparent; --btn-text:#ffffff;
+  --btn-shadow:none;
+  --seek-track:rgba(29,29,29,.14); --seek-fill:#21aaa0;
+  --player-bg:#fffdf3; --player-border:#1d1d1d;
+  --note:#b1401d; --scroll:#c9c2ad; --empty-ink:#8a8a94;
+  --field:#fffdf3; --field-2:#fffdf3; --solid:#fa921f;
+  --danger-bg:#e2574c; --danger-text:#fff; --stage-bg:#fffdf3;
+  /* 素材路径：全部来自 F:\ai\zhuoyou\ui\xbw（sliced 里的 22 张 + 背景），放在 assets\xbw 与 assets\bg 下 */
+  /* 背景：ui\xbw\背景.png 原图 3.2MB，这里用压好的网页版（1920×1080 / JPEG q80 / 244KB） */
+  --img-bg:url("assets/xbw/bg-page.jpg");
+  background-size:cover;
+  --img-frame:url("assets/xbw/frame.png");
+  --img-bar-wide:none;
+  --img-bar-small:url("assets/xbw/square-teal.png");
+  --img-ring-big:url("assets/xbw/donut-red.png");
+  --img-ring-small:url("assets/xbw/donut-purple.png");
 }
+/* 瞎掰王的结构件：外框用素材紫框，内层用 3px 黑描边纯色块（素材没有面板内框与长条，见交付里的缺口清单） */
+body[data-theme="xbw"] .desk{padding:6.2vh 4.4vw 6.6vh}
+body[data-theme="xbw"] .app{
+  border:18px solid transparent; border-image:var(--img-frame) 40 fill / 18px stretch;
+  background:#fffdf3; padding:8px 14px 12px;
+}
+body[data-theme="xbw"] .panel{
+  border:3px solid #1d1d1d; border-image:none; border-radius:14px;
+  background:#fffdf3; padding:8px 12px 12px;
+}
+body[data-theme="xbw"] .stage{
+  border:3px solid #1d1d1d; border-image:none; border-radius:14px;
+  background:#fffdf3; padding:10px 16px 14px;
+}
+/* 选项胶囊：素材只有方形实心块，横向拉伸成条（9 宫格保留黑描边与圆角），选中换成橙款 */
+body[data-theme="xbw"] .chip{
+  height:36px; padding:0 8px; border:8px solid transparent;
+  border-image:var(--img-bar-small) 34 fill / 8px stretch;
+  background:transparent; color:#f6fffe; text-shadow:0 1px 0 rgba(0,0,0,.3);
+}
+body[data-theme="xbw"] .chip[aria-pressed="true"]{
+  border-image-source:url("assets/xbw/circle-orange.png");
+  color:#3a2200; text-shadow:none; filter:saturate(1.05) brightness(1.04);
+}
+body[data-theme="xbw"] .chip small{color:inherit;opacity:.85}
+body[data-theme="xbw"] .back{background:#fffdf3;border:2.5px solid #1d1d1d;color:#22222a}
+body[data-theme="xbw"] .back:hover{border-color:#fa921f;color:#b1401d}
+body[data-theme="xbw"] .stage-chip{background:#fffdf3;border:2.5px solid #1d1d1d;color:#8a3a12;border-radius:12px}
+body[data-theme="xbw"] .pick-btn{background:#fffdf3;border:2.5px solid #1d1d1d;border-radius:12px}
+body[data-theme="xbw"] .pick-btn:hover{border-color:#fa921f}
+body[data-theme="xbw"] .pick-btn.go{
+  background:transparent; border:12px solid transparent;
+  border-image:var(--img-bar-small) 34 fill / 12px stretch; color:#f6fffe; border-radius:0;
+}
+body[data-theme="xbw"] .mini{background:#fffdf3;border:2.5px solid #1d1d1d;border-radius:11px;color:#3c3c46}
+body[data-theme="xbw"] .mini:hover{border-color:#fa921f;color:#8a3a12}
+body[data-theme="xbw"] .mini.on{background:#fa921f;border-color:#1d1d1d;color:#3a2200}
+body[data-theme="xbw"] .play-btn{
+  border:10px solid transparent; border-image:var(--img-bar-small) 34 fill / 10px stretch;
+  background:transparent; color:#f6fffe; text-shadow:0 1px 0 rgba(0,0,0,.32); border-radius:0;
+}
+body[data-theme="xbw"] .play-btn.alt{
+  border-image-source:url("assets/xbw/donut-red.png");
+  color:#fff3ee;
+}
+body[data-theme="xbw"] .player{background:#fffdf3;border:3px solid #1d1d1d;border-radius:14px}
+body[data-theme="xbw"] .seat{background:#fff9e9;border:1.5px solid #ddd5bf}
+body[data-theme="xbw"] .st-bgmbar{background:#fff9e9;border:2px solid #1d1d1d;border-radius:12px}
+body[data-theme="xbw"] .verdict{border-width:2.5px}
+body[data-theme="xbw"] .verdict .crest{
+  width:52px;height:52px;border-radius:0;object-fit:contain;box-shadow:none;background:transparent;
+}
+body[data-theme="xbw"] .req,body[data-theme="xbw"] .opt{border-width:2px;border-radius:12px}
+body[data-theme="xbw"] .opt[aria-pressed="true"]{box-shadow:none;border-color:#1d1d1d}
+body[data-theme="xbw"] .sq{border-width:2px}
+body[data-theme="xbw"] .cd-num{width:206px;height:206px;font-size:54px;color:#22222a;text-shadow:none}
+body[data-theme="xbw"] .cd-num.hot{color:#bf3f26}
+body[data-theme="xbw"] .fg-note{color:#8a5a10}
+/* 瞎掰王没有角色栏，主体收成一栏，别在右边留半屏空 */
+body[data-game="xiabaiwang"] .body{grid-template-columns:minmax(0,1fr)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{
@@ -176,7 +278,7 @@ body::before,body::after{content:none}
 .opt{
   appearance:none;font-family:inherit;cursor:pointer;text-align:left;display:flex;align-items:center;gap:7px;
   min-height:42px;padding:4px 11px 4px 5px;border-radius:12px;font-size:12.5px;font-weight:600;
-  color:var(--ink-2);background:rgba(45,30,54,.66);border:1.5px solid var(--req-border);
+  color:var(--ink-2);background:var(--field);border:1.5px solid var(--req-border);
   transition:transform .13s ease,border-color .18s ease,background .18s ease;
 }
 /* 可选角色也是竖排卡片：头像在上、名字在下 */
@@ -242,7 +344,7 @@ body::before,body::after{content:none}
 .play-btn{
   appearance:none;font-family:inherit;cursor:pointer;flex:0 0 auto;height:50px;border-radius:0;
   border:9px solid transparent;border-image:var(--img-bar-wide) 30 / 9px stretch;
-  background:rgba(24,15,31,.92);color:var(--btn-text);font-size:15px;font-weight:800;letter-spacing:.6px;
+  background:var(--solid);color:var(--btn-text);font-size:15px;font-weight:800;letter-spacing:.6px;
   display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 10px;
   transition:filter .18s ease,transform .14s ease;
 }
@@ -250,11 +352,11 @@ body::before,body::after{content:none}
 .play-btn:active{transform:translateY(1px)}
 .play-btn[disabled]{opacity:.4;cursor:not-allowed;filter:none;transform:none}
 .play-btn .ic{width:26px;height:26px;flex:0 0 auto;object-fit:contain}
-.play-btn.alt{background:rgba(48,16,16,.9);color:#ffd9c9}
+.play-btn.alt{background:var(--danger-bg);color:var(--danger-text)}
 .mini .ic{width:18px;height:18px;flex:0 0 auto;object-fit:contain;vertical-align:-4px;margin-right:5px}
 .pctrl{display:flex;gap:8px;align-items:stretch;flex:0 0 auto}
 .pctrl .play-btn{flex:1 1 auto}
-.mini{appearance:none;font-family:inherit;cursor:pointer;flex:0 0 auto;padding:0 11px;border-radius:12px;font-size:12px;font-weight:600;color:var(--ink-2);background:rgba(45,30,54,.72);border:1.5px solid var(--req-border);transition:transform .13s ease,border-color .18s ease,color .18s ease}
+.mini{appearance:none;font-family:inherit;cursor:pointer;flex:0 0 auto;padding:0 11px;border-radius:12px;font-size:12px;font-weight:600;color:var(--ink-2);background:var(--field-2);border:1.5px solid var(--req-border);transition:transform .13s ease,border-color .18s ease,color .18s ease}
 .mini:hover{transform:translateY(-1px);border-color:var(--gold);color:var(--ink)}
 .mini[disabled]{opacity:.38;cursor:not-allowed;transform:none}
 .player{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;background:var(--player-bg);border:1.5px solid var(--player-border);border-radius:16px;padding:11px 12px;overflow:hidden}
@@ -285,7 +387,7 @@ body::before,body::after{content:none}
 /* 倒计时：数字压在素材的齿轮金环（awalong_02）里 */
 .cd-num{
   width:214px;height:198px;display:grid;place-items:center;
-  background:var(--img-ring-gear) center/contain no-repeat;
+  background:var(--img-ring-big) center/contain no-repeat;
   font-size:56px;font-weight:800;letter-spacing:1px;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1;
   text-shadow:0 2px 10px rgba(0,0,0,.85);
 }
@@ -298,13 +400,13 @@ body::before,body::after{content:none}
 .pick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .pick-btn{
   appearance:none;font-family:inherit;cursor:pointer;text-align:left;padding:9px 11px;border-radius:12px;
-  background:rgba(45,30,54,.72);border:1.5px solid var(--req-border);color:var(--ink);
+  background:var(--field-2);border:1.5px solid var(--req-border);color:var(--ink);
   transition:transform .13s ease,border-color .18s ease;
 }
 .pick-btn:hover{transform:translateY(-1px);border-color:var(--gold-line)}
 .pick-btn b{display:block;font-size:12.5px;font-weight:700;letter-spacing:.2px}
 .pick-btn span{display:block;font-size:10.5px;color:var(--ink-3);margin-top:3px;letter-spacing:.2px}
-.pick-btn.go{grid-column:1 / -1;background:rgba(24,15,31,.92);border:1.5px solid var(--gold);color:var(--btn-text)}
+.pick-btn.go{grid-column:1 / -1;background:var(--solid);border:1.5px solid var(--gold);color:var(--btn-text)}
 .pick-btn.go span{color:rgba(255,233,196,.72)}
 .empty-note{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px;color:var(--empty-ink);font-size:12.5px;line-height:1.7}
 .empty-note b{font-size:13.5px;color:var(--note);font-weight:700}
@@ -316,11 +418,11 @@ body::before,body::after{content:none}
 .app[data-mode="run"] .tb-sub{display:none}
 .stage{
   flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;justify-content:safe center;gap:9px;
-  background:rgba(22,14,29,.94);overflow:auto;
+  background:var(--stage-bg);overflow:auto;
   border:18px solid transparent;border-image:var(--img-frame) 30 fill / 18px stretch;padding:4px 16px 12px;
 }
 /* 外层 #stage 只是容器，画框由里面那层 .stage 承担，避免框套框 */
-#stage{border-width:0;border-image:none;padding:0}
+#stage{border:0;border-image:none;padding:0;background:transparent;border-radius:0}
 .stage[hidden]{display:none}
 .st-top{flex:0 0 auto;display:flex;align-items:baseline;gap:10px}
 .st-seg{font-size:12.5px;font-weight:700;letter-spacing:.6px;color:var(--gold);background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:999px;padding:3px 11px}
@@ -347,7 +449,6 @@ body::before,body::after{content:none}
 .st-ctrl{flex:0 0 auto;display:flex;gap:9px;align-items:stretch}
 .st-ctrl .play-btn{flex:1 1 auto}
 .st-ctrl .mini{height:44px;padding:0 15px;font-size:13px}
-.play-btn.alt{background:rgba(56,18,18,.9);color:#ffd9c9}
 .st-bgmbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--panel-border);border-radius:14px;padding:7px 10px}
 .st-bgmbar .bgmbtn{height:40px;min-width:60px;padding:0 12px;font-size:13px}
 .st-bgmbar .bgmbtn[aria-pressed="true"]{color:var(--chip-on-text);background:var(--chip-on);border-color:var(--chip-on-border)}
@@ -378,7 +479,7 @@ body::before,body::after{content:none}
 }
 </style>
 </head>
-<body data-theme="avalon">
+<body data-theme="boot">
 <div class="desk">
   <div class="app">
     <header class="topbar">
@@ -982,11 +1083,44 @@ body::before,body::after{content:none}
     return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
   }
 
+  /* 皮肤：阿瓦隆 = ui\awalong 那套（皇家紫金），瞎掰王 = ui\xbw 那套（漫画爆点）。
+   * 两套各归各的游戏，不混搭；只切 data-theme 与图标路径，不参与任何流程判断。 */
+  function skinOf() { return S.gameId === 'xiabaiwang' ? 'xbw' : 'avalon'; }
+  var SKIN_ICON = {
+    avalon: {
+      play: 'assets/ui/btn-play.png', pause: 'assets/ui/btn-pause.png',
+      check: 'assets/ui/btn-check.png', close: 'assets/ui/btn-close.png',
+      exclaim: 'assets/ui/btn-exclaim.png', o: 'assets/ui/btn-o.png',
+      rewind: 'assets/ui/btn-rewind.png', forward: 'assets/ui/btn-forward.png',
+      question: ''
+    },
+    xbw: {
+      play: 'assets/xbw/play.png', pause: 'assets/xbw/pause.png',
+      check: 'assets/xbw/check.png', close: 'assets/xbw/close.png',
+      exclaim: 'assets/xbw/exclaim.png', o: 'assets/xbw/close.png',
+      rewind: 'assets/xbw/undo.png', forward: 'assets/xbw/redo.png',
+      question: 'assets/xbw/question.png'
+    }
+  };
+  var SKIN_CREST = {
+    avalon: { ok: 'assets/crest/good-crest.jpg', bad: 'assets/crest/evil-crest.jpg', pending: '' },
+    xbw: { ok: 'assets/xbw/check.png', bad: 'assets/xbw/close.png', pending: 'assets/xbw/question.png' }
+  };
+  function ico(name) {
+    var set = SKIN_ICON[skinOf()] || SKIN_ICON.avalon;
+    return set[name] || SKIN_ICON.avalon[name] || '';
+  }
+  function crestOf(kind) {
+    var set = SKIN_CREST[skinOf()] || SKIN_CREST.avalon;
+    return set[kind] || '';
+  }
+
   function applyTheme() {
-    // 一套配色走到底：瞎掰王也用夜色圆桌（暗石板 + 暖白 + 暗金/铜），不再单独一套奶油纸
-    document.body.dataset.theme = 'avalon';
+    var sk = skinOf();
+    document.body.dataset.theme = sk;
+    document.body.dataset.game = S.gameId || '';
     var mc = document.querySelector('meta[name="theme-color"]');
-    if (mc) mc.setAttribute('content', '#1a1f27');
+    if (mc) mc.setAttribute('content', sk === 'xbw' ? '#f2ab24' : '#1a1f27');
   }
 
   function renderSteps() {
@@ -1157,9 +1291,9 @@ body::before,body::after{content:none}
     var r = compute();
     var v = document.getElementById('verdict');
     var cls = r.kind === 'ok' ? '1' : (r.kind === 'pending' ? '2' : '0');
-    // 纯视觉：能开盖正义方徽记，开不了盖邪恶方徽记（素材 crest\good-crest.jpg / evil-crest.jpg）
-    var crest = r.kind === 'ok' ? 'good-crest.jpg' : (r.kind === 'bad' ? 'evil-crest.jpg' : '');
-    var html = '<div class="verdict" data-ok="' + cls + '">' + (crest ? '<img class="crest" src="assets/crest/' + crest + '" alt="">' : '') + '<div class="verdict-t">' + esc(r.title) + '</div>';
+    // 纯视觉：阿瓦隆盖正义方 / 邪恶方徽记（素材 crest），瞎掰王盖本套素材的绿勾 / 红叉 / 问号
+    var crest = crestOf(r.kind === 'ok' ? 'ok' : (r.kind === 'bad' ? 'bad' : 'pending'));
+    var html = '<div class="verdict" data-ok="' + cls + '">' + (crest ? '<img class="crest" src="' + crest + '" alt="">' : '') + '<div class="verdict-t">' + esc(r.title) + '</div>';
     if (r.lines.length) {
       html += '<ul>';
       for (var i = 0; i < r.lines.length; i++) html += '<li>' + esc(r.lines[i]) + '</li>';
@@ -1333,16 +1467,16 @@ body::before,body::after{content:none}
 
     html += '<div class="st-ctrl">';
     if (S.wait === 'judge') {
-      html += '<button class="play-btn" id="judgeOk"><img class="ic" src="assets/ui/btn-check.png" alt="">任务成功</button>'
-        + '<button class="play-btn alt" id="judgeBad"><img class="ic" src="assets/ui/btn-close.png" alt="">任务失败</button>';
+      html += '<button class="play-btn" id="judgeOk"><img class="ic" src="' + ico('check') + '" alt="">任务成功</button>'
+        + '<button class="play-btn alt" id="judgeBad"><img class="ic" src="' + ico('close') + '" alt="">任务失败</button>';
     } else if (S.wait === 'hunt') {
-      html += '<button class="play-btn" id="huntYes"><img class="ic" src="assets/ui/btn-exclaim.png" alt="">发动猎杀</button>'
-        + '<button class="play-btn alt" id="huntNo"><img class="ic" src="assets/ui/btn-o.png" alt="">放弃猎杀</button>';
+      html += '<button class="play-btn" id="huntYes"><img class="ic" src="' + ico('exclaim') + '" alt="">发动猎杀</button>'
+        + '<button class="play-btn alt" id="huntNo"><img class="ic" src="' + ico('o') + '" alt="">放弃猎杀</button>';
     } else {
-      html += '<button class="mini" id="prevBtn"><img class="ic" src="assets/ui/btn-rewind.png" alt="">上一步</button>'
-        + '<button class="mini" id="playBtn"><img class="ic" src="assets/ui/' + (S.playing ? 'btn-pause.png' : 'btn-play.png') + '" alt="">' + (S.err ? '重播' : (S.playing ? '暂停' : '播放')) + '</button>'
-        + '<button class="play-btn" id="nextBtn"><img class="ic" src="assets/ui/btn-forward.png" alt="">' + (S.gapCb ? '跳过停顿（' + gapText() + ' 秒）' : '下一步') + '</button>'
-        + (asidePhase() ? '<button class="mini" id="asideBtn"><img class="ic" src="assets/ui/btn-exclaim.png" alt="">' + ((S.deal && S.deal.revealed) ? '扣置牌已识别' : '识别扣置牌') + '</button>' : '')
+      html += '<button class="mini" id="prevBtn"><img class="ic" src="' + ico('rewind') + '" alt="">上一步</button>'
+        + '<button class="mini" id="playBtn"><img class="ic" src="' + ico(S.playing ? 'pause' : 'play') + '" alt="">' + (S.err ? '重播' : (S.playing ? '暂停' : '播放')) + '</button>'
+        + '<button class="play-btn" id="nextBtn"><img class="ic" src="' + ico('forward') + '" alt="">' + (S.gapCb ? '跳过停顿（' + gapText() + ' 秒）' : '下一步') + '</button>'
+        + (asidePhase() ? '<button class="mini" id="asideBtn"><img class="ic" src="' + ico('exclaim') + '" alt="">' + ((S.deal && S.deal.revealed) ? '扣置牌已识别' : '识别扣置牌') + '</button>' : '')
         + '<button class="mini" id="panelBtn">选阶段</button>';
     }
     html += '<button class="mini" id="ledgerBtn" aria-pressed="' + !!S.showLedger + '">' + (S.showLedger ? '收起工具' : '工具') + '</button>';
