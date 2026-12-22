@@ -18,6 +18,11 @@
 <style>
 :root{
   --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  /* 背景局部模糊遮罩（2026-12-23 按用户新口径重做，标注参考图 .screenshots\w007-bg-blur-ref-20261223.png）：
+   * 150deg 斜带两侧遮罩——0–20% / 80–100% 不透明＝左上角、右下角模糊区；20–34% / 66–80% 羽化；34–66% 透明＝斜带清晰区。
+   * SVG 内 feTurbulence + feDisplacementMap 把斜带两条边扭成不规则波浪边；feTurbulence 细颗粒只在模糊区靠斜带一侧做减法噪波，
+   * fade 渐变让噪波越靠四个拐角越少、最拐角完全干净。 */
+  --bg-blur-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='250' viewBox='0 0 400 250' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='band' gradientUnits='userSpaceOnUse' x1='95.87' y1='-55.35' x2='304.13' y2='305.35'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.20' stop-color='%23fff'/%3E%3Cstop offset='.34' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.66' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.80' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff'/%3E%3C/linearGradient%3E%3ClinearGradient id='fade' gradientUnits='userSpaceOnUse' x1='95.87' y1='-55.35' x2='304.13' y2='305.35'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.08' stop-color='%23fff' stop-opacity='.15'/%3E%3Cstop offset='.18' stop-color='%23fff' stop-opacity='.7'/%3E%3Cstop offset='.26' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.34' stop-color='%23fff' stop-opacity='.85'/%3E%3Cstop offset='.40' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.60' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.66' stop-color='%23fff' stop-opacity='.85'/%3E%3Cstop offset='.74' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.82' stop-color='%23fff' stop-opacity='.7'/%3E%3Cstop offset='.92' stop-color='%23fff' stop-opacity='.15'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='warp' filterUnits='userSpaceOnUse' x='-60' y='-60' width='520' height='370'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.016 0.022' numOctaves='3' seed='7' result='w'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='w' scale='20' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cfilter id='grain' filterUnits='userSpaceOnUse' x='0' y='0' width='400' height='250'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.25' numOctaves='2' seed='13'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.2 0 0 0 -1.35'/%3E%3C/filter%3E%3Cmask id='fadeMask' maskUnits='userSpaceOnUse' x='0' y='0' width='400' height='250'%3E%3Crect width='400' height='250' fill='url(%23fade)'/%3E%3C/mask%3E%3Cmask id='edgeNoise' maskUnits='userSpaceOnUse' x='0' y='0' width='400' height='250'%3E%3Crect width='400' height='250' fill='%23fff'/%3E%3Crect width='400' height='250' fill='%23000' filter='url(%23grain)' mask='url(%23fadeMask)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='400' height='250' fill='url(%23band)' filter='url(%23warp)' mask='url(%23edgeNoise)'/%3E%3C/svg%3E");
 }
 /* 兜底（JS 起来之前用）：不挂任何一套素材，避免在瞎掰王页面上先拉阿瓦隆那张 3.6MB 画框底图 */
 body[data-theme="boot"]{
@@ -129,16 +134,16 @@ body[data-theme="xbw"]{
   --img-ring-small:url("assets/xbw/donut-purple.png");
 }
 /* 瞎掰王的结构件：外框用素材紫框，两层背景（清晰底层 / 模糊层），面板不再铺白底。
- * 背景模糊改成局部（2026-12-23）：不是整屏糊。
+ * 背景局部模糊按用户 2026-12-23 新口径重做：清晰区＝沿 150deg 斜线的整条斜带（左下→右上），
+ * 斜带两侧（左上角、右下角）各约半屏为模糊区，不再是一角清晰 / 单向渐变。
  * 底层 ::before = 同一张背景图、不模糊（常驻清晰底）；
- * 模糊层 ::after = 同一张背景图 + blur(5px)，常驻，用 mask 抠出斜向大块清晰区（mask 透明处不糊，露出下面清晰底）：
- *   mask-image: linear-gradient(150deg, transparent 0 46%, #000 56% 100%)
- *   · 150deg：边界线方向＝从左下外角到右上外角的对角线按顺时针偏转约 30°（16:10 下边界斜率约 -30°），
- *     在 1440×900 上边界大约从左侧 (0, 887) 走到右侧 (1440, 56)；
- *   · 0–46% 透明＝清晰区（以该线为界向外扩到约半屏，落在通过画面中心略偏外的位置）；
- *   · 46%→56% 渐变为柔化过渡（约 10% 梯度长度 ≈ 180px 羽化），不生硬直边、无拼缝；
- *   · 56%–100% 黑色＝保留 blur(5px) 的模糊区。
- * 两层 inset/-8%、cover、scale(1.03) 完全一致，所以 mask 抠开处与底层像素严丝合缝。 */
+ * 模糊层 ::after = 同一张背景图 + blur(5px)，用同一张 SVG 双侧遮罩（--bg-blur-mask）：
+ *   · 0–20% / 80–100% 不透明＝左上角、右下角两片模糊区；
+ *   · 20–34% / 66–80% 羽化过渡（每侧约 14% 梯度长 ≈ 210px，比原来更宽更自然）；
+ *   · 34–66% 透明＝斜带清晰区（mask 透明处不糊，露出下面清晰底）；
+ *   · 遮罩 SVG 里 feTurbulence + feDisplacementMap 把斜带两条边扭成不规则波浪边；
+ *   · feTurbulence 细颗粒在模糊区靠斜带一侧做减法噪波（颗粒过渡），fade 渐变让噪波越靠四个拐角越少、最拐角完全干净。
+ * ::after 的 inset:-8% + scale(1.03) 会把遮罩一起放大 1.1948 倍，mask-size 设 83.7%（=1/1.1948）把斜带落点校回与阿瓦隆一致。 */
 body[data-theme="xbw"]{background:#e5931d}
 body[data-theme="xbw"]::before{
   content:"";position:fixed;inset:-8%;z-index:0;pointer-events:none;
@@ -149,18 +154,21 @@ body[data-theme="xbw"]::after{
   content:"";position:fixed;inset:-8%;z-index:0;pointer-events:none;
   background:var(--img-bg) center center / cover no-repeat;
   filter:blur(5px);transform:scale(1.03);
-  -webkit-mask-image:linear-gradient(150deg, transparent 0 46%, #000 56% 100%);
-  mask-image:linear-gradient(150deg, transparent 0 46%, #000 56% 100%);
+  -webkit-mask-image:var(--bg-blur-mask);mask-image:var(--bg-blur-mask);
+  -webkit-mask-size:83.7% 83.7%;mask-size:83.7% 83.7%;
+  -webkit-mask-position:center;mask-position:center;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
 }
-/* 阿瓦隆背景也按同一条斜线做局部模糊：body 背景本身就是清晰底图（page-frame），
- * 再叠一层同图同位置的模糊层 ::after（blur(5px) 常驻），用同一个 mask 抠出清晰区：
- * linear-gradient(150deg, transparent 0 46%, #000 56% 100%) → 左上方按对角线斜切的大块保持清晰、其余模糊，边缘 10% 羽化。 */
+/* 阿瓦隆背景也按同一条斜带做局部模糊：body 背景本身就是清晰底图（page-frame），
+ * 再叠一层同图同位置的模糊层 ::after（blur(5px) 常驻），用同一张双侧遮罩抠出斜带清晰区。 */
 body[data-theme="avalon"]::after{
   content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
   background:var(--img-bg) center center / 100% 100% no-repeat;
   filter:blur(5px);
-  -webkit-mask-image:linear-gradient(150deg, transparent 0 46%, #000 56% 100%);
-  mask-image:linear-gradient(150deg, transparent 0 46%, #000 56% 100%);
+  -webkit-mask-image:var(--bg-blur-mask);mask-image:var(--bg-blur-mask);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  -webkit-mask-position:center;mask-position:center;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
 }
 /* 工作区尺寸统一（用户 2026-12-22 定为长期规则）：所有游戏的主持台都走阿瓦隆那套 .desk 安全区与 .app 外框尺寸，
  * 瞎掰王不再单独改 padding / 撑满，只保留自己的紫框与配色，内容在里面自适应 */
@@ -244,7 +252,7 @@ body[data-theme="xbw"] .seat{background:rgba(255,241,206,.66);border:1.5px solid
 .bgm-sound:hover img{filter:drop-shadow(0 1px 2px rgba(0,0,0,.45)) brightness(1.08)}
 .bgm-sound[aria-pressed="true"] img{filter:grayscale(1) brightness(1.2);opacity:.42}
 /* 瞎掰王这一行按用户口径再放大一档：音量条 260px 宽 / 16px 轨道 / 28px 滑块，喇叭图标 34px，整块图标即点击区 */
-body[data-theme="xbw"] .bgm-vol input[type=range]{width:260px;height:32px}
+body[data-theme="xbw"] .bgm-vol input[type=range]{width:260px;height:32px;--thumb:28px}
 body[data-theme="xbw"] .bgm-vol input[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:9px}
 body[data-theme="xbw"] .bgm-vol input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-6px}
 body[data-theme="xbw"] .bgm-sound img{width:34px;height:34px}
@@ -284,7 +292,9 @@ input[type=range]{
 }
 input[type=range]::-webkit-slider-runnable-track{
   height:8px;border-radius:99px;border:1px solid var(--gold-line);
-  background:linear-gradient(to right,var(--seek-fill) 0 var(--p,70%),var(--seek-track) var(--p,70%) 100%);
+  /* 填充终点对齐滑块圆心：滑块圆心行程 = 半滑块宽 + (轨宽 - 滑块宽) × 百分比，避免填充与滑块错位 */
+  --fill:calc(var(--thumb,16px) / 2 + (100% - var(--thumb,16px)) * var(--p,70) / 100);
+  background:linear-gradient(to right,var(--seek-fill) 0 var(--fill),var(--seek-track) var(--fill) 100%);
 }
 input[type=range]::-webkit-slider-thumb{
   -webkit-appearance:none;width:16px;height:16px;margin-top:-5px;border-radius:50%;
@@ -1936,7 +1946,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (!BGC || !BGC.enabled) return '';
     var d = bgmDesired();
     var cap = (S.bgmCap !== null && S.bgmCap !== undefined) ? S.bgmCap : (d.base || 0);
-    var vol = '<label class="bgm-vol"><span>音量</span><input type="range" id="bgmVol" min="0" max="100" step="1" style="--p:' + Math.round(cap * 100) + '%" value="' + Math.round(cap * 100) + '"><b id="bgmVolNum">' + Math.round(cap * 100) + '%</b></label>';
+    var vol = '<label class="bgm-vol"><span>音量</span><input type="range" id="bgmVol" min="0" max="100" step="1" style="--p:' + Math.round(cap * 100) + '" value="' + Math.round(cap * 100) + '"><b id="bgmVolNum">' + Math.round(cap * 100) + '%</b></label>';
     // 两套皮肤同一种做法（用户 2026-12-22 定为长期规则）：音量条 + 一个喇叭键 + 曲目名，不留任何按钮底板；
     // 喇叭键默认亮＝有声，点一下转灰发淡＝静音（真实把 BGM 置零），再点恢复。
     var sndIco = document.body.getAttribute('data-theme') === 'xbw' ? 'assets/xbw/sound.png' : 'assets/ui/btn-sound.png';
@@ -2110,14 +2120,19 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     el._t0 = Date.now();
   }
   function bgmChip() {
+    // #stBgm 只在播报/读秒页有；#bgmNow 在配置页也有。两处各自更新，别因为找不到 #stBgm 就提前返回，
+    // 否则配置页的曲目名一直是空的（用户看到 BGM 行只有音量条、没有曲名，以为没 BGM）。
     var chip = document.getElementById('stBgm');
-    if (!chip) return;
-    if (!bgm.cur) { chip.textContent = 'BGM 待启动'; return; }
-    var slot = bgmSlots()[bgm.cur] || {};
-    var el = bgm.els[bgm.cur];
-    var txt = 'BGM ' + (slot.short || slot.label || bgm.cur) + ' · ' + Math.round(((el && el.volume) || 0) * 100) + '%';
-    chip.textContent = txt;
     var now = document.getElementById('bgmNow');
+    if (!chip && !now) return;
+    var txt;
+    if (!bgm.cur) txt = 'BGM 待启动';
+    else {
+      var slot = bgmSlots()[bgm.cur] || {};
+      var el = bgm.els[bgm.cur];
+      txt = 'BGM ' + (slot.short || slot.label || bgm.cur) + ' · ' + Math.round(((el && el.volume) || 0) * 100) + '%';
+    }
+    if (chip) chip.textContent = txt;
     if (now) now.textContent = txt;
   }
   function rampTick() {
@@ -2139,7 +2154,10 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
   }
   function rampKick() { if (!bgm.timer) bgm.timer = setInterval(rampTick, 40); }
   function bgmDesired() {
-    var phase = S.curId ? ((SG[S.curId] && SG[S.curId].phase) || 'open') : 'open';
+    // 配置页（panel）也放 BGM：阿瓦隆走开场槽 track1（1-1.mp3），瞎掰王走 track3（xbw1.mp3）；
+    // 之前 panel 被强制 v=0，页面一打开听不到任何音乐、曲目名也是空，用户反馈「阿瓦隆还是没有 BGM」。
+    var isXia = S.gameId === 'xiabaiwang';
+    var phase = S.curId ? ((SG[S.curId] && SG[S.curId].phase) || 'open') : (isXia ? 'xia' : 'open');
     if (S.mode === 'cd') phase = 'count';
     var base = bgmGain(phase), dk = (BGC && BGC.duck) || {}, v = base;
     if (typeof S.bgmCap === 'number') base = Math.min(base, S.bgmCap);   // 手动音量是「上限」，阶段自动不会把它拉回去
@@ -2147,7 +2165,6 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (S.wait === 'judge' || S.wait === 'hunt') v = base * (dk.talkFactor || 0.6);
     else if (S.gapCb && !S.autoGap) v = base * (dk.actionFactor || 0.85);   // 段内停顿 = 玩家在动手，压一档
     else if (S.playing) v = base * (dk.factor || 0.25);
-    if (S.mode === 'panel') v = 0;
     if (S.bgmMute || S.bgmPaused) v = 0;
     var slot = S.bgmManualSlot || bgmSlotOf(phase);
     return { slot: slot, vol: Math.round(v * 1000) / 1000, base: base, phase: phase };
@@ -2510,14 +2527,18 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 
   document.getElementById('playbox').addEventListener('click', onPlayClick);
   document.getElementById('stage').addEventListener('click', onPlayClick);
-  document.getElementById('stage').addEventListener('input', function (e) {
+  /* 音量条在配置页（#playbox）和播报/读秒页（#stage）都会出现，两处都要接 input 事件：
+   * 之前只绑了 #stage，配置页拖滑块只动滑块本身，填充、百分比、S.bgmCap 全不跟着走。 */
+  function onBgmVolInput(e) {
     if (e.target.id !== 'bgmVol') return;
     S.bgmCap = parseInt(e.target.value, 10) / 100;
-    e.target.style.setProperty('--p', e.target.value + '%');
+    e.target.style.setProperty('--p', e.target.value);
     var n = document.getElementById('bgmVolNum');
     if (n) n.textContent = e.target.value + '%';
     bgmApply();
-  });
+  }
+  document.getElementById('stage').addEventListener('input', onBgmVolInput);
+  document.getElementById('playbox').addEventListener('input', onBgmVolInput);
   document.getElementById('ledger').addEventListener('click', onLedgerClick);
   document.getElementById('stage').addEventListener('click', onLedgerClick);
 

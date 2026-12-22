@@ -818,3 +818,10 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 ### 2026-12-23 03:58 交接文档补充两条下一位待办（只写文档）
 - F:\ai\zhuoyou\交接文档.md 新增「六、给下个 AI 的待办（用户已定，交给下一位执行）」：6.1 背景局部模糊按用户新口径重做（整条斜带清晰、左上/右下两侧约半屏模糊、宽羽化 + 噪波颗粒过渡，需双侧遮罩 + 边缘噪波层；标记不是本棒遗留缺陷）；6.2 新建工具「说明书」（未开工，仅登记需求，来源用户本轮口头指定）。
 - 原六～九节顺延为七～十节；工程代码零改动。
+## W-007 主持台 · 背景双侧局部模糊重做 / 音量条修复 / 阿瓦隆配置页 BGM（2026-12-23 05:45）
+
+- 背景局部模糊按用户新口径重做（两套皮肤）：`design-host-podium.html` 背景层改 SVG 双侧遮罩 `--bg-blur-mask`（150deg 斜带 34–66% 清晰、0–20% / 80–100% 模糊、20–34% / 66–80% 宽羽化；feTurbulence+feDisplacementMap 不规则波浪边；模糊区靠斜带一侧细颗粒噪波，越靠拐角越少、最拐角干净）；xbw 用 `mask-size:83.7%` 抵消 inset -8% + scale 1.03。
+- 音量条：`#playbox` 与 `#stage` 都绑 `onBgmVolInput`；填充终点按滑块圆心 `calc(var(--thumb)/2 + (100% - var(--thumb)) * var(--p)/100)` 对齐（xbw `--thumb:28px`）；`--p` 改无单位数值。
+- 阿瓦隆 BGM：`bgm/1-1.mp3`、`2-1.mp3` 与 `data.audio.bgm` 本就在且 run/cd 可播；补配置页 BGM（去掉 panel 强制 v=0，panel 阿瓦隆走 open→track1、瞎掰王走 xia→track3）与 `bgmChip()` 配置页曲名更新。实测配置页首次手势后 track1/track3 `currentTime` 递增、音量与百分比同步；1440×900 与 1920×1080 无溢出。
+- 截图：`.screenshots\w007-bg-avalon-1440x900.png`、`w007-bg-xbw-1440x900.png`、`w007-bg-avalon-1920x1080.png`、`w007-bg-xbw-1920x1080.png`、`w007-bgm-panel-avalon-1440x900.png`、`w007-bgm-panel-xbw-1440x900.png`；参考图 `w007-bg-blur-ref-20261223.png`、`w007-volume-bug-ref-20261223.png`。
+- 留痕：总 WIKI、偏好、踩坑归档、验收条件 ZY-060。
