@@ -33,7 +33,7 @@
 | W-005 | 日麻牌局助手 | 手机可用的日麻线下牌局记录：三麻/四麻、d20 定庄、掷骰与王牌引导、拍照识别手牌、日麻算分、立直/流局与结算动画 | 开发中 | [widget-riichi-score.md](../widgets/w-005-riichi-score/widget-riichi-score.md) | W-005 日麻牌局助手 |
 | W-006 | 计分器 | 2–6 人通用计分：每人从 0 开始，点一下按**全场唯一一份**步长加分（默认 +1，可选 10/50/100/1000 或自定义，改一次全场生效、座位不单独设），可选「到分高亮」（默认留空，留空则任何分数都不亮），桌边 12 点座位拖动换座 | 可交互 v1.1 | [widget-score-counter.md](../widgets/w-006-score-counter/widget-score-counter.md) | W-006 计分器 |
 | W-007 | 主持台 | 需要主持人念词的线下桌游选词台：选游戏 → 选板子（角色表版本）→ 选人数 → 勾可选角色 → 实时校验好坏人头/必选角色/可选位 → 播对应配置的主持词视频；数据全在 `data/host-podium-data.js`，加游戏不改页面（阿瓦隆2 走全套，瞎掰王只播视频） | 可交互 v1.0（未上线） | [widget-host-podium.md](../widgets/w-007-host-podium/widget-host-podium.md) | W-007 主持台 |
-| W-008 | 转指针 | 开局随机选一位玩家：整页只有左上返回键（ui/sliced/常用/btn_03_arrow_left_green.png 切图，48/44px）+ 表盘 + 指针（`ui/sliced/yuan/yuan_05_circle_refresh_mint.png`、`ui/sliced/指针.png`）；底色 `ui/sliced/背景2.png` 单独一层 `blur(15px)` + 30% 压暗；点表盘/指针即顺时针转 4–5 圈缓停，指针 0.696 倍盘径带 1.5px 米白细描边；无人数、无座位号、无结果区、无开始键 | 可交互 v3.1（已上线，未加入启动页入口） | [widget-pointer-spinner.md](../widgets/w-008-pointer-spinner/widget-pointer-spinner.md) | W-008 转指针 |
+| W-008 | 转指针 | 开局随机选一位玩家：整页只有左上返回键（ui/sliced/常用/btn_03_arrow_left_green.png 切图，48/44px）+ 表盘 + 指针（`ui/sliced/yuan/yuan_05_circle_refresh_mint.png`、`ui/sliced/指针.png`）；底色 `ui/sliced/背景2.png` 单独一层 `blur(15px)` + 30% 压暗；点表盘/指针即顺时针转 4–5 圈缓停，指针 0.696 倍盘径带 1.5px 米白细描边；转动有「哒」声、停针有铃声（Web Audio 合成，零外部资源）；无人数、无座位号、无结果区、无开始键 | 可交互 v3.2（已上线，含转动/停针音效，未加入启动页入口） | [widget-pointer-spinner.md](../widgets/w-008-pointer-spinner/widget-pointer-spinner.md) | W-008 转指针 |
 
 ## 新小工具标准流程
 
@@ -729,3 +729,24 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 截图：`w007r21_dc6_either_unpicked_1440x900.png`、`w007r21_dc6_either_picked_1440x900.png`、`w007r21_online_dc6_either_picked_1440x900.png`。
 - 上线：commit `e09ed2e` → `main`，https://cbw-sky.github.io/zhuoyou/widgets/w-007-host-podium/design-host-podium.html
 - 留痕：PIT-0082（总坑 P-436）、ZY-050、总 WIKI 2026-12-22 03:0x 条、偏好 U-240。
+
+### V-20261222-15 W-007 v11.2：4/5 人无主持可用——角色界面零选择、流程内私密看牌、三职业台词固定（2026-12-22 03:4x）
+
+- 核对现状：4/5 人改前只有「发牌表（主持）」一次列出全员身份，没有逐个私密看牌，无主持时没法让每人只看自己那张（截图 `w007r22_before_online_dc4_*`）。
+- 用户口径：① 角色界面去掉一切点选，只留规则说明，直接进流程；② 流程台词/步骤文案覆盖教士、公爵、侍从三套，不因牌面增删；6–10 人二选一仍玩家自选。
+- 改动：角色界面 `#rolesBody` 按钮数 = 0；`openSeatsHtml()` 在流程 `open` 段常驻 P1–Pn 座位，点开只看自己一张、盖回；`S.deal.seen/openSeat` 记录；4/5 的 T31 只播第一句（原「本局有教士」会误报），屏幕补扣置牌说明；三职业能力文案固定展示。
+- 实测：`.tmp/w007r22-seatview.mjs` 19/19 PASS（角色界面 0 控件、4/5 座位私密看牌、六段可进、猎杀扣置识别、6 人二选一仍在、1440×900 + 1920×1080 不溢出、pageerror 0）；线上 `.tmp/w007r22-online.mjs` 10/10 PASS。
+- 截图：`w007r22_dc4_rules_only_1440x900.png`、`w007r22_dc4_flow_seats_1440x900.png`、`w007r22_dc4_private_card_1440x900.png`、`w007r22_dc5_hunt_aside_1440x900.png`、`w007r22_dc5_flow_seats_1920x1080.png`、`w007r22_online_dc5_hunt_1440x900.png`。
+- 上线：commit `132b6d3` → `main`；留痕：PIT-0083（总坑 P-437）、ZY-051 / ZY-052、偏好 U-241、总 WIKI 2026-12-22 03:4x 条。
+
+### V-20261221-16 W-008 转指针加音效：转动哒声 + 停针铃声（2026-12-22 00:4x，commit bea092b）
+
+- 用户要求：转动过程与停针各一个声音，不引外部网络资源，`file://` 与线上都要响；页面仍只有表盘和指针，不新增可见元素或文字。
+- 实现：全部用 Web Audio 现场合成，零音频文件。转动声 = 方波 1450Hz、5ms 起的短「哒」，每转过 24° 触发一次（跟着指针真实转角打点，缓停时自然变稀，约 48–54 声/次）；停针声 = 三角波 988Hz→1319Hz 两声上行短铃（间隔 85ms，各 0.42s 衰减）。信号链 `osc → gain → master(0.55) → analyser → destination`，`analyser` 只用来量峰值、不发声。
+- 解锁：`AudioContext` 在点击/键盘触发 `spin()` 时创建或 `resume()`（用户手势内），`file://` 与 https 都正常。
+- 页面零新增：可见节点仍是 `div.bg / a.corner+img / main#stage / div.dial / img.plate / div#needle / img`，`body.innerText` 为空；`performance` 资源只剩 3 张图 + 背景图，无 audio/fetch/xhr。
+- 实测（平板横屏两档 `F:\ai\zhuoyou\.tmp\w008e-verify.mjs`，本地 `file://`）：**16 项 16 PASS**。1440×900：ctx running、900ms 36 声 → 1800ms 46 声 → 结束 49 声、chime 1、analyser 峰值 0.2072、`pageerror` 0、不溢出；1920×1080：39/50/54 声、chime 1、峰值 0.1605、不溢出。
+- 线上复验（`F:\ai\zhuoyou\.tmp\w008e-live.mjs`，走代理）：**16 项 16 PASS**，1440×900 37→46→50 声、峰值 0.2072；1920×1080 36→48→48 声、峰值 0.1567；两档 chime 1、`pageerror` 0、不溢出；资源清单仅 `btn_03/表盘/指针/背景2` 四张图，没有音频文件。
+- 截图：`F:\ai\zhuoyou\.screenshots\w008e_1440x900_mid.png`、`w008e_1920x1080_mid.png`（本地）、`w008e_live_1440x900_mid.png`、`w008e_live_1920x1080_mid.png`（线上）。
+- 线上：`https://cbw-sky.github.io/zhuoyou/widgets/w-008-pointer-spinner/design-pointer-spinner.html` 200（音效版推送后约 36s 构建完成）。
+- 新增验收 ZY-046（音效必须零外部资源 + 可测量证据）；总表 Z-041。
