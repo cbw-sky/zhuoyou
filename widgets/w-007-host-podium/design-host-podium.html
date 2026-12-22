@@ -91,10 +91,10 @@ body::before,body::after{content:none}
 .app{
   position:relative;width:100%;height:100%;
   background:var(--app);border:0;border-radius:0;box-shadow:none;
-  padding:0 2px;display:flex;flex-direction:column;gap:10px;overflow:hidden;
+  padding:0 2px;display:flex;flex-direction:column;gap:8px;overflow:hidden;
 }
 /* ===== 顶栏 ===== */
-.topbar{display:flex;align-items:center;gap:14px;flex:0 0 auto;padding:0 2px 10px;border-bottom:1px solid var(--panel-line)}
+.topbar{display:flex;align-items:center;gap:14px;flex:0 0 auto;padding:0 2px 8px;border-bottom:1px solid var(--panel-line)}
 .back{
   width:38px;height:38px;flex:0 0 auto;border-radius:13px;display:grid;place-items:center;
   color:var(--ink-2);text-decoration:none;background:var(--chip-bg);border:1.5px solid var(--gold-line);
@@ -113,14 +113,14 @@ body::before,body::after{content:none}
 .stage-chip i{font-style:normal;font-size:10px;font-weight:700;color:var(--ink-3);letter-spacing:.5px}
 
 /* ===== 步骤区 ===== */
-.steps{flex:0 0 auto;display:flex;flex-direction:column;gap:9px}
+.steps{flex:0 0 auto;display:flex;flex-direction:column;gap:7px}
 .step{display:flex;align-items:center;gap:10px;min-width:0}
 .step-label{flex:0 0 auto;width:66px;font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.6px;text-align:right;padding-right:2px}
 .chips{display:flex;flex-wrap:wrap;gap:7px;min-width:0}
 /* 选项胶囊：底纹用素材里的金框长条（awalong_19），选中＝把同一条压亮 */
 .chip{
   appearance:none;font-family:inherit;cursor:pointer;
-  height:36px;padding:0 18px;border-radius:10px;font-size:13px;font-weight:700;letter-spacing:.2px;
+  height:34px;padding:0 17px;border-radius:10px;font-size:13px;font-weight:700;letter-spacing:.2px;
   color:var(--ink-2);background:var(--img-bar-small) center/100% 100% no-repeat;border:0;
   transition:transform .13s ease,color .18s ease,filter .18s ease;
   text-decoration:none;display:inline-flex;align-items:center;
@@ -134,11 +134,11 @@ body::before,body::after{content:none}
 .body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:14px}
 /* 面板外框直接用素材里的金框（awalong_01），不再自画圆角卡片 */
 .panel{
-  background:var(--panel);border:14px solid transparent;
-  border-image:var(--img-frame) 30 fill / 14px stretch;
-  padding:2px 10px 10px;display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  background:var(--panel);border:12px solid transparent;
+  border-image:var(--img-frame) 30 fill / 12px stretch;
+  padding:2px 9px 9px;display:flex;flex-direction:column;min-height:0;overflow:hidden;
 }
-.panel-head{display:flex;align-items:baseline;gap:8px;flex:0 0 auto;flex-wrap:wrap;margin-bottom:9px;padding-bottom:7px;border-bottom:1px solid var(--panel-line)}
+.panel-head{display:flex;align-items:baseline;gap:8px;flex:0 0 auto;flex-wrap:wrap;margin-bottom:7px;padding-bottom:6px;border-bottom:1px solid var(--panel-line)}
 .panel-head b{flex:0 0 auto;white-space:nowrap}
 .panel-head span{flex:1 1 auto;min-width:0}
 .panel-head b{font-size:13.5px;letter-spacing:.3px}
@@ -150,8 +150,17 @@ body::before,body::after{content:none}
 .group{margin-bottom:14px}
 .group-title{font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.6px;margin-bottom:8px;display:flex;align-items:center;gap:7px}
 .group-title i{font-style:normal;font-size:10.5px;font-weight:600;color:var(--ink-3);background:var(--gold-soft);border-radius:999px;padding:1px 7px}
-.req-list{display:flex;flex-wrap:wrap;gap:7px}
-.req{display:flex;align-items:center;gap:7px;height:44px;padding:0 12px 0 5px;border-radius:12px;background:var(--req-bg);border:1.5px solid var(--req-border);font-size:12.5px;font-weight:600;color:var(--req-text)}
+.req-list{display:flex;flex-wrap:wrap;gap:8px}
+.req{display:flex;align-items:center;gap:7px;height:40px;padding:0 12px 0 4px;border-radius:12px;background:var(--req-bg);border:1.5px solid var(--req-border);font-size:12.5px;font-weight:600;color:var(--req-text)}
+/* 角色条目改成竖排卡片：上面一个圆形角色头像，下面接名字与角标（用户 2026-12-22 指定） */
+.req.role{
+  flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;height:auto;
+  width:106px;padding:9px 6px 8px;text-align:center;
+}
+.req.role .nm{font-size:12px;font-weight:700;line-height:1.25;color:var(--ink);letter-spacing:.2px}
+.req.role .sub{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+.req.role .tokwrap{width:64px;height:64px}
+.req.role .tokwrap img{width:54px;height:54px}
 /* 角色头像：素材里的圆形角色标记（awalong 圆形标示物），外套一圈金环（awalong_18） */
 .tokwrap{width:34px;height:34px;flex:0 0 auto;display:grid;place-items:center;background:var(--img-ring-small) center/100% 100% no-repeat}
 .tokwrap img{width:25px;height:25px;border-radius:50%;display:block;filter:saturate(1.05)}
@@ -170,6 +179,15 @@ body::before,body::after{content:none}
   color:var(--ink-2);background:rgba(45,30,54,.66);border:1.5px solid var(--req-border);
   transition:transform .13s ease,border-color .18s ease,background .18s ease;
 }
+/* 可选角色也是竖排卡片：头像在上、名字在下 */
+.opt.card{
+  flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;text-align:center;
+  width:106px;min-height:0;padding:9px 6px 8px;
+}
+.opt.card .nm{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;line-height:1.25;color:var(--ink)}
+.opt.card .sub{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+.opt.card .tokwrap{width:64px;height:64px}
+.opt.card .tokwrap img{width:54px;height:54px}
 .opt .tokwrap{width:30px;height:30px}
 .opt .tokwrap img{width:22px;height:22px}
 .opt:hover{transform:translateY(-1px);border-color:var(--gold-line)}
@@ -196,7 +214,7 @@ body::before,body::after{content:none}
 .pill.e{color:var(--evil)}
 
 /* ===== 台账 ===== */
-.ledger{flex:0 0 auto;margin-top:10px;border-top:1px solid var(--panel-line);padding-top:9px}
+.ledger{flex:0 0 auto;margin-top:8px;border-top:1px solid var(--panel-line);padding-top:7px}
 .ledger-head{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.4px;margin-bottom:7px}
 .ledger-head b{color:var(--ink);font-size:12.5px}
 .ledger-head .sp{margin-left:auto;font-weight:600;color:var(--ink-3);letter-spacing:.2px}
@@ -1053,7 +1071,10 @@ body::before,body::after{content:none}
       if (id === 'loyal-servant') { show = Math.max(loyalLeft, 0); empty = show === 0; }
       if (id === 'minion') { show = Math.max(minionLeft, 0); empty = show === 0; }
       var dot = m.camp === 'good' ? 'good' : (m.camp === 'evil' ? 'evil' : 'pending');
-      html += '<span class="req' + (empty ? ' is-empty' : '') + '">' + tokHtml(id) + '<span class="dot ' + dot + '"></span>' + esc(m.zh) + '<span class="cnt">×' + (empty ? 0 : show) + '</span>' + (empty ? '<span class="tag">已被替换</span>' : '<span class="tag">基础位</span>') + '</span>';
+      html += '<span class="req role' + (empty ? ' is-empty' : '') + '">' + tokHtml(id)
+        + '<span class="nm">' + esc(m.zh) + '</span>'
+        + '<span class="sub"><span class="dot ' + dot + '"></span><span class="cnt">×' + (empty ? 0 : show) + '</span>'
+        + (empty ? '<span class="tag">已被替换</span>' : '<span class="tag">基础位</span>') + '</span></span>';
     }
     var ds0 = dcDealSpec();
     if (ds0) {
@@ -1082,8 +1103,9 @@ body::before,body::after{content:none}
       html += '<div class="group"><div class="group-title">' + S.count + ' 人局二选一 <i>由玩家自己选，工具只记录</i></div><div class="opts">';
       for (var ei = 0; ei < eg0.length; ei++) {
         var eid = eg0[ei], em = meta(eid);
-        html += '<button class="opt" data-either="' + eid + '" aria-pressed="' + (chose === eid) + '" title="' + esc(em.zh + '：占一个好人位，二选一') + '">'
-          + tokHtml(eid) + '<span class="dot good"></span>' + esc(em.zh) + '<span class="flag">二选一</span></button>';
+        html += '<button class="opt card" data-either="' + eid + '" aria-pressed="' + (chose === eid) + '" title="' + esc(em.zh + '：占一个好人位，二选一') + '">'
+          + tokHtml(eid) + '<span class="nm"><span class="dot good"></span>' + esc(em.zh) + '</span>'
+          + '<span class="sub"><span class="flag">二选一</span></span></button>';
       }
       html += '</div><div class="footnote">' + (chose ? ('已选：' + esc(meta(chose).zh) + '（要改直接点另一个）') : '还没选：全桌定好后点一下记录；不选也能正常播流程，好坏人头不受影响。') + '</div></div>';
     }
@@ -1114,10 +1136,10 @@ body::before,body::after{content:none}
           var dotc = om2.camp === 'good' ? 'good' : (om2.camp === 'evil' ? 'evil' : 'pending');
           var tip = om2.zh + '（' + S.count + ' 人局：可选替换位，勾上就顶掉一个' + (om2.camp === 'good' ? '忠臣' : '爪牙') + '）'
             + (om2.note ? '：' + om2.note : '') + (om2.source ? '｜来源：' + om2.source : '');
-          html += '<button class="opt" data-optional="' + oid2 + '" aria-pressed="' + !!S.picked[oid2] + '" title="' + esc(tip) + '">'
-            + tokHtml(oid2) + '<span class="dot ' + dotc + '"></span>' + esc(om2.zh)
-            + '<span class="flag">可选替换位</span>'
-            + '</button>';
+          html += '<button class="opt card" data-optional="' + oid2 + '" aria-pressed="' + !!S.picked[oid2] + '" title="' + esc(tip) + '">'
+            + tokHtml(oid2)
+            + '<span class="nm"><span class="dot ' + dotc + '"></span>' + esc(om2.zh) + '</span>'
+            + '<span class="sub"><span class="flag">可选替换位</span></span></button>';
         }
         html += '</div>';
       }
