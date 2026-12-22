@@ -483,8 +483,8 @@ window.HOST_PODIUM_DATA = {
     /* 瞎掰王口吻：新手＝全程教学 / 普通＝首轮教学、第 2 轮起播报 / 老手＝全程播报 */
     xiaModes: [
       { id: 'newbie', name: '新手', desc: '全程教学模式' },
-      { id: 'normal', name: '普通', desc: '只有第 1 轮教学，第 2 轮起播报' },
-      { id: 'veteran', name: '老手', desc: '全程播报模式，没有教学' }
+      { id: 'normal', name: '普通', desc: '只有第 1 段教学' },
+      { id: 'veteran', name: '老手', desc: '无教学全程播报模式' }
     ],
     /* 瞎掰王：看答案倒计时三档，默认 20 秒 */
     countdown: { choices: [10, 20, 30], def: 20 },
