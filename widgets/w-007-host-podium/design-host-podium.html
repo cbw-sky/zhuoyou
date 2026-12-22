@@ -111,11 +111,11 @@ body[data-theme="xbw"]{
   --note:#b1401d; --scroll:#c9c2ad; --empty-ink:#8a8a94;
   --field:rgba(255,241,206,.72); --field-2:rgba(255,241,206,.72); --solid:#fa921f;
   --danger-bg:#e2574c; --danger-text:#fff; --stage-bg:transparent;
-  /* 背景两层（用户 2026-12-22 追加）：
-   *   底层 = 背景1（即 ui\xbw\背景.png，压成 1920×1080 JPEG 244KB），加 blur(15px)，四周外扩防边缘露白；
-   *   面底 = 背景2（ui\xbw\背景2.png → 1920×1080 JPEG 283KB），不模糊，铺在原来是白底的那层容器里。 */
-  --img-bg:url("assets/xbw/bg-page.jpg");
-  --img-face:url("assets/xbw/bg2-face.jpg");
+  /* 背景两层（用户 2026-12-22 定调：两张对调）
+   *   底层 = 背景2（ui\xbw\背景2.png → 1920×1080 JPEG 283KB），模糊按用户口径 5% = blur(5px)，四周外扩防边缘露白；
+   *   面底 = 背景1（即 ui\xbw\背景.png → 244KB），不模糊，铺在原来是白底的那层容器里。 */
+  --img-bg:url("assets/xbw/bg2-face.jpg");
+  --img-face:url("assets/xbw/bg-page.jpg");
   --img-frame:url("assets/xbw/frame.png");
   --img-bar-wide:none;
   --img-bar-small:url("assets/xbw/square-teal.png");
@@ -127,7 +127,7 @@ body[data-theme="xbw"]{background:#e5931d}
 body[data-theme="xbw"]::before{
   content:"";position:fixed;inset:-8%;z-index:0;
   background:var(--img-bg) center center / cover no-repeat;
-  filter:blur(15px);transform:scale(1.03);
+  filter:blur(5px);transform:scale(1.03);
 }
 body[data-theme="xbw"] .desk{padding:6.2vh 4.4vw 6.6vh}
 body[data-theme="xbw"] .app{
