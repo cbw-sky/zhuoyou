@@ -50,7 +50,7 @@ body[data-theme="avalon"]{
   --glow:none;
   --app:transparent;
   --app-border:transparent;
-  --app-shadow:none;
+  --app-shadow:0 12px 32px rgba(14,6,28,.78), 0 0 0 1px rgba(217,178,106,.26), 0 0 28px rgba(217,178,106,.16);
   --texture:none;
   --ink:#f4e8d2; --ink-2:#cfbc9c; --ink-3:#9d8b73;
   --panel:rgba(26,17,33,.90); --panel-border:rgba(217,178,106,.28); --panel-line:rgba(217,178,106,.22);
@@ -87,7 +87,7 @@ body[data-theme="xbw"]{
   --glow:none;
   --app:transparent;
   --app-border:transparent;
-  --app-shadow:none;
+  --app-shadow:0 12px 30px rgba(126,42,16,.55), 0 0 0 1px rgba(29,29,29,.30), 0 0 26px rgba(191,63,38,.26);
   --texture:none;
   /* 面底＝纯色：取 ui\xbw\背景.png（背景1）主色 #F8C838（实测取样：整图出现最多的色块），背景2 主色也在同一档 */
   /* 面底＝纯色，用户指定 #FFF7B1（替掉 #cdac4c），不铺图、不渐变 */
@@ -267,10 +267,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bor
  * 用「每行/每列的亮度标准差」找花边与内窗的分界（花边 25–44，内窗 2–8），量到 1920×1080 上
  * 内窗为 左 169 / 右 160 / 上 160 / 下 128 px，即 8.8vw / 8.3vw / 14.8vh / 11.8vh；
  * 百分比随视口等比，1440×900 与 1920×1080 落点一致，底部不再压到下方花纹。 */
-.desk{position:relative;z-index:1;height:100%;display:flex;align-items:stretch;justify-content:center;padding:14.8vh 8.3vw 11.8vh 8.8vw;overflow:hidden}
+/* 工作区整体上移 5px（用户 2026-12-23 指定）：上边距减 5px、下边距补 5px，高度与其它间距一律不动 */
+.desk{position:relative;z-index:1;height:100%;display:flex;align-items:stretch;justify-content:center;padding:calc(14.8vh - 5px) 8.3vw calc(11.8vh + 5px) 8.8vw;overflow:hidden}
 .app{
   position:relative;width:100%;height:100%;
-  background:var(--app);border:0;border-radius:0;box-shadow:none;
+  background:var(--app);border:0;border-radius:0;box-shadow:var(--app-shadow);
   padding:0 2px;display:flex;flex-direction:column;gap:8px;overflow:hidden;
 }
 /* ===== 顶栏 ===== */
@@ -1489,13 +1490,16 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
     }
   }
   function unlockAudio() {
-    // 在第一次真实手势（按下）就把 AudioContext 建好并解锁，保证紧接着的 click 能立刻出声
+    // 在第一次真实手势（按下）就把 AudioContext 建好并解锁，保证紧接着的 click 能立刻出声；
+    // 顺带把 BGM 的 <audio> 也在手势里重试一次（有些浏览器首次 play 被自动播放策略挡掉后不会自己重来）
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!actx) actx = new AC();
-      if (actx.state === 'suspended' && actx.resume) actx.resume();
+      if (AC) {
+        if (!actx) actx = new AC();
+        if (actx.state === 'suspended' && actx.resume) actx.resume();
+      }
     } catch (e) {}
+    try { if (typeof bgmApply === 'function') bgmApply(); } catch (e) {}
   }
   document.addEventListener('pointerdown', unlockAudio, true);
   document.addEventListener('mousedown', unlockAudio, true);
@@ -1967,8 +1971,6 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
     if (!running) {
       if (stage) { stage.hidden = true; stage.innerHTML = ''; }
       box.innerHTML = panelHtml()
-        + (hasStep('roles') ? '<div class="src-line">' + esc(A.voiceLabel || '') + ' · speed ' + (A.speed || 1) + ' · 本地 ' + (A.dir || 'audio/') + ' · 共 ' + (A.segments || []).length + ' 段</div>' : '')
-        + (BGC ? '<div class="src-line">BGM 占位：' + esc(BGC.note || '') + '</div>' : '')
         + bgmBarHtml();   // 选曲 / 音乐暂停 / 自动 / 静音 只放在这里（建房页），游戏界面只有音量条
       bgmApply();
       return;
@@ -2100,7 +2102,11 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
     var el = bgmEl(d.slot);
     if (el) {
       if (S.bgmPaused) el.pause();
-      else if (d.vol > 0 && el.paused) el.play().catch(function () {});
+      else if (d.vol > 0 && el.paused) {
+        // 首次 play 可能被浏览器自动播放策略挡掉：失败不吞掉，记下来等下一次手势（unlockAudio 里会再调 bgmApply）
+        var pr = el.play();
+        if (pr && pr.then) pr.then(function () { el._blocked = false; }).catch(function () { el._blocked = true; });
+      }
     }
     var ms = changed ? (BGC.crossfadeMs || 2500) : (BGC.rampMs || 900);
     for (k in bgm.els) rampSet(bgm.els[k], k === d.slot ? d.vol : 0, ms);
