@@ -90,9 +90,11 @@ body[data-theme="xbw"]{
   --app-shadow:none;
   --texture:none;
   /* 面底＝纯色：取 ui\xbw\背景.png（背景1）主色 #F8C838（实测取样：整图出现最多的色块），背景2 主色也在同一档 */
-  --face:#f8c838;
-  /* 面底变纯色后小字不再撞纹路，但 11px 级仍要够黑：暖棕加深到 6.4:1 */
-  --ink:#22222a; --ink-2:#42280f; --ink-3:#5c3a0a;
+  /* 面底＝纯色，同色相降饱和降亮度一档：原 #f8c838（HSL 45/93%/60%）→ #dcb232（HSL 45/71%/53%），
+   * 饱和度 −22%、亮度 −7pp，整体对比度跟着压低，不铺图、不渐变、无白底 */
+  --face:#dcb232;
+  /* 字色跟着往中间收：正文不再近黑、小字不再用死深的 #5c3a0a，仍留 4.5:1 以上的可读线 */
+  --ink:#2a2620; --ink-2:#4d3413; --ink-3:#5f3f0f;
   --panel:rgba(255,241,206,.80); --panel-border:#1d1d1d; --panel-line:rgba(29,29,29,.22);
   --gold:#bf3f26; --copper:#b1401d; --gold-soft:rgba(250,146,31,.16); --gold-line:rgba(29,29,29,.34);
   --accent:#21aaa0; --accent-deep:#17827a; --accent-text:#eafffb;
