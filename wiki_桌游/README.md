@@ -811,3 +811,7 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 实测：`w007r51-local-wav-layout.mjs` 本地 36/36；`w007r52-online-all.mjs` 线上 36/36（两档四 wav currentTime 递增、无溢出、pageerror 0）。
 - 截图：`w007r52_online_avalon_1440x900.png`、`w007r52_online_xbw_1440x900.png`。
 - 留痕：总 WIKI 2026-12-23 条、偏好 U-253、坑 P-446、验收 ZY-059。
+
+### 2026-12-23 03:54 交接文档重建（只写文档，HEAD `ecd29ba`）
+- 新建 `F:\ai\zhuoyou\交接文档.md`：顶部「给下个 AI 的话」，正文含工程与部署、启动页与 W-001～W-008 现状、W-007 阿瓦隆/瞎掰王两套皮肤状态、`908d0a1`→`ecd29ba` 提交分组、未完成清单、新增素材（`assets\awcard\` 26、`assets\sfx\` 4、`assets\ui\` frame-square/btn-close/bar-wide/bar-small、`.skill\` 可删）、红线与关键坑。
+- 工程代码零改动；未改验收条件与踩坑文件。
