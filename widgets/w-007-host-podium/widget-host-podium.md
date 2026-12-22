@@ -520,3 +520,71 @@ window.HOST_PODIUM_DATA = {
   - 截图：`w007r22_dc4_rules_only_1440x900.png`、`w007r22_dc4_flow_seats_1440x900.png`、`w007r22_dc4_private_card_1440x900.png`、`w007r22_dc5_hunt_aside_1440x900.png`、`w007r22_dc5_flow_seats_1920x1080.png`。
 - 上线：commit `132b6d3` → `main`；线上复验 `.tmp/w007r22-online.mjs` **10/10 PASS**（`w007r22-online-result.json`），线上截图 `w007r22_online_dc5_hunt_1440x900.png`。
 - 留痕：新偏好 U-241；新坑 P-437（项目 PIT-0083）；新验收 ZY-051 / ZY-052；项目 wiki V-20261222-15。
+
+## 附 A、两套皮肤素材对照表与缺口清单（2026-12-22）
+
+> 口径：两套素材各归各的游戏，不混搭。阿瓦隆（`quest`）只吃 `F:\ai\zhuoyou\ui\awalong\`；瞎掰王（`xiabaiwang`）只吃 `F:\ai\zhuoyou\ui\xbw\`。
+> 皮肤只切 `body[data-theme]` 与图标路径（`skinOf()` / `ico()` / `crestOf()`），不参与任何流程、规则、台词、发牌与校验判断。
+
+### A1 素材 → 页面位置对应表（阿瓦隆 · ui\awalong）
+
+| 素材（`F:\ai\zhuoyou\ui\awalong\`） | 落地文件（`widgets\w-007-host-podium\assets\`） | 页面位置 |
+|---|---|---|
+| `背景.png`（1920×1080） | `bg\page-frame.png` | 整页底图（画框 + 内窗），两档都按 100% 100% 拉伸 |
+| `sliced\awalong_01_frame_square_empty.png` | `ui\frame-square.png` | 角色表面板 / 能不能开面板 / 游戏舞台 三处外框（border-image 9 宫格） |
+| `sliced\awalong_17_frame_bar_wide.png` | `ui\bar-wide.png` | 主操作长条按钮外框（下一步 / 任务成功 / 任务失败 / 发动猎杀 / 放弃猎杀） |
+| `sliced\awalong_19_frame_bar_small.png` | `ui\bar-small.png` | 步骤胶囊底（游戏 / 板子 / 人数 / 默认口吻 / 倒计时） |
+| `sliced\awalong_02_frame_circle_gear.png` | `ui\ring-gear.png` | 看答案倒计时数字外环 |
+| `sliced\awalong_18_ring_circle_small.png` | `ui\ring-small.png` | 角色圆形标记外圈（角色表每张卡的头像框） |
+| `sliced\awalong_04 / 03` | `ui\btn-play.png` / `ui\btn-pause.png` | 播放 / 暂停 |
+| `sliced\awalong_14 / 15` | `ui\btn-rewind.png` / `ui\btn-forward.png` | 上一步 / 下一步 |
+| `sliced\awalong_09 / 10 / 11 / 12` | `ui\btn-check / btn-close / btn-o / btn-exclaim.png` | 任务成功 / 任务失败 / 放弃猎杀 / 发动猎杀与识别扣置牌 |
+| `圆形标示物\token_*.png` | `token\<角色>.png`（25 张） | 角色卡头像、可选角色与二选一按钮头像 |
+| `卡牌\card_*.png` | `card\<角色>.jpg`（6 张） | 4/5 人无主持私密看牌时亮出的角色卡面 |
+| `非圆形标示物\mark_03_王冠.png` | `mark\crown.png` | 台账「领袖」按钮 |
+| 阵营徽记（太阳鸟 / 红日） | `crest\good-crest.jpg` / `crest\evil-crest.jpg` | 「能不能开」结论右上角印章 |
+
+### A2 素材 → 页面位置对应表（瞎掰王 · ui\xbw）
+
+| 素材（`F:\ai\zhuoyou\ui\xbw\`） | 落地文件（`assets\xbw\`） | 页面位置 |
+|---|---|---|
+| `背景.png`（1920×1080 漫画爆点） | `bg-page.jpg`（压到 244KB） | 整页底图 |
+| `sliced\xbw_16_frame_square_purple.png` | `frame.png` | 最外层工作区紫框（border-image 9 宫格） |
+| `sliced\xbw_14_btn_square_solid_teal.png` | `square-teal.png` | 选项胶囊底、主操作长条按钮底（下一步 / 提前结束 / 开始本轮 / 从开场播） |
+| `sliced\xbw_13_btn_circle_solid_orange.png` | `circle-orange.png` | 胶囊选中态、主按钮强调款 |
+| `sliced\xbw_15_ring_donut_red.png` | `donut-red.png` | 看答案倒计时数字红环 |
+| `sliced\xbw_12_ring_donut_purple.png` | `donut-purple.png` | 备用圆环（当前未被页面引用） |
+| `sliced\xbw_02 / 01` | `play.png` / `pause.png` | 播放 / 暂停 |
+| `sliced\xbw_20 / 21` | `undo.png` / `redo.png` | 上一步 / 下一步 |
+| `sliced\xbw_09 / 08 / 10` | `check.png` / `close.png` / `question.png` | 结论印章（能开 / 开不了 / 待选）、任务成功 / 任务失败 |
+| `sliced\xbw_11 / 07 / 17 / 18 / 19 / 22 / 03–06` | `exclaim / sound / pause-bars / chat / mic / gear / up-down-left-right` | 已转成本地素材，当前页面未引用（瞎掰王没有对应位置；留作后续补界面用） |
+
+### A3 缺口清单（素材覆盖不到，用纯色过渡，等用户定要不要补图）
+
+瞎掰王（`ui\xbw`）：
+
+1、长条切图缺失：整套只有方 / 圆 / 环，没有长条。现用「方形实心块 9 宫格横向拉伸」顶位（选项胶囊、主操作长条按钮）。要真长条请补一张「横向长条 + 黑描边」切图。
+
+2、面板内框缺失：内层面板（能不能开 / 播放器 / 舞台）没有对应切图，现用 3px 黑描边纯色块（与素材同风格）。要贴图请补一张面板内框。
+
+3、细进度条与音量滑杆缺失：看答案进度条、暂停倒计时进度条、音量滑杆没有切图，现用纯色条 + 浏览器原生滑杆（`accent-color` 取素材青）。
+
+4、红色长条缺失：红色件只有圆叉、圆环、麦克风；「任务失败 / 放弃猎杀」这类危险按钮现用青底 + 红环图标区分，没有红底长条。
+
+5、带标题的横条缺失：素材没有「带标题栏的长条」，面板标题现在是纯文字 + 细分隔线。
+
+阿瓦隆（`ui\awalong`）：
+
+6、细进度条与音量滑杆缺失：素材只有框（`17` 长框、`16` 竖条），没有填充条；现用纯色填充 + 原生滑杆。
+
+7、`05–08` 方框上下左右四张没位置用：主流程用 `14/15` 快退快进更贴语义；要「上/下一轮」这类上下按钮可以直接启用。
+
+8、长条端头花纹会被拉长：`17 / 19` 走 9 宫格拉伸，端头花纹随宽度变形；要精确端头请按目标尺寸出整条切图。
+
+### A4 实测与提交
+
+- 本机两档 24 个用例（阿瓦隆配置页 / 6 人角色表 / 阿瓦隆运行页 / 瞎掰王配置页 / 瞎掰王运行页 / 瞎掰王倒计时 × 1440×900 与 1920×1080 × 改前改后）：`pageerror 0`、`scrollWidth/Height = 视口`、`.app` 四边不出屏，异常 0。
+- 规则回归（同脚本）：4 人发牌 4 张 + 扣置 1 张、角色界面 0 个按钮；5 人发牌 5 张 + 扣置 1 张、揭露序列 `T02,T03,T04,T05,T06,T11`；6 人二选一 2 个按钮、揭露 `T02,T04,T05,T11`、无扣置；10 人二选一 2 个按钮、无扣置；流程链 `T00→T01→T34`；双失败 8 人 true / 6 人 false；瞎掰王无角色栏、主题 = `xbw`、图标全部来自 `assets/xbw`、背景 = `assets/xbw/bg-page.jpg`。
+- 线上 DOM 逻辑复验（`https://cbw-sky.github.io/zhuoyou/widgets/w-007-host-podium/design-host-podium.html`）：12 个用例 `pageerror 0`、不溢出，回归同上全过。注意本机无头浏览器取不到 GitHub Pages 的图片资源（`responseStatus` 无 4xx 但图片常驻 pending），线上只验结构与逻辑，视觉以本机同版文件截图为准。
+- 截图：改前 `w007r24L_before_*_1440x900.png` / `_1920x1080.png`；改后 `w007r24_after_*_1440x900.png` / `_1920x1080.png`（都在 `F:\ai\zhuoyou\.screenshots`）。
+- 提交：`51602fd`（瞎掰王换 `ui\xbw` 漫画皮肤；阿瓦隆外观与全部流程零改动），已推 `main`。
