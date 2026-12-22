@@ -89,8 +89,10 @@ body[data-theme="xbw"]{
   --app-border:transparent;
   --app-shadow:none;
   --texture:none;
-  /* 面底换成背景2 之后底纹很花，次级字不再用灰，改暖棕，保证压得住纹路 */
-  --ink:#22222a; --ink-2:#42280f; --ink-3:#6a4416;
+  /* 面底＝纯色：取 ui\xbw\背景.png（背景1）主色 #F8C838（实测取样：整图出现最多的色块），背景2 主色也在同一档 */
+  --face:#f8c838;
+  /* 面底变纯色后小字不再撞纹路，但 11px 级仍要够黑：暖棕加深到 6.4:1 */
+  --ink:#22222a; --ink-2:#42280f; --ink-3:#5c3a0a;
   --panel:rgba(255,241,206,.80); --panel-border:#1d1d1d; --panel-line:rgba(29,29,29,.22);
   --gold:#bf3f26; --copper:#b1401d; --gold-soft:rgba(250,146,31,.16); --gold-line:rgba(29,29,29,.34);
   --accent:#21aaa0; --accent-deep:#17827a; --accent-text:#eafffb;
@@ -111,11 +113,10 @@ body[data-theme="xbw"]{
   --note:#b1401d; --scroll:#c9c2ad; --empty-ink:#8a8a94;
   --field:rgba(255,241,206,.72); --field-2:rgba(255,241,206,.72); --solid:#fa921f;
   --danger-bg:#e2574c; --danger-text:#fff; --stage-bg:transparent;
-  /* 背景两层（用户 2026-12-22 定调：两张对调）
+  /* 背景两层（用户 2026-12-22 定调：两张对调，面底改纯色）
    *   底层 = 背景2（ui\xbw\背景2.png → 1920×1080 JPEG 283KB），模糊按用户口径 5% = blur(5px)，四周外扩防边缘露白；
-   *   面底 = 背景1（即 ui\xbw\背景.png → 244KB），不模糊，铺在原来是白底的那层容器里。 */
+   *   面底 = 不再用背景1 那层图，改成从素材里取的单一纯色 --face（#f8c838），不铺图、不做渐变。 */
   --img-bg:url("assets/xbw/bg2-face.jpg");
-  --img-face:url("assets/xbw/bg-page.jpg");
   --img-frame:url("assets/xbw/frame.png");
   --img-bar-wide:none;
   --img-bar-small:url("assets/xbw/square-teal.png");
@@ -132,7 +133,7 @@ body[data-theme="xbw"]::before{
 body[data-theme="xbw"] .desk{padding:6.2vh 4.4vw 6.6vh}
 body[data-theme="xbw"] .app{
   border:18px solid transparent; border-image:var(--img-frame) 40 fill / 18px stretch;
-  background:var(--img-face) center center / cover no-repeat #f2ab24; padding:8px 14px 12px;
+  background:var(--face); padding:8px 14px 12px;
 }
 body[data-theme="xbw"] .panel{
   border:3px solid #1d1d1d; border-image:none; border-radius:14px;
