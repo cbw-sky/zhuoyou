@@ -95,3 +95,9 @@
 - 外层 `html,body` 锁死不滚；`#rolesBody` 是角色表唯一滚动容器（`.zone-pool` 取消内滚、`.zone-top` 高度自适应），`touch-action:pan-y` + `-webkit-overflow-scrolling:touch` + `overscroll-behavior:contain`。
 - 触摸拖拽用 pointer 事件：按住 160ms 不动进入拖拽（ghost 跟手、同阵营高亮、边缘自动滚动、松手落位）；按下后移动 >10px 即判定为滑动，交给内容区滚动。拖拽/滑动后短时间忽略 click，避免误触点选。
 - 瞎掰王音效：document 级 click 监听覆盖所有按钮（主按钮 confirm 音、其余短音），首次手势在 pointerdown/touchstart 时解锁 AudioContext。
+
+### 2026-12-23 修正：预览位加回方形金框（套在方卡外、框在上层）
+
+- 用户修正：预览位要「卡面 + 金框都在」，把 `assets/ui/frame-square.png`（源 `ui\awalong\sliced\awalong_01_frame_square_empty.png`，206×184，中心透明）加回预览位。
+- 结构：`.pvcard` 宽 188、padding 13（内容 162×226.7），内放 `<img class="pv-art">`（z-index:1，303:424 原比例不拉伸）+ `<span class="pv-frame">`（绝对定位 inset:0，z-index:2，`border-image:var(--img-frame) 30 fill / 13px stretch`，`pointer-events:none`）；叉按钮 z-index:3、right/top:-5。`.zone-preview` min-height 258→270，保证 8px 顶距 + 252.7 总高不裁底、叉不裁顶。
+- 动效与音效不变：`pvIn / pvSwap / pvGlow / pvShred / pvOut` 仍挂在 `.pvcard` 上，框随整张牌一起动。

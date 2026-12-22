@@ -787,3 +787,10 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 26 张圆形头像按 alpha 内容包围盒统一重裁进 96×96 的 92×92 中心区；渲染后包围盒宽 90–92px，比例一致；骗徒按同一口径缩放。
 - 实测：`w007r39-check.mjs` 17/17、`w007r41-online.mjs` 线上 6/6、`w007r25-check.mjs` 50/50、`w007r32-touch-audio.mjs` 19/19。
 - 截图：`w007r39_*.png`（阴影/头像/BGM/猎杀）、`w007r40_avatars_zoom_1440x900.png`、`w007r40_preview_{apprentice,outsider}_1440x900.png`、`w007r41_online_*.png`。
+
+## W-007 主持台 · 预览位方卡加回方形金框（2026-12-23，commit `4eabd06`）
+
+- 预览位 `.pvcard` 宽 188、padding 13：`img.pv-art`（162×226.7、303:424 原比例，z 1）+ `.pv-frame`（绝对定位压上层 z 2、`border-image:var(--img-frame) 30 fill / 13px stretch`、`pointer-events:none`）；`.zone-preview` min-height 258→270；叉按钮 z 3。弹出/换牌/确认/取消动效与音效保留。
+- 实测：`w007r43-local-frame.mjs` 本地 12/12；`w007r44-online-frame.mjs` 线上 14/14（两档 26 张方卡 200、框 z 2 > 图 z 1、框卡同尺寸、图内缩 13px、卡与叉都在预览位内、确认取消通过、无溢出、pageerror 0）。
+- 截图：`w007r44_online_frame_open_1440x900.png`、`w007r44_online_frame_swap_1440x900.png`。
+- 留痕：总 WIKI 2026-12-23 预览位金框条、偏好 U-251、坑 P-444、验收 ZY-057。
