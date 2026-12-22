@@ -230,7 +230,7 @@ body[data-theme="xbw"] .fg-note{color:#8a5a10}
 /* 瞎掰王没有角色栏，主体收成一栏，别在右边留半屏空 */
 body[data-game="xiabaiwang"] .body{grid-template-columns:minmax(0,1fr)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{
   margin:0;font-family:var(--font);color:var(--ink);
   background:var(--page) var(--img-bg) center center / 100% 100% no-repeat;
@@ -267,7 +267,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bor
  * 用「每行/每列的亮度标准差」找花边与内窗的分界（花边 25–44，内窗 2–8），量到 1920×1080 上
  * 内窗为 左 169 / 右 160 / 上 160 / 下 128 px，即 8.8vw / 8.3vw / 14.8vh / 11.8vh；
  * 百分比随视口等比，1440×900 与 1920×1080 落点一致，底部不再压到下方花纹。 */
-.desk{position:relative;z-index:1;height:100%;display:flex;align-items:stretch;justify-content:center;padding:14.8vh 8.3vw 11.8vh 8.8vw}
+.desk{position:relative;z-index:1;height:100%;display:flex;align-items:stretch;justify-content:center;padding:14.8vh 8.3vw 11.8vh 8.8vw;overflow:hidden}
 .app{
   position:relative;width:100%;height:100%;
   background:var(--app);border:0;border-radius:0;box-shadow:none;
@@ -336,7 +336,10 @@ body[data-game="xiabaiwang"] .step[data-step="cd"]{grid-area:2/2}
 .panel-head span{flex:1 1 auto;min-width:0}
 .panel-head b{font-size:13.5px;letter-spacing:.3px}
 .panel-head span{font-size:11px;color:var(--ink-3);letter-spacing:.3px}
-.scroll{overflow:auto;min-height:0;padding-right:4px}
+/* 滚动只发生在内容区这一处（用户 2026-12-23 平板滑动要求）：
+ * 外层页面锁死不再整页滚；容器开启触摸纵向滑动、惯性滚动，滚到头不把父级带着走 */
+.scroll{overflow:auto;min-height:0;padding-right:4px;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.pick,.route,.st-tools,.st-line{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .scroll::-webkit-scrollbar,.seqbox::-webkit-scrollbar{width:6px}
 .scroll::-webkit-scrollbar-thumb,.seqbox::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:99px}
 
@@ -397,7 +400,9 @@ body[data-game="xiabaiwang"] .step[data-step="cd"]{grid-area:2/2}
   display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;
   padding:9px 5px 8px;border-radius:12px;text-align:center;
   background:var(--req-bg);border:1.5px solid var(--req-border);color:var(--ink);
+  touch-action:pan-y;-webkit-user-select:none;user-select:none;
 }
+.slot.tdrag-ghost{pointer-events:none;border-color:var(--gold)}
 button.slot{cursor:pointer;background:var(--field);color:var(--ink-2);transition:transform .13s ease,border-color .18s ease,background .18s ease}
 button.slot:hover{transform:translateY(-1px);border-color:var(--gold-line)}
 button.slot:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -452,7 +457,8 @@ body[data-theme="xbw"] .camp-block.evil{border-color:#e2574c;background:#fdeeea}
 /* ===== 预览位：点备选区先出牌，再点一下（或点牌）才确认上场 =====
  * 布局按用户标注图：左上备选区、右上预览牌位、下方上场区铺满宽度；
  * 预览牌是一张方形金框牌，确认时光效 → 向下移动被上场区上沿「吃掉」→ 上场区里弹出这个角色。 */
-.zone-top{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:10px;height:clamp(210px,30vh,340px);margin-bottom:0}
+/* 角色表只保留 #rolesBody 这一层滚动：备选区不再自带内滚（两层互相抢手指），随内容自然撑高 */
+.zone-top{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:10px;height:auto;align-items:stretch;margin-bottom:0}
 /* 备选区里的卡比上场区更紧凑，两个阵营框里能多放几张 */
 .zone-pool .slot{padding:6px 4px 6px}
 .zone-pool .slot .tokwrap{width:50px;height:50px}
@@ -463,26 +469,20 @@ body[data-theme="xbw"] .camp-block.evil{border-color:#e2574c;background:#fdeeea}
 .zone-stage{flex:0 0 auto;margin-top:0}
 #rolesBody{display:flex;flex-direction:column;min-height:0}
 #rolesBody>.zone-top,#rolesBody>.zone-stage{flex:0 0 auto}
-.zone-pool{min-height:0;overflow:auto;padding-right:4px}
-.zone-preview{position:relative;min-height:0;overflow:hidden;border-radius:12px}
+.zone-pool{min-height:0;overflow:visible;padding-right:0}
+.zone-preview{position:relative;min-height:258px;overflow:hidden;border-radius:12px}
 .pv-empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px;text-align:center;border:1.5px dashed var(--panel-line);border-radius:12px;color:var(--ink-3);font-size:11px;line-height:1.55}
 .pv-empty b{font-size:11.5px;color:var(--ink-2);letter-spacing:.5px}
+/* 预览位直接铺整张官方方形角色卡（ui\awalong\卡牌\ 里那 37 张按角色裁的方卡），
+ * 不再把圆头像塞进金色空框；宽高按原比例缩放，不拉伸。 */
 .pvcard{
-  position:absolute;left:50%;top:6px;width:174px;height:174px;transform:translateX(-50%);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  border:10px solid transparent;border-image:var(--img-frame) 30 fill / 10px stretch;
-  background:var(--solid);cursor:pointer;animation:pvIn .18s ease-out both;
+  position:absolute;left:50%;top:8px;width:172px;transform:translateX(-50%);
+  border:0;background:transparent;cursor:pointer;border-radius:9px;
+  filter:drop-shadow(0 10px 20px rgba(0,0,0,.55));
+  animation:pvIn .18s ease-out both;
 }
-.pvcard.good{background:rgba(30,74,70,.94)}
-.pvcard.evil{background:rgba(92,32,28,.94)}
-.pvcard .pv-art{display:grid;place-items:center;width:94px;height:94px;border-radius:50%;background:var(--img-ring-small) center/100% 100% no-repeat;overflow:hidden}
-.pvcard .pv-art img{width:78px;height:78px;border-radius:50%;display:block}
-.pvcard .pv-nm{font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:.2px}
-.pvcard .pv-camp{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--ink-2)}
-.pvcard .pv-camp .dot{width:7px;height:7px;border-radius:50%}
-.pvcard .pv-camp .dot.good{background:var(--good)}
-.pvcard .pv-camp .dot.evil{background:var(--evil)}
-.pvcard .pv-x{position:absolute;right:1px;top:1px;width:20px;height:20px;padding:0;border-radius:50%;border:1px solid var(--gold-line);background:var(--field-2);color:var(--ink-2);font-size:12px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.pvcard .pv-art{display:block;width:100%;height:auto;border-radius:9px}
+.pvcard .pv-x{position:absolute;right:-7px;top:-7px;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid var(--gold-line);background:var(--field-2);color:var(--ink);font-size:12px;line-height:1;cursor:pointer;display:grid;place-items:center;z-index:2}
 .pvcard .pv-x:hover{color:var(--ink);border-color:var(--gold)}
 @keyframes pvIn{from{opacity:0;transform:translateX(-50%) translateY(-8px) scale(.88)}to{opacity:1;transform:translateX(-50%)}}
 .pvcard.pv-swap{animation:pvSwap .2s ease-out both}
@@ -806,6 +806,19 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
     'reluctant-leader': 1, outsider: 1, saboteur: 1, lancelot: 1
   };
   var ART_CARD = { cleric: 1, duke: 1, youth: 1, morgan: 1, 'blind-hunter': 1, minion: 1 };
+  /* 预览位用的官方方形角色卡：来源 F:\ai\zhuoyou\ui\awalong\卡牌\awalongcard_01..37（转成 303×424 的 jpg 放在 assets\awcard\）。
+   * 26 个角色全部有卡（同名多份取第一张；兰斯洛特成对里取好人那张，仅备查，不进可选表）。37 号是王冠 banner 不是角色卡。 */
+  var ART_PVCARD = {
+    apprentice: 'awalongcard_01_card_apprentice', archduke: 'awalongcard_03_card_archduke', arthur: 'awalongcard_05_card_arthur',
+    'blind-hunter': 'awalongcard_06_card_blind_assassin', boaster: 'awalongcard_07_card_braggart', brute: 'awalongcard_08_card_barbarian',
+    changeling: 'awalongcard_09_card_shapeshifter', cleric: 'awalongcard_10_card_priest', duke: 'awalongcard_12_card_duke',
+    minion: 'awalongcard_14_card_mordred_minion', galahad: 'awalongcard_17_card_galahad', 'loyal-servant': 'awalongcard_18_card_loyal_servant',
+    lancelot: 'awalongcard_23_card_lancelot_good', lunatic: 'awalongcard_24_card_madman', morgan: 'awalongcard_25_card_morgana',
+    mutineer: 'awalongcard_26_card_traitor', outsider: 'awalongcard_27_card_outsider', percivale: 'awalongcard_28_card_percival',
+    'reluctant-leader': 'awalongcard_29_card_reluctant_leader', revealer: 'awalongcard_30_card_revealer', saboteur: 'awalongcard_31_card_saboteur',
+    scion: 'awalongcard_32_card_crown_prince', guardian: 'awalongcard_33_card_guard', youth: 'awalongcard_34_card_squire',
+    trickster: 'awalongcard_35_card_deceiver', troublemaker: 'awalongcard_36_card_troublemaker'
+  };
   function tokHtml(id) { return ART_TOK[id] ? ('<span class="tokwrap"><img src="assets/token/' + id + '.png" alt=""></span>') : ''; }
 
   /* 换人数后：已勾但不合法的角色自动清掉，并在角色表顶部写明清了谁、为什么 */
@@ -1415,6 +1428,7 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
    * 只影响界面表现与勾选时机，最终仍只改 S.picked，校验与播报流程一行没动。 */
   var actx = null;
   var noiseBuf = null;
+  window.__w007Sfx = window.__w007Sfx || { count: 0, last: '', at: 0 };   // 只给自动化实测核对音效触发次数
   function stoneHit(at, f0, f1, dur, bodyGain, hitHz, hitGain) {
     // 阿瓦隆这套音效：低频正弦当「石头/木头的鼓体」，一小段低通噪声当「敲击面」
     var o = actx.createOscillator(), g = actx.createGain();
@@ -1439,6 +1453,54 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
     ng.gain.exponentialRampToValueAtTime(0.0001, at + dur * 0.7);
     n.connect(lp); lp.connect(ng); ng.connect(actx.destination); n.start(at); n.stop(at + dur);
   }
+  function sfxSchedule(kind) {
+    var t = actx.currentTime;
+    if (document.body.getAttribute('data-theme') === 'xbw') {
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.connect(g); g.connect(actx.destination);
+      if (kind === 'confirm') {
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(540, t);
+        o.frequency.exponentialRampToValueAtTime(920, t + 0.1);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.12, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+        o.start(t); o.stop(t + 0.21);
+      } else {
+        o.type = 'sine';
+        o.frequency.setValueAtTime(420, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.05, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+        o.start(t); o.stop(t + 0.1);
+      }
+      return;
+    }
+    if (kind === 'pick') {          // 选牌：一张牌放到预览位的轻磕
+      stoneHit(t, 208, 150, 0.10, 0.10, 820, 0.045);
+    } else if (kind === 'confirm') { // 确认上场：更沉的一下，落子到位
+      stoneHit(t, 158, 90, 0.20, 0.15, 1250, 0.055);
+      stoneHit(t + 0.055, 112, 74, 0.14, 0.07, 620, 0.02);
+    } else if (kind === 'cancel') {  // 取消/退回：往下走的闷音，收得干净
+      stoneHit(t, 132, 68, 0.17, 0.09, 560, 0.02);
+    } else {                          // 换人：两下交替的木头声
+      stoneHit(t, 190, 132, 0.10, 0.10, 900, 0.04);
+      stoneHit(t + 0.085, 150, 104, 0.11, 0.09, 760, 0.035);
+    }
+  }
+  function unlockAudio() {
+    // 在第一次真实手势（按下）就把 AudioContext 建好并解锁，保证紧接着的 click 能立刻出声
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!actx) actx = new AC();
+      if (actx.state === 'suspended' && actx.resume) actx.resume();
+    } catch (e) {}
+  }
+  document.addEventListener('pointerdown', unlockAudio, true);
+  document.addEventListener('mousedown', unlockAudio, true);
+  document.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
+  document.addEventListener('keydown', unlockAudio, true);
   function sfx(kind) {
     // 站内做法：不引外部音频文件，用 WebAudio 现合成；在点击手势里创建/恢复，满足自动播放策略。
     // 两套皮肤各一套音色：瞎掰王＝原来那套偏卡通的清亮音；阿瓦隆＝低沉厚重的石头/木头敲击，短、干净、不刺耳。
@@ -1446,53 +1508,28 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       if (!actx) actx = new AC();
-      if (actx.state === 'suspended' && actx.resume) actx.resume();
-      var t = actx.currentTime;
-      if (document.body.getAttribute('data-theme') === 'xbw') {
-        var o = actx.createOscillator(), g = actx.createGain();
-        o.connect(g); g.connect(actx.destination);
-        if (kind === 'confirm') {
-          o.type = 'triangle';
-          o.frequency.setValueAtTime(540, t);
-          o.frequency.exponentialRampToValueAtTime(920, t + 0.1);
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.exponentialRampToValueAtTime(0.12, t + 0.012);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
-          o.start(t); o.stop(t + 0.21);
-        } else {
-          o.type = 'sine';
-          o.frequency.setValueAtTime(420, t);
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.exponentialRampToValueAtTime(0.05, t + 0.008);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-          o.start(t); o.stop(t + 0.1);
-        }
-        return;
-      }
-      if (kind === 'pick') {          // 选牌：一张牌放到预览位的轻磕
-        stoneHit(t, 208, 150, 0.10, 0.10, 820, 0.045);
-      } else if (kind === 'confirm') { // 确认上场：更沉的一下，落子到位
-        stoneHit(t, 158, 90, 0.20, 0.15, 1250, 0.055);
-        stoneHit(t + 0.055, 112, 74, 0.14, 0.07, 620, 0.02);
-      } else if (kind === 'cancel') {  // 取消/退回：往下走的闷音，收得干净
-        stoneHit(t, 132, 68, 0.17, 0.09, 560, 0.02);
-      } else {                          // 换人：两下交替的木头声
-        stoneHit(t, 190, 132, 0.10, 0.10, 900, 0.04);
-        stoneHit(t + 0.085, 150, 104, 0.11, 0.09, 760, 0.035);
-      }
-    } catch (e) {}
+      if (actx.state !== 'running' && actx.resume) actx.resume();
+      window.__w007Sfx.count += 1;
+      window.__w007Sfx.last = kind;
+      window.__w007Sfx.at = Date.now();
+      window.__w007Sfx.state = actx.state;
+      window.__w007Sfx.theme = document.body.getAttribute('data-theme');
+      // 上下文还在解锁中（currentTime 停在 0）也照样排上，恢复的那一刻就响，不丢这一下
+      sfxSchedule(kind);
+    } catch (e) { window.__w007Sfx.err = String((e && e.message) || e); }
   }
   function previewHtml(count) {
     if (!S.preview) {
       return '<div class="pv-empty"><b>预览位</b><span>点左上角的角色卡<br>这里先弹出它的牌<br>再点一下才上场</span></div>';
     }
     var pm = meta(S.preview), pc = pm.camp === 'good' ? 'good' : 'evil';
-    return '<div class="pvcard ' + pc + (S.pvAnim === 'swap' ? ' pv-swap' : '') + '" data-preview="' + S.preview + '" title="再点一下＝确认上场（点右上角叉＝取消）">'
+    var cardSrc = ART_PVCARD[S.preview] ? ('assets/awcard/' + S.preview + '.jpg') : '';
+    return '<div class="pvcard ' + pc + (S.pvAnim === 'swap' ? ' pv-swap' : '') + '" data-preview="' + S.preview + '" title="' + esc(pm.zh) + '：再点一下＝确认上场（点右上角叉＝取消）">'
       + '<button class="pv-x" data-pvclose="1" aria-label="取消预览">×</button>'
-      + '<span class="pv-art">' + (ART_TOK[S.preview] ? '<img src="assets/token/' + S.preview + '.png" alt="">' : '') + '</span>'
-      + '<span class="pv-nm">' + esc(pm.zh) + '</span>'
-      + '<span class="pv-camp"><span class="dot ' + pc + '"></span>' + (pm.camp === 'good' ? '正义方' : '邪恶方')
-      + ' · 顶掉一个' + (pm.camp === 'good' ? '忠臣' : '爪牙') + '</span></div>';
+      + (cardSrc
+        ? '<img class="pv-art" src="' + cardSrc + '" alt="' + esc(pm.zh) + '">'
+        : '<span class="pv-art">' + (ART_TOK[S.preview] ? '<img src="assets/token/' + S.preview + '.png" alt="">' : esc(pm.zh)) + '</span>')
+      + '</div>';
   }
   function cancelPreview() {
     var pv = document.querySelector('.zone-preview .pvcard');
@@ -2158,6 +2195,8 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
   });
 
   document.getElementById('rolesBody').addEventListener('click', function (e) {
+    if (Date.now() < suppressClickAt) return;   // 刚完成一次触摸拖拽，浏览器补发的 click 不算点选
+    if (Date.now() - lastTouchScrollAt < 350) return;   // 刚滑过屏，手指抬起不算点选
     var rd = e.target.closest('button[data-redeal]');
     if (rd) { ensureDeal(true); render(); return; }
     var dt = e.target.closest('button[data-dealtable]');
@@ -2235,8 +2274,95 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
     sfx('confirm');
     applyPick(id);
   });
+  /* ---------- 平板触摸：角色表区域内快速滑动＝滚动内容，按住短拖＝拖拽落位 ----------
+   * 触摸拖动不靠 HTML5 DnD（移动端不触发）：按下先等 160ms，没动才进入拖拽；
+   * 手指一按就滑（>10px）＝放行让内容区自己滚，不会误触发拖拽或点选。 */
+  var tdrag = null;
+  var suppressClickAt = 0;
+  var lastTouchScrollAt = 0;
+
+  function tdragCleanup() {
+    if (!tdrag) return;
+    clearTimeout(tdrag.timer);
+    if (tdrag.ghost && tdrag.ghost.parentNode) tdrag.ghost.parentNode.removeChild(tdrag.ghost);
+    if (tdrag.card) tdrag.card.classList.remove('dragging');
+    var hov = document.querySelectorAll('.drop-hover');
+    for (var i = 0; i < hov.length; i++) hov[i].classList.remove('drop-hover');
+    if (tdrag.active) { suppressClickAt = Date.now() + 450; S.dragId = ''; }
+    tdrag = null;
+  }
+  function tdragBegin(card, pt) {
+    if (!tdrag) return;
+    tdrag.active = true;
+    S.dragId = card.dataset.optional;
+    card.classList.add('dragging');
+    var r = card.getBoundingClientRect();
+    var gh = card.cloneNode(true);
+    gh.className = card.className + ' tdrag-ghost';
+    gh.style.cssText = 'position:fixed;left:' + pt.x + 'px;top:' + pt.y + 'px;width:' + r.width + 'px;height:' + r.height + 'px;' +
+      'transform:translate(-50%,-50%) scale(1.06);z-index:9999;pointer-events:none;opacity:.94;box-shadow:0 12px 26px rgba(0,0,0,.55);';
+    document.body.appendChild(gh);
+    tdrag.ghost = gh;
+    sfx('pick');
+  }
+  document.getElementById('rolesBody').addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'touch') return;      // 鼠标继续走原来的 HTML5 拖拽
+    var card = e.target.closest('button.slot[data-optional]');
+    if (!card || card.disabled || card.classList.contains('taken')) return;
+    tdragCleanup();
+    tdrag = { id: card.dataset.optional, pid: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, card: card, ghost: null, active: false, timer: 0 };
+    tdrag.timer = setTimeout(function () {
+      if (tdrag && !tdrag.active && tdrag.card && tdrag.card.isConnected) tdragBegin(tdrag.card, { x: tdrag.x, y: tdrag.y });
+    }, 160);
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (!tdrag || e.pointerId !== tdrag.pid) return;
+    tdrag.x = e.clientX; tdrag.y = e.clientY;
+    if (!tdrag.active) {
+      var dx = e.clientX - tdrag.sx, dy = e.clientY - tdrag.sy;
+      if (Math.sqrt(dx * dx + dy * dy) > 10) { clearTimeout(tdrag.timer); tdrag = null; }   // 手指在滑＝交给滚动
+      return;
+    }
+    if (tdrag.ghost) { tdrag.ghost.style.left = e.clientX + 'px'; tdrag.ghost.style.top = e.clientY + 'px'; }
+    var box = document.getElementById('rolesBody');
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    var zone = el ? el.closest('[data-dropcamp]') : null;
+    var hov = document.querySelectorAll('.drop-hover');
+    for (var i = 0; i < hov.length; i++) if (hov[i] !== zone) hov[i].classList.remove('drop-hover');
+    if (zone && S.dragId && meta(S.dragId).camp === zone.dataset.dropcamp) zone.classList.add('drop-hover');
+    if (box) {
+      var br = box.getBoundingClientRect();
+      if (e.clientY > br.bottom - 46) box.scrollTop += 14;
+      else if (e.clientY < br.top + 46) box.scrollTop -= 14;
+    }
+  });
+  document.getElementById('rolesBody').addEventListener('touchmove', function (e) {
+    if (tdrag && tdrag.active && e.cancelable) e.preventDefault();   // 进入拖拽后不让内容跟着滚
+    else lastTouchScrollAt = Date.now();
+  }, { passive: false });
+  document.getElementById('rolesBody').addEventListener('scroll', function () {
+    if (!tdrag) lastTouchScrollAt = Date.now();
+  });
+  function tdragEnd(e) {
+    if (!tdrag || (e.pointerId !== undefined && e.pointerId !== tdrag.pid)) return;
+    var st = tdrag;
+    clearTimeout(st.timer);
+    if (!st.active) { tdrag = null; return; }
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    var zone = el ? el.closest('[data-dropcamp]') : null;
+    var id = st.id;
+    tdragCleanup();
+    if (!zone || meta(id).camp !== zone.dataset.dropcamp) { renderRoles(); return; }
+    S.preview = null; S.slotEdit = '';
+    sfx('confirm');
+    applyPick(id);
+  }
+  document.addEventListener('pointerup', tdragEnd);
+  document.addEventListener('pointercancel', tdragEnd);
+
   // 点预览牌与备选区以外的地方＝取消预览（不占上场区）
   document.addEventListener('click', function (e) {
+    if (Date.now() < suppressClickAt) return;
     if (!S.preview) return;
     if (e.target.closest('[data-zone="preview"]') || e.target.closest('[data-zone="pool"]')) return;
     if (e.target.closest('button.opt')) return;
@@ -2324,6 +2450,23 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
   });
   document.getElementById('ledger').addEventListener('click', onLedgerClick);
   document.getElementById('stage').addEventListener('click', onLedgerClick);
+
+  /* 瞎掰王：所有可点控件都出声（清亮音那套）——步骤胶囊 / 选段 / 播报控制 / 倒计时 / 静音。
+   * 阿瓦隆不动，继续走角色表里那套石头音。 */
+  document.addEventListener('click', function (e) {
+    if (document.body.getAttribute('data-theme') !== 'xbw') return;
+    if (e.target.closest('a.back')) { sfx('cancel'); return; }
+    var t = e.target.closest('button');
+    if (!t || t.disabled) return;
+    if (t.id === 'bgmVol') return;
+    var main = t.classList.contains('pick-btn') || t.classList.contains('play-btn') || t.classList.contains('sq') ||
+      t.id === 'nextBtn' || t.id === 'playBtn' || t.id === 'cdSkip' ||
+      t.dataset.start !== undefined || t.dataset.track !== undefined;
+    var quiet = t.id === 'panelBtn' || t.id === 'bgmMute' || t.id === 'ledgerBtn' || t.id === 'cdReplay' || t.id === 'prevBtn';
+    if (main) sfx('confirm');
+    else if (quiet) sfx('cancel');
+    else sfx('pick');
+  });
 
   function render() {
     applyTheme();
