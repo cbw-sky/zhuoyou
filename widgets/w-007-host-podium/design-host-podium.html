@@ -560,7 +560,7 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     var req = (board().required && board().required[S.count]) || {};
     for (k in req) for (n = 0; n < req[k]; n++) deck.push(k);
     for (i = deck.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
-    S.deal = { boardId: S.boardId, count: S.count, seats: deck, aside: aside, revealed: false, showTable: false };
+    S.deal = { boardId: S.boardId, count: S.count, seats: deck, aside: aside, revealed: false, showTable: false, seen: {}, openSeat: null };
     return S.deal;
   }
   function revealSeq() {
@@ -634,6 +634,22 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
   }
   function dcDoubleNow() { return isDC() && S.count >= 8 && (S.round === 3 || S.round === 4); }
   function asidePhase() { return isDC() && !!dcDealSpec() && !!(S.curId && SG[S.curId] && SG[S.curId].phase === 'hunt'); }
+  /* 4/5 人无主持看牌：各自点自己座位私密看一张，看完盖回；扣置牌不在座位里 */
+  function openSeatsHtml() {
+    var d = ensureDeal(); if (!d) return '';
+    var h = '';
+    if (d.openSeat !== null && d.openSeat !== undefined) {
+      var r = meta(d.seats[d.openSeat]);
+      h += '<div class="st-tip"><b>P' + (d.openSeat + 1) + ' 的角色：' + esc(r.zh) + '</b>（' + (r.camp === 'good' ? '正义方' : '邪恶方') + '）· 只给本人看，记住后点「盖回」</div>'
+        + '<div class="st-ctrl"><button class="mini" id="seatCoverBtn">盖回</button></div>';
+    } else {
+      h += '<div class="st-tip"><b>开局看牌</b>各自点自己的座位，只看自己那一张，看完盖回；没有主持也能用。</div><div class="st-ctrl">';
+      for (var i = 0; i < d.seats.length; i++) h += '<button class="mini" data-seat="' + i + '">P' + (i + 1) + ((d.seen && d.seen[i]) ? ' 已看' : ' 未看') + '</button>';
+      h += '<button class="mini" id="redealBtn">重新发牌</button></div>';
+    }
+    h += '<div class="st-tip"><b>三张正义牌</b>教士＝知道第一个队长的阵营；公爵＝最后指认阶段角色公开后，可让一名玩家放下一只手；侍从＝被放魔法指示物时反而必须出失败。三套说明每局都完整走一遍，跟抽到哪两张无关。</div>';
+    return h;
+  }
   /* 口吻（两个游戏通用）：新手＝全程教学；普通＝只有第 1 轮教学；老手＝全程播报。
    * 每轮开始前可以把这一轮单独改成教学或播报（S.modeRound），只影响本轮，轮次结束自动清掉。 */
   function currentRound() { return hasStep('roles') ? (S.round || 1) : (S.xiaRound || 1); }
@@ -708,6 +724,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     var a = s.ids.slice();
     // 导演剪辑版三胜即终局，T23 的「没有盲眼杀手时…」提醒不适用，整条不播
     if (s.tip && teachNow() && !(isDC() && id === 'T23')) a.push(s.tip);
+    // 4/5 人档的扣置牌可能是教士：T31 第二句「本局有教士」会误导，只播第一句，另用屏幕文案说明
+    if (id === 'T31' && dcDealSpec() && a.length > 1) a = a.slice(0, 1);
     return a;
   }
   // 第 i 句之后停几秒：只看 data.audio.segments[].p，缺省 0 = 直接连读
@@ -993,17 +1011,9 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
         + '<span class="req"><span class="dot evil"></span>邪恶方<span class="cnt">×' + (S.count - ds0.take) + '</span><span class="tag">全部发</span></span>'
         + '<span class="req"><span class="dot pending"></span>扣置牌<span class="cnt">×1</span><span class="tag">' + asideTxt + '</span></span>'
         + '</div>'
-        + '<div class="footnote">发牌张数 = ' + S.count + ' 人 + 1 张扣置 = ' + (S.count + 1) + ' 张。扣置牌在猎杀环节之前不给任何人看，猎杀时由盲眼杀手识别。</div>'
-        + '<div class="opts">'
-        + '<button class="chip" data-redeal="1">重新发牌</button>'
-        + '<button class="chip" data-dealtable="1" aria-pressed="' + !!(d0 && d0.showTable) + '">' + (d0 && d0.showTable ? '收起发牌表' : '发牌表（主持）') + '</button>'
+        + '<div class="footnote">3 张正义方角色牌（教士 / 公爵 / 侍从）随机取 2 张，与邪恶方角色牌洗匀后发给每位玩家；多余的那 1 张面朝下扣置。发牌张数 = ' + S.count + ' 人 + 1 张扣置 = ' + (S.count + 1) + ' 张。这里不需要任何选择，牌已经随机分好，直接进流程；扣置牌谁都不能看，只在猎杀环节由盲眼杀手识别。</div>'
+        + '<div class="footnote">三张正义牌的能力：教士＝知道第一个队长的阵营；公爵＝最后指认阶段角色公开后，可让任意一名玩家放下一只手；侍从＝被放魔法指示物时反而必须出失败。</div>'
         + '</div>';
-      if (d0 && d0.showTable) {
-        var seatTxt = [];
-        for (var sx = 0; sx < d0.seats.length; sx++) seatTxt.push('P' + (sx + 1) + ' ' + esc(meta(d0.seats[sx]).zh));
-        html += '<div class="footnote"><b>主持发牌：</b>' + seatTxt.join('；') + '；扣置 ' + ((d0.revealed) ? esc(meta(d0.aside).zh) : '（面朝下）') + '。</div>';
-      }
-      html += '</div>';
     }
 
     var eg0 = (b.either && b.either[S.count]) || null;
@@ -1233,6 +1243,8 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
     if (seg.tip && teachNow() && !(isDC() && S.curId === 'T23')) html += '<div class="st-tip"><b>规则提醒</b>' + esc(seg.tip) + '</div>';
     if (dcDoubleNow()) html += '<div class="st-tip"><b>导演剪辑版</b>本次任务要 2 张失败牌才算失败；只有 1 张失败牌，任务仍然算成功。</div>';
     if (asidePhase()) html += '<div class="st-tip"><b>扣置牌</b>' + ((S.deal && S.deal.revealed) ? ('已由盲眼杀手识别：' + esc(meta(S.deal.aside).zh)) : '面朝下 1 张 · 猎杀时可由盲眼杀手识别') + '</div>';
+    if (isDC() && dcDealSpec() && S.curId === 'T31') html += '<div class="st-tip"><b>4/5 人档</b>扣置牌里的角色不在场；盲眼杀手说两名在场正义方玩家的角色，教士如果在场就必须说中。</div>';
+    if (isDC() && dcDealSpec() && SG[S.curId] && SG[S.curId].phase === 'open') html += openSeatsHtml();
     html += '<div class="st-next">下一段：<b>' + (nxSeg ? esc(nxSeg.label) : '流程结束') + '</b></div>';
 
     html += '<div class="st-ctrl">';
@@ -1548,6 +1560,17 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:52vh;pointer-e
   function onPlayClick(e) {
     var t = e.target.closest('button');
     if (!t || t.disabled) return;
+    if (t.dataset.seat !== undefined) {
+      var sd = ensureDeal();
+      if (sd) { sd.openSeat = parseInt(t.dataset.seat, 10); sd.seen = sd.seen || {}; sd.seen[sd.openSeat] = true; renderPlayer(); }
+      return;
+    }
+    if (t.id === 'seatCoverBtn') {
+      var cd = ensureDeal();
+      if (cd) cd.openSeat = null;
+      renderPlayer(); return;
+    }
+    if (t.id === 'redealBtn') { ensureDeal(true); renderPlayer(); return; }
     if (t.dataset.moderound) {
       S.modeRound = t.dataset.moderound;
       S.lines = S.curId ? segLineIds(S.curId) : S.lines;
