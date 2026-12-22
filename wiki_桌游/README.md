@@ -34,6 +34,7 @@
 | W-006 | 计分器 | 2–6 人通用计分：每人从 0 开始，点一下按**全场唯一一份**步长加分（默认 +1，可选 10/50/100/1000 或自定义，改一次全场生效、座位不单独设），可选「到分高亮」（默认留空，留空则任何分数都不亮），桌边 12 点座位拖动换座 | 可交互 v1.1 | [widget-score-counter.md](../widgets/w-006-score-counter/widget-score-counter.md) | W-006 计分器 |
 | W-007 | 主持台 | 需要主持人念词的线下桌游选词台：选游戏 → 选板子（角色表版本）→ 选人数 → 勾可选角色 → 实时校验好坏人头/必选角色/可选位 → 播对应配置的主持词视频；数据全在 `data/host-podium-data.js`，加游戏不改页面（阿瓦隆2 走全套，瞎掰王只播视频） | 可交互 v1.0（未上线） | [widget-host-podium.md](../widgets/w-007-host-podium/widget-host-podium.md) | W-007 主持台 |
 | W-008 | 转指针 | 开局随机选一位玩家：整页只有左上返回键（ui/sliced/常用/btn_03_arrow_left_green.png 切图，48/44px）+ 表盘 + 指针（`ui/sliced/yuan/yuan_05_circle_refresh_mint.png`、`ui/sliced/指针.png`）；底色 `ui/sliced/背景2.png` 单独一层 `blur(15px)` + 30% 压暗；点表盘/指针即顺时针转 4–5 圈缓停，指针 0.696 倍盘径带 1.5px 米白细描边；转动有「哒」声、停针有铃声（Web Audio 合成，零外部资源）；无人数、无座位号、无结果区、无开始键 | 可交互 v3.2（已上线，含转动/停针音效，未加入启动页入口） | [widget-pointer-spinner.md](../widgets/w-008-pointer-spinner/widget-pointer-spinner.md) | W-008 转指针 |
+| W-009 | 说明书 | 每款桌游按统一九段模板（介绍五段 + 流程四段）纯文本记录规则：开局前速览、游玩中问答；规则正文由用户自己录入存 localStorage，不预置编造内容，未录入显示「未记录」；问答未填 DeepSeek Key 只查本地条目，填了走 DeepSeek（系统提示只写规则助手+边界，本局实况含人数/阵营配比/本局启用角色，不联网搜索）；页面用启动页通用 `ui\sliced\` 切图，启动页第 9 张入口用 `ui\sliced\icon\说明书.png` | 可交互 v1.0（骨架 + 模板 + 问答，已上线） | [widget-manual.md](../widgets/w-009-manual/widget-manual.md) | W-009 说明书 |
 
 ## 新小工具标准流程
 
@@ -825,3 +826,13 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 阿瓦隆 BGM：`bgm/1-1.mp3`、`2-1.mp3` 与 `data.audio.bgm` 本就在且 run/cd 可播；补配置页 BGM（去掉 panel 强制 v=0，panel 阿瓦隆走 open→track1、瞎掰王走 xia→track3）与 `bgmChip()` 配置页曲名更新。实测配置页首次手势后 track1/track3 `currentTime` 递增、音量与百分比同步；1440×900 与 1920×1080 无溢出。
 - 截图：`.screenshots\w007-bg-avalon-1440x900.png`、`w007-bg-xbw-1440x900.png`、`w007-bg-avalon-1920x1080.png`、`w007-bg-xbw-1920x1080.png`、`w007-bgm-panel-avalon-1440x900.png`、`w007-bgm-panel-xbw-1440x900.png`；参考图 `w007-bg-blur-ref-20261223.png`、`w007-volume-bug-ref-20261223.png`。
 - 留痕：总 WIKI、偏好、踩坑归档、验收条件 ZY-060。
+
+## W-009 说明书（2026-12-23）
+
+- 新建 `widgets\w-009-manual\`：`design-manual.html`（页面）、`data\manuals-data.js`（模板 + 默认游戏条目，不含任何规则正文）、`widget-manual.md`（主文档）。
+- 模板固定九段：介绍五段（游戏背景 / 你的角色 / 最终目标 / 达成目标的方法 / 附加条件与细节）+ 基础流程四段（设置 / 开始 / 游戏中 / 结算）；页面分栏显示，编辑浮层九段分开存，全部纯文本（不接规则书图片/截图/扫描件）。
+- 游戏条目只列项目已列明的 7 款（阿瓦隆2：亚瑟传奇、瞎掰王、璀璨宝石：宝可梦、卡卡颂、花砖物语、拉斯维加斯、日本麻将）；阿瓦隆2 作样例搭好结构，未录入字段一律显示「未记录」，不预置编出来的正文。录入存 `localStorage`（`zhuoyou.manual.games.v1`）。
+- 问答：不预置密钥，Key 由用户填存 `localStorage`（`zhuoyou.manual.apikey.v1`）；未填 Key 只查本地已录入条目，空条目/未命中直接说没记录；填了走 DeepSeek（`deepseek-chat`，系统提示只写「你是《X》的规则助手」+ 没记录/不编造边界，不塞整本规则；用户消息先拼本局实况人数/阵营配比/本局启用角色，再拼玩家问题；不联网搜索）。
+- UI 沿用启动页通用套件：`ui\sliced\背景1.png` + `边框1.png` + `1ui\` 三块面板框与九个字段图标 + `常用\btn_03_arrow_left_green.png` + `icon\说明书.png`；启动页 `design\design-shell.html` 加第 9 张入口「说明书」，既有 8 张不动。约定：以后所有小工具 logo 统一放 `ui\sliced\icon\`。
+- 实测：`.tmp\w009-verify.mjs` 本地 http + `file://` 44/44（两档无溢出、三栏在视口内、图片全加载、pageerror 0；九段默认未记录；录入保存刷新仍在；本地问答命中/未命中；DeepSeek 请求体顺序与系统提示边界；Key 存取与清除；启动页 9 入口）；截图 `w009_1440x900_main.png`、`w009_1440x900_editor.png`、`w009_1920x1080_main.png`、`w009_shell_1440x900.png`。
+- 留痕：总 WIKI、偏好 U-254、踩坑归档维护记录、验收条件 ZY-061。
