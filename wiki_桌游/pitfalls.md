@@ -835,3 +835,35 @@
 - 处理：来源信息移出字段正文，只保留在 `data\manuals-data.js` 文件头注释与 `widget-manual.md`；`stripSourceLines()` 在渲染、编辑器取值、本地问答入口剔除来源行；`sanitizeSpeechText()` 彻底过滤「来源：」整行、盘符/反斜杠路径、`.md` 等文件名、括号出处与 URL。验收断言页面可见文本（`document.body.innerText`）、textarea 值、本地问答答案、讲解全文都不含 `F:\`、`.md`、`来源：`。
 - 预防：给玩家看的正文与给核对用的出处分开存；任何朗读/展示前先过统一清洗函数，并用「脏文本单测 + 全文断言」双保险，不能只靠肉眼截图。
 - 关联：`widgets\w-009-manual\design-manual.html`、`widgets\w-009-manual\data\manuals-data.js`、`.tmp\w009r2-verify.mjs`、`.tmp\w009r2-online.mjs`、验收 ZY-069 / ZY-070、commit `a92db58` / `2e84331`。
+
+## PIT-0088 页面标题带 W-00x 编号与「UI 设计稿」、缺 favicon 导致每个页面一条 404（2026-12-23）
+
+- 现象：W-001 标题「W-001 回合倒计时 · UI 设计稿」、W-002 同款、W-008「W-008 转指针 · 桌游小工具」；启动页/W-001/W-002/W-004/W-006 无 `<link rel="icon">`，控制台每个页面一条 `/favicon.ico` 404；W-003 设置面板眉标显示「W-003 · 掷骰子」；W-005 左下常驻 `build 2026-12-14-standalone-1703`。
+- 根因：各页从设计稿阶段沿用开发标题与编号眉标；favicon 只在个别页补过；构建标记调试后忘了删。
+- 处理：9 个入口标题统一为「工具名 · 桌游小工具」，全页补 `<link rel="icon" href="data:,">`，W-003 眉标改「掷骰子」，W-005 两页删 `#buildTag`；验收断言启动页逐个点开后 `document.title` 含工具名、两档控制台 error 与 4xx/5xx 为 0。
+- 预防：新页交付前查四件：标题、favicon、正常界面是否出现 W 编号/Debug、构建标签；用 Network 监听统计 4xx 而不是只看截图。
+- 关联：`design\design-shell.html`、W-001~W-006、W-008 页面、`.tmp\verify-5pass.mjs`、验收 ZY-071。
+
+## PIT-0089 设置面板文案与实际行为不一致（模板 60 秒实为 30 秒 / 目标 3–10 实为 3–6 / 「自动记住」无持久化）（2026-12-23）
+
+- 现象：W-001 高亮「标准回合 60 秒（默认）」实际打开是 30 秒；W-002 写「每局随机抽取 3 – 10 的整数秒」实际 3–6（6 人以上 3–5）；W-001/W-002 都写「改动立即生效 · 自动记住」但刷新即回默认。
+- 根因：设计稿改版只改了标签没改 `data-*`/`cfg`；说明文案凭记忆写；持久化未做却先写了文案。
+- 处理：W-001 `data-sec` 与 `cfg.roundSec` 改 60；W-002 说明改为实际范围；两页删「自动记住」。验收用「标签文字 ↔ 实际数值」成对断言。
+- 预防：任何「默认值 / 范围 / 自动保存」文案都要有对应代码常量与实测断言；没做的能力不许写进文案。
+- 关联：`widgets\w-001-turn-timer\design-turn-timer.html`、`widgets\w-002-start-player\design-start-player.html`、验收 ZY-072 / ZY-073。
+
+## PIT-0090 日麻结算口径四处错：连庄本场不累加 / 一局档跑 4 局 / 流局满贯供托与轮庄 / 终局供托未分配（2026-12-23）
+
+- 现象：玩家视角连打两局，庄家连庄本场一直是 1；选「一局」要打 4 小局才结束；流局满贯时供托不归达成者、本场错误 +1、轮庄按亲家听牌按钮而非达成者；终局时供托直接消失；四家立直判重查错类名（`show` 而实际是 `open`）导致重复弹窗。
+- 根因：`S.honba` 写成 `isDealer ? 1 : 0`；`maxKyoku()` 对 `single` 仍返回人数；流局满贯沿用了早期「亲家听牌」模型；终局三处分支各自算排名，只有半庄分支分供托。
+- 处理：`S.honba = isDealer ? S.honba + 1 : 0`；`maxKyoku()` 对 `single` 返回 1；流局满贯供托归达成者并清零、本场与轮庄按达成者、删「亲家听牌/未听」按钮；统一 `finishRanking()`；判重改 `.open`；`index.html` 与 `design-riichi-score.html` 同步。
+- 预防：结算类改动必须跑「连庄两局 / 一局档非庄家和了 / 流局满贯 / 终局供托」四条真实流程，核对分数与供托前后值，不只看代码。
+- 关联：`widgets\w-005-riichi-score\index.html`、`design-riichi-score.html`、`.tmp\audit-w005.mjs`、验收 ZY-075。
+
+## PIT-0091 隐藏座位卡占着 DOM、侧列卡高按 51vh 算导致 8 人重叠（2026-12-23）
+
+- 现象：W-006 8 人时左右两列上下卡重叠 2px（1366×768 重叠 8.68px 且卡片越出桌面）；自动化若用 `querySelectorAll('.seat-card').length` 会永远得到 8，误判人数切换没生效。
+- 根因：`.table --card-w` 用 `calc(51vh - 19px)`，两张卡加间隙超过桌面内高；座位卡始终保留 8 个 DOM 节点，只靠样式隐藏未用座位。
+- 处理：`--card-w` 改 `min(440px, 30vw, calc(50vh - 22px))`；测试改数「可见卡」（宽高 >2 且非 display:none / visibility:hidden / opacity≈0）。
+- 预防：算卡片列高按「桌面内高 ÷ 2 − 间隙」留余量；统计可见元素别直接数 DOM 节点。
+- 关联：`widgets\w-006-score-counter\design-score-counter.html`、`.tmp\audit-w006.mjs`、验收 ZY-076。

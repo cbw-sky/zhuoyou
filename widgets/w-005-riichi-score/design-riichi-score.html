@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#f0dfc8" />
 <link rel="icon" href="data:," />
-<title>日麻牌局 · 桌游小工具</title>
+<title>日麻牌局助手 · 桌游小工具</title>
 <!-- 开局掷骰：直接用 W-003 的骰子渲染库（@gnuton/css-dice-roller 0.8.5，MIT，见 ../../assets/dice-roller/license-dice-roller.txt） -->
 <style>/* @gnuton/css-dice-roller 0.8.5 (MIT) 样式，内联 */:root{--dice-size: 110px;--dice-animation-duration: 2.5s;--dice-animation-name: roll-standard}.dice-wrapper{position:relative;width:var(--dice-size);height:var(--dice-size);display:inline-flex;align-items:center;justify-content:center;margin:1.5rem;perspective:1500px;cursor:pointer;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;animation:die-appear .4s cubic-bezier(.175,.885,.32,1.275)}.dice-wrapper.drag-mode{cursor:grab;touch-action:none}.dice-wrapper.is-dragging{cursor:grabbing}.dice-drag-container{width:100%;height:100%;transform-style:preserve-3d;will-change:transform}@keyframes die-appear{0%{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}.dice-tumble{width:100%;height:100%;transform-style:preserve-3d;transform-origin:center}.is-rolling .dice-tumble{animation:var(--dice-animation-name) var(--dice-animation-duration) linear infinite}.dice-wrapper.is-spinning-always:not(.is-rolling) .dice-tumble{animation:roll-demo 15s linear infinite}.dice-result{position:absolute;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,0,.2,1);transform-origin:center}.die-face{position:absolute;top:50%;left:50%;width:0px;height:0px;transform-style:preserve-3d;backface-visibility:hidden;display:flex;align-items:center;justify-content:center}.face-content{display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:15% 10% 10%;width:100%;height:100%;font-family:Inter,sans-serif;font-weight:800;z-index:10;word-wrap:break-word;overflow:visible;text-align:center}.face-content img,.face-content svg,.face-content canvas{max-width:100%;max-height:100%;object-fit:contain}@keyframes roll-standard{0%{transform:rotateX(0) rotateY(0) rotate(0)}33%{transform:rotateX(120deg) rotateY(240deg) rotate(36deg)}66%{transform:rotateX(240deg) rotateY(480deg) rotate(72deg)}to{transform:rotateX(360deg) rotateY(720deg) rotate(108deg)}}@keyframes roll-chaotic{0%{transform:rotateX(0) rotateY(0) rotate(0)}25%{transform:rotateX(180deg) rotateY(-90deg) rotate(45deg)}50%{transform:rotateX(360deg) rotateY(360deg) rotate(-90deg)}75%{transform:rotateX(540deg) rotateY(180deg) rotate(180deg)}to{transform:rotateX(720deg) rotateY(720deg) rotate(360deg)}}@keyframes roll-float{0%{transform:translateY(0) rotateX(0) rotateY(0)}50%{transform:translateY(-20px) rotateX(180deg) rotateY(180deg)}to{transform:translateY(0) rotateX(360deg) rotateY(360deg)}}@keyframes roll-demo{0%{transform:rotateX(15deg) rotateY(0)}to{transform:rotateX(15deg) rotateY(360deg)}}.theme-obsidian{--dice-color: #0a0a0c;--dice-secondary-color: #4c1d95;--dice-text-color: #ffffff}.theme-obsidian .face-shape{stroke-width:3px;filter:contrast(1.2) brightness(.8)}.theme-obsidian .die-face{filter:drop-shadow(0 0 2px var(--dice-secondary-color))}.theme-weathered-oak{--dice-color: #451a03;--dice-secondary-color: #78350f;--dice-text-color: #ffffff}.theme-weathered-oak .face-shape{stroke-width:4px}.theme-weathered-oak .die-face{--face-background: repeating-linear-gradient(45deg, rgba(0,0,0,.1) 0px, rgba(0,0,0,.1) 2px, transparent 2px, transparent 4px);-webkit-mask-image:radial-gradient(circle,black,transparent 70%);mask-image:radial-gradient(circle,black,transparent 70%)}.theme-carrara-marble{--dice-color: #f8fafc;--dice-secondary-color: #94a3b8;--dice-text-color: #1e293b}.theme-carrara-marble .face-shape{stroke-width:2px}.theme-carrara-marble .face-bg:after{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,transparent 45%,rgba(148,163,184,.2) 50%,transparent 55%);pointer-events:none}.theme-verdigris-copper{--dice-color: #134e4a;--dice-secondary-color: #2dd4bf;--dice-text-color: #ffffff}.theme-verdigris-copper .face-shape{stroke-width:3px}.theme-verdigris-copper .die-face{filter:sepia(.3) hue-rotate(140deg)}.theme-bioluminescent{--dice-color: #064e3b;--dice-secondary-color: #22d3ee;--dice-text-color: #ffffff}.theme-bioluminescent .face-shape{stroke-width:2px}.theme-bioluminescent .die-face{filter:drop-shadow(0 0 6px var(--dice-secondary-color))}.theme-frosted-glacier{--dice-color: #bae6fd;--dice-secondary-color: #e0f2fe;--dice-text-color: #0c4a6e}.theme-frosted-glacier .face-bg{--face-background: rgba(186, 230, 253, .2);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}.theme-frosted-glacier .face-shape{stroke-width:2px}.theme-volcanic-basalt{--dice-color: #18181b;--dice-secondary-color: #fb7185;--dice-text-color: #ffffff}.theme-volcanic-basalt .face-shape{stroke-width:4px;filter:drop-shadow(0 0 2px #ef4444)}.theme-ancient-parchment{--dice-color: #fef3c7;--dice-secondary-color: #78350f;--dice-text-color: #451a03}.theme-ancient-parchment .face-shape{stroke-width:2px}.theme-jade-imperium{--dice-color: #065f46;--dice-secondary-color: #fbbf24;--dice-text-color: #ffffff}.theme-jade-imperium .face-shape{stroke-width:3px}.theme-starry-night{--dice-color: #0f172a;--dice-secondary-color: #94a3b8;--dice-text-color: #ffffff}.theme-starry-night .face-shape{stroke-width:1px}.theme-starry-night .face-bg:after{content:"✦";position:absolute;font-size:8px;color:#fff;opacity:.4;animation:twinkle 2s infinite alternate}@keyframes twinkle{0%{opacity:.2;transform:scale(.8)}to{opacity:.6;transform:scale(1.2)}}.theme-arcane-leyline{--dice-color: #4c1d95;--dice-secondary-color: #22d3ee;--dice-text-color: #ffffff}.theme-arcane-leyline .face-shape{stroke-width:3px;filter:drop-shadow(0 0 5px #06b6d4)}.theme-spirit-wisp{--dice-color: #ecfeff;--dice-secondary-color: #a5f3fc;--dice-text-color: #083344}.theme-spirit-wisp .die-face{opacity:.7;filter:blur(.5px) drop-shadow(0 0 8px #a5f3fc)}.theme-spirit-wisp .face-shape{stroke-width:2px}.theme-phoenix-ember{--dice-color: #991b1b;--dice-secondary-color: #f59e0b;--dice-text-color: #ffffff}.theme-phoenix-ember .face-shape{stroke-width:4px}.theme-phoenix-ember .die-face{filter:drop-shadow(0 0 10px #ef4444);animation:ember-flicker 1.5s infinite alternate}@keyframes ember-flicker{0%{filter:drop-shadow(0 0 4px #ef4444)}to{filter:drop-shadow(0 0 12px #f97316)}}.theme-void-dweller{--dice-color: #000000;--dice-secondary-color: #5b21b6;--dice-text-color: #ffffff}.theme-void-dweller .face-shape{stroke-width:4px;filter:contrast(1.5) drop-shadow(0 0 2px #4c1d95)}.theme-celestial-gold{--dice-color: #f59e0b;--dice-secondary-color: #ffffff;--dice-text-color: #78350f}.theme-celestial-gold .face-shape{stroke-width:3px}.theme-celestial-gold .die-face{filter:drop-shadow(0 0 15px rgba(255,255,255,.8))}.theme-moonstone{--dice-color: #e2e8f0;--dice-secondary-color: #818cf8;--dice-text-color: #1e1b4b}.theme-moonstone .face-shape{stroke-width:2px}.theme-moonstone .die-face{--face-background: radial-gradient(circle, rgba(129, 140, 248, .2), transparent)}.theme-cursed-ichor{--dice-color: #14532d;--dice-secondary-color: #4ade80;--dice-text-color: #ffffff}.theme-cursed-ichor .face-shape{stroke-width:3px;filter:hue-rotate(50deg) saturate(1.5)}.theme-chronos-sand{--dice-color: #d97706;--dice-secondary-color: #fef3c7;--dice-text-color: #451a03}.theme-chronos-sand .face-shape{stroke-width:2px}.theme-chronos-sand .die-face{filter:grayscale(.2) sepia(.4)}.theme-dreamweaver{--dice-color: #fdf2f8;--dice-secondary-color: #f472b6;--dice-text-color: #1e293b}.theme-dreamweaver .face-shape{stroke-width:3px}.theme-dreamweaver .die-face{--face-background: linear-gradient(45deg, rgba(244, 114, 182, .1), rgba(96, 165, 250, .1))}.theme-shadowfell{--dice-color: #18181b;--dice-secondary-color: #27272a;--dice-text-color: #52525b}.theme-shadowfell .face-shape{stroke-width:5px}.theme-cyberpunk-2077{--dice-color: #fde047;--dice-secondary-color: #db2777;--dice-text-color: #000000}.theme-cyberpunk-2077 .face-shape{stroke-width:4px}.theme-cyberpunk-2077 .die-face:before{text-shadow:0 0 5px #ec4899}.theme-monochrome-hud{--dice-color: #052e16;--dice-secondary-color: #22c55e;--dice-text-color: #22c55e}.theme-monochrome-hud .face-shape{stroke-width:2px}.theme-monochrome-hud .die-face{filter:drop-shadow(0 0 4px var(--dice-secondary-color))}.theme-carbon-fiber{--dice-color: #09090b;--dice-secondary-color: #3f3f46;--dice-text-color: #ffffff}.theme-carbon-fiber .face-shape{stroke-width:3px}.theme-carbon-fiber .die-face{--face-background: repeating-linear-gradient(45deg, #18181b 0px, #18181b 2px, #27272a 2px, #27272a 4px)}.theme-plasma-reactor{--dice-color: #083344;--dice-secondary-color: #06b6d4;--dice-text-color: #ffffff}.theme-plasma-reactor .face-shape{stroke-width:2px}.theme-plasma-reactor .die-face{filter:drop-shadow(0 0 12px var(--dice-secondary-color));animation:reactor-pulse 2s infinite ease-in-out}@keyframes reactor-pulse{0%{transform:scale(1);filter:drop-shadow(0 0 12px var(--dice-secondary-color))}50%{transform:scale(1.02);filter:drop-shadow(0 0 20px #22d3ee)}to{transform:scale(1);filter:drop-shadow(0 0 12px var(--dice-secondary-color))}}.theme-circuit-board{--dice-color: #1e293b;--dice-secondary-color: #ea580c;--dice-text-color: #ffffff}.theme-circuit-board .face-shape{stroke-width:3px}.theme-liquid-mercury{--dice-color: #cbd5e1;--dice-secondary-color: #f8fafc;--dice-text-color: #1e293b}.theme-liquid-mercury .face-shape{stroke-width:1px}.theme-liquid-mercury .die-face{filter:contrast(1.5) brightness(1.2) drop-shadow(0 0 4px #94a3b8)}.theme-industrial-hazard{--dice-color: #eab308;--dice-secondary-color: #000000;--dice-text-color: #000000}.theme-industrial-hazard .face-shape{stroke-width:4px}.theme-industrial-hazard .die-face{--face-background: repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(0,0,0,.1) 10px, rgba(0,0,0,.1) 20px)}.theme-holographic-foil{--dice-color: rgba(255, 255, 255, .4);--dice-secondary-color: #ffffff;--dice-text-color: #1e293b}.theme-holographic-foil .face-shape{stroke-width:2px}.theme-holographic-foil .face-bg{--face-background: linear-gradient(135deg, #f472b6, #60a5fa, #4ade80, #fbbf24);background-size:400% 400%;animation:holo-shift 5s infinite linear;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}@keyframes holo-shift{0%{background-position:0% 50%}50%{background-position:100% 50%}to{background-position:0% 50%}}.theme-synthwave-sky{--dice-color: #4c1d95;--dice-secondary-color: #ec4899;--dice-text-color: #ffffff}.theme-synthwave-sky .face-shape{stroke-width:3px}.theme-synthwave-sky .die-face{--face-background: linear-gradient(to top, #831843, #4c1d95)}.theme-interstellar-warp{--dice-color: #000000;--dice-secondary-color: #ffffff;--dice-text-color: #ffffff}.theme-interstellar-warp .face-shape{stroke-width:1px}.theme-interstellar-warp .die-face{filter:drop-shadow(0 0 3px var(--dice-secondary-color))}.theme-sumie-ink{--dice-color: #fafafa;--dice-secondary-color: #000000;--dice-text-color: #000000}.theme-sumie-ink .face-shape{stroke-width:4px}.theme-sumie-ink .die-face{filter:contrast(1.2) drop-shadow(4px 4px 0px rgba(0,0,0,.1))}.theme-vibrant-pop-art{--dice-color: #22d3ee;--dice-secondary-color: #db2777;--dice-text-color: #000000}.theme-vibrant-pop-art .face-shape{stroke-width:5px}.theme-vibrant-pop-art .face-bg{--face-background: radial-gradient(#fbbf24 20%, transparent 20%);background-size:10px 10px}.theme-watercolor-wash{--dice-color: rgba(34, 211, 238, .3);--dice-secondary-color: #0ea5e9;--dice-text-color: #0c4a6e}.theme-watercolor-wash .face-shape{stroke-width:3px;filter:blur(.5px)}.theme-watercolor-wash .die-face{--face-background: radial-gradient(circle, var(--dice-secondary-color) 10%, transparent)}.theme-pixel-dungeon{--dice-color: #3f3f46;--dice-secondary-color: #18181b;--dice-text-color: #ffffff}.theme-pixel-dungeon .face-shape{stroke-width:4px;image-rendering:pixelated}.theme-pixel-dungeon .die-face:before{font-family:Courier New,monospace!important}.theme-gold-leaf{--dice-color: #fbbf24;--dice-secondary-color: #d97706;--dice-text-color: #451a03}.theme-gold-leaf .face-shape{stroke-width:2px}.theme-gold-leaf .die-face{filter:drop-shadow(0 0 2px var(--dice-secondary-color));--face-background: linear-gradient(135deg, rgba(255,255,255,.4) 0%, transparent 50%, rgba(0,0,0,.1) 100%)}.theme-blueprint{--dice-color: #1e3a8a;--dice-secondary-color: #ffffff;--dice-text-color: #ffffff}.theme-blueprint .face-shape{stroke-width:1px}.theme-blueprint .die-face{--face-background: repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0px, rgba(255,255,255,.05) 1px, transparent 1px, transparent 10px), repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0px, rgba(255,255,255,.05) 1px, transparent 1px, transparent 10px)}.theme-retro-comic{--dice-color: #ef4444;--dice-secondary-color: #000000;--dice-text-color: #000000}.theme-retro-comic .face-shape{stroke-width:5px}.theme-retro-comic .die-face:before{font-style:italic;text-shadow:2px 2px 0px #000000}.theme-lava-lamp{--dice-color: rgba(239, 68, 68, .4);--dice-secondary-color: #ef4444;--dice-text-color: #ffffff}.theme-lava-lamp .face-shape{stroke-width:2px}.theme-lava-lamp .face-bg{--face-background: radial-gradient(circle at 30% 30%, #ef4444, transparent 50%), radial-gradient(circle at 70% 70%, #f97316, transparent 50%);animation:lava-flow 10s infinite linear}@keyframes lava-flow{0%{transform:rotate(0)}to{transform:rotate(360deg)}}.theme-stained-glass{--dice-color: rgba(96, 165, 250, .5);--dice-secondary-color: #1e293b;--dice-text-color: #ffffff}.theme-stained-glass .face-shape{stroke-width:4px}.theme-stained-glass .die-face{--face-background: conic-gradient(#ef4444, #fbbf24, #4ade80, #60a5fa, #ef4444);opacity:.8}.theme-chalkboard{--dice-color: #18181b;--dice-secondary-color: #52525b;--dice-text-color: #e4e4e7}.theme-chalkboard .face-shape{stroke-width:2px}.theme-chalkboard .die-face:before{font-family:serif!important}.theme-candy-cane{--dice-color: #ef4444;--dice-secondary-color: #ffffff;--dice-text-color: #000000}.theme-candy-cane .die-face{--face-background: repeating-linear-gradient(45deg, var(--dice-color) 0px, var(--dice-color) 10px, var(--dice-secondary-color) 10px, var(--dice-secondary-color) 20px)}.theme-candy-cane .face-shape{fill:#0000001a;stroke-width:2px}.theme-galaxy-swirl{--dice-color: #1e1b4b;--dice-secondary-color: #818cf8;--dice-text-color: #ffffff}.theme-galaxy-swirl .face-shape{stroke-width:2px}.theme-galaxy-swirl .die-face{--face-background: radial-gradient(circle, #4c1d95, #6366f1, var(--dice-color));opacity:.9}.theme-royal-velvet{--dice-color: #7f1d1d;--dice-secondary-color: #fde047;--dice-text-color: #ffffff}.theme-royal-velvet .face-shape{stroke-width:3px}.theme-royal-velvet .die-face{filter:contrast(.8) brightness(.9)}.theme-steampunk-brass{--dice-color: #78350f;--dice-secondary-color: #ca8a04;--dice-text-color: #fde047}.theme-steampunk-brass .face-shape{stroke-width:5px}.theme-steampunk-brass .die-face{filter:sepia(.5) contrast(1.1)}.theme-honey-hive{--dice-color: #f59e0b;--dice-secondary-color: #000000;--dice-text-color: #000000}.theme-honey-hive .face-shape{stroke-width:1px}.theme-honey-hive .die-face{--face-background: radial-gradient(circle at center, transparent 30%, rgba(251, 191, 36, .2) 70%)}.theme-triton-deep{--dice-color: #172554;--dice-secondary-color: #3b82f6;--dice-text-color: #ffffff}.theme-triton-deep .face-shape{stroke-width:3px}.theme-triton-deep .die-face{filter:blur(.2px) brightness(.8) contrast(1.2)}.theme-autumn-leaves{--dice-color: #9a3412;--dice-secondary-color: #ea580c;--dice-text-color: #ffffff}.theme-autumn-leaves .face-shape{stroke-width:2px}.theme-autumn-leaves .die-face{--face-background: linear-gradient(to bottom, #7c2d12, var(--dice-color))}.theme-frozen-tundra{--dice-color: #f8fafc;--dice-secondary-color: #38bdf8;--dice-text-color: #0ea5e9}.theme-frozen-tundra .face-shape{stroke-width:4px}.theme-frozen-tundra .die-face{filter:drop-shadow(0 0 5px #0ea5e9)}.theme-dragon-scale{--dice-color: #14532d;--dice-secondary-color: #d97706;--dice-text-color: #ffffff}.theme-dragon-scale .face-shape{stroke-width:2px}.theme-dragon-scale .die-face{--face-background: radial-gradient(circle at top left, transparent 20%, rgba(0,0,0,.4) 100%)}:root{--dice-color: #10b981;--dice-color-bright: #34d399;--dice-color-dark: #064e3b;--dice-color-glow: rgba(16, 185, 129, .4);--dice-text-color: #ffffff;--dice-secondary-color: var(--dice-color-dark)}.die-face{width:calc(.5 * var(--dice-size));height:calc(.5 * var(--dice-size));margin-left:calc(-.25 * var(--dice-size));margin-top:calc(-.25 * var(--dice-size));box-sizing:border-box;display:flex;align-items:center;justify-content:center}.face-bg{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:var(--face-background, transparent);clip-path:var(--face-clip, none);z-index:0;pointer-events:none}.die-face svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}.face-content{z-index:2;pointer-events:none}.face-shape{fill:var(--dice-color);stroke:var(--dice-secondary-color);transition:all .3s ease}.theme-glass .die-face{background:transparent;filter:drop-shadow(0 0 4px var(--dice-color-glow))}.theme-glass .face-shape{fill:#0003;stroke:var(--dice-secondary-color, var(--dice-color-glow));stroke-width:2px;paint-order:stroke fill}.theme-solid .die-face{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}.theme-solid .face-shape{fill:var(--dice-color);stroke:var(--dice-secondary-color, var(--dice-color-dark));stroke-width:4px}.theme-neon .die-face{background:transparent;filter:drop-shadow(0 0 8px var(--dice-color-glow))}.theme-neon .face-shape{fill:#000000d9;stroke:var(--dice-secondary-color, var(--dice-color));stroke-width:3px}.theme-neon .face-content{color:var(--dice-color-bright);text-shadow:0 0 8px var(--dice-color)}.d4 .die-face,.d8 .die-face,.d20 .die-face{height:calc(.433 * var(--dice-size));margin-top:calc(-.216 * var(--dice-size));--face-clip: polygon(50% 0%, 0% 100%, 100% 100%)}.d10 .die-face{width:calc(.52 * var(--dice-size));height:calc(.62 * var(--dice-size));margin-left:calc(-.26 * var(--dice-size));--face-clip: polygon(50% 0%, 100% 80.65%, 50% 100%, 0% 80.65%)}.d10 .die-face[data-face="1"],.d10 .die-face[data-face="2"],.d10 .die-face[data-face="3"],.d10 .die-face[data-face="4"],.d10 .die-face[data-face="5"]{transform-origin:50% 0%;margin-top:calc(-.25 * var(--dice-size))}.d10 .die-face[data-face="6"],.d10 .die-face[data-face="7"],.d10 .die-face[data-face="8"],.d10 .die-face[data-face="9"],.d10 .die-face[data-face="10"]{transform-origin:50% 0%;margin-top:calc(.25 * var(--dice-size))}.d12 .die-face{height:calc(.475528 * var(--dice-size));margin-top:calc(-.237764 * var(--dice-size));--face-clip: polygon(50% 0%, 100% 38.2%, 80.9% 100%, 19.1% 100%, 0% 38.2%)}.d6 .die-face{--face-clip: inset(0)}.face-content{color:var(--dice-text-color);text-shadow:1px 1px 4px rgba(0,0,0,.8);line-height:1.1;font-size:calc(.2 * var(--dice-size) * var(--dice-text-scale, 1))}.d4 .face-content,.d8 .face-content,.d20 .face-content{line-height:1.1;padding-top:calc(.12 * var(--dice-size))}.d10 .face-content{line-height:1.1;padding:0;transform:translateY(15%)}.d20 .face-content{font-size:calc(.12 * var(--dice-size) * var(--dice-text-scale, 1))}.d10 .die-face:nth-child(n+6) .face-content{transform:rotate(180deg) translateY(-15%)}</style>
 <!--
@@ -1246,9 +1246,6 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
     <p>牌桌按横屏排版，竖着拿会缩成中间一条、按键小到点不准。把手机横过来即可照常开局与记分。</p>
   </div>
 </div>
-<div id="buildTag" style="position:fixed;left:8px;bottom:8px;z-index:9999;pointer-events:none;
-  font:700 11px/1.3 Consolas,monospace;color:#ffe7ad;background:rgba(6,20,14,.82);
-  border:1px solid rgba(255,222,150,.45);border-radius:6px;padding:2px 7px">build</div>
 <div class="float-btns">
   <a class="float-btn back" href="../../design/design-shell.html" aria-label="返回启动页" title="返回">
     <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
@@ -1416,7 +1413,7 @@ const S = {
 };
 
 function playerCount() { return S.mode === 3 ? 3 : 4; }
-function maxKyoku() { return playerCount(); }
+function maxKyoku() { return S.rounds === 'single' ? 1 : playerCount(); }
 function currentPlayers() { return S.players.slice(0, playerCount()); }
 function seatWindOf(i) {
   const off = (i - S.dealerIndex + playerCount()) % playerCount();
@@ -1695,7 +1692,7 @@ function spinDealWheel() {
     S.dealerDecided = true;
     d.phase = 'wheel-result';
     d.busy = false;
-    playSfx('wheelStop', .72);
+    playSfx('wheelStop', 1);
     toast(`${playerName(win)} 被转盘转到，做东`);
     updateDealTip();
     wheelTimer = setTimeout(() => {
@@ -2370,7 +2367,7 @@ function openSettings() {
       </div>
       <div class="muted">自摸 / 和牌 / 流局点四边的透明按钮；立直点中央红块四边的白色立直棒，再点一次撤销。整局开始点「开始」用转盘定庄；之后每小局点骰子框里的空白骰子出点数定开门。</div>
       <div class="btn-row">
-        <button class="btn small" onclick="S.debug=true;updateChrome();closeSheet();renderDebugPanel()">打开调试台</button>
+        ${S.debug ? `<button class="btn small" onclick="S.debug=true;updateChrome();closeSheet();renderDebugPanel()">打开调试台</button>` : ''}
         <button class="btn small" onclick="restartAll()">重新创建牌局</button>
       </div>
     </div>`);
@@ -2422,7 +2419,7 @@ function maybeFourRiichi() {
   if (S.screen !== 'table' || !S.opening || S.mode === 3) return;
   const n = playerCount();
   if (!Array.from({ length: n }, (_, i) => S.players[i]).every(p => p && p.riichi)) return;
-  if (document.getElementById('mask') && document.getElementById('mask').classList.contains('show')) return;
+  if (document.getElementById('mask') && document.getElementById('mask').classList.contains('open')) return;
   openSheet(`${sheetHead('四家立直', '四家都立直了，按途中流局结算吗？')}
     <div class="sheet-body">
       <div class="muted">四家立直流局：不计不听罚符，庄家连庄、本场 +1、供托保留，四家立直棒继续留在桌上。</div>
@@ -3914,7 +3911,7 @@ function confirmScore() {
   S.players.forEach((p, i) => p.score = before[i] + delta[i]);
   S.kyotaku = 0;
   /* 本场按日麻规则：和了后本场归零，庄家和了连庄则下一局本场 +1 */
-  S.honba = isDealer(winner) ? 1 : 0;
+  S.honba = isDealer(winner) ? S.honba + 1 : 0;
   S.players.forEach(p => p.riichi = false);
 
   /* 牌局记录只留「第几局 · 谁赢 · 各家加减多少」，和牌方式/番符/宝牌/放铳者都不记 */
@@ -3937,6 +3934,19 @@ function confirmScore() {
 
 /* 下一局开局：不再要求先点「开始」，直接把两颗空白骰子摆出来，点骰子就开局 */
 function resetNextDeal() { S.opening = null; S.deal = newDeal('dice'); }
+function finishRanking() {
+  const arr = currentPlayers().map((p, i) => ({ name: p.name, score: p.score, seat: i, wind: seatWindName(i) }));
+  arr.sort((a, b) => (b.score - a.score) || (a.seat - b.seat));
+  if (S.kyotaku > 0) {
+    const bonus = S.kyotaku * 1000;
+    arr[0].score += bonus;
+    S.players[arr[0].seat].score += bonus;
+    S.history.push({ kind: 'draw', ico: '终', title: '终局供托归第一名', sub: `${arr[0].name} 收取 ${bonus} 点供托` });
+    S.kyotaku = 0;
+  }
+  S.finished = arr;
+  S.screen = 'finished';
+}
 function advanceKyoku(rotate) {
   const n = playerCount();
   S.opening = null;
@@ -3944,30 +3954,9 @@ function advanceKyoku(rotate) {
   S.dealerIndex = (S.dealerIndex + 1) % n;
   S.kyoku += 1;
   if (S.kyoku > maxKyoku()) {
-    if (S.rounds === 'single') {
-      const arr0 = currentPlayers().map((p, i) => ({ name: p.name, score: p.score, seat: i, wind: seatWindName(i) }));
-      arr0.sort((a, b) => (b.score - a.score) || (a.seat - b.seat));
-      S.finished = arr0; S.screen = 'finished';
-      return;
-    }
-    if (S.rounds === 'tonpu') {
-      const arr0 = currentPlayers().map((p, i) => ({ name: p.name, score: p.score, seat: i, wind: seatWindName(i) }));
-      arr0.sort((a, b) => (b.score - a.score) || (a.seat - b.seat));
-      S.finished = arr0; S.screen = 'finished';
-      return;
-    }
+    if (S.rounds === 'single' || S.rounds === 'tonpu') { finishRanking(); return; }
     if (S.roundWind === 'z1') { S.roundWind = 'z2'; S.kyoku = 1; toast('东场结束，进入南场'); }
-    else {
-      const arr = currentPlayers().map((p, i) => ({ name: p.name, score: p.score, seat: i, wind: seatWindName(i) }));
-      arr.sort((a, b) => (b.score - a.score) || (a.seat - b.seat));
-      if (S.kyotaku > 0) {
-        const bonus = S.kyotaku * 1000;
-        arr[0].score += bonus;
-        S.history.push({ kind: 'draw', ico: '终', title: '终局供托归第一名', sub: `${arr[0].name} 收取 ${bonus} 点供托` });
-        S.kyotaku = 0;
-      }
-      S.finished = arr; S.screen = 'finished';
-    }
+    else { finishRanking(); }
   }
   }
   if (S.screen === 'finished') return;
@@ -4067,7 +4056,6 @@ function openDraw() {
     type: 'exhaustive',
     tenpai: Array(playerCount()).fill(false),
     winner: 0,
-    dealerTenpai: true,
     abort: '九种九牌'
   };
   renderDrawSheet();
@@ -4091,7 +4079,7 @@ function renderDrawSheet() {
     preview = (nt === 0 || tp === 0) ? '全员听牌或全员未听牌：不计算不听罚符。' : `不听 ${nt} 人 / 听牌 ${tp} 人；罚符总额 ${S.mode === 3 ? 2000 : 3000} 点，未听每家支付 ${Math.round((S.mode === 3 ? 2000 : 3000) / nt)} 点，听牌每家获得 ${Math.round((S.mode === 3 ? 2000 : 3000) / tp)} 点。`;
   } else if (drawDraft.type === 'nagashi') {
     const pay = isDealer(drawDraft.winner) ? '庄家 4000 all（三麻两家共 8000）' : '闲家：庄家 4000、其他闲家各 2000（三麻共 6000）';
-    preview = `${pay}；不计不听罚符。亲家${drawDraft.dealerTenpai ? '听牌 → 连庄' : '未听 → 轮庄'}；本场 +1，供托保留。`;
+    preview = `${pay}；不计不听罚符。达成者为庄家 → 连庄，否则轮庄；本场归零，供托归达成者。`;
   } else {
     preview = '途中流局：不计不听罚符；庄家连庄，本场 +1，供托保留。';
   }
@@ -4100,8 +4088,7 @@ function renderDrawSheet() {
       <div class="seg">${types.map(([k, t, d]) => `<button class="btn ${drawDraft.type === k ? 'on' : ''}" onclick="drawDraft.type='${k}';renderDrawSheet()"><span>${t}</span></button>`).join('')}</div>
       <div class="muted">${types.find(t => t[0] === drawDraft.type)[2]}</div>
       ${drawDraft.type === 'exhaustive' ? `<div class="sec"><h3><em>听</em>每家听牌</h3><div class="seg">${tenpaiRows}</div></div>` : ''}
-      ${drawDraft.type === 'nagashi' ? `<div class="sec"><h3><em>满</em>达成者</h3><div class="seg">${winnerRows}</div>
-        <div class="seg" style="margin-top:7px"><button class="btn ${drawDraft.dealerTenpai ? 'on' : ''}" onclick="drawDraft.dealerTenpai=true;renderDrawSheet()">亲家听牌 · 连庄</button><button class="btn ${!drawDraft.dealerTenpai ? 'on' : ''}" onclick="drawDraft.dealerTenpai=false;renderDrawSheet()">亲家未听 · 轮庄</button></div></div>` : ''}
+      ${drawDraft.type === 'nagashi' ? `<div class="sec"><h3><em>满</em>达成者</h3><div class="seg">${winnerRows}</div></div>` : ''}
       ${drawDraft.type === 'abort' ? `<div class="sec"><h3><em>途</em>流局原因</h3><div class="seg">${abortRows}</div></div>` : ''}
       <div class="result-box"><div class="muted">${esc(preview)}</div></div>
     </div>
@@ -4139,12 +4126,13 @@ function confirmDraw() {
       if (d != null) { delta[d] -= 4000; delta[w] += 4000; }
       c.forEach(i => { delta[i] -= 2000; delta[w] += 2000; });
     }
-    S.honba += 1;
+    if (S.kyotaku > 0) { const bonus = S.kyotaku * 1000; delta[w] += bonus; S.kyotaku = 0; }
+    S.honba = isDealer(w) ? 1 : 0;
     S.players.forEach(p => p.riichi = false);
     title = `${roundLabel()} 流局满贯 · ${playerName(w)}`;
-    sub = `按满贯结算，不计不听罚符；${isDealer(w) ? '庄家 4000 all' : '闲家 2000/4000'}${S.mode === 3 ? '（三麻自摸损）' : ''}；亲家${drawDraft.dealerTenpai ? '听牌连庄' : '未听轮庄'}，本场 +1`;
+    sub = `按满贯结算，不计不听罚符；${isDealer(w) ? '庄家 4000 all' : '闲家 2000/4000'}${S.mode === 3 ? '（三麻自摸损）' : ''}；${isDealer(w) ? '庄家达成连庄' : '闲家达成轮庄'}，本场${isDealer(w) ? ' +1' : '归零'}`;
     ico = '满';
-    rotate = !drawDraft.dealerTenpai;
+    rotate = !isDealer(w);
   } else {
     title = `${roundLabel()} 途中流局 · ${drawDraft.abort}`;
     sub = '不计不听罚符；庄家连庄，本场 +1，供托保留';

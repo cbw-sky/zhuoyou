@@ -4,7 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#8f6e54" />
-<title>W-002 随机起始玩家 · UI 设计稿</title>
+<link rel="icon" href="data:," />
+<title>随机起始玩家 · 桌游小工具</title>
 <!--
   W-002 随机起始玩家 · 桌面浏览器 UI 设计稿 v2.5
   默认 3 人（可在设置里改 2–8 人）。默认（2–5 人）：整屏就是按钮，不再是一个居中的方框；
@@ -1128,7 +1129,7 @@ table.dbg-tbl tr.on td{background:rgba(232,194,91,.14);color:#fff6e8}
   <div class="dr-head">
     <div>
       <div class="dr-title">设置</div>
-      <div class="dr-sub">改动立即生效 · 自动记住</div>
+      <div class="dr-sub">改动立即生效</div>
     </div>
     <button class="icon-btn" data-close="drawer" title="关闭">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
@@ -1156,7 +1157,7 @@ table.dbg-tbl tr.on td{background:rgba(232,194,91,.14);color:#fff6e8}
 
     <div class="sec">
       <div class="sec-label"><span>目标秒数</span><em>系统随机</em></div>
-      <div class="ro-row"><span>每局随机抽取 3 – 10 的整数秒</span><span class="badge">不可调</span></div>
+      <div class="ro-row"><span>每局随机抽取 3 – 6 秒（6 人以上 3 – 5 秒）</span><span class="badge">不可调</span></div>
     </div>
 
     <div class="sec">
@@ -1406,6 +1407,10 @@ function renderFocus(){
   if(phase === 'idle' || phase === 'waiting'){
     fiTarget.innerHTML = `本轮目标 <b>${t}</b> 秒`;
     fiMain.textContent = `已就位 ${fingers.size} / ${expected()}`;
+    if(phase === 'waiting' && performance.now() < hintUntil){
+      fiSub.textContent = '有手指离开，请全部重新按住';
+      fiSub.classList.add('show');
+    }
   } else if(phase === 'countdown'){
     fiTarget.innerHTML = `本轮目标 <b>${t}</b> 秒`;
     fiMain.innerHTML = `准备开始 <b>${Math.max(1, Math.ceil(countdownRemain))}</b>`;
@@ -1446,7 +1451,7 @@ function renderPad(){
   const stageHot = (phase === 'idle' && modePreview() === 'simul') || phase === 'waiting';
   holdStage.classList.toggle('is-simul', stageHot);
   holdStage.classList.toggle('is-square', mode === 'simul');
-  pad.classList.toggle('is-holding', phase === 'holding');
+  pad.classList.toggle('is-holding', phase === 'holding' || (phase === 'sequential' && seqHolding));
   pad.classList.toggle('is-countdown', phase === 'countdown');
   pad.classList.toggle('waiting', phase === 'waiting');
   padMain.className = 'pad-main';

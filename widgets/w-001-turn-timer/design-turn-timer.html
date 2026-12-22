@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>W-001 回合倒计时 · UI 设计稿</title>
+<link rel="icon" href="data:," />
+<title>回合倒计时 · 桌游小工具</title>
 <!--
   W-001 回合倒计时 · 桌面浏览器 UI 设计稿（v2：桌面座位制）
   只做界面与拖动交互演示，不含任何计时逻辑（无 setInterval / 无真实倒计时）。
@@ -725,7 +726,7 @@ table.dbg-tbl tr.on td{background:rgba(232,194,91,.14);color:#fff6e8}
   <div class="dr-head">
     <div>
       <div class="dr-title">设置</div>
-      <div class="dr-sub">改动立即生效 · 自动记住</div>
+      <div class="dr-sub">改动立即生效</div>
     </div>
     <button class="icon-btn" data-close="drawer" title="关闭">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
@@ -783,7 +784,7 @@ table.dbg-tbl tr.on td{background:rgba(232,194,91,.14);color:#fff6e8}
     <div class="sec">
       <div class="sec-label"><span>模板</span><em>打开时使用默认模板</em></div>
       <div class="tpl-list" id="tplList">
-        <button class="tpl-item on" data-mode="round" data-sec="30" data-count="4">
+        <button class="tpl-item on" data-mode="round" data-sec="60" data-count="4">
           <span class="t-ico">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
           </span>
@@ -1013,7 +1014,7 @@ const pauseIconEl = document.getElementById('pauseIcon');
 /* ---------- 配置 ---------- */
 const cfg = {
   mode: 'round',        // round | total
-  roundSec: 30,
+  roundSec: 60,
   totalSec: 600,
   clickMode: 'single',  // single | double
   bigFont: false,
