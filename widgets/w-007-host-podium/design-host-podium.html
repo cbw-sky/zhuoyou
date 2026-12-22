@@ -1275,7 +1275,8 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     renderPlayer();
     au.play().catch(function () { S.playing = false; renderPlayer(); });
   }
-  // 一段播完：默认停在这里等人点「下一步」；只有开场 T00 带 auto，自动接下一段
+  // 一段播完：默认停在这里等人点「下一步」；带 auto 的段（开场 T00 / T01、获胜条件 T34–T38、揭露 T02–T10、护身符 T21）自动接下一段
+  // T01「看身份牌」2026-12-23 按用户要求补 auto:3：三句播报与 p=[8,5] 停顿照旧，播完不再拦「下一步」，停 3 秒自动进 T34 阵营与获胜条件
   function finishSegment() {
     S.playing = false;
     S.doneSeg = true;
@@ -1528,7 +1529,13 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (pr && pr.catch) pr.catch(function (err) { window.__w007Sfx.err = String((err && err.message) || err); });
     return el;
   }
-  /* 瞎掰王：保持原合成音不变（confirm＝三角波 540→920Hz 上滑，其余＝420Hz 短音） */
+  /* 瞎掰王：合成音（confirm＝三角波 540→920Hz 上滑，其余＝420Hz 短音）。
+   * 2026-12-23 按实测把增益调到与阿瓦隆真 wav 音效同响度（用户反馈「太小、听不见」）：
+   *   阿瓦隆 wav（assets/sfx/，44100Hz 立体声）实测：click 峰值 0.453 / 活跃 RMS 0.058 / 最大 50ms RMS 0.096；
+   *   cancel 峰值 0.533 / 活跃 RMS 0.072 / 最大 50ms RMS 0.094；confirm 峰值 0.816 / 活跃 RMS 0.093 / 最大 50ms RMS 0.226。
+   *   瞎掰王旧增益 0.05（短音）/ 0.12（confirm）实测峰值仅 0.047 / 0.119，RMS -40.4 / -35.1 dBFS，比阿瓦隆低约 17–20 dB。
+   *   新增益：短音 0.45 → 峰值 0.409 / RMS 0.074（-22.7 dBFS）/ 最大 50ms RMS 0.104（-19.7 dBFS），对齐 click/cancel；
+   *           confirm 0.8 → 峰值 0.793 / RMS 0.104（-19.7 dBFS）/ 最大 50ms RMS 0.212（-13.5 dBFS），对齐 confirm。 */
   function sfxSchedule(kind) {
     var t = actx.currentTime;
     var o = actx.createOscillator(), g = actx.createGain();
@@ -1538,14 +1545,14 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       o.frequency.setValueAtTime(540, t);
       o.frequency.exponentialRampToValueAtTime(920, t + 0.1);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.12, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.8, t + 0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
       o.start(t); o.stop(t + 0.21);
     } else {
       o.type = 'sine';
       o.frequency.setValueAtTime(420, t);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.05, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.45, t + 0.008);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
       o.start(t); o.stop(t + 0.1);
     }
@@ -1582,7 +1589,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
         window.__w007Sfx.el = el;
         return;
       }
-      // 瞎掰王：原 WebAudio 合成音不动
+      // 瞎掰王：WebAudio 合成音（增益 2026-12-23 已按阿瓦隆 wav 实测响度对齐）
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       if (!actx) actx = new AC();
