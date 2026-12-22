@@ -827,3 +827,11 @@
 - 处理：换高位端口（9701/8981）并在起服务前确认端口空闲；`waitHttp` 改成 `GET` 目标页判状态码。
 - 预防：线上断言「图片全加载」别只等固定 2 秒，9 人档 20+ 张图要轮询到 `naturalWidth>0`，否则会把没下完误判成 404（本轮线上首跑就误报了 19 张）。
 - 关联：`.tmp\w007r24-online.mjs`、`.tmp\w007r25-check.mjs`、`.tmp\w007r25-online.mjs`、总坑 P-442、ZY-054。
+
+## PIT-0087 说明书把「来源：F:\…」直接写进正文字段 → 页面正文与讲解员都念出路径（2026-12-23）
+
+- 现象：用户点「讲解员」时听到 `F:\ai\zhuoyou\…` 与「来源：」行；页面正文每段底部也显示「来源：F:\ai\zhuoyou\…」。
+- 根因：把「每段标明来源」写成了字段正文的一部分，渲染层与朗读层只做了简单跳过空段，没有过滤来源行、盘符路径、`.md` 与括号出处；`stripSources` 只删了以「来源：」开头的行，但页面仍直接渲染原文。
+- 处理：来源信息移出字段正文，只保留在 `data\manuals-data.js` 文件头注释与 `widget-manual.md`；`stripSourceLines()` 在渲染、编辑器取值、本地问答入口剔除来源行；`sanitizeSpeechText()` 彻底过滤「来源：」整行、盘符/反斜杠路径、`.md` 等文件名、括号出处与 URL。验收断言页面可见文本（`document.body.innerText`）、textarea 值、本地问答答案、讲解全文都不含 `F:\`、`.md`、`来源：`。
+- 预防：给玩家看的正文与给核对用的出处分开存；任何朗读/展示前先过统一清洗函数，并用「脏文本单测 + 全文断言」双保险，不能只靠肉眼截图。
+- 关联：`widgets\w-009-manual\design-manual.html`、`widgets\w-009-manual\data\manuals-data.js`、`.tmp\w009r2-verify.mjs`、`.tmp\w009r2-online.mjs`、验收 ZY-069 / ZY-070、commit `a92db58` / `2e84331`。
