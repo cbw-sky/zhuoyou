@@ -61,3 +61,24 @@
 - 左上角返回箭头 / 右上角「返回首页」→ `../../design/design-shell.html`。
 - 外壳第 7 张卡片 → `../widgets/w-007-host-podium/design-host-podium.html`。
 - 相对路径同时适用于 `file://` 直接打开与局域网 HTTP 访问；数据文件用 `<script src>` 加载而不是 `fetch`，就是为了双击打开也能读到数据。
+
+## 六、阿瓦隆皮肤：素材 → 页面位置对应表（2026-12-22 定稿，commit `a87dae2`）
+
+素材源目录：`F:\ai\zhuoyou\ui\awalong\`（只读，拷成网页尺寸副本放本目录 `assets\`，源图未动）。
+
+| 素材（源） | 副本 | 用在页面哪里 |
+| --- | --- | --- |
+| `背景.png`（1920×1080 带花纹边框） | `assets/bg/page-frame.png` | 整页背景，`body` 铺满；内容全部约束在画框内窗（左 7.3% / 右 7.9% / 上 15.1% / 下 9.1%） |
+| `sliced/awalong_01_frame_square_empty.png` | `assets/ui/frame-square.png` | 两块面板外框（角色表 / 能不能开）、预览位那张方形牌的外框 |
+| `sliced/awalong_17_frame_bar_wide.png` | `assets/ui/bar-wide.png` | 主按钮（开始播报 / 下一步 / 判定） |
+| `sliced/awalong_19_frame_bar_small.png` | `assets/ui/bar-small.png` | 顶部步骤胶囊、次级按钮 |
+| `sliced/awalong_18_ring_circle_small.png` | `assets/ui/ring-small.png` | **可被替换的角色位**（备选区所有卡 + 上场区忠臣/爪牙位 + 预览牌头像圈） |
+| `sliced/awalong_02_frame_circle_gear.png` | `assets/ui/ring-gear.png` | **固定不可替换的角色位**（摩根勒菲、嗣子、公爵、大公、盲眼猎手、幻形妖等） |
+| `卡牌/card_*.png` 里的角色圆形标示物 | `assets/token/<角色id>.png`（26 张，96×96） | 所有角色头像；骗徒原本缺，用 `卡牌/card_38_騙徒.png` 裁 96×96 补成 `trickster.png` |
+| `卡牌/card_05_莫德雷德的爪牙.png` 等 6 张 | `assets/card/*.jpg`（360×500） | 4/5 人无主持私密看牌时亮出的角色卡面 |
+| `阵营徽记`（正义 / 邪恶） | `assets/crest/good-crest.jpg`、`evil-crest.jpg` | 判定结论条左侧徽记；DC 4/5「正义方随机 2 张」占位卡 |
+| `切图` 里的播放/暂停/箭头/勾叉/音量等 | `assets/ui/*.png` | 播报控制条按钮图标、倒计时环、进度条底、声音按钮 |
+
+角色表结构（用户 2026-12-22 标注图）：左上「备选区」（正义方 / 邪恶方两个框）→ 右上「预览位」（方形牌，点一下弹出）→ 下方「上场区」（正义/邪恶分块，一位一牌）。交互三段：预览（`pvIn`）→ 确认（`pv-glow` 光效 + Web Audio 音效 + `pv-shred` 向下被上场区吃掉）→ 上场区头像 `slotPop` 弹出；取消 / 换人各有独立动画，总时长 ≈ 0.7s。拖拽走 HTML5 DnD，只允许落到同阵营的 `[data-dropcamp]`。
+
+未用到的素材（记缺口，不自绘替代）：箭头 up/down/left/right、声音、竖条 pause、徽章 banner 这 6 张；音量滑块 / 滚动条 / 进度条没有对应素材，保留 CSS 纯色。

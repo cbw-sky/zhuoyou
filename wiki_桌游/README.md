@@ -750,3 +750,22 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 截图：`F:\ai\zhuoyou\.screenshots\w008e_1440x900_mid.png`、`w008e_1920x1080_mid.png`（本地）、`w008e_live_1440x900_mid.png`、`w008e_live_1920x1080_mid.png`（线上）。
 - 线上：`https://cbw-sky.github.io/zhuoyou/widgets/w-008-pointer-spinner/design-pointer-spinner.html` 200（音效版推送后约 36s 构建完成）。
 - 新增验收 ZY-046（音效必须零外部资源 + 可测量证据）；总表 Z-041。
+
+### V-20261222-16 W-005 日麻：删掉单独的宝牌指示浮层，回到牌堆里显示（2026-12-22 18:37，commit 4b7d7f6）
+
+- 用户原话：「这个日麻里面这个宝牌指示的这个玩意儿，你放到这上面，那家怎么点立直呢 直接把那个宝牌指示删了，添加到那个牌堆里面去像之前那样显示在宝牌堆里，不要单独拎一个出来」。
+- 问题：上一版把宝牌指示做成桌面浮层 `.dora-hud`（`left:50%;top:27.5%;z-index:36`），正好压住上家立直棒 `stick_t`（平板档 y≈31.5%~33.9%，z=32）。线上 `document.elementFromPoint(立直棒中心)` 返回托盘里的 `img.dora-face`，点下去无反应，上家整局立不了直；其余三根棒正常，截图肉眼看不出。
+- 改动（`index.html` 与 `design-riichi-score.html` 同版，每份 79 行 diff，只动宝牌相关）：① 删 `.dora-panel/.dora-cap/.dora-row/.dora-tile/.dora-idx/.dora-hud/.dora-plus` 一组样式；② 删 `bakedDora()` 函数与 `renderTable()` 里的 `html.push(bakedDora())` 挂载点；③ `wallInner()` 恢复在牌山宝牌区 5 幢上画 `.ws.dora-face`（`inds[off]` 原地翻面，点哪一幢调 `openDoraPicker(off)` 录哪一张，侧墙走 `doraFaceStyle` 把图转 90° 塞回牌框）；④ 教程第 ② 条文案改成「就在宝牌堆那 5 幢上」。布局、配色、其余交互一行未动。
+- 实测（`F:\ai\zhuoyou\.tmp\w005\probe-r22.js`，本地 file:// / 源页 http / 线上三处 × 1440×900 与 1920×1080）：`hud:0`、`faces:5`（`naturalWidth:80` 全部真图）、四根立直棒 `clickable:true` 且 `topEl:stick-baked`、`overlap:null`、鼠标点 `stick_t` 得 `true→false`、`overflowX/Y:0`；断点 6 档（7/1/3/5/12/14 幢）含宝牌区跨墙与全落右侧墙，均无压棒、`maxOutOfWallSlot:3.7~3.9px`（王牌金框原有的外抬量）。
+- 交互回归（`.tmp\w005\verify-r22.js`）：触摸点 `stick_t` 三次得 `true→false→true`；点第 4 幢开「录入第 3 杠宝牌指示牌」面板 → 选一张 → `doraIndicators[3]` 落值、牌面 3→4 张、面板自动关；三麻 5 张不重复（上侧装饰牌山不渲染）。
+- 截图：`F:\ai\zhuoyou\.screenshots\w005-r22-live1440_1440x900.png`、`w005-r22-live1920_1920x1080.png`、`new1920_zoom_1920x1080.png`、`w005-r22-design1440_1440x900.png`、`w005-r22-t1920_rightwall_1920x1080.png`、`w005-r22-t1920_corner_1920x1080.png`。
+- 线上：commit `4b7d7f6` → `main`，`https://cbw-sky.github.io/zhuoyou/widgets/w-005-riichi-score/` 的 `index.html` Content-Length 3,371,255 = `git cat-file -s` 一致（直连 134s / 走 `127.0.0.1:7890` 2.6s）。
+- 留痕：坑 PIT-0084（总坑 P-438）、验收 ZY-053、偏好 U-242、总 WIKI 2026-12-22 18:37 条。
+
+## W-007 主持台 · 阿瓦隆角色表定稿（2026-12-22，commit `a87dae2`）
+
+- 改动（只动 `design-host-podium.html`，流程/台词/校验一行未改）：① 角色表重排成「左上备选区 / 右上预览位 / 下方上场区」，备选区按阵营分左右两个框，只列本人数规则允许且未上场的可选角色；② 一位一牌，不再用「×4」合并；未定席位画成待选位（只有圆框+方框轮廓）；③ 点一下先在预览位弹出方形金框牌，再点一下（或点牌）确认上场：光效 + Web Audio 音效 + 牌向下移动被上场区上沿吃掉 + 上场区头像弹出；点叉/点别处取消，预览中点别的角色换牌；④ 备选区可拖进上场区同阵营落位；点上场区可替换位列出「能换上谁」并可直换，点固定位给提示；⑤ 可替换位用 `awalong_18` 细圆环、固定位用 `awalong_02` 齿轮框；⑥ 步骤区改两行两列平铺，安全区按用户标注改为左 7.3%/右 7.9%/上 15.1%/下 9.1%；⑦ 骗徒头像从官方卡面 `card_38_騙徒.png` 裁 96×96 补进 `assets\token\trickster.png`。
+- 实测：`.tmp\w007r25-check.mjs` 本地两档各 25 项 **50/50 PASS**（动效起止、拖拽、点人换人、待选位、互斥、4 人 DC 无控件、6 人二选一、瞎掰王三屏、pageerror 0、不溢出）；`.tmp\w007r25-online.mjs` 线上 **10/10 PASS**。
+- 截图：`F:\ai\zhuoyou\.screenshots\w007r25_panel_*.png`、`w007r25_preview_*`、`w007r25_shred_*`、`w007r25_after_*`、`w007r25_slotedit_*`、`w007r25_drag_*`、`w007r25_dc4_*`、`w007r25_dc6_*`、`w007r25_xbw_{panel,run,cd}_*`、`w007r25_online_*`。
+- 线上：`https://cbw-sky.github.io/zhuoyou/widgets/w-007-host-podium/design-host-podium.html`（commit `a87dae2` 已推 `main`）。
+- 留痕：坑 PIT-0085 / PIT-0086（总坑 P-441 / P-442）、验收 ZY-054、偏好 U-243、总 WIKI 2026-12-22 21:2x 条。
