@@ -778,3 +778,12 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 实测：`w007r32-touch-audio.mjs` 19/19、`w007r34-preview.mjs` 7/7、`w007r25-check.mjs` 50/50、`w007r30-check.mjs` 27/27、`w007r35-online.mjs` 线上 5/5。
 - 截图：`w007r32_*.png`、`w007r34_preview_apprentice_1440x900.png`、`w007r34_preview_galahad_1440x900.png`、`w007r35_online_*.png`。
 - 留痕：总 WIKI 2026-12-23 条、偏好 U-247/U-248。
+
+## W-007 主持台 · 删源说明小字 / BGM 保底与验证 / 工作区上移 5px+阴影 / 圆形头像统一（2026-12-23，commit `4ba0f0a`）
+
+- 删掉阿瓦隆配置页两行小字（voiceLabel 行、BGM 占位行）连同容器。
+- BGM 实测：`bgm/1-1.mp3`、`bgm/2-1.mp3` 本地与线上 200，点「从开场播」后 1-1 播放、currentTime 递增、音量 0.175，切猎杀换 2-1 继续；`unlockAudio()` 里补调 `bgmApply()` 做首次手势重试，不再吞 play 失败。
+- `.desk` padding 上下各挪 5px（`calc(14.8vh - 5px)` / `calc(11.8vh + 5px)`）；`.app` 加 `--app-shadow`（阿瓦隆深紫+金、瞎掰王暖橙褐）。
+- 26 张圆形头像按 alpha 内容包围盒统一重裁进 96×96 的 92×92 中心区；渲染后包围盒宽 90–92px，比例一致；骗徒按同一口径缩放。
+- 实测：`w007r39-check.mjs` 17/17、`w007r41-online.mjs` 线上 6/6、`w007r25-check.mjs` 50/50、`w007r32-touch-audio.mjs` 19/19。
+- 截图：`w007r39_*.png`（阴影/头像/BGM/猎杀）、`w007r40_avatars_zoom_1440x900.png`、`w007r40_preview_{apprentice,outsider}_1440x900.png`、`w007r41_online_*.png`。
