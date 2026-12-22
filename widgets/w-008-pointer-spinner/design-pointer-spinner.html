@@ -131,6 +131,96 @@ body::after{
   var stage = document.getElementById('stage');
   var needle = document.getElementById('needle');
 
+  /* ---------- 音效：全部用 Web Audio 现场合成，不加载任何音频文件 ---------- */
+  var audio = { ctx: null, master: null, analyser: null, buf: null, ticks: 0, chime: 0, peak: 0 };
+
+  function ensureAudio(){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audio.ctx){
+      audio.ctx = new AC();
+      audio.master = audio.ctx.createGain();
+      audio.master.gain.value = 0.55;
+      audio.analyser = audio.ctx.createAnalyser();
+      audio.analyser.fftSize = 1024;
+      audio.master.connect(audio.analyser);
+      audio.analyser.connect(audio.ctx.destination);
+      audio.buf = new Float32Array(audio.analyser.fftSize);
+      (function watchPeak(){
+        if (!audio.analyser) return;
+        audio.analyser.getFloatTimeDomainData(audio.buf);
+        for (var i = 0; i < audio.buf.length; i++){
+          var v = audio.buf[i] < 0 ? -audio.buf[i] : audio.buf[i];
+          if (v > audio.peak) audio.peak = v;
+        }
+        requestAnimationFrame(watchPeak);
+      })();
+    }
+    if (audio.ctx.state === 'suspended') audio.ctx.resume();
+    return audio.ctx;
+  }
+
+  /* 转动时每隔一段角度响一声「哒」：越转越慢，声音自然跟着稀 */
+  function tickSound(){
+    var ctx = audio.ctx;
+    if (!ctx) return;
+    var t = ctx.currentTime;
+    var o = ctx.createOscillator();
+    var g = ctx.createGain();
+    o.type = 'square';
+    o.frequency.setValueAtTime(1450, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.13, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    o.connect(g); g.connect(audio.master);
+    o.start(t); o.stop(t + 0.06);
+    audio.ticks++;
+  }
+
+  /* 停针：两声上行的短铃，表示出结果 */
+  function chimeSound(){
+    var ctx = audio.ctx;
+    if (!ctx) return;
+    [988, 1319].forEach(function(freq, i){
+      var t = ctx.currentTime + i * 0.085;
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.26, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+      o.connect(g); g.connect(audio.master);
+      o.start(t); o.stop(t + 0.5);
+    });
+    audio.chime++;
+  }
+
+  /* 跟着指针真实转角打点：每转过 24° 一声，缓停时自然变稀 */
+  var tickAcc = 0, tickAt = 0, tickPrev = null, tickRaf = 0;
+  function tickLoop(){
+    var m = new DOMMatrixReadOnly(getComputedStyle(needle).transform);
+    var a = (Math.atan2(m.b, m.a) * 180 / Math.PI + 360) % 360;
+    if (tickPrev !== null){
+      tickAcc += (a - tickPrev + 540) % 360 - 180;
+    }
+    tickPrev = a;
+    if (tickAcc - tickAt >= 24){
+      tickAt = tickAcc;
+      tickSound();
+    }
+    if (state.spinning) tickRaf = requestAnimationFrame(tickLoop);
+  }
+  function startTicking(){
+    tickAcc = 0; tickAt = 0; tickPrev = null;
+    if (tickRaf) cancelAnimationFrame(tickRaf);
+    tickRaf = requestAnimationFrame(tickLoop);
+  }
+  function stopTicking(){
+    if (tickRaf) cancelAnimationFrame(tickRaf);
+    tickRaf = 0;
+  }
+
   function applyRotation(deg){
     needle.style.transform = 'rotate(' + deg + 'deg)';
     state.rot = deg;
@@ -143,6 +233,8 @@ body::after{
   function spin(){
     if (state.spinning) return;
 
+    ensureAudio(); /* 点击是用户手势，这里解锁音频上下文 */
+
     /* 停在圆上任意角度：方位本身是随机的，玩家按自己站/坐的位置读指针 */
     var targetMod = Math.random() * 360;
     var cur = normalize(state.rot);
@@ -153,6 +245,7 @@ body::after{
     var nextRot = state.rot + turns * 360 + delta;
 
     state.spinning = true;
+    startTicking();
 
     /* 先落初始态 → 强制一次布局 → 下一帧再写目标值（避免新建元素同一帧改 transform 过渡不触发） */
     needle.classList.remove('is-spinning');
@@ -171,6 +264,8 @@ body::after{
       if (done) return;
       done = true;
       state.spinning = false;
+      stopTicking();
+      chimeSound(); /* 停针出结果的那一声 */
     }
     needle.addEventListener('transitionend', function onEnd(e){
       if (e.propertyName !== 'transform') return;
@@ -192,6 +287,15 @@ body::after{
         spinning: state.spinning,
         rot: state.rot,
         rotMod: normalize(state.rot)
+      };
+    },
+    audio: function(){
+      return {
+        state: audio.ctx ? audio.ctx.state : 'none',
+        sampleRate: audio.ctx ? audio.ctx.sampleRate : 0,
+        ticks: audio.ticks,
+        chime: audio.chime,
+        peak: audio.peak
       };
     }
   };
