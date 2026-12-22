@@ -703,7 +703,6 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
         '<h1>' + esc(g.name) + '</h1>' +
         '<div class="manual-meta">' +
           '<span class="chip">' + esc(g.sub || '人数未记录') + '</span>' +
-          '<span class="chip' + (g.goalType ? '' : ' empty') + '">目标大类：' + esc(g.goalType || '未记录') + '</span>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -781,13 +780,31 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
 
   function templateAll(){ return (BASE.template.intro || []).concat(BASE.template.flow || []); }
 
-  function stripSources(text){
-    return String(text || '').split('\n').filter(function(line){
+  /* 朗读前彻底过滤：来源行、盘符/反斜杠路径、.md 等文件名、括号里的出处、引号反引号 */
+  function sanitizeSpeechText(text){
+    var lines = String(text || '').split('\n');
+    var kept = [];
+    lines.forEach(function(line){
       var t = line.trim();
-      if (!t) return false;
-      if (/^来源[:：]/.test(t)) return false;
-      return true;
-    }).join('\n');
+      if (!t) return;
+      if (/^来源\s*[:：]?/.test(t)) return;
+      kept.push(t);
+    });
+    var s = kept.join('\n');
+    /* 括号里的出处（如（§〇）、（来源：…）、（见 F:\…）、（PDF 出处见 …）） */
+    s = s.replace(/[（(][^（）()]*(?:来源|出处|见\s*[A-Za-z]:|\.md\b|\.png\b|\.jpg\b|\.js\b|\.json\b|\.pdf\b|\.txt\b|§|PDF|boards|roleMeta|T\d{2}|规则核准|对照表|quest_zh|host-podium|页码)[^（）()]*[）)]/g, '');
+    /* 盘符路径、反斜杠路径、文件名引用 */
+    s = s.replace(/https?:\/\/[^\s，。；、,;）)]*/g, '');
+    s = s.replace(/[A-Za-z]:[\\/][^\s，。；、,;）)]*/g, '');
+    s = s.replace(/(?:[A-Za-z0-9_.-]+[\\/])+[A-Za-z0-9_.-]+/g, '');
+    s = s.replace(/[A-Za-z0-9_.-]+\.(?:md|markdown|png|jpg|jpeg|gif|json|js|html?|pdf|txt|psd|css)\b/gi, '');
+    s = s.replace(/[`"'\\]/g, '');
+    /* 行内残留「来源：…」整段删掉 */
+    s = s.split('\n').map(function(x){
+      return x.replace(/来源\s*[:：].*$/g, '').trim();
+    }).filter(Boolean).join('\n');
+    s = s.replace(/[（(]\s*[）)]/g, '');
+    return s.replace(/[ \t]+/g, ' ').trim();
   }
   function splitChunks(text){
     var clean = String(text || '').replace(/\r/g, '').replace(/\n+/g, '。').replace(/\s+/g, ' ').trim();
@@ -810,7 +827,7 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     var list = [];
     templateAll().forEach(function(it, idx){
       var raw = (game.fields && game.fields[it.key]) || '';
-      var text = stripSources(raw).trim();
+      var text = sanitizeSpeechText(raw).trim();
       if (!text) return;
       splitChunks(text).forEach(function(c, i){
         list.push({
@@ -1325,7 +1342,8 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
       };
     },
     askLocal: function(q){ return localAnswer(q); },
-    contextLine: function(){ return contextLine(); }
+    contextLine: function(){ return contextLine(); },
+    sanitize: function(t){ return sanitizeSpeechText(t); }
   };
 })();
 </script>
