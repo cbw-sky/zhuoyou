@@ -69,7 +69,7 @@ body[data-theme="avalon"]{
   --btn-shadow:none;
   --seek-track:rgba(255,255,255,.12); --seek-fill:#d9b26a;
   --player-bg:rgba(18,12,24,.66); --player-border:rgba(217,178,106,.26);
-  --note:#e6bd7d; --scroll:#4a3a55; --empty-ink:#9d8b73;
+  --note:#e6bd7d; --scroll:rgba(217,178,106,.45); --empty-ink:#9d8b73;
   /* 承载色：面板底色、次级按钮底、主按钮底、界面底、危险按钮（都做成变量，两套皮肤各给一套） */
   --field:rgba(45,30,54,.66); --field-2:rgba(45,30,54,.72); --solid:rgba(24,15,31,.92);
   --danger-bg:rgba(56,18,18,.9); --danger-text:#ffd9c9; --stage-bg:rgba(22,14,29,.94);
@@ -417,6 +417,25 @@ button.slot:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .slot.evil{border-color:rgba(192,90,63,.60);background:rgba(88,30,26,.34)}
 .slot.on{border-color:var(--chip-on-border);background:var(--chip-on)}
 .slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:7px}
+/* 1440×900 主档：角色表要在这个内窗里一屏看全（备选区两列 × 5 行 + 上场区两行 + 说明），
+ * 所以这一档把卡片整体收一档；1920×1080 维持大卡。用户 2026-12-22：能不滚就不滚。 */
+@media (max-height:960px){
+  .zone-pool .slot{padding:6px 4px 5px;gap:3px}
+  .zone-pool .slot .tokwrap{width:46px;height:46px}
+  .zone-pool .slot .tokwrap img{width:38px;height:38px}
+  .zone-pool .slot .nm{font-size:10.5px;min-height:2.2em}
+  .zone-pool .slot .sub{min-height:12px}
+  .zone-pool .slot .tag{font-size:9px}
+  .zone-pool .slot-grid{gap:5px;grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
+  .pool-camp{padding:6px 6px 7px}
+  .zone-stage .slot{padding:6px 4px 5px;gap:3px}
+  .zone-stage .slot .tokwrap{width:46px;height:46px}
+  .zone-stage .slot .tokwrap img{width:38px;height:38px}
+  .zone-stage .slot .nm{font-size:10.5px;min-height:2.2em}
+  .zone-stage .slot .tag{font-size:9px}
+  .zone-stage .slot-grid{gap:5px}
+  .camp-block{padding:6px 6px 7px}
+}
 .camp-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .camp-block{border-radius:12px;padding:7px 8px 8px;border:1px dashed transparent;min-width:0}
 .camp-block.good{border-color:rgba(79,154,142,.45);background:rgba(28,68,66,.16)}
@@ -660,7 +679,8 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
 .st-ctrl{flex:0 0 auto;display:flex;gap:9px;align-items:stretch}
 .st-ctrl .play-btn{flex:1 1 auto}
 .st-ctrl .mini{height:44px;padding:0 15px;font-size:13px}
-.st-bgmbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--panel-border);border-radius:14px;padding:7px 10px}
+/* BGM 行：不留按钮底板（长期规则），只留音量条 + 一个喇叭键，行内垂直居中 */
+.st-bgmbar{flex:0 0 auto;display:flex;align-items:center;gap:16px;flex-wrap:nowrap;background:transparent;border:0;border-radius:0;padding:0}
 .st-bgmbar .bgmbtn{height:40px;min-width:60px;padding:0 12px;font-size:13px}
 .st-bgmbar .bgmbtn[aria-pressed="true"]{color:var(--chip-on-text);background:var(--chip-on);border-color:var(--chip-on-border)}
 .bgm-vol{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3);letter-spacing:.3px}
@@ -1808,15 +1828,14 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
       + '<div class="st-ctrl">'
       + '<button class="mini" id="cdReplay">重播 X02</button>'
       + '<button class="play-btn" id="cdSkip">提前结束 · 进发言</button>'
-      + '</div>' + bgmBarHtml(true) + '</div>';
+      + '</div>' + bgmBarHtml() + '</div>';
   }
 
-  function bgmBarHtml(compact) {
+  function bgmBarHtml() {
     if (!BGC || !BGC.enabled) return '';
     var d = bgmDesired();
     var cap = (S.bgmCap !== null && S.bgmCap !== undefined) ? S.bgmCap : (d.base || 0);
     var vol = '<label class="bgm-vol"><span>音量</span><input type="range" id="bgmVol" min="0" max="100" step="1" style="--p:' + Math.round(cap * 100) + '%" value="' + Math.round(cap * 100) + '"><b id="bgmVolNum">' + Math.round(cap * 100) + '%</b></label>';
-    if (compact) return '<div class="st-bgmbar">' + vol + '</div>';
     // 两套皮肤同一种做法（用户 2026-12-22 定为长期规则）：音量条 + 一个喇叭键 + 曲目名，不留任何按钮底板；
     // 喇叭键默认亮＝有声，点一下转灰发淡＝静音（真实把 BGM 置零），再点恢复。
     var sndIco = document.body.getAttribute('data-theme') === 'xbw' ? 'assets/xbw/sound.png' : 'assets/ui/btn-sound.png';
@@ -1878,7 +1897,7 @@ body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
     }
     html += '<button class="mini" id="ledgerBtn" aria-pressed="' + !!S.showLedger + '">' + (S.showLedger ? '收起工具' : '工具') + '</button>';
     html += '</div>';
-    html += bgmBarHtml(true);
+    html += bgmBarHtml();
 
     html += '<div class="st-foot"><span>句 ' + lineNo + ' / ' + total + '</span>'
       + '<span>比分 ' + S.good + ' 好 · ' + S.bad + ' 坏</span>'

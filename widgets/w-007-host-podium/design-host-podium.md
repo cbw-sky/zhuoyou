@@ -73,7 +73,7 @@
 | `sliced/awalong_17_frame_bar_wide.png` | `assets/ui/bar-wide.png` | 主按钮（开始播报 / 下一步 / 判定） |
 | `sliced/awalong_19_frame_bar_small.png` | `assets/ui/bar-small.png` | 顶部步骤胶囊、次级按钮 |
 | `sliced/awalong_18_ring_circle_small.png` | `assets/ui/ring-small.png` | **可被替换的角色位**（备选区所有卡 + 上场区忠臣/爪牙位 + 预览牌头像圈） |
-| `sliced/awalong_02_frame_circle_gear.png` | `assets/ui/ring-gear.png` | **固定不可替换的角色位**（摩根勒菲、嗣子、公爵、大公、盲眼猎手、幻形妖等） |
+| `sliced/awalong_02_frame_circle_gear.png` | `assets/ui/ring-gear.png` | **固定不可替换的角色位**（摩根勒菲、王储、公爵、大公、盲眼猎手、幻形妖等） |
 | `卡牌/card_*.png` 里的角色圆形标示物 | `assets/token/<角色id>.png`（26 张，96×96） | 所有角色头像；骗徒原本缺，用 `卡牌/card_38_騙徒.png` 裁 96×96 补成 `trickster.png` |
 | `卡牌/card_05_莫德雷德的爪牙.png` 等 6 张 | `assets/card/*.jpg`（360×500） | 4/5 人无主持私密看牌时亮出的角色卡面 |
 | `阵营徽记`（正义 / 邪恶） | `assets/crest/good-crest.jpg`、`evil-crest.jpg` | 判定结论条左侧徽记；DC 4/5「正义方随机 2 张」占位卡 |

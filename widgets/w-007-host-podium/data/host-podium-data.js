@@ -19,7 +19,7 @@ window.HOST_PODIUM_DATA = {
     'loyal-servant': { zh: '亚瑟的忠臣', camp: 'good' },
     minion: { zh: '莫德雷德的爪牙', camp: 'evil' },
     morgan: { zh: '摩根勒菲', camp: 'evil' },
-    scion: { zh: '嗣子（中文版叫王储）', camp: 'evil' },
+    scion: { zh: '王储', camp: 'evil' },
     changeling: { zh: '幻形妖', camp: 'evil' },
     duke: {
       zh: '公爵',
@@ -205,7 +205,7 @@ window.HOST_PODIUM_DATA = {
           },
           optional: [],
           footnotes: [
-            '4/5 人局把这套里的坏人位给了盲眼猎手，去掉了嗣子；中文说明书与 rule-config.json 在这一格一致。',
+            '4/5 人局把这套里的坏人位给了盲眼猎手，去掉了王储；中文说明书与 rule-config.json 在这一格一致。',
             '6 人局这一套是 3 好 3 坏，但忠臣为 0（教士+公爵+侍从顶满好人位），与标准板 6 人局「3 忠臣」写法不同，属于官方换法，不是错。'
           ]
         },
