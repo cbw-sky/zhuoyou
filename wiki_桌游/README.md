@@ -794,3 +794,11 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 实测：`w007r43-local-frame.mjs` 本地 12/12；`w007r44-online-frame.mjs` 线上 14/14（两档 26 张方卡 200、框 z 2 > 图 z 1、框卡同尺寸、图内缩 13px、卡与叉都在预览位内、确认取消通过、无溢出、pageerror 0）。
 - 截图：`w007r44_online_frame_open_1440x900.png`、`w007r44_online_frame_swap_1440x900.png`。
 - 留痕：总 WIKI 2026-12-23 预览位金框条、偏好 U-251、坑 P-444、验收 ZY-057。
+
+## W-007 主持台 · 预览位卡面定稿 +10% / 四角圆角裁切 / 素材关闭叉（2026-12-23，commit `9c1c665`）
+
+- 卡面统一放大 10%：`.pv-clip` 宽 `calc((188px - 26px) * 1.10)`＝178.2px、`aspect-ratio:303 / 424`（高 249.4px），居中压在框下；`border-radius:10px; overflow:hidden` 按框内圈裁掉方卡 jpg 的黑色直角；金框 188×252.7 位置尺寸不动。
+- 关闭叉改用 `assets/ui/btn-close.png`（= `ui\awalong\sliced\awalong_10_btn_close_x.png`）本身当按钮：无自画底板/描边/圆底，图标 22px、点击区 30×30。
+- 实测：`w007r48-compare-9-10.mjs` 本地 6/6（+9%/+10% 对比）；`w007r49-online-enlarge10.mjs` 线上 14/14（两档 178.2×249.4、303:424、框 188×252.7、26 张方卡 200、弹出/换牌/确认/点叉取消通过、无溢出、pageerror 0）。
+- 截图：`w007r49_online_enlarge10_open_1440x900.png`、`w007r49_online_enlarge10_swap_1440x900.png`。
+- 留痕：总 WIKI 2026-12-23 定稿条、偏好 U-252、坑 P-445、验收 ZY-058。

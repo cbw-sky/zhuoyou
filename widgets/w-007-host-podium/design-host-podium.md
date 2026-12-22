@@ -101,3 +101,5 @@
 - 用户修正：预览位要「卡面 + 金框都在」，把 `assets/ui/frame-square.png`（源 `ui\awalong\sliced\awalong_01_frame_square_empty.png`，206×184，中心透明）加回预览位。
 - 结构：`.pvcard` 宽 188、padding 13（内容 162×226.7），内放 `<img class="pv-art">`（z-index:1，303:424 原比例不拉伸）+ `<span class="pv-frame">`（绝对定位 inset:0，z-index:2，`border-image:var(--img-frame) 30 fill / 13px stretch`，`pointer-events:none`）；叉按钮 z-index:3、right/top:-5。`.zone-preview` min-height 258→270，保证 8px 顶距 + 252.7 总高不裁底、叉不裁顶。
 - 动效与音效不变：`pvIn / pvSwap / pvGlow / pvShred / pvOut` 仍挂在 `.pvcard` 上，框随整张牌一起动。
+- 定稿（2026-12-23）：卡面统一放大 10%——`.pv-clip` 宽 `calc((188px - 26px) * 1.10)`＝178.2px、`aspect-ratio:303 / 424`（高 249.4px），居中压框下，比例不变；四角按框内圈 10px 圆角 `border-radius:10px; overflow:hidden` 裁切，不露方卡 jpg 的黑角；金框仍 188×252.7 位置尺寸不动。
+- 关闭叉改用素材图本身当按钮：`assets/ui/btn-close.png`（与 `ui\awalong\sliced\awalong_10_btn_close_x.png` 同一张，哈希一致），图标显示 22px、按钮点击区 30×30，`border:0`、无自画圆底/底板；`.pv-x` 置 z-index:3 于框右上角。
