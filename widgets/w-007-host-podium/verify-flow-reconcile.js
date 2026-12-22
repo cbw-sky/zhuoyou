@@ -286,7 +286,7 @@ async function main() {
   const ss4 = await evalJS(`(document.getElementById('stage')||{}).textContent||''`);
   check('私密信息', '无主持自助：全部看完后不再给翻牌入口', true, /所有座位都已看完并盖回/.test(ss4) && (await evalJS(`document.querySelectorAll('#stage [data-selfseat]').length`)) === 0);
   // 扣置牌不公开牌面
-  const asideLeak = await evalJS(`(function(){var s=window.__w007,a=window.__w007Api; a.resetNewGame(); s.boardId='directors-cut'; s.count=4; s.picked={}; var d=a.ensureDeal(); s.mode='run'; d.revealed=true; a.loadSeg('T31', false); var zh=(window.HOST_PODIUM_DATA.roleMeta[d.aside]||{}).zh||''; var tips=[...document.querySelectorAll('#stage .st-tip')].filter(function(x){return /扣置牌/.test(x.textContent);}); var asideTxt=tips.map(function(x){return x.textContent;}).join(' '); var ledTxt=(document.getElementById('ledger')||{}).textContent||''; return JSON.stringify({asideZh:zh, asideTxt:asideTxt, leaked: asideTxt.indexOf(zh)>=0 || ledTxt.indexOf(zh)>=0, privateHint: /私下查看|不公开/.test(asideTxt+ledTxt)});})()`);
+  const asideLeak = await evalJS(`(function(){var s=window.__w007,a=window.__w007Api; a.resetNewGame(); s.boardId='directors-cut'; s.count=4; s.picked={}; var d=a.ensureDeal(); s.mode='run'; d.revealed=true; a.loadSeg('T31', false); var zh=(window.HOST_PODIUM_DATA.roleMeta[d.aside]||{}).zh||''; var tips=[...document.querySelectorAll('#stage .st-tip')].filter(function(x){return /扣置牌/.test(x.textContent) && /私下查看|不公开|面朝下 1 张/.test(x.textContent) && !/不在场/.test(x.textContent);}); var asideTxt=tips.map(function(x){return x.textContent;}).join(' '); var ledTxt=(document.getElementById('ledger')||{}).textContent||''; return JSON.stringify({asideZh:zh, asideTxt:asideTxt, leaked: asideTxt.indexOf(zh)>=0 || ledTxt.indexOf(zh)>=0, privateHint: /私下查看|不公开/.test(asideTxt+ledTxt)});})()`);
   const al = JSON.parse(asideLeak);
   check('私密信息', '扣置牌已查看时不显示牌面角色，只记「私下查看/不公开」', { leaked: false, privateHint: true }, { leaked: al.leaked, privateHint: al.privateHint });
 
@@ -303,6 +303,42 @@ async function main() {
   for (const lid of Object.keys(LN.lines)) { const t = LN.lines[lid].t || ''; if (/^L0/.test(lid) && forbidden.test(t)) badPage.push(lid); }
   check('提醒式台词', '页面 lines.js 全部台词无「看屏幕牌面再操作」写法', [], badPage);
   check('提醒式台词', '定档含底线条款（物理私有信息/提醒式/工具定位）', true, !!(spec.meta.positioning && spec.meta.bottomLines && spec.meta.bottomLines.physicalPrivateInfo && spec.meta.bottomLines.reminderOnly));
+
+  // ===== 13. 玩家视角卡点修复：判定提示 / 猎杀问句直出按钮 / 终局赢家记录与收场结果 =====
+  await evalJS(`(function(){var s=window.__w007,a=window.__w007Api; a.resetNewGame(); s.boardId='standard'; s.count=6; s.picked={}; a.loadSeg('T18', false); return true;})()`); await sleep(150);
+  await evalJS(`(function(){var b=document.getElementById('nextBtn'); if(b) b.click(); return true;})()`); await sleep(200);
+  const judgeUi = JSON.parse(await evalJS(`JSON.stringify({text:(document.getElementById('stage')||{}).textContent||'', next:(document.querySelector('#stage .st-next')||{}).textContent||'', ok:!!document.getElementById('judgeOk'), bad:!!document.getElementById('judgeBad')})`));
+  check('玩家视角', '任务判定按钮出现时提示主持人口头报入，不再显示「点下一步」/「流程结束」', { ok: true, bad: true, prompt: true, idle: false, nextEnd: false },
+    { ok: judgeUi.ok, bad: judgeUi.bad, prompt: /主持人口头报入/.test(judgeUi.text), idle: /本段播完，点「下一步」继续/.test(judgeUi.text), nextEnd: /流程结束/.test(judgeUi.next) });
+  // 猎杀问句播完直接出按钮
+  await evalJS(`(function(){var s=window.__w007,a=window.__w007Api; a.resetNewGame(); s.boardId='directors-cut'; s.count=5; s.picked={}; a.loadSeg('T26', true); return true;})()`);
+  await evalJS(`(function(){var a=document.getElementById('au'); if(a) a.playbackRate=16; return true;})()`);
+  let huntAuto = false;
+  for (let i = 0; i < 80; i++) { if (await evalJS(`!!document.getElementById('huntYes')`)) { huntAuto = true; break; } await sleep(100); }
+  const huntUi = JSON.parse(await evalJS(`JSON.stringify({text:(document.getElementById('stage')||{}).textContent||'', yes:!!document.getElementById('huntYes'), no:!!document.getElementById('huntNo'), nextBtn:!!document.getElementById('nextBtn')})`));
+  check('玩家视角', 'T26 播完自动出「发动猎杀/放弃猎杀」并提示，不再多按一次下一步', { huntAuto: true, yes: true, no: true, prompt: true, idle: false },
+    { huntAuto: huntAuto, yes: huntUi.yes, no: huntUi.no, prompt: /盲眼杀手的选择由本人当众说明/.test(huntUi.text), idle: /本段播完，点「下一步」继续/.test(huntUi.text) });
+  // T32 猎杀判定：按钮记录赢家 → T33 显示结果
+  await evalJS(`(function(){var s=window.__w007,a=window.__w007Api; a.resetNewGame(); s.boardId='directors-cut'; s.count=5; s.picked={}; a.loadSeg('T32', true); return true;})()`);
+  await evalJS(`(function(){var a=document.getElementById('au'); if(a) a.playbackRate=16; return true;})()`);
+  for (let i = 0; i < 80; i++) { if (await evalJS(`!!document.getElementById('finalEvil') && window.__w007.doneSeg`)) break; await sleep(100); }
+  const t32Ui = JSON.parse(await evalJS(`JSON.stringify({good:!!document.getElementById('finalGood'), evil:!!document.getElementById('finalEvil'), text:(document.getElementById('stage')||{}).textContent||''})`));
+  check('玩家视角', 'T32 猎杀判定出赢家按钮并提示主持人口头报入', { good: true, evil: true, prompt: true }, { good: t32Ui.good, evil: t32Ui.evil, prompt: /本局赢家由主持人口头报入/.test(t32Ui.text) });
+  await evalJS(`document.getElementById('finalEvil').click()`); await sleep(250);
+  const t32End = JSON.parse(await evalJS(`JSON.stringify({cur:window.__w007.curId,winner:window.__w007.winner,winHow:window.__w007.winHow,text:(document.getElementById('stage')||{}).textContent||''})`));
+  check('玩家视角', 'T32 选邪恶方获胜 → 收场 T33 显示本局结果', { cur: 'T33', winner: 'evil', winHow: '猎杀判定', result: true }, { cur: t32End.cur, winner: t32End.winner, winHow: t32End.winHow, result: /本局结果/.test(t32End.text) && /邪恶方获胜/.test(t32End.text) && /猎杀判定/.test(t32End.text) });
+  // T29 宣布胜利方：按钮记录赢家 → T33 显示结果
+  await evalJS(`(function(){var s=window.__w007,a=window.__w007Api; a.resetNewGame(); s.boardId='standard'; s.count=5; s.picked={}; a.loadSeg('T29', true); return true;})()`);
+  await evalJS(`(function(){var a=document.getElementById('au'); if(a) a.playbackRate=16; return true;})()`);
+  for (let i = 0; i < 80; i++) { if (await evalJS(`!!document.getElementById('finalGood')`)) break; await sleep(100); }
+  await evalJS(`document.getElementById('finalGood').click()`); await sleep(250);
+  const t29End = JSON.parse(await evalJS(`JSON.stringify({cur:window.__w007.curId,winner:window.__w007.winner,winHow:window.__w007.winHow,text:(document.getElementById('stage')||{}).textContent||''})`));
+  check('玩家视角', 'T29 选正义方获胜 → 收场 T33 显示本局结果', { cur: 'T33', winner: 'good', winHow: '最后机会指认', result: true }, { cur: t29End.cur, winner: t29End.winner, winHow: t29End.winHow, result: /本局结果/.test(t29End.text) && /正义方获胜/.test(t29End.text) && /最后机会指认/.test(t29End.text) });
+  // 三胜无猎手：自动记赢家；三胜有猎手：不提前记赢家
+  const winNoHunter = await evalJS(`(function(){var s=window.__w007,a=window.__w007Api; a.resetNewGame(); s.boardId='standard'; s.picked={}; s.count=6; s.good=2; a.afterJudge(true); return JSON.stringify({cur:s.curId,winner:s.winner,winHow:s.winHow});})()`);
+  check('玩家视角', '三次任务成功（无猎手）自动记赢家=正义方（三次任务成功）', { cur: 'T23', winner: 'good', winHow: '三次任务成功' }, JSON.parse(winNoHunter));
+  const winHunter = await evalJS(`(function(){var s=window.__w007,a=window.__w007Api; a.resetNewGame(); s.boardId='recommended'; s.picked={}; s.count=6; s.good=2; a.afterJudge(true); return JSON.stringify({cur:s.curId,winner:s.winner});})()`);
+  check('玩家视角', '三次任务成功（有猎手）先不记赢家，等猎杀判定', { cur: 'T24', winner: null }, JSON.parse(winHunter));
 
   // ===== 输出 =====
   const lines = [];

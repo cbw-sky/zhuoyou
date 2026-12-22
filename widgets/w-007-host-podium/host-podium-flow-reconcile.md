@@ -225,8 +225,7 @@
 | 过 | 每句台词 | T29 全部台词原文/音频时长/句后停顿 | [{"id":"L066","text":"请大家一起核对台上的指认：所有邪恶方都被指到，而且没有指向任何正义方，正义方获胜；否则邪恶方获胜。","duration":11.04,"pauseAfter":0}] | [{"id":"L066","text":"请大家一起核对台上的指认：所有邪恶方都被指到，而且没有指向任何正义方，正义方获胜；否则邪恶方获胜。","duration":11.04,"pauseAfter":0}] |
 | 过 | 每句台词 | T29 元信息(阶段/名称/动作/条件) | {"phase":"final","label":"宣布胜利方","act":"核对指认","condition":"lastchance"} | {"phase":"final","label":"宣布胜利方","act":"核对指认","condition":"lastchance"} |
 | 过 | 每句台词 | T29 规则提醒 | {"id":"L067","text":"请注意，判定条件是指认覆盖全部邪恶方，且没有指向任何正义方。"} | {"id":"L067","text":"请注意，判定条件是指认覆盖全部邪恶方，且没有指向任何正义方。"} |
-| 过 | 自动/手动 | T29 自动推进? | true | true |
-| 过 | 停留时长 | T29 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 自动/手动 | T29 自动推进? | false | false |
 | 过 | 每句台词 | T31 全部台词原文/音频时长/句后停顿 | [{"id":"L068","text":"盲眼杀手公开身份，现在说出两位正义方玩家的角色。","duration":5.832,"pauseAfter":2},{"id":"L069","text":"本局有教士，教士必须是其中之一；公爵、大公、学徒都按忠臣算。","duration":8.4,"pauseAfter | [{"id":"L068","text":"盲眼杀手公开身份，现在说出两位正义方玩家的角色。","duration":5.832,"pauseAfter":2},{"id":"L069","text":"本局有教士，教士必须是其中之一；公爵、大公、学徒都按忠臣算。","duration":8.4,"pauseAfter |
 | 过 | 每句台词 | T31 元信息(阶段/名称/动作/条件) | {"phase":"hunt","label":"发动猎杀","act":"猎杀：说两名角色","condition":"hunt"} | {"phase":"hunt","label":"发动猎杀","act":"猎杀：说两名角色","condition":"hunt"} |
 | 过 | 每句台词 | T31 规则提醒 | {"id":"L070","text":"请注意，猎杀要说角色名，不是说座位号。"} | {"id":"L070","text":"请注意，猎杀要说角色名，不是说座位号。"} |
@@ -234,8 +233,7 @@
 | 过 | 每句台词 | T32 全部台词原文/音频时长/句后停顿 | [{"id":"L071","text":"两位都说对，邪恶方获胜；只要错一个，正义方获胜。猎杀结束后不再进行最后机会。","duration":9.552,"pauseAfter":0}] | [{"id":"L071","text":"两位都说对，邪恶方获胜；只要错一个，正义方获胜。猎杀结束后不再进行最后机会。","duration":9.552,"pauseAfter":0}] |
 | 过 | 每句台词 | T32 元信息(阶段/名称/动作/条件) | {"phase":"hunt","label":"猎杀判定","act":"猎杀判定","condition":"hunt"} | {"phase":"hunt","label":"猎杀判定","act":"猎杀判定","condition":"hunt"} |
 | 过 | 每句台词 | T32 规则提醒 | {"id":"L072","text":"请注意，猎杀期间只有盲眼杀手可以说话。"} | {"id":"L072","text":"请注意，猎杀期间只有盲眼杀手可以说话。"} |
-| 过 | 自动/手动 | T32 自动推进? | true | true |
-| 过 | 停留时长 | T32 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 自动/手动 | T32 自动推进? | false | false |
 | 过 | 每句台词 | T33 全部台词原文/音频时长/句后停顿 | [{"id":"L073","text":"圆桌的迷雾散去，圣剑与传说见证今夜的选择。","duration":5.496,"pauseAfter":0},{"id":"L074","text":"愿下一次集结，仍有人记得这段故事。","duration":4.32,"pauseAfter":0}] | [{"id":"L073","text":"圆桌的迷雾散去，圣剑与传说见证今夜的选择。","duration":5.496,"pauseAfter":0},{"id":"L074","text":"愿下一次集结，仍有人记得这段故事。","duration":4.32,"pauseAfter":0}] |
 | 过 | 每句台词 | T33 元信息(阶段/名称/动作/条件) | {"phase":"end","label":"收场","act":"收场","condition":null} | {"phase":"end","label":"收场","act":"收场","condition":null} |
 | 过 | 每句台词 | T33 规则提醒 | null | null |
@@ -583,5 +581,12 @@
 | 过 | 提醒式台词 | 定档全部台词无「看屏幕牌面再操作」写法 | [] | [] |
 | 过 | 提醒式台词 | 页面 lines.js 全部台词无「看屏幕牌面再操作」写法 | [] | [] |
 | 过 | 提醒式台词 | 定档含底线条款（物理私有信息/提醒式/工具定位） | true | true |
+| 过 | 玩家视角 | 任务判定按钮出现时提示主持人口头报入，不再显示「点下一步」/「流程结束」 | {"ok":true,"bad":true,"prompt":true,"idle":false,"nextEnd":false} | {"ok":true,"bad":true,"prompt":true,"idle":false,"nextEnd":false} |
+| 过 | 玩家视角 | T26 播完自动出「发动猎杀/放弃猎杀」并提示，不再多按一次下一步 | {"huntAuto":true,"yes":true,"no":true,"prompt":true,"idle":false} | {"huntAuto":true,"yes":true,"no":true,"prompt":true,"idle":false} |
+| 过 | 玩家视角 | T32 猎杀判定出赢家按钮并提示主持人口头报入 | {"good":true,"evil":true,"prompt":true} | {"good":true,"evil":true,"prompt":true} |
+| 过 | 玩家视角 | T32 选邪恶方获胜 → 收场 T33 显示本局结果 | {"cur":"T33","winner":"evil","winHow":"猎杀判定","result":true} | {"cur":"T33","winner":"evil","winHow":"猎杀判定","result":true} |
+| 过 | 玩家视角 | T29 选正义方获胜 → 收场 T33 显示本局结果 | {"cur":"T33","winner":"good","winHow":"最后机会指认","result":true} | {"cur":"T33","winner":"good","winHow":"最后机会指认","result":true} |
+| 过 | 玩家视角 | 三次任务成功（无猎手）自动记赢家=正义方（三次任务成功） | {"cur":"T23","winner":"good","winHow":"三次任务成功"} | {"cur":"T23","winner":"good","winHow":"三次任务成功"} |
+| 过 | 玩家视角 | 三次任务成功（有猎手）先不记赢家，等猎杀判定 | {"cur":"T24","winner":null} | {"cur":"T24","winner":null} |
 
-总数 583，通过 583，不过 0；未记录条目 5 条（不计入对账）
+总数 588，通过 588，不过 0；未记录条目 5 条（不计入对账）

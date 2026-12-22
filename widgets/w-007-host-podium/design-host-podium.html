@@ -841,6 +841,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     mode: 'panel',        // 'panel' 选择面板 / 'run' 正在走某一段
     curId: null, playing: false,
     round: 1, leader: 1, good: 0, bad: 0,
+    winner: null, winHow: '',   // 本局赢家（good/evil）与胜因，由主持人在终局按钮口头报入后记录
     marks: {},            // 座位号 → {vet, amu, chk}
     wait: null,           // 'judge' 等记分 / 'hunt' 等猎杀决定
     cdTotal: (A.countdown && A.countdown.def) || 20,  // 看答案倒计时总秒数
@@ -1320,6 +1321,8 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       renderSteps(); renderPlayer();
       return;
     }
+    if (cur === 'T26') { S.wait = 'hunt'; renderPlayer(); renderStage(); return; }   // 猎杀问句播完直接出「发动猎杀 / 放弃猎杀」按钮，不再拦一个「下一步」
+    if ((cur === 'T32' || cur === 'T29') && !S.winner) { renderPlayer(); renderStage(); return; }   // 播报完等主持按桌面结果点选赢家，选完再进收场
     if (SG[cur] && SG[cur].auto) {
       // 阿瓦隆 auto:true 走统一口径（ended+1.5s / 无播报按字数最低 8s）；瞎掰王仍保留它自己的数字秒数（auto:1.2），流程不动
       var hold = (typeof SG[cur].auto === 'number') ? SG[cur].auto : autoHoldSec(cur);
@@ -1411,8 +1414,12 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
   function afterJudge(ok) {
     if (ok) S.good += 1; else S.bad += 1;
     S.wait = null;
-    if (S.good >= 3) { loadSeg(huntAfterWin() ? 'T24' : 'T23', true); return; }
-    if (S.bad >= maxFail()) { loadSeg('T25', true); return; }
+    if (S.good >= 3) {
+      if (huntAfterWin()) { loadSeg('T24', true); return; }   // 有猎手：三胜后先进猎杀，赢家等猎杀判定
+      S.winner = 'good'; S.winHow = '三次任务成功';
+      loadSeg('T23', true); return;
+    }
+    if (S.bad >= maxFail()) { S.winner = null; S.winHow = ''; loadSeg('T25', true); return; }   // 进最终任务：赢家等猎杀判定或最后机会
     loadSeg('T19', true);
   }
 
@@ -2021,12 +2028,19 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 
     html += '<div class="st-act">' + esc(seg.act || seg.label) + '</div>';
 
+    var needWinner = (S.curId === 'T32' || S.curId === 'T29') && !S.winner;
     if (S.err) {
       html += '<div class="st-line err"><b>这条音频没找到：</b>' + esc(S.err) + ' · ' + esc((LN.lines[S.err] && LN.lines[S.err].f) || '') + '</div>';
     } else if (S.gapCb) {
       html += '<div class="st-hold"><div class="st-hold-num" id="stHoldNum">' + gapText() + '</div>'
         + '<div class="st-hold-sub">秒后继续 · 现在按这个动作做</div>'
         + '<div class="st-bar"><i id="stHoldBar" style="width:0%"></i></div></div>';
+    } else if (S.wait === 'judge') {
+      html += '<div class="st-line"><b>任务结果由主持人口头报入</b>，请根据桌面实际结果点下面按钮记录：</div>';
+    } else if (S.wait === 'hunt') {
+      html += '<div class="st-line"><b>盲眼杀手的选择由本人当众说明</b>，请点下面按钮记录：</div>';
+    } else if (needWinner && S.doneSeg) {
+      html += '<div class="st-line"><b>本局赢家由主持人口头报入</b>，请根据桌面实际结果点下面按钮记录：</div>';
     } else if (S.doneSeg) {
       html += '<div class="st-line idle">本段播完，点「下一步」继续' + (nxSeg ? '：' + esc(nxSeg.label) : '') + '</div>';
     } else if (l) {
@@ -2047,7 +2061,13 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (asidePhase()) html += '<div class="st-tip"><b>扣置牌</b>' + ((S.deal && S.deal.revealed) ? '已由盲眼杀手私下查看（屏幕不公开牌面）' : '面朝下 1 张 · 猎杀时由盲眼杀手私下查看实体牌') + '</div>';
     if (isDC() && dcDealSpec() && S.curId === 'T31') html += '<div class="st-tip"><b>4/5 人档</b>扣置牌里的角色不在场；盲眼杀手说两名在场正义方玩家的角色，教士如果在场就必须说中。</div>';
     if (isDC() && dcDealSpec() && SG[S.curId] && SG[S.curId].phase === 'open') html += openSeatsHtml();
-    html += '<div class="st-next">下一段：<b>' + (nxSeg ? esc(nxSeg.label) : '流程结束') + '</b></div>';
+    if (S.curId === 'T33' && S.winner) html += '<div class="st-tip"><b>本局结果</b>' + (S.winner === 'good' ? '正义方获胜' : '邪恶方获胜') + '（' + esc(S.winHow || '') + '）</div>';
+    var nxHint;
+    if (S.wait === 'judge') nxHint = '按判定结果继续';
+    else if (S.wait === 'hunt') nxHint = '按猎杀选择继续';
+    else if (needWinner) nxHint = '选定赢家后进收场';
+    else nxHint = nxSeg ? esc(nxSeg.label) : '流程结束';
+    html += '<div class="st-next">下一段：<b>' + nxHint + '</b></div>';
 
     html += '<div class="st-ctrl">';
     if (S.wait === 'judge') {
@@ -2056,6 +2076,13 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     } else if (S.wait === 'hunt') {
       html += '<button class="play-btn" id="huntYes"><img class="ic" src="' + ico('exclaim') + '" alt="">发动猎杀</button>'
         + '<button class="play-btn alt" id="huntNo"><img class="ic" src="' + ico('o') + '" alt="">放弃猎杀</button>';
+    } else if (needWinner) {
+      html += '<button class="mini" id="prevBtn"><img class="ic" src="' + ico('rewind') + '" alt="">上一步</button>'
+        + '<button class="mini" id="playBtn"><img class="ic" src="' + ico(S.playing ? 'pause' : 'play') + '" alt="">' + (S.playing ? '暂停' : '播放') + '</button>'
+        + (S.curId === 'T32'
+          ? '<button class="play-btn alt" id="finalEvil">两位都说对 → 邪恶方获胜</button><button class="play-btn" id="finalGood">说错一个 → 正义方获胜</button>'
+          : '<button class="play-btn" id="finalGood">指到全部邪恶方且没误指 → 正义方获胜</button><button class="play-btn alt" id="finalEvil">否则 → 邪恶方获胜</button>')
+        + '<button class="mini" id="panelBtn">选阶段</button>';
     } else {
       html += '<button class="mini" id="prevBtn"><img class="ic" src="' + ico('rewind') + '" alt="">上一步</button>'
         + '<button class="mini" id="playBtn"><img class="ic" src="' + ico(S.playing ? 'pause' : 'play') + '" alt="">' + (S.err ? '重播' : (S.playing ? '暂停' : '播放')) + '</button>'
@@ -2280,6 +2307,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
    * 比分、轮次、标记全部归零，第一轮领袖随机抽一位（Math.random，不写死）。 */
   function resetNewGame() {
     S.round = 1; S.good = 0; S.bad = 0; S.marks = {};
+    S.winner = null; S.winHow = '';
     S.deal = null; S.either = null; S.selfSeatMode = false;
     S.hist = []; S.noHist = false;
     drawFirstLeader();
@@ -2589,6 +2617,13 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (t.id === 'bgmAuto') { S.bgmManualSlot = null; S.bgmCap = 0.7; S.bgmMute = false; S.bgmPaused = false; bgmApply(); syncSfxVolume(); renderPlayer(); return; }
     if (t.id === 'judgeOk') { afterJudge(true); return; }
     if (t.id === 'judgeBad') { afterJudge(false); return; }
+    if (t.id === 'finalGood' || t.id === 'finalEvil') {
+      S.winner = t.id === 'finalGood' ? 'good' : 'evil';
+      S.winHow = (S.curId === 'T32') ? '猎杀判定' : '最后机会指认';
+      S.doneSeg = false;
+      loadSeg('T33', true);
+      return;
+    }
     if (t.id === 'huntYes') { afterHuntChoice(true); return; }
     if (t.id === 'huntNo') { afterHuntChoice(false); return; }
     if (t.id === 'asideBtn') { var dd = ensureDeal(); if (dd) dd.revealed = true; renderPlayer(); return; }

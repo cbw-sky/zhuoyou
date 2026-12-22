@@ -1081,6 +1081,12 @@ window.HOST_PODIUM_FLOW_SPEC = {
     "directors-cut": "count>=8 && round===4（未记录规则依据，工具现配置；屏幕另在 8 人以上第 3/4 轮提示双失败）"
    },
    "huntAfterWin": "hunter && !dc"
+  },
+  "winnerRules": {
+   "autoGood": "三次任务成功且无猎杀（huntAfterWin=false）→ afterJudge 记 winner=good / winHow=三次任务成功 → T23 → T33 显示本局结果",
+   "hunt": "T32 猎杀判定：播报后出「两位都说对→邪恶方获胜」「说错一个→正义方获胜」按钮，主持人口头报入后点选 → T33",
+   "lastChance": "T29 宣布胜利方：播报后出「指到全部邪恶方且没误指→正义方获胜」「否则→邪恶方获胜」按钮，主持人口头报入后点选 → T33",
+   "noCheat": "屏幕不替玩家算赢家，赢家由主持人口头报入后点按钮记录；T33 收场顶部显示「本局结果：正义方/邪恶方获胜（胜因）」"
   }
  },
  "segments": {
@@ -1946,8 +1952,9 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "label": "宣布胜利方",
    "act": "核对指认",
    "condition": "lastchance",
-   "auto": true,
-   "holdRule": "ended+1.5s",
+   "auto": false,
+   "holdRule": "manual（播报后等主持按桌面结果点选赢家）",
+   "resultInput": "主持人口头报入赢家后点 finalGood/finalEvil 记录，选完进 T33 收场并显示本局结果",
    "p": [],
    "lines": [
     {
@@ -2005,8 +2012,9 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "label": "猎杀判定",
    "act": "猎杀判定",
    "condition": "hunt",
-   "auto": true,
-   "holdRule": "ended+1.5s",
+   "auto": false,
+   "holdRule": "manual（播报后等主持按桌面结果点选赢家）",
+   "resultInput": "主持人口头报入赢家后点 finalGood/finalEvil 记录，选完进 T33 收场并显示本局结果",
    "p": [],
    "lines": [
     {
