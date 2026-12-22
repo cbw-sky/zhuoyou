@@ -1,6 +1,6 @@
 # W-009 说明书
 
-> 类型：小工具主文档 ┃ 状态：**可交互 v1.0（2026-12-23，骨架 + 模板 + 问答）** ┃ 归属项目：桌游 `F:\ai\zhuoyou`
+> 类型：小工具主文档 ┃ 状态：**可交互 v1.1（2026-12-23，骨架 + 模板 + 问答 + 阿瓦隆2 样例填充 + 讲解员）** ┃ 归属项目：桌游 `F:\ai\zhuoyou`
 > 线上：`https://cbw-sky.github.io/zhuoyou/widgets/w-009-manual/design-manual.html`
 > 页面：`F:\ai\zhuoyou\widgets\w-009-manual\design-manual.html`
 > 数据：`F:\ai\zhuoyou\widgets\w-009-manual\data\manuals-data.js`
@@ -81,3 +81,31 @@ widgets/w-009-manual/
 - DeepSeek 请求（stub `fetch` 验证）：系统提示只含规则助手 + 边界，不含规则正文；用户消息顺序为「本局实况（人数/阵营配比/本局启用角色）→ 玩家问题」；地址 / 模型 / 鉴权头正确；Key 存 `localStorage` 并可清除。
 - 启动页：9 张入口（既有 8 张 + 说明书），图标全加载，无溢出；`file://` 直开两页正常。
 - 截图：`F:\ai\zhuoyou\.screenshots\w009_1440x900_main.png`、`w009_1440x900_editor.png`、`w009_1920x1080_main.png`、`w009_1920x1080_editor.png`、`w009_shell_1440x900.png`、`w009_shell_1920x1080.png`。
+
+## 八、阿瓦隆2 样例填充清单（2026-12-23 v1.1）
+
+> 口径：每段正文末尾带「来源：…」行；页面显示来源、讲解员朗读时跳过来源行。6–10 人档身份配置按用户要求显示「未记录」，不自行补。
+
+| 段落 | 状态 | 主要来源（项目内文件 / 外查） | 缺项 |
+|---|---|---|---|
+| 1 游戏背景 | 已填 | `F:\ai\zhuoyou\阿瓦隆2亚瑟传奇_规则核准_20261220.md`（§〇）；`F:\ai\zhuoyou\.tmp\quest\quest_zh.txt`（中文说明书 14 页抽文 p1–2） | 无 |
+| 2 你的角色 | 已填 | `quest_zh.txt`（二、三、四、八、九）；`widgets\w-007-host-podium\data\host-podium-data.js`（boards / roleMeta）；`规则核准`（§一、§三） | 无 |
+| 3 最终目标 | 已填（大类：击败对手或阵营） | `quest_zh.txt`（二、七）；`规则核准`（§4）；`host-podium-data.js`（T34–T38、dcRules） | 无 |
+| 4 达成目标的方法 | 已填 | `quest_zh.txt`（六、七）；`规则核准`（§二、§4）；`host-podium-data.js`（T12–T29） | 无 |
+| 5 附加条件与细节 | 已填 | 身份配置：`host-podium-data.js` 的 `boards[2].required` / `deal` / `either`（用户指定来源）；任务人数 / 双失败：`规则核准`（§二）、`阿瓦隆2亚瑟传奇_角色配置对照表_20261220.md`（表 B）、`quest_zh.txt`（六）；魔法指示物 / 领袖 / 护身符 / 角色能力 / 变体：`quest_zh.txt`（四、六、八、九、十、十一）、`规则核准`（§二、§三、§4.4、§六）、`host-podium-data.js`（roleMeta、amuletRounds、T13、T19–T21、dcRules）；角色译名冲突：`角色配置对照表`（表 C、C1–C11） | **6–10 人档身份配置：未记录（待用户确认）**；未知角色变体 / 猎杀变体未逐条抄录（正文指向中文说明书第十节） |
+| 6 设置流程 | 已填 | `quest_zh.txt`（四）；`host-podium-data.js`（amuletRounds、boards[2].required）；`规则核准`（§一、§二） | 6–10 人档身份配置：未记录 |
+| 7 开始流程 | 已填 | `quest_zh.txt`（五、九（二））；`host-podium-data.js`（T02–T11）；`规则核准`（§二.9、§三） | 无 |
+| 8 游戏中流程 | 已填 | `quest_zh.txt`（六）；`host-podium-data.js`（T12–T22）；`规则核准`（§二） | 无 |
+| 9 结算流程 | 已填（含触发条件、最终任务、猎杀、最后机会、公平轮口径、角色修正） | `quest_zh.txt`（七、八、九（二））；`规则核准`（§4.1–4.4）；`host-podium-data.js`（T23–T32、dcRules、roleMeta） | 无 |
+
+- **外查权威来源核对**：`https://www.rulespal.com/quest/rulebook`（Quest Rulebook，2026-12-23 实读）用于核对 Objective / Setup / Reveal / Gameplay / Game End / Final Quest 章节；项目内已有 `规则核准`（底本为 Devir 官方西语 PDF + RulesPal 英文转写）与 `quest_zh.txt`（中文说明书 14 页 PDF 抽文，PDF 出处见 `阿瓦隆2亚瑟传奇_角色配置对照表_20261220.md`），流程与结算细节均已覆盖，未另造内容。
+- **还缺**：① 6–10 人档身份配置（按用户要求先显示「未记录」，等用户确认）；② 未知角色变体 / 猎杀变体只写入口、未逐条抄录；③ 其余 6 款游戏（瞎掰王、璀璨宝石：宝可梦、卡卡颂、花砖物语、拉斯维加斯、日本麻将）九段仍为「未记录」，等用户录入。
+
+## 九、讲解员（v1.1，Web Speech API 本地朗读）
+
+- **入口**：中间「说明书」面板顶部 `讲解员` 栏（主按钮 `#btnNarrate`，图标用 `ui\sliced\1ui\1ui_01_play_blue.png`），点一下按九段顺序朗读当前游戏已录入内容（介绍五段 → 流程四段）。
+- **朗读口径**：跳过空段（未记录不念）与每段末尾「来源：…」行；每段第一句前加段名（如「游戏背景：…」）；长段按句号 / 分号 / 问号切句，逐句排队朗读，避免浏览器长句截断。
+- **控制**：暂停 / 继续（`speechSynthesis.pause()/resume()`，按钮文案在「暂停 / 继续」间切换）、停止（`cancel()` 并清空高亮）；两档音色（`一 / 二`，优先取浏览器中文音色列表前两个；只有一个音色时音色二用 `pitch 0.85` 降调区分）、两档语速（`标准 1.0` / `慢速 0.85`）；朗读中换音色 / 语速会从当前句重启生效。
+- **状态与高亮**：状态条显示「待命 · 按九段顺序念」「正在讲 N/9 · 段名」「已暂停 · 段名」「已念完 · 共 N 段」；当前段卡片加 `.is-speaking` 描边高亮并滚入视口。
+- **边界**：只用浏览器自带 `speechSynthesis`，不联网、不引外部服务、不加任何依赖；浏览器不支持时按钮置灰并显示「当前浏览器不支持语音合成」；切换游戏 / 保存编辑自动停止朗读；九段全空时点讲解员提示「九段都未记录，没有可讲内容」。
+- **验收记录（v1.1）**：脚本 `F:\ai\zhuoyou\.tmp\w009r2-verify.mjs`（无头 Chrome + CDP + 注入语音合成桩，本地 http + `file://` 直开）：**35/35 PASS**。覆盖：九段已填且有来源、6–10 人配比未记录、两档无溢出且讲解员栏与正文不重叠、切图全加载、pageerror 0；点讲解员第一句为「游戏背景：…」、九段顺序念完且不念来源行、暂停/继续/停止、换音色（Fake Male / pitch 0.85）、换慢速（0.85）、本地问答命中已填内容、切游戏自动停止、空条目提示、`file://` 直开。截图：`F:\ai\zhuoyou\.screenshots\w009r2_1440x900_main.png`、`w009r2_1440x900_narrating.png`、`w009r2_1920x1080_main.png`、`w009r2_1920x1080_narrating.png`。

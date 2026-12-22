@@ -258,6 +258,53 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
 .qa-input .btn{height:38px;flex:0 0 auto;padding:0 14px}
 .qa-hint{margin-top:6px;font-size:10.5px;line-height:1.5;color:var(--muted)}
 
+/* ============ 讲解员（Web Speech API，本地朗读，不联网） ============ */
+.narrator{
+  flex:0 0 auto;margin-top:10px;padding:10px 12px;border-radius:16px;
+  background:var(--paper-soft);border:1px solid var(--paper-line);
+  display:flex;flex-direction:column;gap:8px;
+}
+.narr-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.nbtn{
+  height:32px;padding:0 11px;border-radius:10px;cursor:pointer;
+  border:1.5px solid #D8CBB6;background:#FFFDF8;color:#2A2118;
+  font-family:var(--font);font-size:12px;font-weight:800;letter-spacing:.1px;
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:background .16s ease,border-color .16s ease,transform .12s ease;
+}
+.nbtn:hover:not(:disabled){background:#F4ECDD;border-color:#C6B8A0}
+.nbtn:active:not(:disabled){transform:translateY(0) scale(.985)}
+.nbtn:disabled{opacity:.42;cursor:default}
+.nbtn.primary{
+  background:linear-gradient(180deg,var(--accent),var(--accent-deep));
+  border-color:var(--accent-deep);color:#FFFCF7;
+}
+.nbtn.primary:hover:not(:disabled){background:linear-gradient(180deg,var(--accent),var(--accent-deep));filter:brightness(1.03)}
+.nbtn-ico{width:18px;height:18px;flex:0 0 auto;background:center/contain no-repeat}
+.nseg{
+  display:inline-flex;align-items:center;gap:3px;padding:2px 3px;border-radius:10px;
+  background:#FFFDF8;border:1.5px solid #E6DAC6;
+}
+.nseg-label{font-size:10.5px;font-weight:800;color:#6B5E4D;padding:0 4px;letter-spacing:.2px}
+.nseg-btn{
+  height:24px;padding:0 9px;border:0;border-radius:7px;background:transparent;
+  color:#4A3B2E;font-family:var(--font);font-size:11px;font-weight:800;cursor:pointer;
+  transition:background .16s ease,color .16s ease;
+}
+.nseg-btn:hover{background:#F4ECDD}
+.nseg-btn.is-active{background:var(--accent);color:#FFFCF7}
+.nseg-btn:disabled{opacity:.35;cursor:default}
+.narrate-status{
+  margin-left:auto;font-size:10.5px;font-weight:700;color:#6B5E4D;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px;
+}
+.narrate-note{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.1px}
+.sec.is-speaking{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(178,143,120,.18);
+  background:#F8EFDF;
+}
+
 /* ============ 滚动条：统一自绘 7px 细轨道 ============ */
 .game-list,.manual-scroll,.chat,.sheet-body{
   scrollbar-width:thin;scrollbar-color:#C6B8A0 transparent;
@@ -369,6 +416,38 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
           <h2>说明书</h2>
           <em>介绍五段 · 流程四段</em>
         </div>
+
+        <div class="narrator" id="narrator" aria-label="讲解员">
+          <div class="narr-row">
+            <button class="nbtn primary" id="btnNarrate" type="button" title="按九段顺序朗读当前说明书">
+              <span class="nbtn-ico" style="background-image:url('../../ui/sliced/1ui/1ui_01_play_blue.png')"></span>
+              <span>讲解员</span>
+            </button>
+            <button class="nbtn" id="btnNarratePause" type="button" disabled title="暂停 / 继续">
+              <span class="nbtn-ico" style="background-image:url('../../ui/sliced/2ui/2ui_03_btn_pause_orange.png')"></span>
+              <span id="narratePauseTxt">暂停</span>
+            </button>
+            <button class="nbtn" id="btnNarrateStop" type="button" disabled title="停止朗读">
+              <span class="nbtn-ico" style="background-image:url('../../ui/sliced/2ui/2ui_05_btn_close_green.png')"></span>
+              <span>停止</span>
+            </button>
+            <span class="narrate-status" id="narrateStatus">待命 · 按九段顺序念</span>
+          </div>
+          <div class="narr-row">
+            <div class="nseg" role="group" aria-label="音色">
+              <span class="nseg-label">音色</span>
+              <button class="nseg-btn is-active" id="voiceA" type="button" data-voice="0" title="音色一">一</button>
+              <button class="nseg-btn" id="voiceB" type="button" data-voice="1" title="音色二">二</button>
+            </div>
+            <div class="nseg" role="group" aria-label="语速">
+              <span class="nseg-label">语速</span>
+              <button class="nseg-btn is-active" id="rateNormal" type="button" data-rate="1">标准</button>
+              <button class="nseg-btn" id="rateSlow" type="button" data-rate="0.85">慢速</button>
+            </div>
+            <span class="narrate-note" id="narrateVoiceName"></span>
+          </div>
+        </div>
+
         <div class="manual-scroll" id="manualScroll"></div>
       </section>
 
@@ -592,6 +671,7 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
       btn.setAttribute('data-id', g.id);
       btn.innerHTML = '<b>' + esc(g.name) + '</b><span>' + esc(g.sub || '未填写标签') + '</span>';
       btn.addEventListener('click', function(){
+        narratorStop();
         state.currentId = g.id;
         renderAll();
       });
@@ -683,6 +763,223 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     $('btnEditGame').disabled = !g;
   }
 
+  /* ---------- 讲解员：Web Speech API 本地朗读（不联网、不引外部服务） ---------- */
+  var TTS = {
+    supported: !!(window.speechSynthesis && window.SpeechSynthesisUtterance),
+    voices: [],
+    voiceIdx: 0,
+    rate: 1,
+    status: 'idle',      /* idle | speaking | paused */
+    chunks: [],
+    qIndex: 0,
+    currentSec: '',
+    session: 0,
+    done: false,
+    sectionCount: 0,
+    currentUtterance: null
+  };
+
+  function templateAll(){ return (BASE.template.intro || []).concat(BASE.template.flow || []); }
+
+  function stripSources(text){
+    return String(text || '').split('\n').filter(function(line){
+      var t = line.trim();
+      if (!t) return false;
+      if (/^来源[:：]/.test(t)) return false;
+      return true;
+    }).join('\n');
+  }
+  function splitChunks(text){
+    var clean = String(text || '').replace(/\r/g, '').replace(/\n+/g, '。').replace(/\s+/g, ' ').trim();
+    if (!clean) return [];
+    var out = [], cur = '';
+    for (var i = 0; i < clean.length; i++){
+      cur += clean[i];
+      if ('。；！？;!?'.indexOf(clean[i]) >= 0){
+        if (cur.trim()) out.push(cur.trim());
+        cur = '';
+      } else if (cur.length >= 110){
+        out.push(cur.trim());
+        cur = '';
+      }
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out.filter(function(s){ return s.replace(/[。；！？;!?。\s]/g, '').length > 0; });
+  }
+  function buildNarrateChunks(game){
+    var list = [];
+    templateAll().forEach(function(it, idx){
+      var raw = (game.fields && game.fields[it.key]) || '';
+      var text = stripSources(raw).trim();
+      if (!text) return;
+      splitChunks(text).forEach(function(c, i){
+        list.push({
+          secKey: it.key,
+          secTitle: it.title,
+          order: idx + 1,
+          text: (i === 0 ? it.title + '：' : '') + c
+        });
+      });
+    });
+    return list;
+  }
+  function highlightSection(key){
+    var on = document.querySelectorAll('.sec.is-speaking');
+    for (var i = 0; i < on.length; i++) on[i].classList.remove('is-speaking');
+    if (!key) return;
+    var el = document.querySelector('.sec[data-sec="' + key + '"]');
+    if (el){
+      el.classList.add('is-speaking');
+      if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+    }
+  }
+  function loadVoices(){
+    if (!TTS.supported){ updateNarratorUi(); return; }
+    var all = [];
+    try { all = window.speechSynthesis.getVoices() || []; } catch(e){ all = []; }
+    var zh = all.filter(function(v){
+      return /^zh/i.test(v.lang || '') || /chinese|中文|普通话|國語|国语/i.test(v.name || '');
+    });
+    TTS.voices = zh.length ? zh : all.slice(0, 2);
+    updateNarratorUi();
+  }
+  function updateNarratorUi(){
+    var active = TTS.status === 'speaking' || TTS.status === 'paused';
+    $('btnNarrate').disabled = !TTS.supported;
+    $('btnNarratePause').disabled = !active;
+    $('btnNarrateStop').disabled = !active;
+    $('narratePauseTxt').textContent = TTS.status === 'paused' ? '继续' : '暂停';
+    $('voiceA').classList.toggle('is-active', TTS.voiceIdx === 0);
+    $('voiceB').classList.toggle('is-active', TTS.voiceIdx === 1);
+    $('rateNormal').classList.toggle('is-active', TTS.rate === 1);
+    $('rateSlow').classList.toggle('is-active', TTS.rate !== 1);
+    var status = $('narrateStatus');
+    if (!TTS.supported){
+      status.textContent = '当前浏览器不支持语音合成';
+    } else if (TTS.status === 'speaking'){
+      var ch = TTS.chunks[TTS.qIndex];
+      status.textContent = ch ? ('正在讲 ' + ch.order + '/9 · ' + ch.secTitle) : '正在讲';
+    } else if (TTS.status === 'paused'){
+      var ch2 = TTS.chunks[TTS.qIndex];
+      status.textContent = ch2 ? ('已暂停 · ' + ch2.secTitle) : '已暂停';
+    } else if (TTS.done){
+      status.textContent = '已念完 · 共 ' + TTS.sectionCount + ' 段';
+    } else {
+      status.textContent = '待命 · 按九段顺序念';
+    }
+    var v = TTS.voices.length ? TTS.voices[Math.min(TTS.voiceIdx, TTS.voices.length - 1)] : null;
+    var vname = v ? (v.name + (v.lang ? ' · ' + v.lang : '')) : '浏览器默认音色';
+    if (TTS.voiceIdx === 1 && TTS.voices.length < 2) vname += '（降调）';
+    $('narrateVoiceName').textContent = '当前音色：' + vname;
+  }
+  function narratorStop(){
+    TTS.session++;
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch(e){}
+    TTS.status = 'idle';
+    TTS.qIndex = 0;
+    TTS.chunks = [];
+    TTS.currentSec = '';
+    TTS.done = false;
+    TTS.currentUtterance = null;
+    highlightSection('');
+    updateNarratorUi();
+  }
+  function speakNext(session){
+    if (session !== TTS.session) return;
+    if (TTS.qIndex >= TTS.chunks.length){
+      TTS.status = 'idle';
+      TTS.done = true;
+      TTS.currentSec = '';
+      TTS.currentUtterance = null;
+      highlightSection('');
+      updateNarratorUi();
+      return;
+    }
+    var ch = TTS.chunks[TTS.qIndex];
+    var u;
+    try { u = new window.SpeechSynthesisUtterance(ch.text); }
+    catch(e){ TTS.status = 'idle'; updateNarratorUi(); return; }
+    u.lang = 'zh-CN';
+    if (TTS.voices.length) u.voice = TTS.voices[Math.min(TTS.voiceIdx, TTS.voices.length - 1)];
+    u.rate = TTS.rate;
+    u.pitch = TTS.voiceIdx === 1 ? 0.85 : 1.0;
+    u.onstart = function(){
+      if (session !== TTS.session || TTS.currentUtterance !== u) return;
+      TTS.currentSec = ch.secKey;
+      highlightSection(ch.secKey);
+      updateNarratorUi();
+    };
+    u.onend = function(){
+      if (session !== TTS.session || TTS.currentUtterance !== u) return;
+      TTS.qIndex++;
+      speakNext(session);
+    };
+    u.onerror = function(ev){
+      if (session !== TTS.session || TTS.currentUtterance !== u) return;
+      if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
+      TTS.qIndex++;
+      speakNext(session);
+    };
+    TTS.currentUtterance = u;
+    updateNarratorUi();
+    try { window.speechSynthesis.speak(u); }
+    catch(e){ TTS.status = 'idle'; updateNarratorUi(); }
+  }
+  function narratorStart(fromIndex){
+    if (!TTS.supported){ updateNarratorUi(); return; }
+    var game = currentGame();
+    if (!game) return;
+    var chunks = buildNarrateChunks(game);
+    if (!chunks.length){
+      narratorStop();
+      $('narrateStatus').textContent = '九段都未记录，没有可讲内容';
+      return;
+    }
+    TTS.session++;
+    var session = TTS.session;
+    try { window.speechSynthesis.cancel(); window.speechSynthesis.resume(); } catch(e){}
+    TTS.chunks = chunks;
+    TTS.qIndex = Math.max(0, Math.min(fromIndex || 0, chunks.length - 1));
+    TTS.status = 'speaking';
+    TTS.done = false;
+    var seen = {};
+    TTS.sectionCount = 0;
+    chunks.forEach(function(c){ if (!seen[c.secKey]){ seen[c.secKey] = true; TTS.sectionCount++; } });
+    TTS.currentSec = chunks[TTS.qIndex].secKey;
+    TTS.currentUtterance = null;
+    highlightSection(TTS.currentSec);
+    updateNarratorUi();
+    speakNext(session);
+  }
+  function narratorTogglePause(){
+    if (TTS.status === 'speaking'){
+      try { window.speechSynthesis.pause(); } catch(e){}
+      TTS.status = 'paused';
+      updateNarratorUi();
+    } else if (TTS.status === 'paused'){
+      try { window.speechSynthesis.resume(); } catch(e){}
+      TTS.status = 'speaking';
+      updateNarratorUi();
+    }
+  }
+  function narratorRestartIfActive(){
+    if (TTS.status === 'speaking' || TTS.status === 'paused'){
+      narratorStart(TTS.qIndex);
+    } else {
+      updateNarratorUi();
+    }
+  }
+  function narratorSetVoice(idx){
+    if (idx === TTS.voiceIdx) return;
+    TTS.voiceIdx = idx;
+    narratorRestartIfActive();
+  }
+  function narratorSetRate(r){
+    if (r === TTS.rate) return;
+    TTS.rate = r;
+    narratorRestartIfActive();
+  }
+
   /* ---------- 上下文输入 ---------- */
   function bindContext(){
     $('ctxPlayers').addEventListener('input', function(){ currentContext().players = this.value; });
@@ -731,9 +1028,17 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     var best = null;
     entries.forEach(function(en){
       var hay = (en.title + en.text).toLowerCase();
-      var hit = 0;
-      qg.forEach(function(g){ if (hay.indexOf(g) >= 0) hit++; });
-      var score = hit / qg.length + hit * 0.15;
+      var hit = 0, occ = 0;
+      qg.forEach(function(g){
+        var at = hay.indexOf(g);
+        if (at >= 0){
+          hit++;
+          var cnt = 0, from = 0;
+          while (at >= 0 && cnt < 8){ cnt++; from = at + g.length; at = hay.indexOf(g, from); }
+          occ += cnt;
+        }
+      });
+      var score = hit / qg.length + hit * 0.15 + Math.min(24, occ) * 0.02;
       if (!best || score > best.score) best = { en: en, score: score, hit: hit };
     });
     if (best && best.hit >= 1 && (qg.length <= 3 || best.score >= 0.34)){
@@ -912,6 +1217,7 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     }
     persistGames();
     closeEditor();
+    narratorStop();
     renderAll();
   }
 
@@ -952,6 +1258,21 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
       }
     });
 
+    $('btnNarrate').addEventListener('click', function(){ narratorStart(0); });
+    $('btnNarratePause').addEventListener('click', narratorTogglePause);
+    $('btnNarrateStop').addEventListener('click', function(){ narratorStop(); });
+    $('voiceA').addEventListener('click', function(){ narratorSetVoice(0); });
+    $('voiceB').addEventListener('click', function(){ narratorSetVoice(1); });
+    $('rateNormal').addEventListener('click', function(){ narratorSetRate(1); });
+    $('rateSlow').addEventListener('click', function(){ narratorSetRate(0.85); });
+    if (TTS.supported){
+      if (typeof window.speechSynthesis.addEventListener === 'function'){
+        window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
+      } else {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+    }
+
     document.addEventListener('keydown', function(e){
       if (e.key === 'Escape' && $('editor').classList.contains('is-open')) closeEditor();
     });
@@ -968,6 +1289,8 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     bindEvents();
     bindContext();
     renderAll();
+    loadVoices();
+    updateNarratorUi();
   }
   init();
 
@@ -985,7 +1308,20 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
         hasKey: !!state.apiKey,
         context: clone(currentContext()),
         messages: clone(currentChat()),
-        editorOpen: $('editor').classList.contains('is-open')
+        editorOpen: $('editor').classList.contains('is-open'),
+        narrator: {
+          supported: TTS.supported,
+          status: TTS.status,
+          voiceIdx: TTS.voiceIdx,
+          rate: TTS.rate,
+          currentSec: TTS.currentSec,
+          qIndex: TTS.qIndex,
+          chunks: TTS.chunks.length,
+          sectionCount: TTS.sectionCount,
+          done: !!TTS.done,
+          voices: TTS.voices.map(function(v){ return { name: v.name, lang: v.lang }; }),
+          chunkSecs: TTS.chunks.map(function(c){ return c.secKey; })
+        }
       };
     },
     askLocal: function(q){ return localAnswer(q); },
