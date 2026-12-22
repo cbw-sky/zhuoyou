@@ -360,6 +360,89 @@ body[data-theme="xbw"] .slot.good{border-color:#7cc189;background:#f2fbf4}
 body[data-theme="xbw"] .slot.evil{border-color:#e2574c;background:#fdf1ed}
 body[data-theme="xbw"] .camp-block.good{border-color:#7cc189;background:#eefaf1}
 body[data-theme="xbw"] .camp-block.evil{border-color:#e2574c;background:#fdeeea}
+/* ===== 预览位：点备选区先出牌，再点一下（或点牌）才确认上场 =====
+ * 布局按用户标注图：左上备选区、右上预览牌位、下方上场区铺满宽度；
+ * 预览牌是一张方形金框牌，确认时光效 → 向下移动被上场区上沿「吃掉」→ 上场区里弹出这个角色。 */
+.zone-top{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:10px;height:clamp(210px,30vh,340px);margin-bottom:0}
+/* 备选区里的卡比上场区更紧凑，两个阵营框里能多放几张 */
+.zone-pool .slot{padding:6px 4px 6px}
+.zone-pool .slot .tokwrap{width:50px;height:50px}
+.zone-pool .slot .tokwrap img{width:42px;height:42px}
+.zone-pool .slot .nm{font-size:11px;min-height:2.2em}
+.zone-pool .slot-grid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.zone-top.no-pool{display:block;height:auto}
+.zone-stage{flex:0 0 auto;margin-top:0}
+#rolesBody{display:flex;flex-direction:column;min-height:0}
+#rolesBody>.zone-top,#rolesBody>.zone-stage{flex:0 0 auto}
+.zone-pool{min-height:0;overflow:auto;padding-right:4px}
+.zone-preview{position:relative;min-height:0;overflow:hidden;border-radius:12px}
+.pv-empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px;text-align:center;border:1.5px dashed var(--panel-line);border-radius:12px;color:var(--ink-3);font-size:11px;line-height:1.55}
+.pv-empty b{font-size:11.5px;color:var(--ink-2);letter-spacing:.5px}
+.pvcard{
+  position:absolute;left:50%;top:6px;width:174px;height:174px;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  border:10px solid transparent;border-image:var(--img-frame) 30 fill / 10px stretch;
+  background:var(--solid);cursor:pointer;animation:pvIn .18s ease-out both;
+}
+.pvcard.good{background:rgba(30,74,70,.94)}
+.pvcard.evil{background:rgba(92,32,28,.94)}
+.pvcard .pv-art{display:grid;place-items:center;width:94px;height:94px;border-radius:50%;background:var(--img-ring-small) center/100% 100% no-repeat;overflow:hidden}
+.pvcard .pv-art img{width:78px;height:78px;border-radius:50%;display:block}
+.pvcard .pv-nm{font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:.2px}
+.pvcard .pv-camp{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--ink-2)}
+.pvcard .pv-camp .dot{width:7px;height:7px;border-radius:50%}
+.pvcard .pv-camp .dot.good{background:var(--good)}
+.pvcard .pv-camp .dot.evil{background:var(--evil)}
+.pvcard .pv-x{position:absolute;right:1px;top:1px;width:20px;height:20px;padding:0;border-radius:50%;border:1px solid var(--gold-line);background:var(--field-2);color:var(--ink-2);font-size:12px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.pvcard .pv-x:hover{color:var(--ink);border-color:var(--gold)}
+@keyframes pvIn{from{opacity:0;transform:translateX(-50%) translateY(-8px) scale(.88)}to{opacity:1;transform:translateX(-50%)}}
+.pvcard.pv-swap{animation:pvSwap .2s ease-out both}
+@keyframes pvSwap{from{opacity:0;transform:translateX(-50%) rotate(6deg) scale(.84)}to{opacity:1;transform:translateX(-50%)}}
+.pvcard.pv-glow{animation:pvGlow .3s ease-out both}
+@keyframes pvGlow{0%{filter:none;box-shadow:0 0 0 rgba(255,214,140,0)}42%{filter:brightness(1.5) saturate(1.15);box-shadow:0 0 26px 7px rgba(255,214,140,.85)}100%{filter:none;box-shadow:0 0 0 rgba(255,214,140,0)}}
+.pvcard.pv-shred{animation:pvShred .3s cubic-bezier(.5,.04,.92,.55) forwards}
+@keyframes pvShred{to{transform:translateX(-50%) translateY(380px);opacity:.82}}
+.pvcard.pv-out{animation:pvOut .13s ease-in forwards}
+@keyframes pvOut{to{opacity:0;transform:translateX(-50%) scale(.88)}}
+.slot.pop{animation:slotPop .26s ease-out both}
+@keyframes slotPop{0%{transform:scale(.35);opacity:0}62%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+/* ===== 备选区按阵营分两个框（左正义 / 右邪恶） ===== */
+.pool-camp{border-radius:12px;padding:7px 8px 8px;border:1px dashed transparent;margin-bottom:8px}
+.pool-camps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+.pool-camps .pool-camp{margin-bottom:0}
+.pool-camp.good{border-color:rgba(79,154,142,.45);background:rgba(28,68,66,.16)}
+.pool-camp.evil{border-color:rgba(192,90,63,.45);background:rgba(88,30,26,.16)}
+.pool-t{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--ink-2);margin-bottom:6px}
+.pool-t b{color:var(--gold);font-variant-numeric:tabular-nums}
+.pool-t .dot{width:8px;height:8px;border-radius:50%}
+.pool-t .dot.good{background:var(--good)}
+.pool-t .dot.evil{background:var(--evil)}
+.pool-none{font-size:10.5px;line-height:1.5;color:var(--ink-3);padding:2px 0 3px}
+/* 待选位：只画一个圆框 + 一个方框，不放头像不放名字 */
+.slot.empty{background:transparent;border-style:dashed;border-color:var(--panel-line);opacity:.65;justify-content:center;gap:6px;min-height:106px}
+.ph-c{display:block;width:52px;height:52px;border-radius:50%;border:2px dashed var(--ink-3);opacity:.55}
+.ph-s{display:block;width:44px;height:13px;border-radius:3px;border:2px dashed var(--ink-3);opacity:.45}
+/* 点上场区可替换位后弹出的「能换上谁」 */
+.slot-edit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 8px;padding:7px 9px;border-radius:12px;border:1px dashed var(--gold-line);background:var(--field)}
+.slot-edit.good{border-color:rgba(79,154,142,.55)}
+.slot-edit.evil{border-color:rgba(192,90,63,.55)}
+.se-t{font-size:11px;font-weight:700;color:var(--ink-2)}
+.se-list{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.se-none{font-size:10.5px;color:var(--ink-3)}
+.slot.mini2{width:auto;min-width:64px;padding:4px 6px;flex-direction:row;gap:5px}
+.slot.mini2 .tokwrap{width:28px;height:28px}
+.slot.mini2 .tokwrap img{width:24px;height:24px}
+.slot.mini2 .nm{font-size:10.5px;min-height:0}
+.se-x{margin-left:auto;height:24px;padding:0 9px;border-radius:8px;border:1px solid var(--gold-line);background:transparent;color:var(--ink-3);font-size:11px;cursor:pointer;font-family:inherit}
+.se-x:hover{color:var(--ink);border-color:var(--gold)}
+.slot-msg{margin:0 0 8px;padding:6px 10px;border-radius:10px;border:1px solid var(--pend-border);background:var(--pend-bg);color:var(--pend-text);font-size:11px;font-weight:600}
+.slot.dragging{opacity:.45}
+.camp-block.drop-hover{outline:2px dashed var(--gold);outline-offset:2px}
+body[data-theme="xbw"] .pool-camp.good{background:#eefaf1;border-color:#7cc189}
+body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
+@media (prefers-reduced-motion:reduce){
+  .pvcard,.slot.pop{animation-duration:.01ms}
+}
 .footnote{font-size:11.5px;line-height:1.6;color:var(--ink-3);margin-top:10px}
 .footnote b{color:var(--note);font-weight:700}
 
@@ -599,6 +682,11 @@ body[data-theme="xbw"] .camp-block.evil{border-color:#e2574c;background:#fdeeea}
 
   var S = {
     gameId: D.games[0].id, boardId: null, count: null, picked: {},
+    preview: null,        // 右侧预览位正在展示的可选角色 id（还没确认上场）
+    pvAnim: '',           // 预览牌的出场动画：'' 默认弹出 / 'swap' 换人
+    popIn: '',            // 刚确认上场的角色，上场区那张卡要做一次弹出动画
+    slotEdit: '',         // 点上场区某个可替换位后展开的「能换上谁」面板：'' / 'good' / 'evil'
+    slotMsg: '',          // 点固定位时的一句提示
     mode: 'panel',        // 'panel' 选择面板 / 'run' 正在走某一段
     curId: null, playing: false,
     round: 1, leader: 1, good: 0, bad: 0,
@@ -629,7 +717,7 @@ body[data-theme="xbw"] .camp-block.evil{border-color:#e2574c;background:#fdeeea}
   var ART_TOK = {
     'loyal-servant': 1, minion: 1, morgan: 1, scion: 1, changeling: 1, duke: 1, archduke: 1,
     cleric: 1, 'blind-hunter': 1, troublemaker: 1, youth: 1, apprentice: 1, brute: 1, lunatic: 1,
-    mutineer: 1, arthur: 1, revealer: 1, galahad: 1, percivale: 1, guardian: 1, boaster: 1,
+    mutineer: 1, arthur: 1, trickster: 1, revealer: 1, galahad: 1, percivale: 1, guardian: 1, boaster: 1,
     'reluctant-leader': 1, outsider: 1, saboteur: 1, lancelot: 1
   };
   var ART_CARD = { cleric: 1, duke: 1, youth: 1, morgan: 1, 'blind-hunter': 1, minion: 1 };
@@ -1234,6 +1322,77 @@ body[data-theme="xbw"] .camp-block.evil{border-color:#e2574c;background:#fdeeea}
     document.getElementById('steps').innerHTML = html;
   }
 
+  /* ---------- 预览位与三段动效（选人 → 确认上场 / 取消 / 换人） ----------
+   * 交互：点备选区角色＝在右侧预览位弹出方形牌（出现动画）；
+   *       再点同一张（或点预览牌本身）＝确认：光效 + 音效 → 牌向下移动被上场区上沿吃掉 → 上场区弹出该角色头像；
+   *       点预览牌右上角的叉、或点这两块以外的任何地方＝取消（消失动画，不占上场区）；
+   *       预览牌还在时点别的角色＝换牌（切换动画）。
+   * 只影响界面表现与勾选时机，最终仍只改 S.picked，校验与播报流程一行没动。 */
+  var actx = null;
+  function sfx(kind) {
+    // 站内做法：不引外部音频文件，用 WebAudio 现合成一个短音；在点击手势里创建/恢复，满足自动播放策略
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!actx) actx = new AC();
+      if (actx.state === 'suspended' && actx.resume) actx.resume();
+      var t = actx.currentTime;
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.connect(g); g.connect(actx.destination);
+      if (kind === 'confirm') {
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(540, t);
+        o.frequency.exponentialRampToValueAtTime(920, t + 0.1);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.12, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+        o.start(t); o.stop(t + 0.21);
+      } else {
+        o.type = 'sine';
+        o.frequency.setValueAtTime(420, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.05, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+        o.start(t); o.stop(t + 0.1);
+      }
+    } catch (e) {}
+  }
+  function previewHtml(count) {
+    if (!S.preview) {
+      return '<div class="pv-empty"><b>预览位</b><span>点左上角的角色卡<br>这里先弹出它的牌<br>再点一下才上场</span></div>';
+    }
+    var pm = meta(S.preview), pc = pm.camp === 'good' ? 'good' : 'evil';
+    return '<div class="pvcard ' + pc + (S.pvAnim === 'swap' ? ' pv-swap' : '') + '" data-preview="' + S.preview + '" title="再点一下＝确认上场（点右上角叉＝取消）">'
+      + '<button class="pv-x" data-pvclose="1" aria-label="取消预览">×</button>'
+      + '<span class="pv-art">' + (ART_TOK[S.preview] ? '<img src="assets/token/' + S.preview + '.png" alt="">' : '') + '</span>'
+      + '<span class="pv-nm">' + esc(pm.zh) + '</span>'
+      + '<span class="pv-camp"><span class="dot ' + pc + '"></span>' + (pm.camp === 'good' ? '正义方' : '邪恶方')
+      + ' · 顶掉一个' + (pm.camp === 'good' ? '忠臣' : '爪牙') + '</span></div>';
+  }
+  function cancelPreview() {
+    var pv = document.querySelector('.zone-preview .pvcard');
+    S.preview = null; S.pvAnim = '';
+    if (pv) { pv.classList.add('pv-out'); setTimeout(function () { renderRoles(); }, 130); }
+    else renderRoles();
+  }
+  function applyPick(id) {
+    S.picked[id] = true;
+    S.preview = null; S.pvAnim = ''; S.popIn = id;
+    resetRun();
+  }
+  function confirmPreview() {
+    var id = S.preview;
+    if (!id) return;
+    var pv = document.querySelector('.zone-preview .pvcard');
+    sfx('confirm');
+    if (!pv) { applyPick(id); return; }
+    pv.classList.add('pv-glow');
+    setTimeout(function () {
+      pv.classList.add('pv-shred');
+      setTimeout(function () { applyPick(id); }, 300);
+    }, 140);
+  }
+
   function renderRoles() {
     var panel = document.getElementById('rolesPanel');
     if (!hasStep('roles')) { panel.style.display = 'none'; return; }
@@ -1243,13 +1402,14 @@ body[data-theme="xbw"] .camp-block.evil{border-color:#e2574c;background:#fdeeea}
     var hint = document.getElementById('rolesHint');
     var body = document.getElementById('rolesBody');
 
-    if (!b) { hint.textContent = ''; body.innerHTML = '<div class="footnote">先选板子。</div>'; return; }
+    if (!b) { S.preview = null; hint.textContent = ''; body.innerHTML = '<div class="footnote">先选板子。</div>'; return; }
     hint.textContent = b.desc || '';
+    if (b.pending || b.fixed) S.preview = null;
     if (b.pending) {
       body.innerHTML = '<div class="verdict" data-ok="2"><div class="verdict-t">' + esc(b.name) + '：不参与校验</div><ul><li>' + esc(b.pendingReason) + '</li></ul></div>';
       return;
     }
-    if (!S.count) { body.innerHTML = '<div class="footnote">先选人数。</div>'; return; }
+    if (!S.count) { S.preview = null; body.innerHTML = '<div class="footnote">先选人数。</div>'; return; }
 
     var req = b.required[S.count] || {};
     var html = '';
@@ -1274,9 +1434,9 @@ body[data-theme="xbw"] .camp-block.evil{border-color:#e2574c;background:#fdeeea}
     }
     var freeGood = Math.max(0, slotGood - usedGood), freeEvil = Math.max(0, slotEvil - usedEvil);
 
-    /* --- 左上：备选区 --- */
-    var legal = [], fullBySlot = 0;
-    if (!b.fixed && b.optional && b.optional.length) {
+    /* --- 左上：备选区（按阵营分成两个框；点一下先出预览牌，拖进上场区也能直接落位） --- */
+    var legal = [], fullBySlot = 0, hasPool = !!(b.optional && b.optional.length && !b.fixed);
+    if (hasPool) {
       for (var k = 0; k < b.optional.length; k++) {
         var oid = b.optional[k];
         if (req[oid] || S.picked[oid]) continue;          // 已经上场的角色不再出现在备选区
@@ -1286,73 +1446,107 @@ body[data-theme="xbw"] .camp-block.evil{border-color:#e2574c;background:#fdeeea}
         if (campFree <= 0) { fullBySlot += 1; continue; }  // 同阵营替换位被占满 → 同阵营剩下的可选角色一起从备选区消失
         legal.push(oid);
       }
-      html += '<div class="group" data-zone="pool"><div class="group-title">备选区 <i>只列 ' + S.count + ' 人局能上场、还没上场的可选角色</i></div>';
-      if (legal.length) {
-        html += '<div class="slot-grid">';
-        for (var k2 = 0; k2 < legal.length; k2++) {
-          var oid2 = legal[k2], om2 = meta(oid2);
-          var tip = om2.zh + '（' + S.count + ' 人局：点上场就顶掉一个' + (om2.camp === 'good' ? '忠臣' : '爪牙') + '，同时从备选区消失）'
-            + (om2.note ? '：' + om2.note : '') + (om2.source ? '｜来源：' + om2.source : '');
-          html += '<button class="slot swap ' + (om2.camp === 'good' ? 'good' : 'evil') + '" data-optional="' + oid2 + '" aria-pressed="false" title="' + esc(tip) + '">'
-            + '<span class="tokwrap swap">' + (ART_TOK[oid2] ? '<img src="assets/token/' + oid2 + '.png" alt="">' : '') + '</span>'
-            + '<span class="nm">' + esc(om2.zh) + '</span>'
-            + '<span class="sub"><span class="dot ' + (om2.camp === 'good' ? 'good' : 'evil') + '"></span><span class="tag">'
-            + (ART_TOK[oid2] ? '可替换位' : '可替换位 · 缺头像素材') + '</span></span></button>';
-        }
-        html += '</div><div class="footnote">点一下卡片就进下面的上场区，同时从备选区消失；同阵营的替换位被占满后，同阵营剩下的可选角色也会一起消失。要换回来就点上场区里那张可选角色卡。</div>';
-      } else {
-        html += '<div class="footnote">' + (fullBySlot
-          ? ('本局可替换的位置已经占满（正义方 ' + slotGood + ' 个 / 邪恶方 ' + slotEvil + ' 个），备选区没有可选的角色了。想换就点上场区里的可选角色卡放回来。')
-          : '这个人数没有可选替换位，全部按基础配比上场。') + '</div>';
-      }
-      html += '</div>';
+      if (S.preview && legal.indexOf(S.preview) < 0) { S.preview = null; S.pvAnim = ''; }
     }
-
-    /* --- 下方：上场区（按阵营分开，标清需要几个、已排几个、哪些位可换） --- */
-    var gFill = 0, eFill = 0, campCards = { good: '', evil: '' };
-    var cardsOf = function (cid, swap, camp, num, tag, clickable) {
-      var wrap = '<span class="tokwrap ' + (swap ? 'swap' : 'fix') + '">' + (ART_TOK[cid] ? '<img src="assets/token/' + cid + '.png" alt="">' : '') + '</span>';
-      var nm = '<span class="nm">' + esc(meta(cid).zh) + '</span>';
-      var sub = '<span class="sub">' + (num !== null ? '<span class="cnt">×' + num + '</span>' : '')
-        + '<span class="tag">' + tag + (ART_TOK[cid] ? '' : ' · 缺头像素材') + '</span></span>';
-      if (clickable) {
-        return '<button class="slot swap ' + camp + '" data-optional="' + cid + '" aria-pressed="true" title="点一下放回备选区（这个位就空出来）">' + wrap + nm + sub + '</button>';
-      }
-      return '<span class="slot ' + (swap ? 'swap ' : '') + camp + '">' + wrap + nm + sub + '</span>';
+    var poolCard = function (oid2, om2) {
+      var on2 = S.preview === oid2;
+      var tip = om2.zh + '（' + S.count + ' 人局：点一下先在右边出牌，再点一下才上场；也可以直接拖到下面的上场区）'
+        + (om2.note ? '：' + om2.note : '') + (om2.source ? '｜来源：' + om2.source : '');
+      return '<button class="slot swap ' + (om2.camp === 'good' ? 'good' : 'evil') + (on2 ? ' on' : '') + '" data-optional="' + oid2 + '" draggable="true" aria-pressed="' + on2 + '" title="' + esc(tip) + '">'
+        + '<span class="tokwrap swap">' + (ART_TOK[oid2] ? '<img src="assets/token/' + oid2 + '.png" alt="">' : '') + '</span>'
+        + '<span class="nm">' + esc(om2.zh) + '</span>'
+        + '<span class="sub"><span class="tag">' + (ART_TOK[oid2] ? '可替换位' : '可替换位 · 缺头像素材') + '</span></span></button>';
     };
+    var goodPool = legal.filter(function (x) { return meta(x).camp === 'good'; });
+    var evilPool = legal.filter(function (x) { return meta(x).camp === 'evil'; });
+    var poolBox = function (camp, list) {
+      var t = camp === 'good' ? '正义方可选' : '邪恶方可选';
+      var inner = list.length
+        ? '<div class="slot-grid">' + list.map(function (x) { return poolCard(x, meta(x)); }).join('') + '</div>'
+        : '<div class="pool-none">' + (camp === 'good' ? '正义方' : '邪恶方') + '的替换位已经占满或本档没有可选角色</div>';
+      return '<div class="pool-camp ' + camp + '"><div class="pool-t"><span class="dot ' + camp + '"></span>' + t
+        + ' <b>' + list.length + '</b></div>' + inner + '</div>';
+    };
+    html += '<div class="zone-top' + (hasPool ? '' : ' no-pool') + '">'
+      + '<div class="zone-pool" data-zone="pool"><div class="group-title">备选区 <i>只列 ' + S.count + ' 人局能上场、还没上场的可选角色</i></div>'
+      + (hasPool
+        ? ('<div class="pool-camps">' + poolBox('good', goodPool) + poolBox('evil', evilPool) + '</div>'
+          + '<div class="footnote">' + (legal.length
+            ? '点一下卡片，右边先弹出这张牌，再点一下（或点那张牌）才确认上场；也可以直接把卡片拖到下面的上场区。同阵营的替换位被占满后，同阵营剩下的可选角色会一起消失。'
+            : (fullBySlot ? '本局可替换的位置已经占满（正义方 ' + slotGood + ' 个 / 邪恶方 ' + slotEvil + ' 个），备选区没有可选的角色了。想换就点上场区里的可选角色卡放回来。' : '这个人数没有可选替换位，全部按基础配比上场。')) + '</div>')
+        : '')
+      + '</div>'
+      + (hasPool ? ('<aside class="zone-preview" data-zone="preview">' + previewHtml(S.count) + '</aside>') : '')
+      + '</div>';
+
+    /* --- 下方：上场区（一个位一张牌，不合并；按阵营分开，空位画成待选位） --- */
+    var posList = [];
     for (id in req) {
       m = meta(id);
-      var camp = m.camp === 'good' ? 'good' : 'evil';
-      var isSwap = (id === 'loyal-servant' || id === 'minion');
-      var num = req[id];
-      if (id === 'loyal-servant') num = Math.max(0, slotGood - usedGood);
-      if (id === 'minion') num = Math.max(0, slotEvil - usedEvil);
-      if (num === 0) continue;                                   // 整组位都被可选角色顶掉了，卡片已用那张替代
-      if (camp === 'good') gFill += num; else eFill += num;
-      campCards[camp] += cardsOf(id, isSwap, camp, num, isSwap ? '可替换位' : '固定位', false);
+      var camp0 = m.camp === 'good' ? 'good' : 'evil';
+      var swap0 = (id === 'loyal-servant' || id === 'minion');
+      for (var pi = 0; pi < req[id]; pi++) posList.push({ role: id, camp: camp0, swap: swap0, by: null, empty: false });
     }
     for (i = 0; i < picked.length; i++) {
       m = meta(picked[i]);
-      var pcamp = m.camp === 'good' ? 'good' : 'evil';
-      if (m.camp === 'good') gFill += 1; else if (m.camp === 'evil') eFill += 1;
-      campCards[pcamp] += cardsOf(picked[i], true, pcamp, null, '已上场 · 可退回', true);
-    }
-    if (ds0) {
-      gFill += ds0.take;
-      campCards.good += '<span class="slot good"><span class="tokwrap fix"><img src="assets/crest/good-crest.jpg" alt=""></span><span class="nm">正义方随机 ' + ds0.take + ' 张</span>'
-        + '<span class="sub"><span class="cnt">×' + ds0.take + '</span><span class="tag">固定位</span></span></span>';
+      var pc0 = m.camp === 'good' ? 'good' : 'evil';
+      for (var pj = 0; pj < posList.length; pj++) {
+        if (posList[pj].camp === pc0 && posList[pj].swap && !posList[pj].by) { posList[pj].by = picked[i]; break; }
+      }
     }
     if (eg0 && eg0.length) {
-      gFill += 1;
-      campCards.good += '<span class="slot swap good"><span class="tokwrap swap"><img src="assets/crest/good-crest.jpg" alt=""></span><span class="nm">侍从 / 捣乱者 二选一</span>'
-        + '<span class="sub"><span class="cnt">×1</span><span class="tag">在下面选</span></span></span>';
+      var chose0 = (S.either && eg0.indexOf(S.either) >= 0) ? S.either : null;
+      posList.push(chose0
+        ? { role: chose0, camp: 'good', swap: false, by: null, empty: false }
+        : { role: null, camp: 'good', swap: true, by: null, empty: true, why: '二选一待定' });
     }
-    html += '<div class="group" data-zone="stage"><div class="group-title">上场区 <i>本局需要 ' + (r0.needGood || 0) + ' 正义 / ' + (r0.needEvil || 0) + ' 邪恶 · 已排 ' + gFill + ' 正义 + ' + eFill + ' 邪恶</i></div>'
+    var gFill = 0, eFill = 0, campCards = { good: '', evil: '' }, gSeats = 0, eSeats = 0;
+    var emptySlot = function (why) {
+      return '<span class="slot empty"><span class="ph-c"></span><span class="ph-s"></span>'
+        + '<span class="sub"><span class="tag">待选位</span></span></span>';
+    };
+    var seatCard = function (cid, camp, swap, taken) {
+      var wrap = '<span class="tokwrap ' + (swap ? 'swap' : 'fix') + '">' + (ART_TOK[cid] ? '<img src="assets/token/' + cid + '.png" alt="">' : '') + '</span>';
+      var nm = '<span class="nm">' + esc(meta(cid).zh) + '</span>';
+      var tag = (taken ? '已上场 · 点一下退回' : (swap ? '可替换位' : '固定位')) + (ART_TOK[cid] ? '' : ' · 缺头像素材');
+      var sub = '<span class="sub"><span class="tag">' + tag + '</span></span>';
+      var pop = (S.popIn === cid ? ' pop' : '');
+      if (taken) return '<button class="slot swap ' + camp + ' taken' + pop + '" data-optional="' + cid + '" aria-pressed="true" title="点一下把这个角色退回备选区">' + wrap + nm + sub + '</button>';
+      if (swap) return '<button class="slot swap ' + camp + pop + '" data-slotedit="' + camp + '" title="点一下看这个位能换成谁">' + wrap + nm + sub + '</button>';
+      return '<span class="slot ' + camp + ' fix" data-fixslot="1" title="固定位，规则里不能换">' + wrap + nm + sub + '</span>';
+    };
+    for (i = 0; i < posList.length; i++) {
+      var P = posList[i];
+      if (P.camp === 'good') gSeats += 1; else eSeats += 1;
+      if (P.empty) { campCards[P.camp] += emptySlot(P.why); continue; }
+      if (P.camp === 'good') gFill += 1; else eFill += 1;
+      campCards[P.camp] += P.by ? seatCard(P.by, P.camp, true, true) : seatCard(P.role, P.camp, P.swap, false);
+    }
+    if (ds0) {
+      campCards.good += '<span class="slot good"><span class="tokwrap fix"><img src="assets/crest/good-crest.jpg" alt=""></span>'
+        + '<span class="nm">随机 ' + ds0.take + ' 张</span><span class="sub"><span class="tag">发牌决定 · 固定位</span></span></span>';
+      gSeats += ds0.take; gFill += ds0.take;
+    }
+    // 点上场区的角色：可替换的位列出「能换上的人」，固定位给一句提示
+    var editHtml = '';
+    if (S.slotEdit) {
+      var editCamp = S.slotEdit;
+      var list = editCamp === 'good' ? goodPool : evilPool;
+      editHtml = '<div class="slot-edit ' + editCamp + '"><span class="se-t">' + (editCamp === 'good' ? '正义方' : '邪恶方')
+        + '这个位可以换上谁：</span><span class="se-list">'
+        + (list.length ? list.map(function (x) { return '<button class="slot swap ' + editCamp + ' mini2" data-optional="' + x + '" title="' + esc(meta(x).zh) + '">'
+          + '<span class="tokwrap swap">' + (ART_TOK[x] ? '<img src="assets/token/' + x + '.png" alt="">' : '') + '</span>'
+          + '<span class="nm">' + esc(meta(x).zh) + '</span></button>'; }).join('') : '<span class="se-none">这个阵营已经没有可换上的人了（替换位占满或本档没有可选角色）</span>')
+        + '</span><button class="se-x" data-slotclose="1">收起</button></div>';
+    }
+    html += '<div class="zone-stage" data-zone="stage"><div class="group-title">上场区 <i>本局需要 ' + (r0.needGood || 0) + ' 正义 / ' + (r0.needEvil || 0) + ' 邪恶 · 已排 ' + gFill + ' 正义 + ' + eFill + ' 邪恶</i></div>'
+      + (S.slotMsg ? ('<div class="slot-msg">' + esc(S.slotMsg) + '</div>') : '')
+      + editHtml
       + '<div class="camp-row">'
-      + '<div class="camp-block good"><div class="camp-t"><span class="dot good"></span>正义方 <b>' + gFill + '</b> / ' + (r0.needGood || 0) + ' 位</div><div class="slot-grid">' + campCards.good + '</div></div>'
-      + '<div class="camp-block evil"><div class="camp-t"><span class="dot evil"></span>邪恶方 <b>' + eFill + '</b> / ' + (r0.needEvil || 0) + ' 位</div><div class="slot-grid">' + campCards.evil + '</div></div>'
+      + '<div class="camp-block good" data-dropcamp="good"><div class="camp-t"><span class="dot good"></span>正义方 <b>' + gFill + '</b> / ' + (r0.needGood || 0) + ' 位</div><div class="slot-grid">' + campCards.good + '</div></div>'
+      + '<div class="camp-block evil" data-dropcamp="evil"><div class="camp-t"><span class="dot evil"></span>邪恶方 <b>' + eFill + '</b> / ' + (r0.needEvil || 0) + ' 位</div><div class="slot-grid">' + campCards.evil + '</div></div>'
       + '</div>'
-      + '<div class="footnote">细圆环框＝可以被左上角备选区替换的位；齿轮框＝固定位，不能换。正义方青框、邪恶方赤框。</div></div>';
+      + '<div class="footnote">细圆环框＝可以被左上角备选区替换的位（点它看能换上谁，也可以直接把备选区的人拖进来）；齿轮框＝固定位，不能换；只画框不画人的是待选位。</div></div>';
 
     if (ds0) {
       var d0 = S.deal || ensureDeal();
@@ -1395,6 +1589,8 @@ body[data-theme="xbw"] .camp-block.evil{border-color:#e2574c;background:#fdeeea}
     if (b.footnotes) for (var f = 0; f < b.footnotes.length; f++) notes.push('<div class="footnote">' + esc(b.footnotes[f]) + '</div>');
     html += notes.join('');
     body.innerHTML = html;
+    S.popIn = '';        // 弹出动画只做一次
+    S.pvAnim = '';
   }
 
   function renderVerdict() {
@@ -1858,11 +2054,76 @@ body[data-theme="xbw"] .camp-block.evil{border-color:#e2574c;background:#fdeeea}
     if (dt) { var d = ensureDeal(); if (d) d.showTable = !d.showTable; renderRoles(); return; }
     var et = e.target.closest('button[data-either]');
     if (et) { S.either = et.dataset.either; renderRoles(); renderVerdict(); return; }
+    var xb = e.target.closest('[data-pvclose]');
+    if (xb) { cancelPreview(); return; }
+    var pv = e.target.closest('[data-preview]');
+    if (pv) { confirmPreview(); return; }
+    if (e.target.closest('[data-slotclose]')) { S.slotEdit = ''; renderRoles(); return; }
+    var se = e.target.closest('button[data-slotedit]');
+    if (se) { S.slotEdit = se.dataset.slotedit; S.slotMsg = ''; renderRoles(); return; }
+    if (e.target.closest('[data-fixslot]')) {
+      S.slotMsg = '这是固定位：规则里这个角色每局必上场、不能被备选区换掉。';
+      renderRoles();
+      setTimeout(function () { if (S.slotMsg) { S.slotMsg = ''; renderRoles(); } }, 2200);
+      return;
+    }
     var t = e.target.closest('button.opt,button.slot[data-optional]');
     if (!t || t.disabled) return;
     var id = t.dataset.optional;
-    S.picked[id] = !S.picked[id];
-    resetRun();
+    if (t.classList.contains('taken')) { S.picked[id] = false; S.preview = null; S.slotEdit = ''; resetRun(); return; }  // 上场区里的可选角色：直接退回
+    if (S.slotEdit) { S.slotEdit = ''; applyPick(id); return; }                                                          // 从「能换上谁」里点一个人：直接换
+    if (S.preview === id) { confirmPreview(); return; }                                                // 同一张再点一下＝确认上场
+    sfx('tick');
+    S.pvAnim = S.preview ? 'swap' : '';
+    S.preview = id;
+    renderRoles();
+  });
+  // 拖拽：备选区的角色可以直接拖进上场区落位
+  document.getElementById('rolesBody').addEventListener('dragstart', function (e) {
+    var t = e.target.closest('button.slot[data-optional]');
+    if (!t || t.classList.contains('taken')) return;
+    S.dragId = t.dataset.optional;
+    try { e.dataTransfer.setData('text/plain', S.dragId); e.dataTransfer.effectAllowed = 'move'; } catch (x) {}
+    t.classList.add('dragging');
+  });
+  document.getElementById('rolesBody').addEventListener('dragend', function (e) {
+    var t = e.target.closest('button.slot');
+    if (t) t.classList.remove('dragging');
+    S.dragId = '';
+    var hov = document.querySelectorAll('.drop-hover');
+    for (var i = 0; i < hov.length; i++) hov[i].classList.remove('drop-hover');
+  });
+  document.getElementById('rolesBody').addEventListener('dragover', function (e) {
+    if (!S.dragId) return;
+    var zone = e.target.closest('[data-dropcamp]');
+    if (!zone) return;
+    if (meta(S.dragId).camp !== zone.dataset.dropcamp) return;   // 只能落在同阵营
+    e.preventDefault();
+    try { e.dataTransfer.dropEffect = 'move'; } catch (x) {}
+    zone.classList.add('drop-hover');
+  });
+  document.getElementById('rolesBody').addEventListener('dragleave', function (e) {
+    var zone = e.target.closest('[data-dropcamp]');
+    if (zone) zone.classList.remove('drop-hover');
+  });
+  document.getElementById('rolesBody').addEventListener('drop', function (e) {
+    var zone = e.target.closest('[data-dropcamp]');
+    if (zone) zone.classList.remove('drop-hover');
+    var id = S.dragId || (e.dataTransfer && e.dataTransfer.getData('text/plain'));
+    if (!id || !zone) return;
+    if (meta(id).camp !== zone.dataset.dropcamp) return;
+    e.preventDefault();
+    S.dragId = '';
+    S.preview = null; S.slotEdit = '';
+    sfx('confirm');
+    applyPick(id);
+  });
+  // 点预览牌与备选区以外的地方＝取消预览（不占上场区）
+  document.addEventListener('click', function (e) {
+    if (!S.preview) return;
+    if (e.target.closest('[data-zone="preview"]') || e.target.closest('[data-zone="pool"]')) return;
+    if (e.target.closest('button.opt')) return;
+    cancelPreview();
   });
 
   function onLedgerClick(e) {
