@@ -89,71 +89,80 @@ body[data-theme="xbw"]{
   --app-border:transparent;
   --app-shadow:none;
   --texture:none;
-  --ink:#22222a; --ink-2:#4c4c56; --ink-3:#8a8a94;
-  --panel:#fffdf3; --panel-border:#1d1d1d; --panel-line:#e2dcc9;
+  /* 面底换成背景2 之后底纹很花，次级字不再用灰，改暖棕，保证压得住纹路 */
+  --ink:#22222a; --ink-2:#42280f; --ink-3:#6a4416;
+  --panel:rgba(255,241,206,.80); --panel-border:#1d1d1d; --panel-line:rgba(29,29,29,.22);
   --gold:#bf3f26; --copper:#b1401d; --gold-soft:rgba(250,146,31,.16); --gold-line:rgba(29,29,29,.34);
   --accent:#21aaa0; --accent-deep:#17827a; --accent-text:#eafffb;
-  --chip-bg:#fffdf3; --chip-border:#1d1d1d;
+  --chip-bg:rgba(255,241,206,.80); --chip-border:#1d1d1d;
   --chip-on:#fa921f; --chip-on-border:#1d1d1d; --chip-on-text:#3a2200;
-  --req-bg:#fff9e9; --req-border:#e6dfca; --req-text:#3c3c46;
+  --req-bg:rgba(255,241,206,.62); --req-border:rgba(29,29,29,.30); --req-text:#3c3c46;
   --cnt-bg:#ffe6bd; --cnt-text:#a8541a; --min-bg:#f1ece0; --min-text:#6f6f7a;
   --good:#4aa36a; --evil:#e2574c; --pending:#e2952c;
-  --ok-bg:#e9f8ea; --ok-border:#7cc189; --ok-text:#1f5f2e;
-  --bad-bg:#fdece7; --bad-border:#e2574c; --bad-text:#8f2a1d;
-  --pend-bg:#fff5da; --pend-border:#e2b04a; --pend-text:#8a5a10;
-  --pill-bg:#fffdf3; --pill-border:#d8d2c0;
+  /* 结论条不再给白底（用户：整页任何地方都不要白底），只留描边与字色区分 */
+  --ok-bg:transparent; --ok-border:#2f7a3f; --ok-text:#163a1e;
+  --bad-bg:transparent; --bad-border:#c0392c; --bad-text:#6d1a10;
+  --pend-bg:transparent; --pend-border:#b57a12; --pend-text:#5c3a05;
+  --pill-bg:rgba(255,241,206,.72); --pill-border:rgba(29,29,29,.30);
   --btn:transparent; --btn-text:#ffffff;
   --btn-shadow:none;
   --seek-track:rgba(29,29,29,.14); --seek-fill:#21aaa0;
-  --player-bg:#fffdf3; --player-border:#1d1d1d;
+  --player-bg:rgba(255,241,206,.80); --player-border:#1d1d1d;
   --note:#b1401d; --scroll:#c9c2ad; --empty-ink:#8a8a94;
-  --field:#fffdf3; --field-2:#fffdf3; --solid:#fa921f;
-  --danger-bg:#e2574c; --danger-text:#fff; --stage-bg:#fffdf3;
-  /* 素材路径：全部来自 F:\ai\zhuoyou\ui\xbw（sliced 里的 22 张 + 背景），放在 assets\xbw 与 assets\bg 下 */
-  /* 背景：ui\xbw\背景.png 原图 3.2MB，这里用压好的网页版（1920×1080 / JPEG q80 / 244KB） */
+  --field:rgba(255,241,206,.72); --field-2:rgba(255,241,206,.72); --solid:#fa921f;
+  --danger-bg:#e2574c; --danger-text:#fff; --stage-bg:transparent;
+  /* 背景两层（用户 2026-12-22 追加）：
+   *   底层 = 背景1（即 ui\xbw\背景.png，压成 1920×1080 JPEG 244KB），加 blur(15px)，四周外扩防边缘露白；
+   *   面底 = 背景2（ui\xbw\背景2.png → 1920×1080 JPEG 283KB），不模糊，铺在原来是白底的那层容器里。 */
   --img-bg:url("assets/xbw/bg-page.jpg");
-  background-size:cover;
+  --img-face:url("assets/xbw/bg2-face.jpg");
   --img-frame:url("assets/xbw/frame.png");
   --img-bar-wide:none;
   --img-bar-small:url("assets/xbw/square-teal.png");
   --img-ring-big:url("assets/xbw/donut-red.png");
   --img-ring-small:url("assets/xbw/donut-purple.png");
 }
-/* 瞎掰王的结构件：外框用素材紫框，内层用 3px 黑描边纯色块（素材没有面板内框与长条，见交付里的缺口清单） */
+/* 瞎掰王的结构件：外框用素材紫框，两层背景（底层模糊 / 面底不模糊），面板不再铺白底 */
+body[data-theme="xbw"]{background:#e5931d}
+body[data-theme="xbw"]::before{
+  content:"";position:fixed;inset:-8%;z-index:0;
+  background:var(--img-bg) center center / cover no-repeat;
+  filter:blur(15px);transform:scale(1.03);
+}
 body[data-theme="xbw"] .desk{padding:6.2vh 4.4vw 6.6vh}
 body[data-theme="xbw"] .app{
   border:18px solid transparent; border-image:var(--img-frame) 40 fill / 18px stretch;
-  background:#fffdf3; padding:8px 14px 12px;
+  background:var(--img-face) center center / cover no-repeat #f2ab24; padding:8px 14px 12px;
 }
 body[data-theme="xbw"] .panel{
   border:3px solid #1d1d1d; border-image:none; border-radius:14px;
-  background:#fffdf3; padding:8px 12px 12px;
+  background:transparent; padding:8px 12px 12px;
 }
 body[data-theme="xbw"] .stage{
   border:3px solid #1d1d1d; border-image:none; border-radius:14px;
-  background:#fffdf3; padding:10px 16px 14px;
+  background:transparent; padding:10px 16px 14px;
 }
-/* 选项胶囊：素材只有方形实心块，横向拉伸成条（9 宫格保留黑描边与圆角），选中换成橙款 */
+/* 选项块：用用户新给的 xbw_14_btn_square_solid_teal2（橙款方糖块）九宫格拉成条，选中换青款好区分 */
 body[data-theme="xbw"] .chip{
   height:36px; padding:0 8px; border:8px solid transparent;
-  border-image:var(--img-bar-small) 34 fill / 8px stretch;
-  background:transparent; color:#f6fffe; text-shadow:0 1px 0 rgba(0,0,0,.3);
+  border-image:url("assets/xbw/chip-block.png") 34 fill / 8px stretch;
+  background:transparent; color:#fff8ef; text-shadow:0 1px 0 rgba(0,0,0,.38);
 }
 body[data-theme="xbw"] .chip[aria-pressed="true"]{
-  border-image-source:url("assets/xbw/circle-orange.png");
-  color:#3a2200; text-shadow:none; filter:saturate(1.05) brightness(1.04);
+  border-image-source:url("assets/xbw/square-teal.png");
+  color:#f6fffe; text-shadow:0 1px 0 rgba(0,0,0,.32); filter:saturate(1.05) brightness(1.06);
 }
 body[data-theme="xbw"] .chip small{color:inherit;opacity:.85}
-body[data-theme="xbw"] .back{background:#fffdf3;border:2.5px solid #1d1d1d;color:#22222a}
+body[data-theme="xbw"] .back{background:rgba(255,241,206,.86);border:2.5px solid #1d1d1d;color:#22222a}
 body[data-theme="xbw"] .back:hover{border-color:#fa921f;color:#b1401d}
-body[data-theme="xbw"] .stage-chip{background:#fffdf3;border:2.5px solid #1d1d1d;color:#8a3a12;border-radius:12px}
-body[data-theme="xbw"] .pick-btn{background:#fffdf3;border:2.5px solid #1d1d1d;border-radius:12px}
+body[data-theme="xbw"] .stage-chip{background:rgba(255,241,206,.86);border:2.5px solid #1d1d1d;color:#8a3a12;border-radius:12px}
+body[data-theme="xbw"] .pick-btn{background:rgba(255,241,206,.80);border:2.5px solid #1d1d1d;border-radius:12px}
 body[data-theme="xbw"] .pick-btn:hover{border-color:#fa921f}
 body[data-theme="xbw"] .pick-btn.go{
   background:transparent; border:12px solid transparent;
   border-image:var(--img-bar-small) 34 fill / 12px stretch; color:#f6fffe; border-radius:0;
 }
-body[data-theme="xbw"] .mini{background:#fffdf3;border:2.5px solid #1d1d1d;border-radius:11px;color:#3c3c46}
+body[data-theme="xbw"] .mini{background:rgba(255,241,206,.80);border:2.5px solid #1d1d1d;border-radius:11px;color:#3c3c46}
 body[data-theme="xbw"] .mini:hover{border-color:#fa921f;color:#8a3a12}
 body[data-theme="xbw"] .mini.on{background:#fa921f;border-color:#1d1d1d;color:#3a2200}
 body[data-theme="xbw"] .play-btn{
@@ -164,9 +173,9 @@ body[data-theme="xbw"] .play-btn.alt{
   border-image-source:url("assets/xbw/donut-red.png");
   color:#fff3ee;
 }
-body[data-theme="xbw"] .player{background:#fffdf3;border:3px solid #1d1d1d;border-radius:14px}
-body[data-theme="xbw"] .seat{background:#fff9e9;border:1.5px solid #ddd5bf}
-body[data-theme="xbw"] .st-bgmbar{background:#fff9e9;border:2px solid #1d1d1d;border-radius:12px}
+body[data-theme="xbw"] .player{background:rgba(255,241,206,.80);border:3px solid #1d1d1d;border-radius:14px}
+body[data-theme="xbw"] .seat{background:rgba(255,241,206,.66);border:1.5px solid rgba(29,29,29,.28)}
+body[data-theme="xbw"] .st-bgmbar{background:rgba(255,241,206,.72);border:2px solid #1d1d1d;border-radius:12px}
 body[data-theme="xbw"] .verdict{border-width:2.5px}
 body[data-theme="xbw"] .verdict .crest{
   width:52px;height:52px;border-radius:0;object-fit:contain;box-shadow:none;background:transparent;
