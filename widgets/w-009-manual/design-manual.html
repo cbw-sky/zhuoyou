@@ -591,6 +591,15 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
   function lsSet(k, v){ try { localStorage.setItem(k, v); return true; } catch(e){ return false; } }
   function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
 
+  /* 渲染/存档统一剔掉「来源：」行：页面可见区域与讲解都不出现来源信息 */
+  function stripSourceLines(text){
+    return String(text || '').split('\n').filter(function(line){
+      var t = line.trim();
+      if (!t) return false;
+      if (/^来源\s*[:：]?/.test(t)) return false;
+      return true;
+    }).join('\n').trim();
+  }
   function emptyFields(){
     var f = {};
     BASE.template.intro.concat(BASE.template.flow).forEach(function(it){ f[it.key] = ''; });
@@ -606,7 +615,7 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     };
     var src = (g && g.fields) || {};
     Object.keys(out.fields).forEach(function(k){
-      out.fields[k] = typeof src[k] === 'string' ? src[k] : '';
+      out.fields[k] = typeof src[k] === 'string' ? stripSourceLines(src[k]) : '';
     });
     return out;
   }
@@ -683,7 +692,7 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
   /* ---------- 渲染：中说明书 ---------- */
   function sectionHtml(item){
     var g = currentGame();
-    var val = (g && g.fields && g.fields[item.key]) || '';
+    var val = stripSourceLines((g && g.fields && g.fields[item.key]) || '');
     var empty = !val.trim();
     return '<div class="sec" data-sec="' + esc(item.key) + '">' +
       '<div class="sec-head">' +
@@ -1019,7 +1028,7 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     var list = [];
     if (!game) return list;
     BASE.template.intro.concat(BASE.template.flow).forEach(function(it){
-      var val = (game.fields && game.fields[it.key]) || '';
+      var val = stripSourceLines((game.fields && game.fields[it.key]) || '');
       if (val.trim()) list.push({ title: it.title, text: val.trim() });
     });
     var c = state.contexts[game.id];
