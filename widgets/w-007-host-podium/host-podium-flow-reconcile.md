@@ -1,0 +1,587 @@
+| 结果 | 类别 | 条目 | 定档 | 实际 |
+|---|---|---|---|---|
+| 过 | 身份配置 | 支持人数档位 | [4,5,6,7,8,9,10] | [4,5,6,7,8,9,10] |
+| 过 | 身份配置 | 档位列表(boards) | ["standard","recommended","directors-cut"] | ["standard","recommended","directors-cut"] |
+| 过 | 身份配置 | standard / 4 人 身份与数量 | {"good":2,"evil":2,"roles":{"loyal-servant":2,"morgan":1,"scion":1}} | {"good":2,"evil":2,"roles":{"loyal-servant":2,"morgan":1,"scion":1}} |
+| 过 | 身份配置 | standard / 5 人 身份与数量 | {"good":3,"evil":2,"roles":{"loyal-servant":3,"morgan":1,"scion":1}} | {"good":3,"evil":2,"roles":{"loyal-servant":3,"morgan":1,"scion":1}} |
+| 过 | 身份配置 | standard / 6 人 身份与数量 | {"good":3,"evil":3,"roles":{"changeling":1,"loyal-servant":3,"minion":1,"morgan":1}} | {"good":3,"evil":3,"roles":{"changeling":1,"loyal-servant":3,"minion":1,"morgan":1}} |
+| 过 | 身份配置 | standard / 7 人 身份与数量 | {"good":4,"evil":3,"roles":{"changeling":1,"duke":1,"loyal-servant":3,"minion":1,"morgan":1}} | {"good":4,"evil":3,"roles":{"changeling":1,"duke":1,"loyal-servant":3,"minion":1,"morgan":1}} |
+| 过 | 身份配置 | standard / 8 人 身份与数量 | {"good":5,"evil":3,"roles":{"changeling":1,"duke":1,"loyal-servant":4,"minion":1,"morgan":1}} | {"good":5,"evil":3,"roles":{"changeling":1,"duke":1,"loyal-servant":4,"minion":1,"morgan":1}} |
+| 过 | 身份配置 | standard / 9 人 身份与数量 | {"good":6,"evil":3,"roles":{"archduke":1,"changeling":1,"duke":1,"loyal-servant":4,"minion":1,"morgan":1}} | {"good":6,"evil":3,"roles":{"archduke":1,"changeling":1,"duke":1,"loyal-servant":4,"minion":1,"morgan":1}} |
+| 过 | 身份配置 | standard / 10 人 身份与数量 | {"good":6,"evil":4,"roles":{"archduke":1,"changeling":1,"duke":1,"loyal-servant":4,"minion":2,"morgan":1}} | {"good":6,"evil":4,"roles":{"archduke":1,"changeling":1,"duke":1,"loyal-servant":4,"minion":2,"morgan":1}} |
+| 过 | 身份配置 | recommended / 4 人 身份与数量 | {"good":2,"evil":2,"roles":{"blind-hunter":1,"loyal-servant":2,"morgan":1}} | {"good":2,"evil":2,"roles":{"blind-hunter":1,"loyal-servant":2,"morgan":1}} |
+| 过 | 身份配置 | recommended / 5 人 身份与数量 | {"good":3,"evil":2,"roles":{"blind-hunter":1,"loyal-servant":3,"morgan":1}} | {"good":3,"evil":2,"roles":{"blind-hunter":1,"loyal-servant":3,"morgan":1}} |
+| 过 | 身份配置 | recommended / 6 人 身份与数量 | {"good":3,"evil":3,"roles":{"blind-hunter":1,"cleric":1,"duke":1,"minion":1,"morgan":1,"youth":1}} | {"good":3,"evil":3,"roles":{"blind-hunter":1,"cleric":1,"duke":1,"minion":1,"morgan":1,"youth":1}} |
+| 过 | 身份配置 | recommended / 7 人 身份与数量 | {"good":4,"evil":3,"roles":{"blind-hunter":1,"cleric":1,"duke":1,"minion":1,"morgan":1,"troublemaker":1,"youth":1}} | {"good":4,"evil":3,"roles":{"blind-hunter":1,"cleric":1,"duke":1,"minion":1,"morgan":1,"troublemaker":1,"youth":1}} |
+| 过 | 身份配置 | recommended / 8 人 身份与数量 | {"good":5,"evil":3,"roles":{"blind-hunter":1,"cleric":1,"duke":1,"loyal-servant":1,"minion":1,"morgan":1,"troublemaker":1,"youth":1}} | {"good":5,"evil":3,"roles":{"blind-hunter":1,"cleric":1,"duke":1,"loyal-servant":1,"minion":1,"morgan":1,"troublemaker":1,"youth":1}} |
+| 过 | 身份配置 | recommended / 9 人 身份与数量 | {"good":6,"evil":3,"roles":{"archduke":1,"blind-hunter":1,"cleric":1,"duke":1,"loyal-servant":1,"minion":1,"morgan":1,"troublemaker":1,"youth":1}} | {"good":6,"evil":3,"roles":{"archduke":1,"blind-hunter":1,"cleric":1,"duke":1,"loyal-servant":1,"minion":1,"morgan":1,"troublemaker":1,"youth":1}} |
+| 过 | 身份配置 | recommended / 10 人 身份与数量 | {"good":6,"evil":4,"roles":{"archduke":1,"blind-hunter":1,"cleric":1,"duke":1,"loyal-servant":1,"minion":2,"morgan":1,"troublemaker":1,"youth":1}} | {"good":6,"evil":4,"roles":{"archduke":1,"blind-hunter":1,"cleric":1,"duke":1,"loyal-servant":1,"minion":2,"morgan":1,"troublemaker":1,"youth":1}} |
+| 过 | 身份配置 | directors-cut / 4 人 身份与数量 | {"good":0,"evil":2,"roles":{"blind-hunter":1,"morgan":1}} | {"good":0,"evil":2,"roles":{"blind-hunter":1,"morgan":1}} |
+| 过 | 身份配置 | directors-cut / 5 人 身份与数量 | {"good":0,"evil":3,"roles":{"blind-hunter":1,"minion":1,"morgan":1}} | {"good":0,"evil":3,"roles":{"blind-hunter":1,"minion":1,"morgan":1}} |
+| 过 | 身份配置 | directors-cut / 6 人 身份与数量 | {"good":2,"evil":3,"roles":{"blind-hunter":1,"cleric":1,"duke":1,"minion":1,"morgan":1}} | {"good":2,"evil":3,"roles":{"blind-hunter":1,"cleric":1,"duke":1,"minion":1,"morgan":1}} |
+| 过 | 身份配置 | directors-cut / 7 人 身份与数量 | {"good":2,"evil":4,"roles":{"blind-hunter":1,"cleric":1,"duke":1,"minion":2,"morgan":1}} | {"good":2,"evil":4,"roles":{"blind-hunter":1,"cleric":1,"duke":1,"minion":2,"morgan":1}} |
+| 过 | 身份配置 | directors-cut / 8 人 身份与数量 | {"good":3,"evil":4,"roles":{"blind-hunter":1,"cleric":1,"duke":1,"loyal-servant":1,"minion":2,"morgan":1}} | {"good":3,"evil":4,"roles":{"blind-hunter":1,"cleric":1,"duke":1,"loyal-servant":1,"minion":2,"morgan":1}} |
+| 过 | 身份配置 | directors-cut / 9 人 身份与数量 | {"good":3,"evil":5,"roles":{"archduke":1,"blind-hunter":1,"cleric":1,"loyal-servant":1,"minion":3,"morgan":1}} | {"good":3,"evil":5,"roles":{"archduke":1,"blind-hunter":1,"cleric":1,"loyal-servant":1,"minion":3,"morgan":1}} |
+| 过 | 身份配置 | directors-cut / 10 人 身份与数量 | {"good":4,"evil":5,"roles":{"archduke":1,"blind-hunter":1,"cleric":1,"duke":1,"loyal-servant":1,"minion":3,"morgan":1}} | {"good":4,"evil":5,"roles":{"archduke":1,"blind-hunter":1,"cleric":1,"duke":1,"loyal-servant":1,"minion":3,"morgan":1}} |
+| 过 | 每轮规则 | 4 人 护身符发放轮 | [] | [] |
+| 过 | 每轮规则 | 4 人 第1轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 4 人 第2轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 4 人 第3轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 4 人 第4轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 4 人 第5轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 5 人 护身符发放轮 | [] | [] |
+| 过 | 每轮规则 | 5 人 第1轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 5 人 第2轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 5 人 第3轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 5 人 第4轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 5 人 第5轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 6 人 护身符发放轮 | [2] | [2] |
+| 过 | 每轮规则 | 6 人 第1轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 6 人 第2轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 6 人 第3轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 6 人 第4轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 6 人 第5轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 7 人 护身符发放轮 | [2,3] | [2,3] |
+| 过 | 每轮规则 | 7 人 第1轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 7 人 第2轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 7 人 第3轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 7 人 第4轮 doubleFail(standard) | true | true |
+| 过 | 每轮规则 | 7 人 第5轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 8 人 护身符发放轮 | [2,3,4] | [2,3,4] |
+| 过 | 每轮规则 | 8 人 第1轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 8 人 第2轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 8 人 第3轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 8 人 第4轮 doubleFail(standard) | true | true |
+| 过 | 每轮规则 | 8 人 第5轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 9 人 护身符发放轮 | [2,3,4] | [2,3,4] |
+| 过 | 每轮规则 | 9 人 第1轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 9 人 第2轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 9 人 第3轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 9 人 第4轮 doubleFail(standard) | true | true |
+| 过 | 每轮规则 | 9 人 第5轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 10 人 护身符发放轮 | [2,3,4] | [2,3,4] |
+| 过 | 每轮规则 | 10 人 第1轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 10 人 第2轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 10 人 第3轮 doubleFail(standard) | false | false |
+| 过 | 每轮规则 | 10 人 第4轮 doubleFail(standard) | true | true |
+| 过 | 每轮规则 | 10 人 第5轮 doubleFail(standard) | false | false |
+| 过 | 每句台词 | T00 全部台词原文/音频时长/句后停顿 | [{"id":"L001","text":"圆桌已就位，灯火已点亮。","duration":3.432,"pauseAfter":0},{"id":"L002","text":"亚瑟的传说，从今夜开始。","duration":3.672,"pauseAfter":0}] | [{"id":"L001","text":"圆桌已就位，灯火已点亮。","duration":3.432,"pauseAfter":0},{"id":"L002","text":"亚瑟的传说，从今夜开始。","duration":3.672,"pauseAfter":0}] |
+| 过 | 每句台词 | T00 元信息(阶段/名称/动作/条件) | {"phase":"open","label":"圆桌开局","act":"准备开局","condition":null} | {"phase":"open","label":"圆桌开局","act":"准备开局","condition":null} |
+| 过 | 每句台词 | T00 规则提醒 | null | null |
+| 过 | 自动/手动 | T00 自动推进? | true | true |
+| 过 | 停留时长 | T00 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T01 全部台词原文/音频时长/句后停顿 | [{"id":"L003","text":"请大家看自己的角色牌，记住自己的阵营，只看自己那一张。","duration":6.384,"pauseAfter":8},{"id":"L004","text":"教士和亚瑟这类角色，开局就会拿到一条信息，看清后记住，不用告诉任何人。","duration":8.424," | [{"id":"L003","text":"请大家看自己的角色牌，记住自己的阵营，只看自己那一张。","duration":6.384,"pauseAfter":8},{"id":"L004","text":"教士和亚瑟这类角色，开局就会拿到一条信息，看清后记住，不用告诉任何人。","duration":8.424," |
+| 过 | 每句台词 | T01 元信息(阶段/名称/动作/条件) | {"phase":"open","label":"开局确认","act":"看身份牌","condition":null} | {"phase":"open","label":"开局确认","act":"看身份牌","condition":null} |
+| 过 | 每句台词 | T01 规则提醒 | {"id":"L006","text":"请注意，角色牌只看自己那一张，不要摊在桌上。"} | {"id":"L006","text":"请注意，角色牌只看自己那一张，不要摊在桌上。"} |
+| 过 | 自动/手动 | T01 自动推进? | true | true |
+| 过 | 停留时长 | T01 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T34 全部台词原文/音频时长/句后停顿 | [{"id":"L007","text":"先说这一局双方的阵营。","duration":3.12,"pauseAfter":0},{"id":"L008","text":"亚瑟王与圆桌骑士这一边，是忠臣、教士、公爵、侍从这些守护者；他们的阵营牌与计分标志染着湖水的蓝色。","duration":11.832,"pa | [{"id":"L007","text":"先说这一局双方的阵营。","duration":3.12,"pauseAfter":0},{"id":"L008","text":"亚瑟王与圆桌骑士这一边，是忠臣、教士、公爵、侍从这些守护者；他们的阵营牌与计分标志染着湖水的蓝色。","duration":11.832,"pa |
+| 过 | 每句台词 | T34 元信息(阶段/名称/动作/条件) | {"phase":"open","label":"阵营与获胜条件","act":"听双方阵营与获胜条件","condition":null} | {"phase":"open","label":"阵营与获胜条件","act":"听双方阵营与获胜条件","condition":null} |
+| 过 | 每句台词 | T34 规则提醒 | null | null |
+| 过 | 自动/手动 | T34 自动推进? | true | true |
+| 过 | 停留时长 | T34 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T35 全部台词原文/音频时长/句后停顿 | [{"id":"L013","text":"本局有盲眼杀手，正义方三次成功之后不直接结束，要先过猎杀。","duration":7.68,"pauseAfter":0},{"id":"L014","text":"盲眼杀手公开身份，说中两名正义方的角色，邪恶方翻盘；说错一个，正义方获胜。","duration":9.02 | [{"id":"L013","text":"本局有盲眼杀手，正义方三次成功之后不直接结束，要先过猎杀。","duration":7.68,"pauseAfter":0},{"id":"L014","text":"盲眼杀手公开身份，说中两名正义方的角色，邪恶方翻盘；说错一个，正义方获胜。","duration":9.02 |
+| 过 | 每句台词 | T35 元信息(阶段/名称/动作/条件) | {"phase":"open","label":"获胜条件 · 有猎手","act":"听猎杀规则","condition":"hunter"} | {"phase":"open","label":"获胜条件 · 有猎手","act":"听猎杀规则","condition":"hunter"} |
+| 过 | 每句台词 | T35 规则提醒 | null | null |
+| 过 | 自动/手动 | T35 自动推进? | true | true |
+| 过 | 停留时长 | T35 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T36 全部台词原文/音频时长/句后停顿 | [{"id":"L015","text":"本局没有盲眼杀手，正义方三次成功就直接获胜，没有猎杀这一步。","duration":7.44,"pauseAfter":0}] | [{"id":"L015","text":"本局没有盲眼杀手，正义方三次成功就直接获胜，没有猎杀这一步。","duration":7.44,"pauseAfter":0}] |
+| 过 | 每句台词 | T36 元信息(阶段/名称/动作/条件) | {"phase":"open","label":"获胜条件 · 无猎手","act":"听胜负条件","condition":"nohunter"} | {"phase":"open","label":"获胜条件 · 无猎手","act":"听胜负条件","condition":"nohunter"} |
+| 过 | 每句台词 | T36 规则提醒 | null | null |
+| 过 | 自动/手动 | T36 自动推进? | true | true |
+| 过 | 停留时长 | T36 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T37 全部台词原文/音频时长/句后停顿 | [{"id":"L016","text":"本局四个人，任务少一轮：邪恶方造成两次任务失败，就进入最终任务。","duration":7.584,"pauseAfter":0}] | [{"id":"L016","text":"本局四个人，任务少一轮：邪恶方造成两次任务失败，就进入最终任务。","duration":7.584,"pauseAfter":0}] |
+| 过 | 每句台词 | T37 元信息(阶段/名称/动作/条件) | {"phase":"open","label":"获胜条件 · 4 人少一轮","act":"听 4 人局差异","condition":"count4"} | {"phase":"open","label":"获胜条件 · 4 人少一轮","act":"听 4 人局差异","condition":"count4"} |
+| 过 | 每句台词 | T37 规则提醒 | null | null |
+| 过 | 自动/手动 | T37 自动推进? | true | true |
+| 过 | 停留时长 | T37 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T38 全部台词原文/音频时长/句后停顿 | [{"id":"L017","text":"本局七人以上，第四个任务要出现两张失败牌才算失败，只有一张失败牌仍然算成功。","duration":9.408,"pauseAfter":0}] | [{"id":"L017","text":"本局七人以上，第四个任务要出现两张失败牌才算失败，只有一张失败牌仍然算成功。","duration":9.408,"pauseAfter":0}] |
+| 过 | 每句台词 | T38 元信息(阶段/名称/动作/条件) | {"phase":"open","label":"获胜条件 · 7 人以上双失败","act":"听第 4 轮双失败","condition":"doubleFail"} | {"phase":"open","label":"获胜条件 · 7 人以上双失败","act":"听第 4 轮双失败","condition":"doubleFail"} |
+| 过 | 每句台词 | T38 规则提醒 | null | null |
+| 过 | 自动/手动 | T38 自动推进? | true | true |
+| 过 | 停留时长 | T38 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T02 全部台词原文/音频时长/句后停顿 | [{"id":"L018","text":"所有人闭眼，并伸出拳头。","duration":3.528,"pauseAfter":0}] | [{"id":"L018","text":"所有人闭眼，并伸出拳头。","duration":3.528,"pauseAfter":0}] |
+| 过 | 每句台词 | T02 元信息(阶段/名称/动作/条件) | {"phase":"reveal","label":"闭眼握拳","act":"闭眼 · 伸拳","condition":null} | {"phase":"reveal","label":"闭眼握拳","act":"闭眼 · 伸拳","condition":null} |
+| 过 | 每句台词 | T02 规则提醒 | null | null |
+| 过 | 自动/手动 | T02 自动推进? | true | true |
+| 过 | 停留时长 | T02 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T03 全部台词原文/音频时长/句后停顿 | [{"id":"L019","text":"请盲眼杀手竖起大拇指，好让莫德雷德的爪牙知道你在这里。","duration":6.288,"pauseAfter":0}] | [{"id":"L019","text":"请盲眼杀手竖起大拇指，好让莫德雷德的爪牙知道你在这里。","duration":6.288,"pauseAfter":0}] |
+| 过 | 每句台词 | T03 元信息(阶段/名称/动作/条件) | {"phase":"reveal","label":"杀手竖拇指","act":"杀手竖拇指","condition":"hunter"} | {"phase":"reveal","label":"杀手竖拇指","act":"杀手竖拇指","condition":"hunter"} |
+| 过 | 每句台词 | T03 规则提醒 | {"id":"L020","text":"请注意，盲眼杀手只举拇指，不睁眼。"} | {"id":"L020","text":"请注意，盲眼杀手只举拇指，不睁眼。"} |
+| 过 | 自动/手动 | T03 自动推进? | true | true |
+| 过 | 停留时长 | T03 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T04 全部台词原文/音频时长/句后停顿 | [{"id":"L021","text":"请莫德雷德的爪牙和摩根勒菲睁开眼睛，确认彼此是谁。幻形妖不参与，别跟着睁眼。","duration":9.384,"pauseAfter":0}] | [{"id":"L021","text":"请莫德雷德的爪牙和摩根勒菲睁开眼睛，确认彼此是谁。幻形妖不参与，别跟着睁眼。","duration":9.384,"pauseAfter":0}] |
+| 过 | 每句台词 | T04 元信息(阶段/名称/动作/条件) | {"phase":"reveal","label":"爪牙睁眼","act":"爪牙 / 摩根 睁眼互认","condition":"count6"} | {"phase":"reveal","label":"爪牙睁眼","act":"爪牙 / 摩根 睁眼互认","condition":"count6"} |
+| 过 | 每句台词 | T04 规则提醒 | null | null |
+| 过 | 自动/手动 | T04 自动推进? | true | true |
+| 过 | 停留时长 | T04 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T05 全部台词原文/音频时长/句后停顿 | [{"id":"L022","text":"请莫德雷德的爪牙和摩根勒菲闭上眼睛。","duration":4.584,"pauseAfter":0}] | [{"id":"L022","text":"请莫德雷德的爪牙和摩根勒菲闭上眼睛。","duration":4.584,"pauseAfter":0}] |
+| 过 | 每句台词 | T05 元信息(阶段/名称/动作/条件) | {"phase":"reveal","label":"爪牙闭眼","act":"爪牙闭眼","condition":"count6"} | {"phase":"reveal","label":"爪牙闭眼","act":"爪牙闭眼","condition":"count6"} |
+| 过 | 每句台词 | T05 规则提醒 | null | null |
+| 过 | 自动/手动 | T05 自动推进? | true | true |
+| 过 | 停留时长 | T05 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T06 全部台词原文/音频时长/句后停顿 | [{"id":"L023","text":"盲眼杀手把大拇指收回，重新握好拳头。","duration":4.896,"pauseAfter":0}] | [{"id":"L023","text":"盲眼杀手把大拇指收回，重新握好拳头。","duration":4.896,"pauseAfter":0}] |
+| 过 | 每句台词 | T06 元信息(阶段/名称/动作/条件) | {"phase":"reveal","label":"收回拇指","act":"收回拇指","condition":"hunter6"} | {"phase":"reveal","label":"收回拇指","act":"收回拇指","condition":"hunter6"} |
+| 过 | 每句台词 | T06 规则提醒 | null | null |
+| 过 | 自动/手动 | T06 自动推进? | true | true |
+| 过 | 停留时长 | T06 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T07 全部台词原文/音频时长/句后停顿 | [{"id":"L024","text":"请王储竖起大拇指，好让摩根勒菲待会知道你是谁。","duration":5.616,"pauseAfter":0}] | [{"id":"L024","text":"请王储竖起大拇指，好让摩根勒菲待会知道你是谁。","duration":5.616,"pauseAfter":0}] |
+| 过 | 每句台词 | T07 元信息(阶段/名称/动作/条件) | {"phase":"reveal","label":"王储竖拇指","act":"王储竖拇指","condition":"count45"} | {"phase":"reveal","label":"王储竖拇指","act":"王储竖拇指","condition":"count45"} |
+| 过 | 每句台词 | T07 规则提醒 | {"id":"L025","text":"请注意，只有 4 到 5 人局有王储这一步。"} | {"id":"L025","text":"请注意，只有 4 到 5 人局有王储这一步。"} |
+| 过 | 自动/手动 | T07 自动推进? | true | true |
+| 过 | 停留时长 | T07 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T08 全部台词原文/音频时长/句后停顿 | [{"id":"L026","text":"请摩根勒菲睁开眼睛，确认王储是谁。","duration":4.56,"pauseAfter":0}] | [{"id":"L026","text":"请摩根勒菲睁开眼睛，确认王储是谁。","duration":4.56,"pauseAfter":0}] |
+| 过 | 每句台词 | T08 元信息(阶段/名称/动作/条件) | {"phase":"reveal","label":"摩根认王储","act":"摩根认王储","condition":"count45"} | {"phase":"reveal","label":"摩根认王储","act":"摩根认王储","condition":"count45"} |
+| 过 | 每句台词 | T08 规则提醒 | {"id":"L027","text":"请注意，王储不知道其他邪恶方是谁。"} | {"id":"L027","text":"请注意，王储不知道其他邪恶方是谁。"} |
+| 过 | 自动/手动 | T08 自动推进? | true | true |
+| 过 | 停留时长 | T08 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T09 全部台词原文/音频时长/句后停顿 | [{"id":"L028","text":"请王储把大拇指收回，重新握好拳头。","duration":4.608,"pauseAfter":0}] | [{"id":"L028","text":"请王储把大拇指收回，重新握好拳头。","duration":4.608,"pauseAfter":0}] |
+| 过 | 每句台词 | T09 元信息(阶段/名称/动作/条件) | {"phase":"reveal","label":"王储收拇指","act":"王储收拇指","condition":"count45"} | {"phase":"reveal","label":"王储收拇指","act":"王储收拇指","condition":"count45"} |
+| 过 | 每句台词 | T09 规则提醒 | null | null |
+| 过 | 自动/手动 | T09 自动推进? | true | true |
+| 过 | 停留时长 | T09 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T10 全部台词原文/音频时长/句后停顿 | [{"id":"L029","text":"请摩根勒菲闭上眼睛。","duration":2.928,"pauseAfter":0}] | [{"id":"L029","text":"请摩根勒菲闭上眼睛。","duration":2.928,"pauseAfter":0}] |
+| 过 | 每句台词 | T10 元信息(阶段/名称/动作/条件) | {"phase":"reveal","label":"摩根闭眼","act":"摩根闭眼","condition":"count45"} | {"phase":"reveal","label":"摩根闭眼","act":"摩根闭眼","condition":"count45"} |
+| 过 | 每句台词 | T10 规则提醒 | null | null |
+| 过 | 自动/手动 | T10 自动推进? | true | true |
+| 过 | 停留时长 | T10 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T11 全部台词原文/音频时长/句后停顿 | [{"id":"L030","text":"请所有人睁开眼睛。","duration":2.736,"pauseAfter":0}] | [{"id":"L030","text":"请所有人睁开眼睛。","duration":2.736,"pauseAfter":0}] |
+| 过 | 每句台词 | T11 元信息(阶段/名称/动作/条件) | {"phase":"reveal","label":"全体睁眼","act":"全体睁眼","condition":null} | {"phase":"reveal","label":"全体睁眼","act":"全体睁眼","condition":null} |
+| 过 | 每句台词 | T11 规则提醒 | null | null |
+| 过 | 自动/手动 | T11 自动推进? | true | true |
+| 过 | 停留时长 | T11 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T12 全部台词原文/音频时长/句后停顿 | [{"id":"L031","text":"现在进入队伍编成阶段。请领袖指定本轮任务的队员，可以把自己算进去。","duration":7.968,"pauseAfter":2},{"id":"L032","text":"选完队伍，还要给一名玩家放魔法指示物，也可以给自己。","duration":6.12,"paus | [{"id":"L031","text":"现在进入队伍编成阶段。请领袖指定本轮任务的队员，可以把自己算进去。","duration":7.968,"pauseAfter":2},{"id":"L032","text":"选完队伍，还要给一名玩家放魔法指示物，也可以给自己。","duration":6.12,"paus |
+| 过 | 每句台词 | T12 元信息(阶段/名称/动作/条件) | {"phase":"quest","label":"队伍编成","act":"编队 + 放指示物","condition":null} | {"phase":"quest","label":"队伍编成","act":"编队 + 放指示物","condition":null} |
+| 过 | 每句台词 | T12 规则提醒 | null | null |
+| 过 | 自动/手动 | T12 自动推进? | false | false |
+| 过 | 每句台词 | T13 全部台词原文/音频时长/句后停顿 | [{"id":"L033","text":"被放了魔法指示物的玩家，本轮不能打失败牌。摩根勒菲可以无视这条；青年刚好相反，被放了指示物必须打失败。","duration":11.88,"pauseAfter":0}] | [{"id":"L033","text":"被放了魔法指示物的玩家，本轮不能打失败牌。摩根勒菲可以无视这条；青年刚好相反，被放了指示物必须打失败。","duration":11.88,"pauseAfter":0}] |
+| 过 | 每句台词 | T13 元信息(阶段/名称/动作/条件) | {"phase":"quest","label":"魔法指示物","act":"确认魔法指示物","condition":null} | {"phase":"quest","label":"魔法指示物","act":"确认魔法指示物","condition":null} |
+| 过 | 每句台词 | T13 规则提醒 | {"id":"L034","text":"请注意，持有魔法指示物的玩家只能打成功牌，摩根勒菲和青年例外。"} | {"id":"L034","text":"请注意，持有魔法指示物的玩家只能打成功牌，摩根勒菲和青年例外。"} |
+| 过 | 自动/手动 | T13 自动推进? | false | false |
+| 过 | 每句台词 | T14 全部台词原文/音频时长/句后停顿 | [{"id":"L035","text":"请每位队员拿一张成功牌和一张失败牌，暗中选一张，扣在自己面前。","duration":8.112,"pauseAfter":3},{"id":"L036","text":"正义方默认只能打成功；邪恶方可以自由选择成功或失败。","duration":6.36,"pauseA | [{"id":"L035","text":"请每位队员拿一张成功牌和一张失败牌，暗中选一张，扣在自己面前。","duration":8.112,"pauseAfter":3},{"id":"L036","text":"正义方默认只能打成功；邪恶方可以自由选择成功或失败。","duration":6.36,"pauseA |
+| 过 | 每句台词 | T14 元信息(阶段/名称/动作/条件) | {"phase":"quest","label":"出牌","act":"暗中出牌","condition":null} | {"phase":"quest","label":"出牌","act":"暗中出牌","condition":null} |
+| 过 | 每句台词 | T14 规则提醒 | null | null |
+| 过 | 自动/手动 | T14 自动推进? | false | false |
+| 过 | 每句台词 | T15 全部台词原文/音频时长/句后停顿 | [{"id":"L037","text":"请领袖收齐任务牌，交给两名不在队伍里的玩家洗匀，再当众翻开。","duration":7.152,"pauseAfter":0}] | [{"id":"L037","text":"请领袖收齐任务牌，交给两名不在队伍里的玩家洗匀，再当众翻开。","duration":7.152,"pauseAfter":0}] |
+| 过 | 每句台词 | T15 元信息(阶段/名称/动作/条件) | {"phase":"quest","label":"收牌公开","act":"收牌 · 洗牌 · 翻开","condition":null} | {"phase":"quest","label":"收牌公开","act":"收牌 · 洗牌 · 翻开","condition":null} |
+| 过 | 每句台词 | T15 规则提醒 | null | null |
+| 过 | 自动/手动 | T15 自动推进? | false | false |
+| 过 | 每句台词 | T16 全部台词原文/音频时长/句后停顿 | [{"id":"L038","text":"全部都是成功牌，这个任务成功；出现一张失败牌，这个任务失败。","duration":7.296,"pauseAfter":0}] | [{"id":"L038","text":"全部都是成功牌，这个任务成功；出现一张失败牌，这个任务失败。","duration":7.296,"pauseAfter":0}] |
+| 过 | 每句台词 | T16 元信息(阶段/名称/动作/条件) | {"phase":"quest","label":"任务判定","act":"判定任务结果","condition":null} | {"phase":"quest","label":"任务判定","act":"判定任务结果","condition":null} |
+| 过 | 每句台词 | T16 规则提醒 | {"id":"L039","text":"请注意，任务成功放蓝色计分标志，任务失败放红色。"} | {"id":"L039","text":"请注意，任务成功放蓝色计分标志，任务失败放红色。"} |
+| 过 | 自动/手动 | T16 自动推进? | false | false |
+| 过 | 每句台词 | T17 全部台词原文/音频时长/句后停顿 | [{"id":"L040","text":"本次是第四次任务，需要至少两张失败牌才算失败；只有一张失败牌，任务仍然算成功。","duration":9.624,"pauseAfter":0}] | [{"id":"L040","text":"本次是第四次任务，需要至少两张失败牌才算失败；只有一张失败牌，任务仍然算成功。","duration":9.624,"pauseAfter":0}] |
+| 过 | 每句台词 | T17 元信息(阶段/名称/动作/条件) | {"phase":"quest","label":"双失败（7+第4轮）","act":"第 4 轮：双失败","condition":"doubleFail"} | {"phase":"quest","label":"双失败（7+第4轮）","act":"第 4 轮：双失败","condition":"doubleFail"} |
+| 过 | 每句台词 | T17 规则提醒 | {"id":"L041","text":"请注意，这条只用于 7 人以上局的第 4 轮。"} | {"id":"L041","text":"请注意，这条只用于 7 人以上局的第 4 轮。"} |
+| 过 | 自动/手动 | T17 自动推进? | true | true |
+| 过 | 停留时长 | T17 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T18 全部台词原文/音频时长/句后停顿 | [{"id":"L042","text":"请大家一起核对任务结果，然后把计分标志放到版图上对应的任务格。","duration":7.08,"pauseAfter":0}] | [{"id":"L042","text":"请大家一起核对任务结果，然后把计分标志放到版图上对应的任务格。","duration":7.08,"pauseAfter":0}] |
+| 过 | 每句台词 | T18 元信息(阶段/名称/动作/条件) | {"phase":"quest","label":"记分","act":"记分","condition":null} | {"phase":"quest","label":"记分","act":"记分","condition":null} |
+| 过 | 每句台词 | T18 规则提醒 | {"id":"L043","text":"请注意，每次都要当众核对比分。"} | {"id":"L043","text":"请注意，每次都要当众核对比分。"} |
+| 过 | 自动/手动 | T18 自动推进? | false | false |
+| 过 | 每句台词 | T19 全部台词原文/音频时长/句后停顿 | [{"id":"L044","text":"请领袖指定下一位领袖。不能选已经有退伍领袖标记或护身符的玩家，每位玩家只能当一次领袖。","duration":10.176,"pauseAfter":4},{"id":"L045","text":"新领袖拿走领袖指示物，同时拿一个退伍领袖标记。","duration":5. | [{"id":"L044","text":"请领袖指定下一位领袖。不能选已经有退伍领袖标记或护身符的玩家，每位玩家只能当一次领袖。","duration":10.176,"pauseAfter":4},{"id":"L045","text":"新领袖拿走领袖指示物，同时拿一个退伍领袖标记。","duration":5. |
+| 过 | 每句台词 | T19 元信息(阶段/名称/动作/条件) | {"phase":"quest","label":"下任领袖","act":"指定下任领袖","condition":null} | {"phase":"quest","label":"下任领袖","act":"指定下任领袖","condition":null} |
+| 过 | 每句台词 | T19 规则提醒 | {"id":"L046","text":"请注意，换领袖时领袖指示物和退伍领袖标记要一起交出去。"} | {"id":"L046","text":"请注意，换领袖时领袖指示物和退伍领袖标记要一起交出去。"} |
+| 过 | 自动/手动 | T19 自动推进? | false | false |
+| 过 | 每句台词 | T20 全部台词原文/音频时长/句后停顿 | [{"id":"L047","text":"本轮结束后要放护身符。请现任领袖选一名玩家拿护身符，不能选刚指定的下任领袖，也不能选已经有护身符或退伍标记的玩家。","duration":13.344,"pauseAfter":0}] | [{"id":"L047","text":"本轮结束后要放护身符。请现任领袖选一名玩家拿护身符，不能选刚指定的下任领袖，也不能选已经有护身符或退伍标记的玩家。","duration":13.344,"pauseAfter":0}] |
+| 过 | 每句台词 | T20 元信息(阶段/名称/动作/条件) | {"phase":"quest","label":"护身符发放","act":"发护身符","condition":"amulet"} | {"phase":"quest","label":"护身符发放","act":"发护身符","condition":"amulet"} |
+| 过 | 每句台词 | T20 规则提醒 | {"id":"L048","text":"请注意，护身符数量按人数固定：6 人 1 个，7 人 2 个，8 人以上 3 个。"} | {"id":"L048","text":"请注意，护身符数量按人数固定：6 人 1 个，7 人 2 个，8 人以上 3 个。"} |
+| 过 | 自动/手动 | T20 自动推进? | false | false |
+| 过 | 每句台词 | T21 全部台词原文/音频时长/句后停顿 | [{"id":"L049","text":"护身符持有者在下一轮开始前，秘密查验一名没拿过护身符、也没被护身符查过的玩家的阵营。","duration":9.72,"pauseAfter":15},{"id":"L050","text":"被查的人挑一张忠诚牌递过去，查看结果只记在护身符卡上，查过谁在桌上划掉，不公布结 | [{"id":"L049","text":"护身符持有者在下一轮开始前，秘密查验一名没拿过护身符、也没被护身符查过的玩家的阵营。","duration":9.72,"pauseAfter":15},{"id":"L050","text":"被查的人挑一张忠诚牌递过去，查看结果只记在护身符卡上，查过谁在桌上划掉，不公布结 |
+| 过 | 每句台词 | T21 元信息(阶段/名称/动作/条件) | {"phase":"quest","label":"护身符查验","act":"护身符查验","condition":"amulet"} | {"phase":"quest","label":"护身符查验","act":"护身符查验","condition":"amulet"} |
+| 过 | 每句台词 | T21 规则提醒 | {"id":"L051","text":"请注意，被查验过的人放褪色护身符标记，同一个人不能被查第二次。"} | {"id":"L051","text":"请注意，被查验过的人放褪色护身符标记，同一个人不能被查第二次。"} |
+| 过 | 自动/手动 | T21 自动推进? | false | false |
+| 过 | 每句台词 | T22 全部台词原文/音频时长/句后停顿 | [{"id":"L052","text":"过渡结束。请新领袖准备下一轮的队伍，从队伍编成重新开始。","duration":7.536,"pauseAfter":0}] | [{"id":"L052","text":"过渡结束。请新领袖准备下一轮的队伍，从队伍编成重新开始。","duration":7.536,"pauseAfter":0}] |
+| 过 | 每句台词 | T22 元信息(阶段/名称/动作/条件) | {"phase":"quest","label":"下一轮","act":"进下一轮","condition":null} | {"phase":"quest","label":"下一轮","act":"进下一轮","condition":null} |
+| 过 | 每句台词 | T22 规则提醒 | {"id":"L053","text":"请注意，换领袖之前先把本轮的标记和护身符处理完。"} | {"id":"L053","text":"请注意，换领袖之前先把本轮的标记和护身符处理完。"} |
+| 过 | 自动/手动 | T22 自动推进? | true | true |
+| 过 | 停留时长 | T22 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T23 全部台词原文/音频时长/句后停顿 | [{"id":"L054","text":"正义方已经完成三个任务。请大家一起确认结果：正义方获胜，本局结束。","duration":8.136,"pauseAfter":0}] | [{"id":"L054","text":"正义方已经完成三个任务。请大家一起确认结果：正义方获胜，本局结束。","duration":8.136,"pauseAfter":0}] |
+| 过 | 每句台词 | T23 元信息(阶段/名称/动作/条件) | {"phase":"final","label":"正义方三胜","act":"正义方三胜","condition":"win3nohunter"} | {"phase":"final","label":"正义方三胜","act":"正义方三胜","condition":"win3nohunter"} |
+| 过 | 每句台词 | T23 规则提醒 | {"id":"L055","text":"请注意，没有盲眼杀手时，三次成功就是终局。"} | {"id":"L055","text":"请注意，没有盲眼杀手时，三次成功就是终局。"} |
+| 过 | 自动/手动 | T23 自动推进? | true | true |
+| 过 | 停留时长 | T23 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T24 全部台词原文/音频时长/句后停顿 | [{"id":"L056","text":"正义方完成三个任务。本局有盲眼杀手，按官方勘误，直接进入猎杀，不讨论，也不进行最后机会。","duration":10.608,"pauseAfter":0}] | [{"id":"L056","text":"正义方完成三个任务。本局有盲眼杀手，按官方勘误，直接进入猎杀，不讨论，也不进行最后机会。","duration":10.608,"pauseAfter":0}] |
+| 过 | 每句台词 | T24 元信息(阶段/名称/动作/条件) | {"phase":"final","label":"三胜后猎杀","act":"三胜 → 猎杀","condition":"win3hunter"} | {"phase":"final","label":"三胜后猎杀","act":"三胜 → 猎杀","condition":"win3hunter"} |
+| 过 | 每句台词 | T24 规则提醒 | {"id":"L057","text":"请注意，使用盲眼杀手时，三次成功后先进行猎杀。"} | {"id":"L057","text":"请注意，使用盲眼杀手时，三次成功后先进行猎杀。"} |
+| 过 | 自动/手动 | T24 自动推进? | true | true |
+| 过 | 停留时长 | T24 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T25 全部台词原文/音频时长/句后停顿 | [{"id":"L058","text":"邪恶方已经造成足够多的任务失败，本局进入最终任务阶段。","duration":6.096,"pauseAfter":0},{"id":"L059","text":"所有人开始五分钟自由讨论，讨论莫德雷德的爪牙是谁，时间到立刻停。","duration":7.584,"pau | [{"id":"L058","text":"邪恶方已经造成足够多的任务失败，本局进入最终任务阶段。","duration":6.096,"pauseAfter":0},{"id":"L059","text":"所有人开始五分钟自由讨论，讨论莫德雷德的爪牙是谁，时间到立刻停。","duration":7.584,"pau |
+| 过 | 每句台词 | T25 元信息(阶段/名称/动作/条件) | {"phase":"final","label":"进入最终任务","act":"5 分钟自由讨论","condition":"evil3"} | {"phase":"final","label":"进入最终任务","act":"5 分钟自由讨论","condition":"evil3"} |
+| 过 | 每句台词 | T25 规则提醒 | {"id":"L060","text":"请注意，五分钟讨论时间到点立即停止。"} | {"id":"L060","text":"请注意，五分钟讨论时间到点立即停止。"} |
+| 过 | 自动/手动 | T25 自动推进? | false | false |
+| 过 | 每句台词 | T26 全部台词原文/音频时长/句后停顿 | [{"id":"L061","text":"盲眼杀手，如果你想跳过正义方的最后机会并展开猎杀，现在就行动吧。","duration":7.68,"pauseAfter":0}] | [{"id":"L061","text":"盲眼杀手，如果你想跳过正义方的最后机会并展开猎杀，现在就行动吧。","duration":7.68,"pauseAfter":0}] |
+| 过 | 每句台词 | T26 元信息(阶段/名称/动作/条件) | {"phase":"final","label":"猎杀问句","act":"猎杀问句","condition":"evil3hunter"} | {"phase":"final","label":"猎杀问句","act":"猎杀问句","condition":"evil3hunter"} |
+| 过 | 每句台词 | T26 规则提醒 | {"id":"L062","text":"请注意，盲眼杀手不行动就视为放弃猎杀。"} | {"id":"L062","text":"请注意，盲眼杀手不行动就视为放弃猎杀。"} |
+| 过 | 自动/手动 | T26 自动推进? | false | false |
+| 过 | 每句台词 | T27 全部台词原文/音频时长/句后停顿 | [{"id":"L063","text":"请所有人做好准备。数到三的时候，每个人同时用手指向两位你认为是邪恶方的玩家。一、二、三。","duration":11.568,"pauseAfter":0}] | [{"id":"L063","text":"请所有人做好准备。数到三的时候，每个人同时用手指向两位你认为是邪恶方的玩家。一、二、三。","duration":11.568,"pauseAfter":0}] |
+| 过 | 每句台词 | T27 元信息(阶段/名称/动作/条件) | {"phase":"final","label":"最后机会指认","act":"同时指认两人","condition":"lastchance"} | {"phase":"final","label":"最后机会指认","act":"同时指认两人","condition":"lastchance"} |
+| 过 | 每句台词 | T27 规则提醒 | null | null |
+| 过 | 自动/手动 | T27 自动推进? | false | false |
+| 过 | 每句台词 | T28 全部台词原文/音频时长/句后停顿 | [{"id":"L064","text":"莫德雷德的爪牙们，请把你们的手放下。现在只有正义方还举着手。","duration":7.416,"pauseAfter":0}] | [{"id":"L064","text":"莫德雷德的爪牙们，请把你们的手放下。现在只有正义方还举着手。","duration":7.416,"pauseAfter":0}] |
+| 过 | 每句台词 | T28 元信息(阶段/名称/动作/条件) | {"phase":"final","label":"爪牙放手","act":"爪牙放手","condition":"lastchance"} | {"phase":"final","label":"爪牙放手","act":"爪牙放手","condition":"lastchance"} |
+| 过 | 每句台词 | T28 规则提醒 | {"id":"L065","text":"请注意，降手之后不再更改指认。"} | {"id":"L065","text":"请注意，降手之后不再更改指认。"} |
+| 过 | 自动/手动 | T28 自动推进? | false | false |
+| 过 | 每句台词 | T29 全部台词原文/音频时长/句后停顿 | [{"id":"L066","text":"请大家一起核对台上的指认：所有邪恶方都被指到，而且没有指向任何正义方，正义方获胜；否则邪恶方获胜。","duration":11.04,"pauseAfter":0}] | [{"id":"L066","text":"请大家一起核对台上的指认：所有邪恶方都被指到，而且没有指向任何正义方，正义方获胜；否则邪恶方获胜。","duration":11.04,"pauseAfter":0}] |
+| 过 | 每句台词 | T29 元信息(阶段/名称/动作/条件) | {"phase":"final","label":"宣布胜利方","act":"核对指认","condition":"lastchance"} | {"phase":"final","label":"宣布胜利方","act":"核对指认","condition":"lastchance"} |
+| 过 | 每句台词 | T29 规则提醒 | {"id":"L067","text":"请注意，判定条件是指认覆盖全部邪恶方，且没有指向任何正义方。"} | {"id":"L067","text":"请注意，判定条件是指认覆盖全部邪恶方，且没有指向任何正义方。"} |
+| 过 | 自动/手动 | T29 自动推进? | true | true |
+| 过 | 停留时长 | T29 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T31 全部台词原文/音频时长/句后停顿 | [{"id":"L068","text":"盲眼杀手公开身份，现在说出两位正义方玩家的角色。","duration":5.832,"pauseAfter":2},{"id":"L069","text":"本局有教士，教士必须是其中之一；公爵、大公、学徒都按忠臣算。","duration":8.4,"pauseAfter | [{"id":"L068","text":"盲眼杀手公开身份，现在说出两位正义方玩家的角色。","duration":5.832,"pauseAfter":2},{"id":"L069","text":"本局有教士，教士必须是其中之一；公爵、大公、学徒都按忠臣算。","duration":8.4,"pauseAfter |
+| 过 | 每句台词 | T31 元信息(阶段/名称/动作/条件) | {"phase":"hunt","label":"发动猎杀","act":"猎杀：说两名角色","condition":"hunt"} | {"phase":"hunt","label":"发动猎杀","act":"猎杀：说两名角色","condition":"hunt"} |
+| 过 | 每句台词 | T31 规则提醒 | {"id":"L070","text":"请注意，猎杀要说角色名，不是说座位号。"} | {"id":"L070","text":"请注意，猎杀要说角色名，不是说座位号。"} |
+| 过 | 自动/手动 | T31 自动推进? | false | false |
+| 过 | 每句台词 | T32 全部台词原文/音频时长/句后停顿 | [{"id":"L071","text":"两位都说对，邪恶方获胜；只要错一个，正义方获胜。猎杀结束后不再进行最后机会。","duration":9.552,"pauseAfter":0}] | [{"id":"L071","text":"两位都说对，邪恶方获胜；只要错一个，正义方获胜。猎杀结束后不再进行最后机会。","duration":9.552,"pauseAfter":0}] |
+| 过 | 每句台词 | T32 元信息(阶段/名称/动作/条件) | {"phase":"hunt","label":"猎杀判定","act":"猎杀判定","condition":"hunt"} | {"phase":"hunt","label":"猎杀判定","act":"猎杀判定","condition":"hunt"} |
+| 过 | 每句台词 | T32 规则提醒 | {"id":"L072","text":"请注意，猎杀期间只有盲眼杀手可以说话。"} | {"id":"L072","text":"请注意，猎杀期间只有盲眼杀手可以说话。"} |
+| 过 | 自动/手动 | T32 自动推进? | true | true |
+| 过 | 停留时长 | T32 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 每句台词 | T33 全部台词原文/音频时长/句后停顿 | [{"id":"L073","text":"圆桌的迷雾散去，圣剑与传说见证今夜的选择。","duration":5.496,"pauseAfter":0},{"id":"L074","text":"愿下一次集结，仍有人记得这段故事。","duration":4.32,"pauseAfter":0}] | [{"id":"L073","text":"圆桌的迷雾散去，圣剑与传说见证今夜的选择。","duration":5.496,"pauseAfter":0},{"id":"L074","text":"愿下一次集结，仍有人记得这段故事。","duration":4.32,"pauseAfter":0}] |
+| 过 | 每句台词 | T33 元信息(阶段/名称/动作/条件) | {"phase":"end","label":"收场","act":"收场","condition":null} | {"phase":"end","label":"收场","act":"收场","condition":null} |
+| 过 | 每句台词 | T33 规则提醒 | null | null |
+| 过 | 自动/手动 | T33 自动推进? | true | true |
+| 过 | 停留时长 | T33 有播报停留(ended+1.5s) | 1.5 | 1.5 |
+| 过 | 停留时长 | 无播报段按字数估算最低 8s（T11 模拟无音频） | 8 | 8 |
+| 过 | 每轮段序 | nextFrom 全表 4人/无猎手/标准/第1轮 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T37","T36":"T37","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T37","T36":"T37","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 4人/无猎手/标准/第4轮 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T37","T36":"T37","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T37","T36":"T37","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 4人/有猎手/标准/第1轮 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T37","T36":"T37","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T37","T36":"T37","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 4人/有猎手/标准/第4轮 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T37","T36":"T37","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T37","T36":"T37","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 4人/有猎手/DC/第1轮 | {"T00":"T01","T01":"T34","T34":"T37","T35":"T37","T36":"T37","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T37","T35":"T37","T36":"T37","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 4人/有猎手/DC/第4轮 | {"T00":"T01","T01":"T34","T34":"T37","T35":"T37","T36":"T37","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T37","T35":"T37","T36":"T37","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 5人/无猎手/标准/第1轮 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 5人/无猎手/标准/第4轮 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 5人/有猎手/标准/第1轮 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 5人/有猎手/标准/第4轮 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 5人/有猎手/DC/第1轮 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 5人/有猎手/DC/第4轮 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 6人/无猎手/标准/第1轮 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 6人/无猎手/标准/第4轮 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 6人/有猎手/标准/第1轮 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 6人/有猎手/标准/第4轮 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 6人/有猎手/DC/第1轮 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 6人/有猎手/DC/第4轮 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T02","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 7人/无猎手/标准/第1轮 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 7人/无猎手/标准/第4轮 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T17","T1 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T17","T1 |
+| 过 | 每轮段序 | nextFrom 全表 7人/有猎手/标准/第1轮 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 7人/有猎手/标准/第4轮 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T17","T1 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T17","T1 |
+| 过 | 每轮段序 | nextFrom 全表 7人/有猎手/DC/第1轮 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 7人/有猎手/DC/第4轮 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 8人/无猎手/标准/第1轮 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 8人/无猎手/标准/第4轮 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T17","T1 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T17","T1 |
+| 过 | 每轮段序 | nextFrom 全表 8人/有猎手/标准/第1轮 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 8人/有猎手/标准/第4轮 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T17","T1 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T17","T1 |
+| 过 | 每轮段序 | nextFrom 全表 8人/有猎手/DC/第1轮 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 8人/有猎手/DC/第4轮 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T17","T1 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T17","T1 |
+| 过 | 每轮段序 | nextFrom 全表 10人/无猎手/标准/第1轮 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 10人/无猎手/标准/第4轮 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T17","T1 | {"T00":"T01","T01":"T34","T34":"T36","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T17","T1 |
+| 过 | 每轮段序 | nextFrom 全表 10人/有猎手/标准/第1轮 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 10人/有猎手/标准/第4轮 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T17","T1 | {"T00":"T01","T01":"T34","T34":"T35","T35":"T38","T36":"T38","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T17","T1 |
+| 过 | 每轮段序 | nextFrom 全表 10人/有猎手/DC/第1轮 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T18","T1 |
+| 过 | 每轮段序 | nextFrom 全表 10人/有猎手/DC/第4轮 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T17","T1 | {"T00":"T01","T01":"T34","T34":"T02","T35":"T02","T36":"T02","T37":"T38","T38":"T02","T11":"T12","T12":"T13","T13":"T14","T14":"T15","T15":"T16","T16":"T17","T1 |
+| 过 | 每轮段序 | 揭露段序 4人 无猎手 | ["T02","T07","T08","T09","T10","T11"] | ["T02","T07","T08","T09","T10","T11"] |
+| 过 | 每轮段序 | 揭露段序 4人 有猎手 | ["T02","T07","T08","T09","T10","T11"] | ["T02","T07","T08","T09","T10","T11"] |
+| 过 | 每轮段序 | 揭露段序 5人 无猎手 | ["T02","T07","T08","T09","T10","T11"] | ["T02","T07","T08","T09","T10","T11"] |
+| 过 | 每轮段序 | 揭露段序 5人 有猎手 | ["T02","T07","T08","T09","T10","T11"] | ["T02","T07","T08","T09","T10","T11"] |
+| 过 | 每轮段序 | 揭露段序 6人 无猎手 | ["T02","T04","T05","T11"] | ["T02","T04","T05","T11"] |
+| 过 | 每轮段序 | 揭露段序 6人 有猎手 | ["T02","T03","T04","T05","T06","T11"] | ["T02","T03","T04","T05","T06","T11"] |
+| 过 | 每轮段序 | 揭露段序 7人 无猎手 | ["T02","T04","T05","T11"] | ["T02","T04","T05","T11"] |
+| 过 | 每轮段序 | 揭露段序 7人 有猎手 | ["T02","T03","T04","T05","T06","T11"] | ["T02","T03","T04","T05","T06","T11"] |
+| 过 | 每轮段序 | 揭露段序 8人 无猎手 | ["T02","T04","T05","T11"] | ["T02","T04","T05","T11"] |
+| 过 | 每轮段序 | 揭露段序 8人 有猎手 | ["T02","T03","T04","T05","T06","T11"] | ["T02","T03","T04","T05","T06","T11"] |
+| 过 | 每轮段序 | 揭露段序 9人 无猎手 | ["T02","T04","T05","T11"] | ["T02","T04","T05","T11"] |
+| 过 | 每轮段序 | 揭露段序 9人 有猎手 | ["T02","T03","T04","T05","T06","T11"] | ["T02","T03","T04","T05","T06","T11"] |
+| 过 | 每轮段序 | 揭露段序 10人 无猎手 | ["T02","T04","T05","T11"] | ["T02","T04","T05","T11"] |
+| 过 | 每轮段序 | 揭露段序 10人 有猎手 | ["T02","T03","T04","T05","T06","T11"] | ["T02","T03","T04","T05","T06","T11"] |
+| 过 | 每轮段序 | 揭露段序 4人 DC（未记录规则依据，按工具配置） | ["T02","T03","T04","T05","T06","T11"] | ["T02","T03","T04","T05","T06","T11"] |
+| 过 | 每轮段序 | 揭露段序 5人 DC（未记录规则依据，按工具配置） | ["T02","T03","T04","T05","T06","T11"] | ["T02","T03","T04","T05","T06","T11"] |
+| 过 | 每轮段序 | 揭露段序 6人 DC（未记录规则依据，按工具配置） | ["T02","T04","T05","T11"] | ["T02","T04","T05","T11"] |
+| 过 | 每轮段序 | 揭露段序 7人 DC（未记录规则依据，按工具配置） | ["T02","T04","T05","T11"] | ["T02","T04","T05","T11"] |
+| 过 | 每轮段序 | 揭露段序 8人 DC（未记录规则依据，按工具配置） | ["T02","T04","T05","T11"] | ["T02","T04","T05","T11"] |
+| 过 | 每轮段序 | 揭露段序 9人 DC（未记录规则依据，按工具配置） | ["T02","T04","T05","T11"] | ["T02","T04","T05","T11"] |
+| 过 | 每轮段序 | 揭露段序 10人 DC（未记录规则依据，按工具配置） | ["T02","T04","T05","T11"] | ["T02","T04","T05","T11"] |
+| 过 | 每轮段序 | 4 人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 4 人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 4 人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 4 人 第4轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 5 人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 5 人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 5 人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 5 人 第4轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 5 人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 6 人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 6 人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 每轮段序 | 6 人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 6 人 第4轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 6 人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 7 人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 7 人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 每轮段序 | 7 人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 每轮段序 | 7 人 第4轮 段序 | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 7 人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 8 人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 8 人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 每轮段序 | 8 人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 每轮段序 | 8 人 第4轮 段序 | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 每轮段序 | 8 人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 9 人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 9 人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 每轮段序 | 9 人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 每轮段序 | 9 人 第4轮 段序 | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 每轮段序 | 9 人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 10 人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 每轮段序 | 10 人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 每轮段序 | 10 人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 每轮段序 | 10 人 第4轮 段序 | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 每轮段序 | 10 人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 终局条件 | 无猎手 第3次成功 → T23 正义方三胜 | {"cur":"T23","good":3} | {"cur":"T23","good":3} |
+| 过 | 终局条件 | 有猎手 第3次成功 → T24 三胜后猎杀 | {"cur":"T24","good":3} | {"cur":"T24","good":3} |
+| 过 | 终局条件 | 1 次成功 → 不终局，继续 T19 | {"cur":"T19","good":1} | {"cur":"T19","good":1} |
+| 过 | 终局条件 | 2 次成功 → 不终局，继续 T19 | {"cur":"T19","good":2} | {"cur":"T19","good":2} |
+| 过 | 终局条件 | 6 人 1 次失败 → 不终局，继续 T19 | {"cur":"T19","bad":1} | {"cur":"T19","bad":1} |
+| 过 | 终局条件 | 6 人 2 次失败 → 不终局，继续 T19 | {"cur":"T19","bad":2} | {"cur":"T19","bad":2} |
+| 过 | 终局条件 | 6 人 3 次失败 → T25 进入最终任务 | {"cur":"T25","bad":3} | {"cur":"T25","bad":3} |
+| 过 | 终局条件 | 4 人 2 次失败 → T25 进入最终任务 | {"cur":"T25","bad":2} | {"cur":"T25","bad":2} |
+| 过 | 终局条件 | 4 人 1 次失败 → 不终局，继续 T19 | {"cur":"T19","bad":1} | {"cur":"T19","bad":1} |
+| 过 | 身份/阵营提示 | T34 L008 故事口吻改写文本（页面 lines.js） | 亚瑟王与圆桌骑士这一边，是忠臣、教士、公爵、侍从这些守护者；他们的阵营牌与计分标志染着湖水的蓝色。 | 亚瑟王与圆桌骑士这一边，是忠臣、教士、公爵、侍从这些守护者；他们的阵营牌与计分标志染着湖水的蓝色。 |
+| 过 | 身份/阵营提示 | T34 L009 故事口吻改写文本（页面 lines.js） | 莫德雷德与他的暗影同盟这边，藏着爪牙、摩根勒菲、幻形妖、盲眼杀手；他们的阵营牌与计分标志燃着暗红的火色。 | 莫德雷德与他的暗影同盟这边，藏着爪牙、摩根勒菲、幻形妖、盲眼杀手；他们的阵营牌与计分标志燃着暗红的火色。 |
+| 过 | 身份/阵营提示 | T34 数据 say 与 lines.js 一致 | ["亚瑟王与圆桌骑士这一边，是忠臣、教士、公爵、侍从这些守护者；他们的阵营牌与计分标志染着湖水的蓝色。","莫德雷德与他的暗影同盟这边，藏着爪牙、摩根勒菲、幻形妖、盲眼杀手；他们的阵营牌与计分标志燃着暗红的火色。"] | ["亚瑟王与圆桌骑士这一边，是忠臣、教士、公爵、侍从这些守护者；他们的阵营牌与计分标志染着湖水的蓝色。","莫德雷德与他的暗影同盟这边，藏着爪牙、摩根勒菲、幻形妖、盲眼杀手；他们的阵营牌与计分标志燃着暗红的火色。"] |
+| 过 | 身份/阵营提示 | L008 音频文件存在且非空 | true | true |
+| 过 | 身份/阵营提示 | L009 音频文件存在且非空 | true | true |
+| 过 | 变体分组 | 定档 variants 分组键 | ["standard","recommended","directors-cut"] | ["standard","recommended","directors-cut"] |
+| 过 | 变体分组 | standard 人数覆盖 | [4,5,6,7,8,9,10] | [4,5,6,7,8,9,10] |
+| 过 | 变体分组 | standard 身份配比（定档 vs 页面板子） | 4:2/2:loyal-servantx2,morganx1,scionx1\|5:3/2:loyal-servantx3,morganx1,scionx1\|6:3/3:changelingx1,loyal-servantx3,minionx1,morganx1\|7:4/3:changelingx1,dukex1, | 4:2/2:loyal-servantx2,morganx1,scionx1\|5:3/2:loyal-servantx3,morganx1,scionx1\|6:3/3:changelingx1,loyal-servantx3,minionx1,morganx1\|7:4/3:changelingx1,dukex1, |
+| 过 | 变体分组 | standard 4人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 4人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 4人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 4人 第4轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 5人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 5人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 5人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 5人 第4轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 5人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 6人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 6人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | standard 6人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 6人 第4轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 6人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 7人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 7人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | standard 7人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | standard 7人 第4轮 段序 | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 7人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 8人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 8人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | standard 8人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | standard 8人 第4轮 段序 | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | standard 8人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 9人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 9人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | standard 9人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | standard 9人 第4轮 段序 | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | standard 9人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 10人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 10人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | standard 10人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | standard 10人 第4轮 段序 | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | standard 10人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | standard 三次成功结算 | {"cur":"T23","good":3} | {"cur":"T23","good":3} |
+| 过 | 变体分组 | standard 六人三次失败结算 | {"cur":"T25","bad":3} | {"cur":"T25","bad":3} |
+| 过 | 变体分组 | standard 四人两次失败结算 | {"cur":"T25","bad":2} | {"cur":"T25","bad":2} |
+| 过 | 变体分组 | standard 4人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 4人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 4人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 4人 第4轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 4人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 5人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 5人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 5人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 5人 第4轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 5人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 6人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 6人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 6人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 6人 第4轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 6人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 7人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 7人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 7人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 7人 第4轮 doubleFail | true | true |
+| 过 | 变体分组 | standard 7人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 8人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 8人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 8人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 8人 第4轮 doubleFail | true | true |
+| 过 | 变体分组 | standard 8人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 9人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 9人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 9人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 9人 第4轮 doubleFail | true | true |
+| 过 | 变体分组 | standard 9人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 10人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 10人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 10人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | standard 10人 第4轮 doubleFail | true | true |
+| 过 | 变体分组 | standard 10人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 人数覆盖 | [4,5,6,7,8,9,10] | [4,5,6,7,8,9,10] |
+| 过 | 变体分组 | recommended 身份配比（定档 vs 页面板子） | 4:2/2:blind-hunterx1,loyal-servantx2,morganx1\|5:3/2:blind-hunterx1,loyal-servantx3,morganx1\|6:3/3:blind-hunterx1,clericx1,dukex1,minionx1,morganx1,youthx1\|7: | 4:2/2:blind-hunterx1,loyal-servantx2,morganx1\|5:3/2:blind-hunterx1,loyal-servantx3,morganx1\|6:3/3:blind-hunterx1,clericx1,dukex1,minionx1,morganx1,youthx1\|7: |
+| 过 | 变体分组 | recommended 4人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 4人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 4人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 4人 第4轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 5人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 5人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 5人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 5人 第4轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 5人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 6人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 6人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | recommended 6人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 6人 第4轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 6人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 7人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 7人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | recommended 7人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | recommended 7人 第4轮 段序 | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 7人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 8人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 8人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | recommended 8人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | recommended 8人 第4轮 段序 | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | recommended 8人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 9人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 9人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | recommended 9人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | recommended 9人 第4轮 段序 | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | recommended 9人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 10人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 10人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | recommended 10人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | recommended 10人 第4轮 段序 | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | recommended 10人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | recommended 三次成功结算 | {"cur":"T24","good":3} | {"cur":"T24","good":3} |
+| 过 | 变体分组 | recommended 六人三次失败结算 | {"cur":"T25","bad":3} | {"cur":"T25","bad":3} |
+| 过 | 变体分组 | recommended 四人两次失败结算 | {"cur":"T25","bad":2} | {"cur":"T25","bad":2} |
+| 过 | 变体分组 | recommended 4人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 4人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 4人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 4人 第4轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 4人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 5人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 5人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 5人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 5人 第4轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 5人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 6人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 6人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 6人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 6人 第4轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 6人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 7人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 7人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 7人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 7人 第4轮 doubleFail | true | true |
+| 过 | 变体分组 | recommended 7人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 8人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 8人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 8人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 8人 第4轮 doubleFail | true | true |
+| 过 | 变体分组 | recommended 8人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 9人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 9人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 9人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 9人 第4轮 doubleFail | true | true |
+| 过 | 变体分组 | recommended 9人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 10人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 10人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 10人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | recommended 10人 第4轮 doubleFail | true | true |
+| 过 | 变体分组 | recommended 10人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 人数覆盖 | [4,5,6,7,8,9,10] | [4,5,6,7,8,9,10] |
+| 过 | 变体分组 | directors-cut 身份配比（定档 vs 页面板子） | 4:0/2:blind-hunterx1,morganx1\|5:0/3:blind-hunterx1,minionx1,morganx1\|6:2/3:blind-hunterx1,clericx1,dukex1,minionx1,morganx1\|7:2/4:blind-hunterx1,clericx1,duk | 4:0/2:blind-hunterx1,morganx1\|5:0/3:blind-hunterx1,minionx1,morganx1\|6:2/3:blind-hunterx1,clericx1,dukex1,minionx1,morganx1\|7:2/4:blind-hunterx1,clericx1,duk |
+| 过 | 变体分组 | directors-cut 4人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 4人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 4人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 4人 第4轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 5人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 5人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 5人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 5人 第4轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 5人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 6人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 6人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | directors-cut 6人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 6人 第4轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 6人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 7人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 7人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | directors-cut 7人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | directors-cut 7人 第4轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 7人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 8人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 8人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | directors-cut 8人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | directors-cut 8人 第4轮 段序 | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | directors-cut 8人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 9人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 9人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | directors-cut 9人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | directors-cut 9人 第4轮 段序 | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | directors-cut 9人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 10人 第1轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 10人 第2轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | directors-cut 10人 第3轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | directors-cut 10人 第4轮 段序 | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] | ["T12","T13","T14","T15","T16","T17","T18","JUDGE","T19","T20","T21","T22"] |
+| 过 | 变体分组 | directors-cut 10人 第5轮 段序 | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] | ["T12","T13","T14","T15","T16","T18","JUDGE","T19","T22"] |
+| 过 | 变体分组 | directors-cut 三次成功结算 | {"cur":"T23","good":3} | {"cur":"T23","good":3} |
+| 过 | 变体分组 | directors-cut 六人三次失败结算 | {"cur":"T25","bad":3} | {"cur":"T25","bad":3} |
+| 过 | 变体分组 | directors-cut 四人两次失败结算 | {"cur":"T25","bad":2} | {"cur":"T25","bad":2} |
+| 过 | 变体分组 | directors-cut 4人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 4人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 4人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 4人 第4轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 4人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 5人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 5人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 5人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 5人 第4轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 5人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 6人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 6人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 6人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 6人 第4轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 6人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 7人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 7人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 7人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 7人 第4轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 7人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 8人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 8人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 8人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 8人 第4轮 doubleFail | true | true |
+| 过 | 变体分组 | directors-cut 8人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 9人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 9人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 9人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 9人 第4轮 doubleFail | true | true |
+| 过 | 变体分组 | directors-cut 9人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 10人 第1轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 10人 第2轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 10人 第3轮 doubleFail | false | false |
+| 过 | 变体分组 | directors-cut 10人 第4轮 doubleFail | true | true |
+| 过 | 变体分组 | directors-cut 10人 第5轮 doubleFail | false | false |
+| 过 | 变体分组 | 定档标准/推荐已核、导演剪辑版标记未记录 | {"standard":true,"recommended":true,"directors-cut":false} | {"standard":true,"recommended":true,"directors-cut":false} |
+| 过 | 工具定位 | 定档 md 最前面含「工具定位」前置约束 | true | true |
+| 过 | 私密信息 | 默认有主持 T34 无翻牌入口/无牌面/无重新发牌 | {"seatBtns":0,"selfBtns":0,"cardface":0,"redeal":false} | {"seatBtns":0,"selfBtns":0,"cardface":0,"redeal":false} |
+| 过 | 私密信息 | 默认有主持 T34 仅文字提示「请各自查看手中的身份牌，不要给旁人看」 | true | true |
+| 过 | 私密信息 | 配置页存在无主持自助开关且默认关闭 | true | true |
+| 过 | 私密信息 | 无主持自助：一次只显示当前 P1 一张入口 | {"selfBtns":1,"seat":"0","cardface":0} | {"selfBtns":1,"seat":"0","cardface":0} |
+| 过 | 私密信息 | 无主持自助：点开只显示本人一张 + 立即盖回按钮 | {"selfBtns":0,"cover":true,"openSeat":0} | {"selfBtns":0,"cover":true,"openSeat":0} |
+| 过 | 私密信息 | 无主持自助：盖回后转下一位，P1 不能再翻 | {"selfBtns":1,"nextSeat":"1","cardface":0,"seen0":true,"openSeat":null} | {"selfBtns":1,"nextSeat":"1","cardface":0,"seen0":true,"openSeat":null} |
+| 过 | 私密信息 | 无主持自助：全部看完后不再给翻牌入口 | true | true |
+| 过 | 私密信息 | 扣置牌已查看时不显示牌面角色，只记「私下查看/不公开」 | {"leaked":false,"privateHint":true} | {"leaked":false,"privateHint":true} |
+| 过 | 提醒式台词 | 定档全部台词无「看屏幕牌面再操作」写法 | [] | [] |
+| 过 | 提醒式台词 | 页面 lines.js 全部台词无「看屏幕牌面再操作」写法 | [] | [] |
+| 过 | 提醒式台词 | 定档含底线条款（物理私有信息/提醒式/工具定位） | true | true |
+
+总数 583，通过 583，不过 0；未记录条目 5 条（不计入对账）

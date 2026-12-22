@@ -851,7 +851,8 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     bgmPaused: false, bgmMute: false, bgmCap: 0.7, bgmManualSlot: null,
     clearedNote: '',
     modeSet: 'normal', xiaRound: 1, modeRound: null, hist: [], noHist: false,
-    deal: null,           // 导演剪辑版 4/5 人随机发牌：{ boardId, count, seats:[], aside, revealed, showTable }
+    deal: null,           // 导演剪辑版 4/5 人随机发牌：{ boardId, count, seats:[], aside, revealed, showTable, seen:{}, openSeat:null }
+    selfSeatMode: false,  // 无主持自助看牌：单独入口、默认关闭；开启后按座位顺序逐人看本人一张、看完立即盖回
     either: null          // 板子上的「侍从 / 捣乱者」二选一：记录玩家自己选的那一个
   };
 
@@ -1128,21 +1129,33 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
   }
   function dcDoubleNow() { return isDC() && S.count >= 8 && (S.round === 3 || S.round === 4); }
   function asidePhase() { return isDC() && !!dcDealSpec() && !!(S.curId && SG[S.curId] && SG[S.curId].phase === 'hunt'); }
-  /* 4/5 人无主持看牌：各自点自己座位私密看一张，看完盖回；扣置牌不在座位里 */
+  /* 线下游戏身份牌在玩家手上：默认（有主持）屏幕绝不提供翻牌入口，只给文字提示；
+   * 「无主持自助看牌」是单独入口（配置页开关，默认关闭）：同一时间只显示一位、按 P1→P2… 顺序，
+   * 看完立即点「盖回」，盖回后该座位不能再翻，不能连续翻看多人。 */
+  function selfSeatNext(d) {
+    for (var i = 0; i < d.seats.length; i++) if (!(d.seen && d.seen[i])) return i;
+    return -1;
+  }
   function openSeatsHtml() {
     var d = ensureDeal(); if (!d) return '';
     var h = '';
-    if (d.openSeat !== null && d.openSeat !== undefined) {
+    if (!S.selfSeatMode) {
+      h += '<div class="st-tip"><b>查看身份牌</b>请各自查看手中的身份牌，不要给旁人看。</div>';
+    } else if (d.openSeat !== null && d.openSeat !== undefined) {
       var seatRole = d.seats[d.openSeat], r = meta(seatRole);
-      var coverBtn = '<button class="mini" id="seatCoverBtn">盖回</button>';
-      h += '<div class="st-tip"><b>P' + (d.openSeat + 1) + ' 的角色：' + esc(r.zh) + '</b>（' + (r.camp === 'good' ? '正义方' : '邪恶方') + '）· 只给本人看，记住后点「盖回」</div>'
+      h += '<div class="st-tip"><b>P' + (d.openSeat + 1) + ' 的身份牌（仅本人查看）</b>看完请立即点「盖回」，不要给旁人看。</div>'
         + (ART_CARD[seatRole]
-          ? ('<div class="cardrow"><img class="cardface" src="assets/card/' + seatRole + '.jpg" alt="">' + coverBtn + '</div>')
-          : ('<div class="st-ctrl">' + coverBtn + '</div>'));
+          ? ('<div class="cardrow"><img class="cardface" src="assets/card/' + seatRole + '.jpg" alt=""></div>')
+          : ('<div class="st-tip"><b>' + esc(r.zh) + '</b>（' + (r.camp === 'good' ? '正义方' : '邪恶方') + '）</div>'))
+        + '<div class="st-ctrl"><button class="mini" id="seatCoverBtn">盖回</button></div>';
     } else {
-      h += '<div class="st-tip"><b>开局看牌</b>各自点自己的座位，只看自己那一张，看完盖回；没有主持也能用。</div><div class="st-ctrl">';
-      for (var i = 0; i < d.seats.length; i++) h += '<button class="mini" data-seat="' + i + '">P' + (i + 1) + ((d.seen && d.seen[i]) ? ' 已看' : ' 未看') + '</button>';
-      h += '<button class="mini" id="redealBtn">重新发牌</button></div>';
+      var ni = selfSeatNext(d);
+      if (ni < 0) {
+        h += '<div class="st-tip"><b>无主持自助看牌</b>所有座位都已看完并盖回。</div>';
+      } else {
+        h += '<div class="st-tip"><b>无主持自助看牌 · 当前 P' + (ni + 1) + '</b>请 P' + (ni + 1) + ' 本人点开自己的牌，看完立即盖回，再交给下一位；不能连续翻看多人。</div>'
+          + '<div class="st-ctrl"><button class="mini" id="selfSeatOpen" data-selfseat="' + ni + '">查看 P' + (ni + 1) + ' 的身份牌</button></div>';
+      }
     }
     h += '<div class="st-tip"><b>三张正义牌</b>教士＝知道第一个队长的阵营；公爵＝最后指认阶段角色公开后，可让一名玩家放下一只手；侍从＝被放魔法指示物时反而必须出失败。三套说明每局都完整走一遍，跟抽到哪两张无关。</div>';
     return h;
@@ -1812,15 +1825,17 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 
     if (ds0) {
       var d0 = S.deal || ensureDeal();
-      var asideTxt = (d0 && d0.revealed) ? ('已识别：' + esc(meta(d0.aside).zh)) : '面朝下';
+      var asideTxt = (d0 && d0.revealed) ? '已由盲眼杀手私下查看' : '面朝下';
       html += '<div class="group"><div class="group-title">本局发牌 <i>官方规则 · 随机取 ' + ds0.take + ' 张 + 扣置 1 张</i></div>'
         + '<div class="req-list">'
         + '<span class="req"><span class="dot good"></span>正义方<span class="cnt">×' + ds0.take + '</span><span class="tag">随机取</span></span>'
         + '<span class="req"><span class="dot evil"></span>邪恶方<span class="cnt">×' + (S.count - ds0.take) + '</span><span class="tag">全部发</span></span>'
         + '<span class="req"><span class="dot pending"></span>扣置牌<span class="cnt">×1</span><span class="tag">' + asideTxt + '</span></span>'
         + '</div>'
-        + '<div class="footnote">3 张正义方角色牌（教士 / 公爵 / 侍从）随机取 2 张，与邪恶方角色牌洗匀后发给每位玩家；多余的那 1 张面朝下扣置。发牌张数 = ' + S.count + ' 人 + 1 张扣置 = ' + (S.count + 1) + ' 张。这里不需要任何选择，牌已经随机分好，直接进流程；扣置牌谁都不能看，只在猎杀环节由盲眼杀手识别。</div>'
+        + '<div class="footnote">3 张正义方角色牌（教士 / 公爵 / 侍从）随机取 2 张，与邪恶方角色牌洗匀后发给每位玩家；多余的那 1 张面朝下扣置。发牌张数 = ' + S.count + ' 人 + 1 张扣置 = ' + (S.count + 1) + ' 张。这里不需要任何选择，牌已经随机分好，直接进流程；扣置牌屏幕不公开，只在猎杀环节由盲眼杀手私下查看实体牌。</div>'
         + '<div class="footnote">三张正义牌的能力：教士＝知道第一个队长的阵营；公爵＝最后指认阶段角色公开后，可让任意一名玩家放下一只手；侍从＝被放魔法指示物时反而必须出失败。</div>'
+        + '<div class="st-ctrl"><button class="mini" id="selfSeatToggle" aria-pressed="' + !!S.selfSeatMode + '">无主持自助看牌：' + (S.selfSeatMode ? '开' : '关') + '</button></div>'
+        + '<div class="footnote">无主持自助看牌默认关闭：有主持时屏幕不提供翻牌入口，只提示各自查看手中的身份牌；开启后按 P1→P2… 顺序逐人查看本人一张，看完立即盖回，不能连续翻看多人。</div>'
         + '</div>';
     }
 
@@ -1898,7 +1913,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     return '<div class="ledger-head"><b>本局台账</b><span>第 ' + S.round + ' 轮 · 领袖 P' + S.leader + '</span>'
       + '<span class="sp">比分 ' + S.good + ' 好 / ' + S.bad + ' 坏（终局 ' + (S.count === 4 ? '2' : '3') + ' 负）</span></div>'
       + '<div class="seats">' + seats + '</div>'
-      + (dcDealSpec() ? '<div class="footnote">扣置牌：' + ((S.deal && S.deal.revealed) ? ('已识别 · ' + esc(meta(S.deal.aside).zh)) : '面朝下 1 张（猎杀时由盲眼杀手识别）') + '</div>' : '');
+      + (dcDealSpec() ? '<div class="footnote">扣置牌：' + ((S.deal && S.deal.revealed) ? '已由盲眼杀手私下查看（屏幕不公开牌面）' : '面朝下 1 张（猎杀时由盲眼杀手私下查看实体牌）') + '</div>' : '');
   }
   function renderLedger() {
     var box = document.getElementById('ledger');
@@ -2029,7 +2044,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 
     if (seg.tip && teachNow() && !(isDC() && S.curId === 'T23')) html += '<div class="st-tip"><b>规则提醒</b>' + esc(seg.tip) + '</div>';
     if (dcDoubleNow()) html += '<div class="st-tip"><b>导演剪辑版</b>本次任务要 2 张失败牌才算失败；只有 1 张失败牌，任务仍然算成功。</div>';
-    if (asidePhase()) html += '<div class="st-tip"><b>扣置牌</b>' + ((S.deal && S.deal.revealed) ? ('已由盲眼杀手识别：' + esc(meta(S.deal.aside).zh)) : '面朝下 1 张 · 猎杀时可由盲眼杀手识别') + '</div>';
+    if (asidePhase()) html += '<div class="st-tip"><b>扣置牌</b>' + ((S.deal && S.deal.revealed) ? '已由盲眼杀手私下查看（屏幕不公开牌面）' : '面朝下 1 张 · 猎杀时由盲眼杀手私下查看实体牌') + '</div>';
     if (isDC() && dcDealSpec() && S.curId === 'T31') html += '<div class="st-tip"><b>4/5 人档</b>扣置牌里的角色不在场；盲眼杀手说两名在场正义方玩家的角色，教士如果在场就必须说中。</div>';
     if (isDC() && dcDealSpec() && SG[S.curId] && SG[S.curId].phase === 'open') html += openSeatsHtml();
     html += '<div class="st-next">下一段：<b>' + (nxSeg ? esc(nxSeg.label) : '流程结束') + '</b></div>';
@@ -2045,7 +2060,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       html += '<button class="mini" id="prevBtn"><img class="ic" src="' + ico('rewind') + '" alt="">上一步</button>'
         + '<button class="mini" id="playBtn"><img class="ic" src="' + ico(S.playing ? 'pause' : 'play') + '" alt="">' + (S.err ? '重播' : (S.playing ? '暂停' : '播放')) + '</button>'
         + '<button class="play-btn" id="nextBtn"><img class="ic" src="' + ico('forward') + '" alt="">' + (S.gapCb ? '跳过停顿（' + gapText() + ' 秒）' : '下一步') + '</button>'
-        + (asidePhase() ? '<button class="mini" id="asideBtn"><img class="ic" src="' + ico('exclaim') + '" alt="">' + ((S.deal && S.deal.revealed) ? '扣置牌已识别' : '识别扣置牌') + '</button>' : '')
+        + (asidePhase() ? '<button class="mini" id="asideBtn"><img class="ic" src="' + ico('exclaim') + '" alt="">' + ((S.deal && S.deal.revealed) ? '扣置牌已私下查看' : '标记盲眼杀手已看扣置牌') + '</button>' : '')
         + '<button class="mini" id="panelBtn">选阶段</button>';
     }
     html += '<button class="mini" id="ledgerBtn" aria-pressed="' + !!S.showLedger + '">' + (S.showLedger ? '收起工具' : '工具') + '</button>';
@@ -2265,7 +2280,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
    * 比分、轮次、标记全部归零，第一轮领袖随机抽一位（Math.random，不写死）。 */
   function resetNewGame() {
     S.round = 1; S.good = 0; S.bad = 0; S.marks = {};
-    S.deal = null; S.either = null;
+    S.deal = null; S.either = null; S.selfSeatMode = false;
     S.hist = []; S.noHist = false;
     drawFirstLeader();
   }
@@ -2329,6 +2344,8 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
   document.getElementById('rolesBody').addEventListener('click', function (e) {
     if (Date.now() < suppressClickAt) return;   // 刚完成一次触摸拖拽，浏览器补发的 click 不算点选
     if (Date.now() - lastTouchScrollAt < 350) return;   // 刚滑过屏，手指抬起不算点选
+    var sst = e.target.closest('button#selfSeatToggle');
+    if (sst) { S.selfSeatMode = !S.selfSeatMode; if (S.deal) S.deal.openSeat = null; renderRoles(); renderPlayer(); return; }
     var rd = e.target.closest('button[data-redeal]');
     if (rd) { ensureDeal(true); render(); return; }
     var dt = e.target.closest('button[data-dealtable]');
@@ -2528,17 +2545,24 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
   function onPlayClick(e) {
     var t = e.target.closest('button');
     if (!t || t.disabled) return;
-    if (t.dataset.seat !== undefined) {
+    if (t.id === 'selfSeatToggle') { S.selfSeatMode = !S.selfSeatMode; if (S.deal) S.deal.openSeat = null; renderPlayer(); return; }
+    if (t.id === 'selfSeatOpen') {
       var sd = ensureDeal();
-      if (sd) { sd.openSeat = parseInt(t.dataset.seat, 10); sd.seen = sd.seen || {}; sd.seen[sd.openSeat] = true; renderPlayer(); }
+      if (!sd || !S.selfSeatMode || sd.openSeat !== null) return;
+      var si = parseInt(t.dataset.selfseat, 10);
+      if (si === selfSeatNext(sd)) { sd.openSeat = si; renderPlayer(); }
       return;
     }
     if (t.id === 'seatCoverBtn') {
       var cd = ensureDeal();
-      if (cd) cd.openSeat = null;
-      renderPlayer(); return;
+      if (cd && cd.openSeat !== null && cd.openSeat !== undefined) {
+        cd.seen = cd.seen || {};
+        cd.seen[cd.openSeat] = true;
+        cd.openSeat = null;
+        renderPlayer();
+      }
+      return;
     }
-    if (t.id === 'redealBtn') { ensureDeal(true); renderPlayer(); return; }
     if (t.dataset.moderound) {
       S.modeRound = t.dataset.moderound;
       S.lines = S.curId ? segLineIds(S.curId) : S.lines;
@@ -2638,7 +2662,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     S.count = (hasStep('count') && g.counts && g.counts.length) ? g.counts[1] : null;
     drawFirstLeader();   // 第一轮领袖随机抽一位（不写死 P1）
     window.__w007 = S;   // 只给自动化实测读状态用
-    window.__w007Api = { revealSeq: revealSeq, nextFrom: nextFrom, doubleFail: doubleFail, dcDoubleNow: dcDoubleNow, dcDealSpec: dcDealSpec, afterJudge: afterJudge, autoHoldSec: autoHoldSec, loadSeg: loadSeg, leaveRound: leaveRound, resetNewGame: resetNewGame };   // 只给自动化实测读流程用
+    window.__w007Api = { revealSeq: revealSeq, nextFrom: nextFrom, doubleFail: doubleFail, dcDoubleNow: dcDoubleNow, dcDealSpec: dcDealSpec, afterJudge: afterJudge, autoHoldSec: autoHoldSec, loadSeg: loadSeg, leaveRound: leaveRound, resetNewGame: resetNewGame, ensureDeal: ensureDeal };   // 只给自动化实测读流程用
     render();
   })();
 })();
