@@ -1052,3 +1052,20 @@
 - **改法**：`bgmDesired()` 直接返回 `bgmShownVol()`（`bgmMute/paused` 时为 0），`bgmApply()` 直接写 `el.volume`，0 时所有音轨归零并 `pause()`；`input/change` 都绑；静音态由有效音量推导，`S.bgmLastVol` 供喇叭键恢复；播报/读秒页 `bgmBarHtml(true)` 去掉百分比与曲名；切槽/离页清旧轨、`pick` 页不播。
 - **预防 / 验收**：真实鼠标拖 0/10/39/70/100，逐档断言 `audio.volume==value/100`、0% 所有音轨 `volume=0 && paused`、拖动中途采样相等、滑块/`--p`/百分比/喇叭 `aria-pressed` 四点一致、喇叭再点恢复静音前音量；播报页文本不得命中 `BGM`/曲名/`%`，两档本地+线上连续 5 遍。
 - **关联**：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`、`.tmp\w007r62-verify.mjs`、`F:\ai\zhuoyou\验收条件.md` ZY-110、总坑 `F:\ai\rule\踩坑归档.md` P-464。
+
+
+## PIT-0113 可替换提示整块阵营框发光：固定位乱闪、具体目标卡没提示（2026-12-24 W-007）
+
+- **现象**：5 人标准版拖备选角色到两张「亚瑟的忠臣」目标卡没有任何高亮；右下邪恶方两个不能换的位置（摩根勒菲 / 王储）却一直闪绿光；可选角色用完后绿光仍在。
+- **根因**：`.zone-stage.ok .camp-block` 把配对通过光效整块套在正义 / 邪恶两个框上，与替换态无关；拖拽只给整块 `.camp-block` 加 `.drop-hover`；固定版本仍把忠臣 / 爪牙位按 swap 位渲染；选中 / 拖拽没有具体卡 key。
+- **改法**：去掉整块 ok 绿光；新增 `.slot.replace-target` 与每张上场位唯一 `data-replace-key`；点中具体卡只亮该卡；预览只亮将被替换的那张；拖拽悬停哪张只亮哪张并按 `S.slotPlace` 精确落位；固定位 / 已替换位 / 空位不加目标 class 且拒落；`swapFree` 按「未替换 swap 位 + 阵营仍有可选角色」计算，名额满或不可选时清零；`swap0 = !b.fixed && ...`。
+- **预防 / 验收**：3 版本 × 4–10 人逐档逐张点、悬停、拖放、固定位拒落、选满清光；断言普通态无整块阴影、每张可替换卡 green 色值正确、固定位无 class、选满后 `.replace-target`=0。
+- **关联**：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`、`.tmp\w007r63-verify.mjs`、`F:\ai\zhuoyou\验收条件.md` ZY-111、总坑 `F:\ai\rule\踩坑归档.md` P-465。
+
+## PIT-0114 把用户指定的口吻按钮文案误删成只剩短名（2026-12-24 W-007）
+
+- **现象**：默认口吻三颗从「新手 全程教学模式 / 普通 只有第 1 段教学 / 老手 无教学全程播报模式」被删掉 `<small>` 说明只剩短名，用户明确说这不是他的意思。
+- **根因**：上一轮把用户在平板上的反馈未经原话核对就解释成删说明小字；而文档里用户原话写着三颗完整文案（`design-host-podium.md` L113、`WIKI.md` L3189、`交接文档.md` L74、`验收条件.md` L679 ZY-059）；ZY-109 误记为只留短名且未标作废。
+- **改法**：恢复 `<small>esc(xm[m].desc)</small>` 与 `.step[data-step="mode"] .chip small{font-size:9.5px;margin-left:4px}`；按钮显示恢复原文案，两套皮肤同步；三档逻辑 / 默认普通不变；新增 ZY-111 更正 ZY-109 第①条并保留旧记录。
+- **预防 / 验收**：改文案前引用用户原话文件+行号；脚本断言三颗 name+desc 逐字相等、一行排齐、两套皮肤一致、切换正常；交付回复附原话文件名与行号。
+- **关联**：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`、`design-host-podium.md` L113、`F:\ai\rule\WIKI.md` L3189、`F:\ai\zhuoyou\交接文档.md` L74、`F:\ai\zhuoyou\验收条件.md` L679、`.tmp\w007r63-verify.mjs`、`F:\ai\zhuoyou\验收条件.md` ZY-111、总坑 `F:\ai\rule\踩坑归档.md` P-466。

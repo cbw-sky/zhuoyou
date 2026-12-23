@@ -1119,3 +1119,11 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - **改动**：`design\design-shell.html` L93 `.sun-mark` 背景 `../ui/sliced/1ui/1ui_33_target_blue.png` → `../ui/logo1.png`；`.tmp\gen-pwa-icons.py` 源图改 `ui\logo1.png` 重生成 `pwa\icons\` 四张（暖纸底 `#997f6c`，常规 0.78、maskable 0.70，输出不透明 RGB）；`manifest.json` 图标路径未变（指向同四张文件，无需改文本）；`ui\logo1.png` 新增入库；`node .tmp\gen-precache.mjs 20261223-22` 重生成 `pwa\precache.js`（338 条 / 53.80 MB）。
 - **验证**：`.tmp\logo-verify.mjs` 16/16：1440×900 与 1920×1080 启动页 LOGO 指向 `../ui/logo1.png`、原图 799×809 加载成功、`contain` 52×52（比例差 1.24%）、标题同行不溢出、控制台 0 报错；本地 manifest 三档图标 + apple-touch-icon + logo1 + precache 均 200。截图 `F:\ai\zhuoyou\.screenshots\logo-20261223\shell-1440x900.png`、`shell-1920x1080.png`。离线包 `.tmp\pwa-verify.mjs 5` 连续 5 遍 × 115 项全过（`.tmp\pwa-verify-logo-5pass.log`，206s）。
 - **上线回查**：commit `bae2425` 已推 `main`；线上 `design/design-shell.html`、`manifest.json`、`ui/logo1.png`、`pwa/precache.js` 与四张图标均 200 且与推送内容一致（线上 `design/design-shell.html` 9,228 B = git blob，含 `background:url("../ui/logo1.png") center/contain no-repeat;`）；线上 `pwa/precache.js` 版本 `20261223-22` 且含 `'ui/logo1.png'`。
+
+
+## W-007 主持台 · 可替换绿光精确到具体上场卡 + 默认口吻恢复原话（2026-12-24 00:07）
+
+- **可替换提示**：删除 `.zone-stage.ok .camp-block` 整块绿光；新增 `.slot.replace-target`（与正义方边框同色 `rgba(79,154,142)`，2.5px 边 + 呼吸外光）；上场位带唯一 `data-replace-key`，点中某张上场卡只亮该卡；预览备选角色只亮将替换的那张；拖拽悬停哪张只亮哪张并精确落到该卡（`S.slotPlace`）；固定位 / 已替换位 / 空位不发光且拒绝落位；可选角色选完或替换名额用满后所有绿光清零；固定配置版本全部按固定位渲染。
+- **默认口吻文案恢复**：按文档中用户原话恢复 `renderSteps()` 的 `<small>` 与样式——三颗按钮为「新手 全程教学模式 / 普通 只有第 1 段教学 / 老手 无教学全程播报模式」（原话见 `design-host-podium.md` L113、`WIKI.md` L3189、`交接文档.md` L74、`验收条件.md` L679 ZY-059），两套皮肤同步、一行排齐、切换逻辑不变。
+- **验证**：`.tmp\w007r63-verify.mjs` 两档连续 5 遍 × 45 项 = 450/450（本地 `.tmp\w007r63-verify-5pass.log`、线上 `.tmp\w007r63-online-5pass.log`）；`w007-flow-reconcile.js` 345/345；线上页面 183,568 B 与 git blob 一致、`pwa/precache.js` 版本 `20261223-23`；截图 `.screenshots\w007r63_{standard,recommended,directors-cut}_{4..10}_{1440x900,1920x1080}.png`、`w007r63_standard_{5,6,10}_full_*`、`w007r63_xiaw_mode_*`。
+- **留痕**：验收 ZY-111（更正 ZY-109 第①条）、项目坑 PIT-0113/PIT-0114、总坑 P-465/P-466、总验收 Z-052、偏好 U-265、`design-host-podium.md` / `widget-host-podium.md` 同步；commit `daf637f`。

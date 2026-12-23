@@ -146,3 +146,10 @@
 - 替换态：`.slot.can-take` 2px 金边 + 金外圈呼吸；删 `.slot.dim`；点击固定位 `S.slotEdit=''`；点未点亮备选卡先清 `slotEdit/slotMsg` 再普通点选；点亮点才直接 `applyPick`。
 - BGM：`S.bgmCap` 即输出音量；`bgmShownVol()/bgmIsMuted()/syncBgmUI()` 统一四处 UI；0% 全音轨 `volume=0` 并暂停；新增 `S.bgmLastVol` 供喇叭键恢复；`bgmBarHtml(compact)` 播报/读秒页不输出 `#bgmVolNum` 与 `#bgmNow`；`pick` 页 `v=0`；`bgmApply` 直接落档并暂停旧轨；`bgmEl` 加 `ended` 兜底；`onBgmVolInput` 同时绑 `input/change`。`pwa\precache.js` `20261223-20`→`20261223-21`。
 - 验证：本地/线上各两档连续 5 遍 × 24 项 = 240/240（`.tmp\w007r62-verify.mjs`）；截图 `.screenshots\w007r62_config_*`、`w007r62_preview_*`、`w007r62_stage_*`；commit `be748e3`。
+
+
+### 2026-12-24 00:07 可替换绿光逐张对应 + 默认口吻恢复原话文案
+
+- 可替换态：删 `.zone-stage.ok .camp-block` 整块绿光；新增 `.slot.replace-target{border-color:rgba(79,154,142,1);border-width:2.5px;...;animation:replaceGlow}`；posList 每位加唯一 key（`g0/e1…`），seatCard 对未替换 swap 位输出 `data-replace-key`；`swapFree` 仅收「未替换 swap 位」并叠加 `poolCount[camp]>0` 才生成目标：`S.slotEditKey` 只亮选中卡；`S.dragId` 拖拽时悬停具体卡只亮该卡、否则逐张亮同阵营可替换卡；`S.preview` 只亮将替换的第一张；固定位 / taken / empty 永不进 targetSet；点具体卡→备选卡按 `S.slotPlace[id]` 落到该位；拖放按 `data-replace-key` 落位，固定位 / taken 拒绝落位；固定版本 `swap0=false`。
+- 口吻恢复：`renderSteps()` 恢复 `<small>esc(xm[m].desc)</small>` 与 `.step[data-step="mode"] .chip small{font-size:9.5px;margin-left:4px}`；按钮文字恢复为「新手 全程教学模式 / 普通 只有第 1 段教学 / 老手 无教学全程播报模式」（原话见第 113 行 / WIKI L3189 / 交接文档 L74 / ZY-059）。
+- 验证：`.tmp\w007r63-verify.mjs` 两档连续 5 遍 × 45 项 = 450/450；截图 `.screenshots\w007r63_*`；commit `daf637f`。
