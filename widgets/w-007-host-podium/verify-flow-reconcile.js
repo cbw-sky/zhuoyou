@@ -98,14 +98,27 @@ async function main() {
     const actAuto = !!ps.auto;
     check('自动/手动', sid + ' 自动推进?', sp.auto, actAuto);
     if (sp.auto) {
-      const hold = await evalJS(`window.__w007Api.autoHoldSec('${sid}')`);
-      const expHold = sp.lines.length ? 1.5 : null; // 无播报段单独校验
-      if (expHold !== null) check('停留时长', sid + ' 有播报停留(ended+1.5s)', 1.5, hold);
+      if (!sp.identityHold && sp.lines.length) {
+        const hold = await evalJS(`(function(){var s=window.__w007; s.count=5; return window.__w007Api.autoHoldSec('${sid}');})()`);
+        check('停留时长', sid + ' 有播报停留(ended+1.5s)', 1.5, hold);
+      }
     }
   }
-  // 无播报段按字数估算最低 8 秒（用 T11 临时清空音频行模拟）
-  const unvoiced = await evalJS(`(function(){var s=window.__w007,a=window.__w007Api,L=window.W007_LINES; var bak=L.segments.T11.ids; L.segments.T11.ids=[]; s.lines=[]; var v=a.autoHoldSec('T11'); L.segments.T11.ids=bak; s.lines=null; return v;})()`);
-  check('停留时长', '无播报段按字数估算最低 8s（T11 模拟无音频）', 8, unvoiced);
+  // 身份阶段范围与公式（对账脚本显式核对：T01 + reveal T02–T11，每档 4–10 人）
+  for (const sid of spec.identityHold.segments) {
+    for (const c of spec.counts) {
+      const actual = await evalJS(`(function(){var s=window.__w007; s.count=${c}; return JSON.stringify({ id: window.__w007Api.isIdentityHoldSeg('${sid}'), hold: window.__w007Api.identityHoldSec(${c}), auto: window.__w007Api.autoHoldSec('${sid}') });})()`);
+      const a = JSON.parse(actual);
+      check('停留时长', '身份阶段公式 ' + sid + ' ' + c + '人 = 3.5+(人数-4)*0.5', { id: true, hold: spec.identityHold.byCount[c], auto: spec.identityHold.byCount[c] }, a);
+    }
+  }
+  for (const sid of ['T00', 'T34', 'T17', 'T22', 'T33']) {
+    const hold = await evalJS(`(function(){var s=window.__w007; s.count=10; return JSON.stringify({ id: window.__w007Api.isIdentityHoldSeg('${sid}'), hold: window.__w007Api.autoHoldSec('${sid}') });})()`);
+    check('停留时长', sid + ' 非身份阶段保持 ended+1.5s（10 人也不加）', { id: false, hold: 1.5 }, JSON.parse(hold));
+  }
+  // 无播报段按字数估算最低 8 秒（用非身份的 T00 临时清空音频行模拟）
+  const unvoiced = await evalJS(`(function(){var s=window.__w007,a=window.__w007Api,L=window.W007_LINES; var bak=L.segments.T00.ids; L.segments.T00.ids=[]; s.lines=[]; s.count=10; var v=a.autoHoldSec('T00'); L.segments.T00.ids=bak; s.lines=null; return v;})()`);
+  check('停留时长', '非身份无播报段按字数估算最低 8s（T00 模拟无音频）', 8, unvoiced);
 
   // ===== 5. 流程链：nextFrom =====
   function victoryTailExp(count, hunter, dc) {

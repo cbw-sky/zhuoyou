@@ -153,3 +153,10 @@
 - 可替换态：删 `.zone-stage.ok .camp-block` 整块绿光；新增 `.slot.replace-target{border-color:rgba(79,154,142,1);border-width:2.5px;...;animation:replaceGlow}`；posList 每位加唯一 key（`g0/e1…`），seatCard 对未替换 swap 位输出 `data-replace-key`；`swapFree` 仅收「未替换 swap 位」并叠加 `poolCount[camp]>0` 才生成目标：`S.slotEditKey` 只亮选中卡；`S.dragId` 拖拽时悬停具体卡只亮该卡、否则逐张亮同阵营可替换卡；`S.preview` 只亮将替换的第一张；固定位 / taken / empty 永不进 targetSet；点具体卡→备选卡按 `S.slotPlace[id]` 落到该位；拖放按 `data-replace-key` 落位，固定位 / taken 拒绝落位；固定版本 `swap0=false`。
 - 口吻恢复：`renderSteps()` 恢复 `<small>esc(xm[m].desc)</small>` 与 `.step[data-step="mode"] .chip small{font-size:9.5px;margin-left:4px}`；按钮文字恢复为「新手 全程教学模式 / 普通 只有第 1 段教学 / 老手 无教学全程播报模式」（原话见第 113 行 / WIKI L3189 / 交接文档 L74 / ZY-059）。
 - 验证：`.tmp\w007r63-verify.mjs` 两档连续 5 遍 × 45 项 = 450/450；截图 `.screenshots\w007r63_*`；commit `daf637f`。
+
+
+### 2026-12-24 00:59 阿瓦隆身份阶段停留按人数加长 + 瞎掰王口头解释版完整一局
+
+- 身份阶段停留：新增 `isIdentityHoldSeg(id)`（T01 或 phase reveal）与 `identityHoldSec(count)`（3.5+(clamp(4,10,count)-4)*0.5）；`autoHoldSec` 优先返回；仍只在 `finishSegment`（末句音频 ended）后 `setGap`。4→10 人：3.5/4.0/4.5/5.0/5.5/6.0/6.5 秒；非身份自动段仍 ended+1.5s。
+- 瞎掰王：`host-podium-data.js` game.xia 新增人数档（3–10）/官方 3–9/10 人提示/每人当局次数/初始 3 分/难度说明/16 题卡池；页面新增 xia 状态（xiaCount/xiaHost/xiaTotalRounds/xiaScores/xiaRoles/xiaPhase/xiaHistory/xiaSeen/xiaViewSeat 等）与 `resetXiaGame/drawRoles/drawCard/applyRound/nextRound/startGame`；`renderSteps` 加人数行；`panelHtml` 改为 xiaPanelHtml（总局数/分数/开始/继续/重开/10 人警告）；新增 `xiaPhaseHtml/xiaShell/xiaIdentityHtml/xiaCardBoxHtml/xiaSegExtraHtml` 覆盖身份逐个查看、选难度、看题、发言顺序、指认+质疑牌、本局结算、最终结算；X01/X02/X03 收尾改为进入对应阶段不循环；顶栏 `stageLabel` 与 `stageRunHtml` 轮次改用 `xiaRound` 并显示共 M 轮；`enterGame`/`resetXiaGame`/`xiaNextRound` 清轮次与 `modeRound`；修正 `xiaRoundMode` 笔误。
+- 验证：`.tmp\w007r64-hold-verify.mjs` 34/34、`.tmp\w007r65-xbw-verify.mjs` 36/36、`verify-flow-reconcile.js` 659/659。

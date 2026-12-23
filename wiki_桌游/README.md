@@ -1127,3 +1127,12 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - **默认口吻文案恢复**：按文档中用户原话恢复 `renderSteps()` 的 `<small>` 与样式——三颗按钮为「新手 全程教学模式 / 普通 只有第 1 段教学 / 老手 无教学全程播报模式」（原话见 `design-host-podium.md` L113、`WIKI.md` L3189、`交接文档.md` L74、`验收条件.md` L679 ZY-059），两套皮肤同步、一行排齐、切换逻辑不变。
 - **验证**：`.tmp\w007r63-verify.mjs` 两档连续 5 遍 × 45 项 = 450/450（本地 `.tmp\w007r63-verify-5pass.log`、线上 `.tmp\w007r63-online-5pass.log`）；`w007-flow-reconcile.js` 345/345；线上页面 183,568 B 与 git blob 一致、`pwa/precache.js` 版本 `20261223-23`；截图 `.screenshots\w007r63_{standard,recommended,directors-cut}_{4..10}_{1440x900,1920x1080}.png`、`w007r63_standard_{5,6,10}_full_*`、`w007r63_xiaw_mode_*`。
 - **留痕**：验收 ZY-111（更正 ZY-109 第①条）、项目坑 PIT-0113/PIT-0114、总坑 P-465/P-466、总验收 Z-052、偏好 U-265、`design-host-podium.md` / `widget-host-podium.md` 同步；commit `daf637f`。
+
+
+## W-007 主持台 · 阿瓦隆身份阶段停留按人数加长 + 瞎掰王口头解释版完整一局（2026-12-24 00:59）
+
+- **阿瓦隆身份阶段停留**：T01 看身份牌 + T02–T11 身份确认，自动停留只在最后一句（含规则提醒）音频 `ended` 后由 `finishSegment` 开始计；原 1.5s+2s=3.5s 基础，人数每多 1 人 +0.5s：4 人 3.5 / 5 人 4.0 / 6 人 4.5 / 7 人 5.0 / 8 人 5.5 / 9 人 6.0 / 10 人 6.5 秒；非身份段仍 ended+1.5s。`host-podium-flow-spec.md`、`data/host-podium-flow-spec.js`、`flow-hosting-script.md`、`verify-flow-reconcile.js`、`host-podium-flow-reconcile.md` 同步（659/659）。
+- **瞎掰王口头解释版**：页面只用现有称呼（大聪明 / 老实人 / 瞎掰人 / 质疑牌）；人数档 3–10，10 人标超出支持并明确提示不可开局；总局数＝人数×每人当大聪明次数（3–4 人×3、5–7 人×2、8–9 人×1：9/12/10/12/14/8/9）；每局走身份抽查→选难度 1/2/3→看题→仅老实人看答案（倒计时显示答案，X02E 盖住）→轮流解释→指认老实人 + 最多 1 张质疑牌→公开身份/答案计分（开局每人 3 分；猜中老实人双方 +N；指到瞎掰人该瞎掰人 +N；质疑牌对瞎掰人 大聪明+1/对方-1；给错老实人 大聪明-3）→主问者传左手边、清单轮口吻、重抽身份、换新题；打满进最终结算（总分排名、赢家、每局得分记录、重开一局）；修复顶栏第 N 轮读错字段、换局残留、`xiaRoundMode` 笔误。
+- **验证**：`.tmp\w007r64-hold-verify.mjs` 两档单遍 34/34（真实播放证播完才起算、满时长才切段）；`.tmp\w007r65-xbw-verify.mjs` 两档单遍 36/36（5 人 10 轮从第 1 轮真打到最终结算，逐轮计分/换人/顶栏/重开/10 人提示/重进清态全核，0 报错）；未重复跑 5 遍。
+- **截图**：`.screenshots\w007r64_T01_hold_count10_{1440x900,1920x1080}.png`、`w007r65_xbw_round1_result_*`、`w007r65_xbw_round5_result_*`、`w007r65_xbw_final_settle_*`、`w007r65_xbw_count10_warn_*`。
+- **留痕**：验收 ZY-112 / ZY-113、项目坑 PIT-0115 / PIT-0116、总坑 P-467 / P-468、总验收 Z-053 / Z-054、偏好 U-266 / U-267、`design-host-podium.md` / `widget-host-podium.md` 同步；`pwa/precache.js` `20261224-01`。

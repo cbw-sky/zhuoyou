@@ -5,7 +5,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
  "meta": {
   "positioning": "它是线下桌游的辅助台，不是电子棋盘。玩家围桌玩实体牌；屏幕只做三件事——按流程提醒下一步动作、播报主持该说的话、记录并播报公开结果（第几轮、谁当队长、任务成败、比分、终局）。它看不到桌上的牌，也不知道谁手上是什么，不替玩家发牌、选牌、算牌，不把私密信息上屏。任何设计决定与这段冲突，以这段为准。",
   "title": "W-007 主持台 · 阿瓦隆流程定档",
-  "version": "2026-12-23-v1",
+  "version": "2026-12-24-v1",
   "gameId": "quest",
   "gameName": "阿瓦隆2 · 亚瑟传奇",
   "sources": [
@@ -43,7 +43,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
  ],
  "identities": {
   "standard": {
-   "name": "标准板 · 官方人数表",
+   "name": "标准版",
    "verified": true,
    "source": "F:\\ai\\zhuoyou\\阿瓦隆2亚瑟传奇_角色配置对照表_20261220.md 表A（[PDF] 第3页 / [核准] 一、三源一致）",
    "byCount": {
@@ -1089,6 +1089,38 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "noCheat": "屏幕不替玩家算赢家，赢家由主持人口头报入后点按钮记录；T33 收场顶部显示「本局结果：正义方/邪恶方获胜（胜因）」"
   }
  },
+ "identityHold": {
+  "scope": "阿瓦隆「看身份」T01 开局确认（看身份牌）+「身份确认」揭露阶段 T02–T11（按本局实际出现的段生效）",
+  "segments": [
+   "T01",
+   "T02",
+   "T03",
+   "T04",
+   "T05",
+   "T06",
+   "T07",
+   "T08",
+   "T09",
+   "T10",
+   "T11"
+  ],
+  "trigger": "最后一句（含规则提醒）音频 ended 后由 finishSegment 调 setGap 开始计；播报放完前不计时、不跳走、不与音频抢",
+  "baseSec": 3.5,
+  "oldBaseSec": 1.5,
+  "addedBaseSec": 2,
+  "perExtraPlayerSec": 0.5,
+  "minCount": 4,
+  "byCount": {
+   "4": 3.5,
+   "5": 4,
+   "6": 4.5,
+   "7": 5,
+   "8": 5.5,
+   "9": 6,
+   "10": 6.5
+  },
+  "nonIdentityHold": "其余自动段仍为 ended+1.5s（无播报按字数 4 字/秒、最低 8s）"
+ },
  "segments": {
   "T00": {
    "phase": "open",
@@ -1096,6 +1128,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "准备开局",
    "condition": null,
    "auto": true,
+   "identityHold": false,
    "holdRule": "ended+1.5s",
    "p": [],
    "lines": [
@@ -1122,7 +1155,8 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "看身份牌",
    "condition": null,
    "auto": true,
-   "holdRule": "ended+1.5s",
+   "identityHold": true,
+   "holdRule": "身份阶段：最后一句（含规则提醒）音频 ended 后开始计；基础 1.5s+2s=3.5s，再按人数每多 1 人 +0.5s（4人 3.5s / 5人 4s / 6人 4.5s / 7人 5s / 8人 5.5s / 9人 6s / 10人 6.5s）",
    "p": [
     8,
     5
@@ -1164,6 +1198,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "听双方阵营与获胜条件",
    "condition": null,
    "auto": true,
+   "identityHold": false,
    "holdRule": "ended+1.5s",
    "p": [],
    "lines": [
@@ -1218,6 +1253,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "听猎杀规则",
    "condition": "hunter",
    "auto": true,
+   "identityHold": false,
    "holdRule": "ended+1.5s",
    "p": [],
    "lines": [
@@ -1244,6 +1280,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "听胜负条件",
    "condition": "nohunter",
    "auto": true,
+   "identityHold": false,
    "holdRule": "ended+1.5s",
    "p": [],
    "lines": [
@@ -1263,6 +1300,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "听 4 人局差异",
    "condition": "count4",
    "auto": true,
+   "identityHold": false,
    "holdRule": "ended+1.5s",
    "p": [],
    "lines": [
@@ -1282,6 +1320,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "听第 4 轮双失败",
    "condition": "doubleFail",
    "auto": true,
+   "identityHold": false,
    "holdRule": "ended+1.5s",
    "p": [],
    "lines": [
@@ -1301,7 +1340,8 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "闭眼 · 伸拳",
    "condition": null,
    "auto": true,
-   "holdRule": "ended+1.5s",
+   "identityHold": true,
+   "holdRule": "身份阶段：最后一句（含规则提醒）音频 ended 后开始计；基础 1.5s+2s=3.5s，再按人数每多 1 人 +0.5s（4人 3.5s / 5人 4s / 6人 4.5s / 7人 5s / 8人 5.5s / 9人 6s / 10人 6.5s）",
    "p": [],
    "lines": [
     {
@@ -1320,7 +1360,8 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "杀手竖拇指",
    "condition": "hunter",
    "auto": true,
-   "holdRule": "ended+1.5s",
+   "identityHold": true,
+   "holdRule": "身份阶段：最后一句（含规则提醒）音频 ended 后开始计；基础 1.5s+2s=3.5s，再按人数每多 1 人 +0.5s（4人 3.5s / 5人 4s / 6人 4.5s / 7人 5s / 8人 5.5s / 9人 6s / 10人 6.5s）",
    "p": [],
    "lines": [
     {
@@ -1345,7 +1386,8 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "爪牙 / 摩根 睁眼互认",
    "condition": "count6",
    "auto": true,
-   "holdRule": "ended+1.5s",
+   "identityHold": true,
+   "holdRule": "身份阶段：最后一句（含规则提醒）音频 ended 后开始计；基础 1.5s+2s=3.5s，再按人数每多 1 人 +0.5s（4人 3.5s / 5人 4s / 6人 4.5s / 7人 5s / 8人 5.5s / 9人 6s / 10人 6.5s）",
    "p": [],
    "lines": [
     {
@@ -1364,7 +1406,8 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "爪牙闭眼",
    "condition": "count6",
    "auto": true,
-   "holdRule": "ended+1.5s",
+   "identityHold": true,
+   "holdRule": "身份阶段：最后一句（含规则提醒）音频 ended 后开始计；基础 1.5s+2s=3.5s，再按人数每多 1 人 +0.5s（4人 3.5s / 5人 4s / 6人 4.5s / 7人 5s / 8人 5.5s / 9人 6s / 10人 6.5s）",
    "p": [],
    "lines": [
     {
@@ -1383,7 +1426,8 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "收回拇指",
    "condition": "hunter6",
    "auto": true,
-   "holdRule": "ended+1.5s",
+   "identityHold": true,
+   "holdRule": "身份阶段：最后一句（含规则提醒）音频 ended 后开始计；基础 1.5s+2s=3.5s，再按人数每多 1 人 +0.5s（4人 3.5s / 5人 4s / 6人 4.5s / 7人 5s / 8人 5.5s / 9人 6s / 10人 6.5s）",
    "p": [],
    "lines": [
     {
@@ -1402,7 +1446,8 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "王储竖拇指",
    "condition": "count45",
    "auto": true,
-   "holdRule": "ended+1.5s",
+   "identityHold": true,
+   "holdRule": "身份阶段：最后一句（含规则提醒）音频 ended 后开始计；基础 1.5s+2s=3.5s，再按人数每多 1 人 +0.5s（4人 3.5s / 5人 4s / 6人 4.5s / 7人 5s / 8人 5.5s / 9人 6s / 10人 6.5s）",
    "p": [],
    "lines": [
     {
@@ -1427,7 +1472,8 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "摩根认王储",
    "condition": "count45",
    "auto": true,
-   "holdRule": "ended+1.5s",
+   "identityHold": true,
+   "holdRule": "身份阶段：最后一句（含规则提醒）音频 ended 后开始计；基础 1.5s+2s=3.5s，再按人数每多 1 人 +0.5s（4人 3.5s / 5人 4s / 6人 4.5s / 7人 5s / 8人 5.5s / 9人 6s / 10人 6.5s）",
    "p": [],
    "lines": [
     {
@@ -1452,7 +1498,8 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "王储收拇指",
    "condition": "count45",
    "auto": true,
-   "holdRule": "ended+1.5s",
+   "identityHold": true,
+   "holdRule": "身份阶段：最后一句（含规则提醒）音频 ended 后开始计；基础 1.5s+2s=3.5s，再按人数每多 1 人 +0.5s（4人 3.5s / 5人 4s / 6人 4.5s / 7人 5s / 8人 5.5s / 9人 6s / 10人 6.5s）",
    "p": [],
    "lines": [
     {
@@ -1471,7 +1518,8 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "摩根闭眼",
    "condition": "count45",
    "auto": true,
-   "holdRule": "ended+1.5s",
+   "identityHold": true,
+   "holdRule": "身份阶段：最后一句（含规则提醒）音频 ended 后开始计；基础 1.5s+2s=3.5s，再按人数每多 1 人 +0.5s（4人 3.5s / 5人 4s / 6人 4.5s / 7人 5s / 8人 5.5s / 9人 6s / 10人 6.5s）",
    "p": [],
    "lines": [
     {
@@ -1490,7 +1538,8 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "全体睁眼",
    "condition": null,
    "auto": true,
-   "holdRule": "ended+1.5s",
+   "identityHold": true,
+   "holdRule": "身份阶段：最后一句（含规则提醒）音频 ended 后开始计；基础 1.5s+2s=3.5s，再按人数每多 1 人 +0.5s（4人 3.5s / 5人 4s / 6人 4.5s / 7人 5s / 8人 5.5s / 9人 6s / 10人 6.5s）",
    "p": [],
    "lines": [
     {
@@ -1509,6 +1558,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "编队 + 放指示物",
    "condition": null,
    "auto": false,
+   "identityHold": false,
    "holdRule": "manual（等玩家点下一步/判定按钮）",
    "p": [
     2
@@ -1537,6 +1587,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "确认魔法指示物",
    "condition": null,
    "auto": false,
+   "identityHold": false,
    "holdRule": "manual（等玩家点下一步/判定按钮）",
    "p": [],
    "lines": [
@@ -1562,6 +1613,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "暗中出牌",
    "condition": null,
    "auto": false,
+   "identityHold": false,
    "holdRule": "manual（等玩家点下一步/判定按钮）",
    "p": [
     3
@@ -1590,6 +1642,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "收牌 · 洗牌 · 翻开",
    "condition": null,
    "auto": false,
+   "identityHold": false,
    "holdRule": "manual（等玩家点下一步/判定按钮）",
    "p": [],
    "lines": [
@@ -1609,6 +1662,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "判定任务结果",
    "condition": null,
    "auto": false,
+   "identityHold": false,
    "holdRule": "manual（等玩家点下一步/判定按钮）",
    "p": [],
    "lines": [
@@ -1634,6 +1688,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "第 4 轮：双失败",
    "condition": "doubleFail",
    "auto": true,
+   "identityHold": false,
    "holdRule": "ended+1.5s",
    "p": [],
    "lines": [
@@ -1659,6 +1714,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "记分",
    "condition": null,
    "auto": false,
+   "identityHold": false,
    "holdRule": "manual（等玩家点下一步/判定按钮）",
    "p": [],
    "lines": [
@@ -1684,6 +1740,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "指定下任领袖",
    "condition": null,
    "auto": false,
+   "identityHold": false,
    "holdRule": "manual（等玩家点下一步/判定按钮）",
    "p": [
     4
@@ -1718,6 +1775,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "发护身符",
    "condition": "amulet",
    "auto": false,
+   "identityHold": false,
    "holdRule": "manual（等玩家点下一步/判定按钮）",
    "p": [],
    "lines": [
@@ -1743,6 +1801,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "护身符查验",
    "condition": "amulet",
    "auto": false,
+   "identityHold": false,
    "holdRule": "manual（等玩家点下一步/判定按钮）",
    "p": [
     15
@@ -1777,6 +1836,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "进下一轮",
    "condition": null,
    "auto": true,
+   "identityHold": false,
    "holdRule": "ended+1.5s",
    "p": [],
    "lines": [
@@ -1802,6 +1862,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "正义方三胜",
    "condition": "win3nohunter",
    "auto": true,
+   "identityHold": false,
    "holdRule": "ended+1.5s",
    "p": [],
    "lines": [
@@ -1827,6 +1888,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "三胜 → 猎杀",
    "condition": "win3hunter",
    "auto": true,
+   "identityHold": false,
    "holdRule": "ended+1.5s",
    "p": [],
    "lines": [
@@ -1852,6 +1914,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "5 分钟自由讨论",
    "condition": "evil3",
    "auto": false,
+   "identityHold": false,
    "holdRule": "manual（等玩家点下一步/判定按钮）",
    "p": [],
    "lines": [
@@ -1884,6 +1947,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "猎杀问句",
    "condition": "evil3hunter",
    "auto": false,
+   "identityHold": false,
    "holdRule": "manual（等玩家点下一步/判定按钮）",
    "p": [],
    "lines": [
@@ -1909,6 +1973,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "同时指认两人",
    "condition": "lastchance",
    "auto": false,
+   "identityHold": false,
    "holdRule": "manual（等玩家点下一步/判定按钮）",
    "p": [],
    "lines": [
@@ -1928,6 +1993,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "爪牙放手",
    "condition": "lastchance",
    "auto": false,
+   "identityHold": false,
    "holdRule": "manual（等玩家点下一步/判定按钮）",
    "p": [],
    "lines": [
@@ -1953,6 +2019,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "核对指认",
    "condition": "lastchance",
    "auto": false,
+   "identityHold": false,
    "holdRule": "manual（播报后等主持按桌面结果点选赢家）",
    "resultInput": "主持人口头报入赢家后点 finalGood/finalEvil 记录，选完进 T33 收场并显示本局结果",
    "p": [],
@@ -1979,6 +2046,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "猎杀：说两名角色",
    "condition": "hunt",
    "auto": false,
+   "identityHold": false,
    "holdRule": "manual（等玩家点下一步/判定按钮）",
    "p": [
     2
@@ -2013,6 +2081,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "猎杀判定",
    "condition": "hunt",
    "auto": false,
+   "identityHold": false,
    "holdRule": "manual（播报后等主持按桌面结果点选赢家）",
    "resultInput": "主持人口头报入赢家后点 finalGood/finalEvil 记录，选完进 T33 收场并显示本局结果",
    "p": [],
@@ -2039,6 +2108,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "act": "收场",
    "condition": null,
    "auto": true,
+   "identityHold": false,
    "holdRule": "ended+1.5s",
    "p": [],
    "lines": [

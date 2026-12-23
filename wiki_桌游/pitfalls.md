@@ -1069,3 +1069,18 @@
 - **改法**：恢复 `<small>esc(xm[m].desc)</small>` 与 `.step[data-step="mode"] .chip small{font-size:9.5px;margin-left:4px}`；按钮显示恢复原文案，两套皮肤同步；三档逻辑 / 默认普通不变；新增 ZY-111 更正 ZY-109 第①条并保留旧记录。
 - **预防 / 验收**：改文案前引用用户原话文件+行号；脚本断言三颗 name+desc 逐字相等、一行排齐、两套皮肤一致、切换正常；交付回复附原话文件名与行号。
 - **关联**：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`、`design-host-podium.md` L113、`F:\ai\rule\WIKI.md` L3189、`F:\ai\zhuoyou\交接文档.md` L74、`F:\ai\zhuoyou\验收条件.md` L679、`.tmp\w007r63-verify.mjs`、`F:\ai\zhuoyou\验收条件.md` ZY-111、总坑 `F:\ai\rule\踩坑归档.md` P-466。
+
+
+## PIT-0115 身份阶段自动停留按人数加长：必须从最后一句音频结束后再计（2026-12-24 W-007）
+
+- **现象/风险**：T01 看身份 + 揭示 T02–T11 停留改成基础 3.5s + 每多 1 人 0.5s（4→10 人 3.5…6.5s），若写进数据 auto 数字或提前计时会先于最后一句音频结束就推进。
+- **改法**：`isIdentityHoldSeg(id)` 判定 T01 或 `phase==='reveal'`；`identityHoldSec(count)=round((3.5+(clamp(4,10,count)-4)*0.5)*10)/10`；`autoHoldSec` 优先返回；仍只有 `finishSegment`（最后一句含规则提醒音频 ended 回调）调用 `setGap`；`window.__w007Api` 暴露函数供对账。定档与流程表由生成器同步，对账脚本逐段逐人数核对。
+- **预防 / 验收**：真实播放断言播放中无 gap、ended 后 gapTotal==公式值、gap 到切段时长 ≥ 预期-0.18s；多句 T01 跳句后停顿后仍等最后一句；非身份段保持 1.5s；对账 659/659。
+- **关联**：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`、`host-podium-flow-spec.md`、`verify-flow-reconcile.js`、`.tmp\w007r64-hold-verify.mjs`、`F:\ai\zhuoyou\验收条件.md` ZY-112、总坑 `F:\ai\rule\踩坑归档.md` P-467。
+
+## PIT-0116 瞎掰王无结束条件循环转 + 顶栏轮次读错字段 + 换局残留 + 字段笔误（2026-12-24 W-007）
+
+- **现象**：X03 播完 `xiaRound+1` 并 1.4s 后回 X01 无限循环；顶栏「第 N 轮」读 `S.round` 对瞎掰王永远第 1 轮；换局不清 `modeRound`；旧分支 `S.xiaRoundMode` 拼错残留；页面没有人数档/总局数/指认计分/换人换题/最终结算。
+- **改法**：data 加 `xia` 配置（3–10 人数档、官方 3–9 与 10 人提示、每人当局次数、初始 3 分、难度说明、16 题卡池）；页面加 `xiaCount/xiaHost/xiaTotalRounds/xiaScores/xiaRoles/xiaPhase/xiaHistory...`；`resetXiaGame()` 清轮次分数历史与 `modeRound`；完整阶段机（身份逐个查看→难度→看题→X02+倒计时仅显示答案→X02E 封答案→X03 发言→指认+质疑牌→公开计分→传左手边换身份换题→最终结算排名/赢家/每局记录/重开）；顶栏与舞台轮次统一用 `xiaRound` 并显示共 M 轮；修正 `xiaRoundMode` 笔误。
+- **预防 / 验收**：脚本用按钮从第 1 轮打到最终结算（5 人 10 轮），逐轮断言计分（猜中老实人双方+N、指到瞎掰人该人+N、质疑牌对瞎掰人+1/-1、给错老实人-3）、大聪明左移、身份重抽、题目不重复、顶栏第 N 轮、10 人提示不可开局、重开/重进清零、无官方别名、结算一屏可读。
+- **关联**：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`、`data\host-podium-data.js`、`.tmp\w007r65-xbw-verify.mjs`、`.screenshots\w007r65_xbw_*`、`F:\ai\zhuoyou\验收条件.md` ZY-113、总坑 `F:\ai\rule\踩坑归档.md` P-468。
