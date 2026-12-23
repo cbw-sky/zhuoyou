@@ -1083,6 +1083,7 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - **人数菜单排查**：本地/线上源码实际均为 2–8 七个选项；本机 4 档视口（1440×900 / 1920×1080 / 390×844 / 820×1180）实测菜单 222×118px、七项全部在视口内且 `elementFromPoint` 命中自身、触控逐个点选 2–8 均生效并收起，未复现「只剩 2、3」。为消除「选项写死在静态 HTML + 菜单宽度依赖 `width:max-content`，遇窄容器 / 样式覆盖 / 截断会少档」的隐患：选项改由 `MIN_COUNT–MAX_COUNT` 统一生成，菜单固定宽度 4 列网格（桌面 222px / 手机 196px，`grid-auto-rows` 固定，`overflow:visible`），验收新增逐项在视口内且命中自身断言。
 - **验证**：`.tmp\w002v3-audit.mjs` 两档（1440×900 / 1920×1080）× 2–8 人 × 连续 5 遍 = 70 流程 / 2899 项断言全过（含菜单七项在视口内且可命中），0 报错 0 404（`.tmp\w002v3-local-result.txt`）；`.tmp\w002v3-menu-probe.mjs` 4 档视口触控逐项点 2–8 全过；截图 `.screenshots\w002v3_local_*.png`、`w002-menu-probe-*.png`。
 - **留痕**：验收 `F:\ai\zhuoyou\验收条件.md` ZY-107、项目坑 `F:\ai\zhuoyou\wiki_桌游\pitfalls.md` PIT-0108、总坑 `F:\ai\rule\踩坑归档.md` P-460、偏好 `F:\ai\rule\偏好.md` U-262、总 WIKI 2026-12-23 22:0x 条；`design-start-player.md` / `widget-start-player.md` 同步 v3.1。
+- **上线回查（2026-12-23 22:26）**：commit `91fe221` 已推 `main`；线上页面 `38709` B 与 git blob 大小一致；线上 1440×900 与 1920×1080 各 35 流程 / 1450 项断言（合计 70 流程 / 2900 项）全过、0 报错 0 404（`.tmp\w002v3-online-1440-result.txt`、`w002v3-online-1920-result.txt`、`w002v3-online-result.txt`）；PWA 预缓存版本 `20261223-18`。
 
 ## W-003 掷骰子 v2.3 · 掷骰音效响度上调到 W-007 已验收档（2026-12-23 22:17）
 
