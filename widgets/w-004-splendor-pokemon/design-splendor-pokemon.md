@@ -142,3 +142,11 @@
 - 规则 / 进化弹窗本身未改；打开弹窗时面板保留在背后，关闭后回面板。
 - `extUnlimited` 由 `#extToggle` 控制，只在 `applyReached()` 前拦截 18 分高亮与提示音；样式参数 `applyNumStyle()` 只保留写 CSS 变量部分，读取历史 `localStorage` 设置后照常应用。
 
+
+
+## 十三、v1.4 音频清理与默认人数（2026-12-23）
+
+- 音频：`silenceAudio()` + `activeTones` + `pendingBallTimers` + `pageQuiet()`；监听 `pagehide / beforeunload / blur / freeze` 与 `document.visibilitychange`。`playTone` 记录 `{osc, gain}` 并在 `onended` 断开释放；不再有孤立未关闭的 AudioContext。
+- 默认人数：`#countSeg` 初始 `4` 带 `on` / `aria-pressed="true"`，`setPlayerCount(4)`。
+- 面板第四行标签改为「民间扩展（道馆玩法）」，其余样式与行为不变。
+

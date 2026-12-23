@@ -102,3 +102,12 @@
 - 未动：计分、五色减免、拖动换座、吸附点、球样式参数（CSS 变量与默认值）、闲置变淡。
 - 验证：`.tmp\w004-r8-audit.mjs` 1440×900 与 390×844 连续 5 遍每遍 64/64（入口结构、面板四行顺序/等宽/不溢出、旧控件与旧文字清零、人数切 4 人不重叠、规则翻页、进化图加载、民间扩展开/关 18/19 分表现、球样式变量仍在、闲置 0.3、0 控制台报错）。
 
+
+
+## v1.4（2026-12-23 18:52）音频收口 + 默认 4 人 + 开关文案
+
+- 音频排查结论：本页没有循环音源——无 `setInterval`、无 `<audio>` / 音频文件、AudioContext 只在 `playTone` 里按需创建（只由加分 / 减分、点球、到 18 分三种点击路径触发），每个振荡器都在 `start + duration + 0.02` 停止（时长 0.03–0.16s）。但原实现没有离开页面 / 失焦时的统一静音与清理：AudioContext 创建后不关闭、球单击的 250ms 防抖定时器在离开后仍可能触发。已修：`activeTones` 记录每个振荡器 / 增益（`onended` 清理），`pendingBallTimers` 记录球防抖；`silenceAudio()` 立刻 stop + disconnect 全部振荡器、清掉所有待响定时器、`close()` AudioContext，挂在 `pagehide / beforeunload / blur / freeze` 与 `visibilitychange`（隐藏时）；`pageQuiet()` 在页面隐藏时禁止起音。再次点击按需新建 AudioContext，短促播一次即止。
+- 默认人数 2 → 4：`setPlayerCount(4)` 且面板人数胶囊初始 4 亮；2 / 3 / 4 仍可切。
+- 开关文案：「民间扩展」→「民间扩展（道馆玩法）」（可见文字与 aria-label），开关行为不变。
+- 验证：`.tmp\w004-audio-audit.mjs` 两档连续 5 遍每遍 24/24（初始化 0 上下文 0 起音 0 循环定时器、点 + / 球 / 到 18 分短促后 active 归零、失焦立刻静音并清掉球防抖、响着时 pagehide 立刻全停、之后可恢复）；`.tmp\w004-r8-audit.mjs` 两档连续 5 遍每遍 68/68。
+

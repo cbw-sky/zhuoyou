@@ -600,9 +600,9 @@
   <div class="set-row">
     <span class="set-label">人数</span>
     <div class="count-seg" id="countSeg" role="group" aria-label="玩家人数">
-      <button type="button" data-n="2" class="on" aria-pressed="true">2</button>
+      <button type="button" data-n="2" aria-pressed="false">2</button>
       <button type="button" data-n="3" aria-pressed="false">3</button>
-      <button type="button" data-n="4" aria-pressed="false">4</button>
+      <button type="button" data-n="4" class="on" aria-pressed="true">4</button>
     </div>
   </div>
   <button class="set-row set-entry" id="rulesBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="ruleLayer">
@@ -614,9 +614,9 @@
     <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
   </button>
   <label class="set-row set-toggle-row">
-    <span class="set-label">民间扩展</span>
+    <span class="set-label">民间扩展（道馆玩法）</span>
     <span class="set-switch">
-      <input type="checkbox" id="extToggle" aria-label="民间扩展">
+      <input type="checkbox" id="extToggle" aria-label="民间扩展（道馆玩法）">
       <span class="set-switch-track"></span>
     </span>
   </label>
@@ -856,18 +856,29 @@
         ballRefs[ball.key] = { num:num };
 
         var bonusTimer = null;
+        function dropBallTimer(){
+          if (!bonusTimer) return;
+          clearTimeout(bonusTimer);
+          var pos = pendingBallTimers.indexOf(bonusTimer);
+          if (pos >= 0) pendingBallTimers.splice(pos, 1);
+          bonusTimer = null;
+        }
         art.setAttribute("role", "button");
         art.setAttribute("aria-label", "玩家 " + (index + 1) + " " + ball.name + "减免，单击加 1，双击减 1");
         art.addEventListener("click", function(){
-          if (bonusTimer) clearTimeout(bonusTimer);
+          dropBallTimer();
           bonusTimer = setTimeout(function(){
             bonusTimer = null;
+            var at = pendingBallTimers.indexOf(timerId);
+            if (at >= 0) pendingBallTimers.splice(at, 1);
             playBallSound(1);
             stepBonus(index, ball.key, 1);
           }, 250);
+          var timerId = bonusTimer;
+          pendingBallTimers.push(timerId);
         });
         art.addEventListener("dblclick", function(){
-          if (bonusTimer) { clearTimeout(bonusTimer); bonusTimer = null; }
+          dropBallTimer();
           playBallSound(-1);
           stepBonus(index, ball.key, -1);
         });
@@ -918,8 +929,35 @@
   /* ---------- 分数 ---------- */
   var reached18Played = [false, false, false, false];
   var audioCtx = null;
+  var activeTones = [];
+  var pendingBallTimers = [];
+
+  /* 立刻静音：停掉所有还在响 / 排队的振荡器、清掉待响定时器、关掉 AudioContext */
+  function silenceAudio(){
+    pendingBallTimers.forEach(function(id){ clearTimeout(id); });
+    pendingBallTimers.length = 0;
+    activeTones.forEach(function(tone){
+      try { tone.osc.stop(); } catch (error) {}
+      try { tone.osc.disconnect(); } catch (error) {}
+      try { tone.gain.disconnect(); } catch (error) {}
+    });
+    activeTones.length = 0;
+    if (audioCtx) {
+      try { audioCtx.close(); } catch (error) {}
+      audioCtx = null;
+    }
+  }
+  function pageQuiet(){ return document.hidden || document.visibilityState !== "visible"; }
+  window.addEventListener("pagehide", silenceAudio);
+  window.addEventListener("beforeunload", silenceAudio);
+  window.addEventListener("blur", silenceAudio);
+  window.addEventListener("freeze", silenceAudio);
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden) silenceAudio();
+  });
 
   function ensureAudio(){
+    if (pageQuiet()) return null;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     if (!audioCtx) audioCtx = new AC();
@@ -928,6 +966,7 @@
   }
 
   function playTone(freq, delay, duration, volume, type){
+    if (pageQuiet()) return;
     var ctx = ensureAudio();
     if (!ctx) return;
     var start = ctx.currentTime + delay;
@@ -940,6 +979,14 @@
     gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
     osc.connect(gain);
     gain.connect(ctx.destination);
+    var tone = { osc: osc, gain: gain };
+    activeTones.push(tone);
+    osc.onended = function(){
+      var at = activeTones.indexOf(tone);
+      if (at >= 0) activeTones.splice(at, 1);
+      try { osc.disconnect(); } catch (error) {}
+      try { gain.disconnect(); } catch (error) {}
+    };
     osc.start(start);
     osc.stop(start + duration + 0.02);
   }
@@ -1423,7 +1470,7 @@
 
   buildSnaps();
   buildCards();
-  setPlayerCount(2);
+  setPlayerCount(4);
   initNumStyle();
 
   if (debugEnabled) {
