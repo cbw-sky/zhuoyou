@@ -140,3 +140,12 @@ widgets/w-009-manual/
 
 - 用户可见区域彻底不出现来源行：`manuals-data.js` 的字段正文不再含「来源：」行，来源只保留在数据文件头注释与本文档第八节表格里供核对；`stripSourceLines()` 在渲染、编辑器取值、本地问答入口再兜底剔除，`sanitizeSpeechText()` 继续过滤朗读文本。
 - 自动化断言：`document.body.innerText` 与所有 textarea 值、本地问答答案、讲解全文都不得出现 `F:\`、`.md`、`来源：`；两档本地 + file:// 41/41、线上 22/22 全过；验收回写 ZY-070（v1.2 朗读过滤与重写为 ZY-069；编号因并行会话占号两次顺延，避免与 W-007 的 ZY-064/068 冲突）。
+
+
+## 十一、v2.0：玩家实玩反馈返工（2026-12-23 17:05）
+
+1. **三页结构**：`viewPick`（进来只有选游戏，7 张卡片）→ 点卡片进 `viewManual`（该游戏说明书，返回键回选游戏）→ 右上「DeepSeek 问答」按钮进 `viewQA`（独立问答页，返回键回说明书）。不再同屏三栏。
+2. **规则两版**：`manuals-data.js` 每款游戏有 `brief`（简要说明，九段，给讲解员念）与 `fields`（详细规则，玩家自己翻）；说明书页「简要说明 / 详细规则」页签切换，默认简要说明；讲解员只读 `brief`，不读 `fields`；编辑浮层每段两个输入框分别保存。
+3. **通用切图 UI**：选游戏卡片用 `ui\sliced\1ui\1ui_13_frame_yellow.png` 外框 + `1ui` 图标 + `常用\btn_04_arrow_right_purple.png`，返回键 `常用\btn_03_arrow_left_green.png`，三页主面板 `1ui_12/13/14_frame_*`；删除旧列表样式。
+4. **角色名统一**：以 `widgets\w-007-host-podium\data\host-podium-data.js` `roleMeta` 为唯一基准；`archduke.zh` 改为「公爵」，说明书全文对齐（「蛮夫」→「野蛮人」，「盲眼杀手」→「盲眼猎手」），不再出现「大公」这类第二套叫法。
+5. **验收**：本地 `.tmp\w009r3-verify.mjs` 5 遍 × 61 项 = 305/305；线上 `.tmp\w009r3-online.mjs` 5 遍 × 26 项 = 130/130；1440×900 / 1920×1080 两档、各视图无溢出、切图全加载、pageerror 0、讲解词无路径；`file://` 直开通过。

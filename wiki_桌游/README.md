@@ -934,3 +934,12 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 音效：Web Audio 现场合成，无外部音频文件；`playRollSound()` 滚动 1.1s 内 12 下带通白噪嗒嗒声（增益 0.12→0.07），`playLandSound()` 停定一声低闷落地（240→120Hz，增益 0.15）+ 880Hz 短脆点（0.06）；首次点击（点击/双击事件）才创建/`resume()` AudioContext，点击前 `contexts=0`，峰值 0.15 与 W-001 钟声同一档。
 - 验证：`F:\ai\zhuoyou\.tmp\w003-verify.mjs` 连续 5 遍 × 31 项 = 155/155（`.tmp\w003-verify-5pass.log`）；截图 `F:\ai\zhuoyou\.screenshots\w003-player-plate\finaldefault-1440x900.png`、`finaldefault-1920x1080.png`、`final-1440x900-p8.png`、`final-1920x1080-p8.png`。
 - PWA：`pwa\precache.js` 版本 `20261223-2` → `20261223-3`，让已装主屏的 iPad 拉取新版。留痕：验收 ZY-084、项目坑 PIT-0096、`widget-dice-roller.md` / `design-dice-roller.md`、`F:\ai\rule\WIKI.md` 2026-12-23 17:01 条。
+
+## W-009 说明书 v2.0 · 玩家实玩反馈返工（2026-12-23 17:05）
+
+- **三页分离**：进来只显示「选一款游戏」页（7 张游戏卡片），不再和规则同页；点卡片进该游戏的说明书页，左上返回键回选游戏页；说明书页右上单独一个「DeepSeek 问答」入口按钮，点了才进独立问答页（左右两栏：提问准备 + 规则问答），不再挤在最右边。
+- **规则两版**：数据文件每款游戏新增 `brief`（简要说明，九段，每段一两句）与 `fields`（详细规则）两版；说明书页用「简要说明 / 详细规则」页签切换，默认简要说明。讲解员（Web Speech API）只读 `game.brief`，不读 `fields`；状态条写「正在讲简要版 N/9」「已念完 · 简要版共 N 段」。编辑浮层每段改成「简要说明 + 详细规则」两个输入框，分别存 `brief` / `fields`。
+- **通用切图**：选游戏卡片改用启动页同一套 `ui\sliced\1ui\1ui_13_frame_yellow.png` 九宫格外框 + `1ui` 字段图标 + `常用\btn_04_arrow_right_purple.png` 箭头；返回键用 `常用\btn_03_arrow_left_green.png`；三页主面板继续用 `1ui_12/13/14_frame_*` 框；删除旧 `.game-list/.game-item` 列表。`pwa\precache.js` 重新生成补进新用到的 4 张 1ui 切图（版本已由并行 W-003 升到 `20261223-3`）。
+- **角色名统一**：以 `widgets\w-007-host-podium\data\host-podium-data.js` 的 `roleMeta` 为唯一基准：`archduke.zh` 由「大公」改为「公爵」（注：9 人起第二位公爵，能力改为改变一只手方向），W-007 角色选择面板与说明书都不再出现「大公」；W-009 详细规则同步把「蛮夫」改「野蛮人」、「盲眼杀手」改「盲眼猎手」，全文无 `大公|蛮夫|盲眼杀手`。
+- **验证**：本地 `.tmp\w009r3-verify.mjs` 连续 5 遍 × 61 项 = 305/305（`.tmp\w009r3-verify-5pass.log`），含 file:// 直开；线上 `.tmp\w009r3-online.mjs` 连续 5 遍 × 26 项 = 130/130（`.tmp\w009r3-online-5pass.log`）；两档 1440×900 / 1920×1080 各视图无溢出、切图全加载、pageerror 0；讲解员朗读全文无路径 / `.md` / 来源行；W-007 对账 588/588 仍通过。截图 `.screenshots\w009r3_1440x900_pick.png`、`_brief.png`、`_full.png`、`_qa.png` 与 1920 对应件、`w009r3_online_*`。commit `54fce18`。
+- **留痕**：验收 ZY-085~ZY-089、项目坑 PIT-0097、总坑 P-449、偏好 U-258、总 WIKI 与总验收、`widgets\w-009-manual\widget-manual.md` 第十一节。
