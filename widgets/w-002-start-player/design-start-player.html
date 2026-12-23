@@ -6,6 +6,14 @@
 <meta name="theme-color" content="#8f6e54" />
 <link rel="icon" href="data:," />
 <title>随机起始玩家 · 桌游小工具</title>
+<!-- PWA 离线层：清单 / iOS 主屏图标 / Service Worker 注册（不改页面功能与视觉） -->
+<link rel="manifest" href="../../manifest.json" />
+<link rel="apple-touch-icon" sizes="180x180" href="../../pwa/icons/apple-touch-icon-180.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="桌游小工具" />
+<script src="../../pwa/register.js" defer></script>
 <!--
   W-002 随机起始玩家 · 桌面浏览器 UI 设计稿 v2.5
   默认 3 人（可在设置里改 2–8 人）。默认（2–5 人）：整屏就是按钮，不再是一个居中的方框；

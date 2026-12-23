@@ -1,0 +1,33 @@
+{
+  "name": "桌游小工具",
+  "short_name": "桌游小工具",
+  "description": "线下桌游辅助台：倒计时、起始玩家、骰子、宝石商人、日麻牌局助手、计分器、主持台、转指针、说明书",
+  "lang": "zh-CN",
+  "id": "./",
+  "start_url": "./design/design-shell.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "theme_color": "#997f6c",
+  "background_color": "#997f6c",
+  "icons": [
+    {
+      "src": "pwa/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "pwa/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "pwa/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

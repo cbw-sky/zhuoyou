@@ -4,6 +4,16 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>桌游小工具</title>
+<link rel="icon" href="data:," />
+<meta name="theme-color" content="#997f6c" />
+<!-- PWA 离线层：清单 / iOS 主屏图标 / Service Worker 注册（不改页面功能与视觉） -->
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" sizes="180x180" href="pwa/icons/apple-touch-icon-180.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="桌游小工具" />
+<script src="pwa/register.js" defer></script>
 <meta http-equiv="refresh" content="0; url=design/design-shell.html" />
 <script>location.replace('design/design-shell.html');</script>
 </head>
