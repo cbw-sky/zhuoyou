@@ -16,7 +16,7 @@
 <script src="../../pwa/register.js" defer></script>
 <!--
   W-007 主持台
-  定位：线下桌游「主持人照着念」的选词台。选游戏 → 选板子 → 选人数 → 勾角色 → 校验 → 按阶段播主持词。
+  定位：线下桌游「主持人照着念」的选词台。选游戏 → 选版本 → 选人数 → 勾角色 → 进入 → 按阶段播主持词。
   主持词是预合成的本地 mp3（audio/T00–T33.mp3），页面只播本地文件，不联网、不放视频。
   台词按官方规则重写：说明书正文（.tmp/quest/quest_zh.txt 五～七）+ 规则核准 §二、§4 + 角色配置对照表。
   皮肤：两套素材各归各的游戏，互不串图 ——
@@ -33,8 +33,9 @@
    * fade 渐变让噪波越靠四个拐角越少、最拐角完全干净。 */
   --bg-blur-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='250' viewBox='0 0 400 250' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='band' gradientUnits='userSpaceOnUse' x1='95.87' y1='-55.35' x2='304.13' y2='305.35'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.20' stop-color='%23fff'/%3E%3Cstop offset='.34' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.66' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.80' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff'/%3E%3C/linearGradient%3E%3ClinearGradient id='fade' gradientUnits='userSpaceOnUse' x1='95.87' y1='-55.35' x2='304.13' y2='305.35'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.08' stop-color='%23fff' stop-opacity='.15'/%3E%3Cstop offset='.18' stop-color='%23fff' stop-opacity='.7'/%3E%3Cstop offset='.26' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.34' stop-color='%23fff' stop-opacity='.85'/%3E%3Cstop offset='.40' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.60' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.66' stop-color='%23fff' stop-opacity='.85'/%3E%3Cstop offset='.74' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.82' stop-color='%23fff' stop-opacity='.7'/%3E%3Cstop offset='.92' stop-color='%23fff' stop-opacity='.15'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='warp' filterUnits='userSpaceOnUse' x='-60' y='-60' width='520' height='370'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.016 0.022' numOctaves='3' seed='7' result='w'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='w' scale='20' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cfilter id='grain' filterUnits='userSpaceOnUse' x='0' y='0' width='400' height='250'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.25' numOctaves='2' seed='13'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.2 0 0 0 -1.35'/%3E%3C/filter%3E%3Cmask id='fadeMask' maskUnits='userSpaceOnUse' x='0' y='0' width='400' height='250'%3E%3Crect width='400' height='250' fill='url(%23fade)'/%3E%3C/mask%3E%3Cmask id='edgeNoise' maskUnits='userSpaceOnUse' x='0' y='0' width='400' height='250'%3E%3Crect width='400' height='250' fill='%23fff'/%3E%3Crect width='400' height='250' fill='%23000' filter='url(%23grain)' mask='url(%23fadeMask)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='400' height='250' fill='url(%23band)' filter='url(%23warp)' mask='url(%23edgeNoise)'/%3E%3C/svg%3E");
 }
-/* 兜底（JS 起来之前用）：不挂任何一套素材，避免在瞎掰王页面上先拉阿瓦隆那张 3.6MB 画框底图 */
-body[data-theme="boot"]{
+/* 兜底（JS 起来之前用）：不挂任何一套素材，避免在瞎掰王页面上先拉阿瓦隆那张 3.6MB 画框底图；
+ * 选游戏入口页（pick）沿用同一套夜色令牌，先选游戏再进对应皮肤。 */
+body[data-theme="boot"],body[data-theme="pick"]{
   --page:#141018; --glow:none; --app:transparent; --app-border:transparent; --app-shadow:none; --texture:none;
   --ink:#f4e8d2; --ink-2:#cfbc9c; --ink-3:#9d8b73;
   --panel:rgba(26,17,33,.9); --panel-border:transparent; --panel-line:transparent;
@@ -346,28 +347,56 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bor
 }
 .stage-chip i{font-style:normal;font-size:10px;font-weight:700;color:var(--ink-3);letter-spacing:.5px}
 
+/* ===== 入口第一屏：只选游戏（和说明书 W-009 的选游戏页一致） ===== */
+.pickview{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:8px 6px 14px}
+.pickview[hidden]{display:none}
+.pick-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;width:100%;max-width:900px;margin:0 auto}
+.pick-head b{font-size:20px;font-weight:800;letter-spacing:.4px;color:var(--ink)}
+.pick-head span{font-size:12px;color:var(--ink-3);letter-spacing:.3px}
+.pick-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:100%;max-width:900px;margin:0 auto}
+.pickcard{
+  appearance:none;font-family:inherit;cursor:pointer;text-align:left;display:flex;align-items:center;gap:16px;
+  padding:18px 20px;border-radius:18px;background:var(--panel);border:1.5px solid var(--gold-line);color:var(--ink);
+  box-shadow:0 10px 26px -16px rgba(0,0,0,.8);transition:transform .15s ease,border-color .18s ease,filter .18s ease;
+}
+.pickcard:hover{transform:translateY(-2px);border-color:var(--gold);filter:brightness(1.1)}
+.pickcard .pc-ico{width:70px;height:70px;flex:0 0 auto;display:grid;place-items:center;border-radius:16px;background:rgba(0,0,0,.28);border:1.5px solid var(--gold-line);overflow:hidden}
+.pickcard .pc-ico img{width:100%;height:100%;object-fit:cover;display:block}
+.pickcard .pc-txt{min-width:0;flex:1 1 auto}
+.pickcard .pc-txt b{display:block;font-size:19px;font-weight:800;letter-spacing:.3px}
+.pickcard .pc-txt span{display:block;margin-top:6px;font-size:12.5px;color:var(--ink-3);line-height:1.5}
+.pickcard .pc-go{width:30px;height:30px;flex:0 0 auto;background:url("assets/ui/arrow-right.png") center/contain no-repeat;opacity:.85}
+
 /* ===== 步骤区 =====
- * 四组步骤不再竖着堆在左窄列：左列放「游戏」「板子」，右列放「人数」「默认口吻」，两行两列平铺，
- * 腾出来的高度留给下面角色表的「备选区 / 上场区」（用户 2026-12-22 标注图指定）。 */
+ * 进游戏后不再在步骤区重复「游戏」一行（游戏已在第一屏选过）；阿瓦隆配置页放「版本 / 人数 / 默认口吻」，
+ * 瞎掰王讲解台把「默认口吻」放左、「倒计时」放右上，两行留出足够高度给下面的播控面板。 */
 .steps{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px 22px;align-items:start}
 .step{display:flex;align-items:center;gap:10px;min-width:0}
-.step[data-step="game"]{grid-area:1/1}
-.step[data-step="board"]{grid-area:2/1}
+.step[data-step="board"]{grid-area:1/1}
 .step[data-step="count"]{grid-area:1/2}
-.step[data-step="mode"]{grid-area:2/2}
-.step[data-step="cd"]{grid-area:2/1}
-/* 瞎掰王没有板子这一行，人数与口吻各占一格，倒计时补到右下 */
-body[data-game="xiabaiwang"] .step[data-step="mode"]{grid-area:2/1}
-body[data-game="xiabaiwang"] .step[data-step="cd"]{grid-area:2/2}
+.step[data-step="mode"]{grid-area:2/1/3/3}
+.step[data-step="cd"]{grid-area:2/2}
+/* 瞎掰王：默认口吻在左、倒计时在右上角（右上角不再留空，下面播控区不再被挤到截断） */
+body[data-game="xiabaiwang"] .step[data-step="mode"]{grid-area:1/1}
+body[data-game="xiabaiwang"] .step[data-step="cd"]{grid-area:1/2}
+/* 阿瓦隆配置页（第一页）：版本在左上、人数在右上、口吻独占下方一行 */
+body[data-view="config"] .step[data-step="board"]{grid-area:1/1}
+body[data-view="config"] .step[data-step="count"]{grid-area:1/2}
+body[data-view="config"] .step[data-step="mode"]{grid-area:2/1/3/3}
 .step-label{flex:0 0 auto;width:66px;font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.6px;text-align:right;padding-right:2px}
 .chips{display:flex;flex-wrap:wrap;gap:7px;min-width:0}
-/* 顶部「默认口吻」三个按钮固定一行不折行：文案已砍短，间距与内边距略收紧 */
-.step[data-step="mode"] .chips{flex-wrap:nowrap;gap:5px}
-.step[data-step="mode"] .chip{padding:0 9px;font-size:12px;white-space:nowrap;min-width:0}
+/* 顶部「默认口吻」：按钮不压缩，放不下就整颗换行，绝不把字挤出框外 */
+.step[data-step="mode"] .chips{flex-wrap:wrap;gap:5px}
+.step[data-step="mode"] .chip{padding:0 9px;font-size:12px;white-space:nowrap;flex:0 0 auto}
 .step[data-step="mode"] .chip small{font-size:9.5px;margin-left:4px}
+/* 版本三颗按钮固定一行：名字已收短（标准版 / 官方推荐可选角色包 / 导演剪辑版） */
+.step[data-step="board"] .chips{flex-wrap:nowrap;gap:6px}
+.step[data-step="board"] .chip{padding:0 12px;font-size:12.5px;white-space:nowrap;flex:0 0 auto}
+.step[data-step="cd"] .chips{flex-wrap:wrap;gap:5px}
+.step[data-step="cd"] .chip{flex:0 0 auto;white-space:nowrap}
 /* 选项胶囊：底纹用素材里的金框长条（awalong_19），选中＝把同一条压亮 */
 .chip{
-  appearance:none;font-family:inherit;cursor:pointer;
+  appearance:none;font-family:inherit;cursor:pointer;flex:0 0 auto;
   height:34px;padding:0 17px;border-radius:10px;font-size:13px;font-weight:700;letter-spacing:.2px;
   color:var(--ink-2);background:var(--img-bar-small) center/100% 100% no-repeat;border:0;
   transition:transform .13s ease,color .18s ease,filter .18s ease;
@@ -716,6 +745,68 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 .empty-note b{font-size:13.5px;color:var(--note);font-weight:700}
 .src-line{font-size:11px;color:var(--ink-3);letter-spacing:.2px;word-break:break-all;flex:0 0 auto}
 
+/* ===== 三页显隐：选游戏 / 阿瓦隆配置 / 阿瓦隆准备（原粉色框选阶段块） ===== */
+.app[data-view="pick"] .steps,
+.app[data-view="pick"] .body,
+.app[data-view="pick"] .stage,
+.app[data-view="pick"] .stage-chip{display:none}
+.app[data-view="config"] #verdictPanel{display:none}
+.app[data-view="config"] .body{grid-template-columns:minmax(0,1fr)}
+.app[data-view="prep"] .steps,
+.app[data-view="prep"] #rolesPanel{display:none}
+.app[data-view="prep"] .body{grid-template-columns:minmax(0,1fr)}
+.app[data-view="prep"] .playbox{margin-top:0}
+.app[data-view="prep"] .pick{width:100%;max-width:1080px;margin:0 auto}
+.pick-sum{font-size:12px;color:var(--ink-3);line-height:1.6;padding:7px 11px;border-radius:10px;border:1px solid var(--panel-line);background:var(--gold-soft)}
+.pick-sum b{color:var(--ink-2);font-weight:700}
+
+/* 配置页底栏：校验结论 + 进入按钮 */
+.cfg-bar{flex:0 0 auto;display:flex;align-items:center;gap:12px;margin-top:4px;padding-top:5px;border-top:1px solid var(--panel-line)}
+.cfg-bar[hidden]{display:none}
+.cfg-st{min-width:0;flex:1 1 auto;font-size:11px;line-height:1.4;color:var(--ink-3);display:flex;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden}
+.cfg-st b{flex:0 0 auto;font-size:12.5px;font-weight:700;color:var(--gold)}
+.cfg-st[data-ok="0"] b{color:var(--bad-text)}
+.cfg-st span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cfg-go{flex:0 0 auto;width:130px;height:40px;font-size:14px}
+
+/* 配置页（第一页）角色表：全宽一屏看全，选人区不靠翻，长篇说明单独一块可滚 */
+#rolesBody{display:flex;flex-direction:column;min-height:0}
+.roles-main{flex:0 0 auto;display:flex;flex-direction:column;min-height:0}
+.roles-extra{flex:1 1 auto;min-height:0;overflow:auto;padding-right:4px}
+/* 配置页把预览位挪到右侧，与备选区 / 上场区并排，省下一整张牌的高度 */
+body[data-view="config"] .roles-main.has-pool{display:grid;grid-template-columns:minmax(0,1fr) 200px;grid-template-rows:auto auto;column-gap:10px;row-gap:6px;align-items:start}
+body[data-view="config"] .roles-main.has-pool .zone-top{display:contents}
+body[data-view="config"] .roles-main.has-pool .zone-pool{grid-column:1;grid-row:1;min-width:0}
+body[data-view="config"] .roles-main.has-pool .zone-preview{grid-column:2;grid-row:1 / span 2;min-width:0}
+body[data-view="config"] .roles-main.has-pool .zone-stage{grid-column:1;grid-row:2;min-width:0;margin-top:0}
+body[data-view="config"] .roles-main:not(.has-pool) .zone-top{display:none}
+body[data-view="config"] .zone-top{grid-template-columns:minmax(0,1fr) 200px;gap:10px;margin-bottom:6px}
+body[data-view="config"] .group-title{margin-bottom:4px;font-size:10.5px}
+body[data-view="config"] .zone-pool .slot-grid{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:5px}
+body[data-view="config"] .zone-pool .slot{padding:4px 3px;gap:2px}
+body[data-view="config"] .zone-pool .slot .tokwrap{width:42px;height:42px}
+body[data-view="config"] .zone-pool .slot .tokwrap img{width:34px;height:34px}
+body[data-view="config"] .zone-pool .slot .nm{font-size:10px;min-height:1.25em;line-height:1.2}
+body[data-view="config"] .zone-pool .slot .sub{min-height:11px}
+body[data-view="config"] .zone-pool .slot .tag{font-size:8.5px;line-height:1.15}
+body[data-view="config"] .pool-camps{gap:6px}
+body[data-view="config"] .pool-camp{padding:4px 6px 6px}
+body[data-view="config"] .pool-t{font-size:10px;margin-bottom:4px}
+body[data-view="config"] .zone-preview{min-height:264px}
+body[data-view="config"] .zone-stage{margin-top:4px}
+body[data-view="config"] .zone-stage .slot-grid{grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:5px}
+body[data-view="config"] .zone-stage .slot{padding:4px 3px;gap:2px}
+body[data-view="config"] .zone-stage .slot .tokwrap{width:42px;height:42px}
+body[data-view="config"] .zone-stage .slot .tokwrap img{width:34px;height:34px}
+body[data-view="config"] .zone-stage .slot .nm{font-size:10px;min-height:1.25em;line-height:1.2}
+body[data-view="config"] .zone-stage .slot .tag{font-size:8.5px;line-height:1.15}
+body[data-view="config"] .zone-stage .footnote{font-size:10px;line-height:1.4;margin-top:5px}
+body[data-view="config"] .camp-row{gap:8px}
+body[data-view="config"] .camp-block{padding:5px 6px 6px}
+body[data-view="config"] .camp-t{font-size:10px;margin-bottom:4px}
+body[data-view="config"] .footnote{font-size:10.5px;line-height:1.45}
+body[data-view="config"] .roles-extra{padding-top:2px}
+
 /* ===== 舞台视图：一屏一个动作（平板横放时字大、要点清楚） ===== */
 .app[data-mode="run"] .steps,
 .app[data-mode="run"] .body{display:none}
@@ -794,7 +885,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       </a>
       <div>
         <div class="tb-title">主持台</div>
-        <div class="tb-sub">选游戏 → 选板子 → 选人数 → 勾角色 → 看校验 → 按阶段播主持词</div>
+        <div class="tb-sub">选游戏 → 选版本 → 选人数 → 选角色 → 进入 → 按阶段播主持词</div>
       </div>
       <div class="tb-right">
         <span class="stage-chip" id="stageChip"><i>阶段</i>开场 · 第 1 轮</span>
@@ -802,12 +893,16 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       </div>
     </header>
 
+    <!-- 第 1 屏：只选游戏（与说明书一致，选中游戏后才进对应讲解台） -->
+    <main class="pickview" id="pickView" aria-label="选游戏"></main>
+
     <section class="steps" id="steps"></section>
 
     <main class="body">
       <section class="panel" id="rolesPanel">
         <div class="panel-head"><b>角色表</b><span id="rolesHint"></span></div>
         <div class="scroll" id="rolesBody"></div>
+        <div class="cfg-bar" id="cfgBar" hidden></div>
       </section>
       <section class="panel" id="verdictPanel">
         <div class="panel-head"><b>能不能开</b><span>实时校验</span></div>
@@ -842,6 +937,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 
   var S = {
     gameId: D.games[0].id, boardId: null, count: null, picked: {},
+    view: 'pick',         // 选游戏 'pick' / 瞎掰王讲解台 'console' / 阿瓦隆配置页 'config' / 阿瓦隆准备页 'prep'
     preview: null,        // 右侧预览位正在展示的可选角色 id（还没确认上场）
     pvAnim: '',           // 预览牌的出场动画：'' 默认弹出 / 'swap' 换人
     popIn: '',            // 刚确认上场的角色，上场区那张卡要做一次弹出动画
@@ -863,7 +959,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     modeSet: 'normal', xiaRound: 1, modeRound: null, hist: [], noHist: false,
     deal: null,           // 导演剪辑版 4/5 人随机发牌：{ boardId, count, seats:[], aside, revealed, showTable, seen:{}, openSeat:null }
     selfSeatMode: false,  // 无主持自助看牌：单独入口、默认关闭；开启后按座位顺序逐人看本人一张、看完立即盖回
-    either: null          // 板子上的「侍从 / 捣乱者」二选一：记录玩家自己选的那一个
+    either: null          // 版本上的「侍从 / 捣乱者」二选一：记录玩家自己选的那一个
   };
 
   function meta(id) { return D.roleMeta[id] || { zh: id, camp: 'pending' }; }
@@ -941,7 +1037,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       return res;
     }
 
-    if (!b) { res.kind = 'pending'; res.title = '还没选板子'; res.lines.push('先在上面选一个板子（角色表版本）。'); return res; }
+    if (!b) { res.kind = 'pending'; res.title = '还没选版本'; res.lines.push('先在上面选一个版本（角色表版本）。'); return res; }
     if (b.pending) { res.kind = 'pending'; res.title = '这版不参与校验'; res.lines.push(b.pendingReason || ''); return res; }
 
     var req = (b.required && b.required[S.count]) || {};
@@ -950,11 +1046,11 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       if (b.counts && b.counts.length) {
         res.title = S.count ? (S.count + ' 人这档不开') : '还没选人数';
         res.lines.push(b.dc
-          ? '这套板子只开放 ' + b.counts.join('、') + ' 人：4、5 人档按官方原文是「从 3 张正义方角色牌里随机取 2 张」再和邪恶方角色牌洗匀发牌，多出的那张面朝下扣在版图下，所以官方表这两档比人数多列 1 张；本工具这两档先不开，等你确认要不要按这条发牌。'
-          : '这套板子只开放 ' + b.counts.join('、') + ' 人：' + S.count + ' 人档在公开资料里没核准，先不生成。');
+          ? '这套版本只开放 ' + b.counts.join('、') + ' 人：4、5 人档按官方原文是「从 3 张正义方角色牌里随机取 2 张」再和邪恶方角色牌洗匀发牌，多出的那张面朝下扣在版图下，所以官方表这两档比人数多列 1 张；本工具这两档先不开，等你确认要不要按这条发牌。'
+          : '这套版本只开放 ' + b.counts.join('、') + ' 人：' + S.count + ' 人档在公开资料里没核准，先不生成。');
       } else {
         res.title = S.count ? (S.count + ' 人这格还没填') : '还没选人数';
-        res.lines.push('数据文件里这套板子没有这个人数。');
+        res.lines.push('数据文件里这套版本没有这个人数。');
       }
       return res;
     }
@@ -965,7 +1061,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     // 导演剪辑版 4/5 人：正义方从 3 张角色牌里随机取 2 张，未取的那张扣置，所以好人头按 take 算
     var ds = dcDealSpec();
     if (ds) needGood = ds.take;
-    // 板子上的「侍从 / 捣乱者」二选一：占一个好人位，选谁由玩家自己定
+    // 版本上的「侍从 / 捣乱者」二选一：占一个好人位，选谁由玩家自己定
     var eg = (b.either && b.either[S.count]) || null;
     if (eg && eg.length) needGood += 1;
     res.deal = ds;
@@ -996,16 +1092,16 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (usedGood > slotGood) {
       var gMore = usedGood - slotGood;
       bad.push('好人位不够：' + S.count + ' 人局一共 ' + needGood + ' 个好人，其中忠臣位只有 ' + slotGood + ' 个可以换'
-        + (slotGood === 0 ? '（这套板子一个好位置都没有）' : '（摩根勒菲这类固定好人不能换）')
+        + (slotGood === 0 ? '（这套版本一个好位置都没有）' : '（摩根勒菲这类固定好人不能换）')
         + '，你现在勾了 ' + usedGood + ' 个好人可选角色，多出 ' + gMore + ' 个。'
-        + (slotGood > 0 ? '要么少勾 ' + gMore + ' 个好人，要么改选人数更多的板子。' : ''));
+        + (slotGood > 0 ? '要么少勾 ' + gMore + ' 个好人，要么改选人数更多的版本。' : ''));
     }
     if (usedEvil > slotEvil) {
       var eMore = usedEvil - slotEvil;
       bad.push('坏人位不够：' + S.count + ' 人局一共 ' + needEvil + ' 个坏人，其中爪牙位只有 ' + slotEvil + ' 个可以换'
-        + (slotEvil === 0 ? '（这套板子一个坏位置都没有）' : '（摩根勒菲这类固定坏人不能换）')
+        + (slotEvil === 0 ? '（这套版本一个坏位置都没有）' : '（摩根勒菲这类固定坏人不能换）')
         + '，你现在勾了 ' + usedEvil + ' 个坏人可选角色，多出 ' + eMore + ' 个。'
-        + (slotEvil > 0 ? '要么少勾 ' + eMore + ' 个坏人，要么改选人数更多的板子。' : ''));
+        + (slotEvil > 0 ? '要么少勾 ' + eMore + ' 个坏人，要么改选人数更多的版本。' : ''));
     }
     if (!req.morgan) bad.push('少了摩根勒菲：这名角色每局必须有。');
 
@@ -1022,7 +1118,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       res.lines.push('正义方 ' + needGood + ' 个 = 从 ' + ds.goodPool.map(function (x) { return meta(x).zh; }).join(' / ')
         + ' 三张里随机取 ' + ds.take + ' 张，未取的那张扣置；邪恶方 ' + needEvil + ' 个全部发牌。');
     } else if (b.fixed) {
-      res.lines.push('固定配置：好人 ' + needGood + ' 个 / 坏人 ' + needEvil + ' 个，全部按这套板子的官方表上场'
+      res.lines.push('固定配置：好人 ' + needGood + ' 个 / 坏人 ' + needEvil + ' 个，全部按这套版本的官方表上场'
         + ((eg && eg.length) ? '；「侍从 / 捣乱者」由玩家自己二选一，选谁都不改好坏人数。' : '，没有可替换的位置。'));
     } else {
       res.lines.push('好人 ' + needGood + ' 个 = 忠臣 ' + (slotGood - usedGood) + ' + 可选好人 ' + usedGood
@@ -1487,25 +1583,48 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
   }
 
   function applyTheme() {
-    var sk = skinOf();
+    var pick = (S.view === 'pick' && S.mode === 'panel');
+    var sk = pick ? 'pick' : skinOf();
     document.body.dataset.theme = sk;
     document.body.dataset.game = S.gameId || '';
     var mc = document.querySelector('meta[name="theme-color"]');
     if (mc) mc.setAttribute('content', sk === 'xbw' ? '#f2ab24' : '#1a1f27');
   }
 
+  /* ---------- 入口第一屏：选游戏 ---------- */
+  function renderPick() {
+    var box = document.getElementById('pickView');
+    if (!box) return;
+    var html = '<div class="pick-head"><b>选一款游戏</b><span>选中游戏后进入对应讲解台</span></div><div class="pick-cards">';
+    for (var i = 0; i < D.games.length; i++) {
+      var it = D.games[i];
+      var ico2 = it.id === 'xiabaiwang' ? 'assets/xbw/mic.png' : 'assets/crest/good-crest.jpg';
+      html += '<button class="pickcard" data-pick-game="' + it.id + '" aria-label="' + esc(it.name) + '">'
+        + '<span class="pc-ico"><img src="' + ico2 + '" alt=""></span>'
+        + '<span class="pc-txt"><b>' + esc(it.name) + '</b><span>' + esc(it.meta || '') + '</span></span>'
+        + '<span class="pc-go" aria-hidden="true"></span></button>';
+    }
+    html += '</div>';
+    box.innerHTML = html;
+  }
+  function enterGame(id) {
+    S.gameId = id; S.picked = {}; S.preview = null; S.pvAnim = ''; S.popIn = '';
+    S.slotEdit = ''; S.slotMsg = ''; S.clearedNote = '';
+    var bs = boards();
+    S.boardId = bs.length ? bs[0].id : null;
+    var g = game();
+    S.count = (hasStep('count') && g && g.counts && g.counts.length) ? g.counts[1] : null;
+    if (id !== 'quest') { S.xiaRound = 1; S.modeRound = null; }
+    stopCd(); stopAudio(); resetNewGame();
+    S.view = hasStep('roles') ? 'config' : 'console';
+    render();
+  }
+
   function renderSteps() {
     var g = game();
     var html = '';
-    html += '<div class="step" data-step="game"><div class="step-label">游戏</div><div class="chips">';
-    for (var i = 0; i < D.games.length; i++) {
-      var it = D.games[i];
-      html += '<button class="chip" data-game="' + it.id + '" aria-pressed="' + (it.id === S.gameId) + '">' + esc(it.name) + '<small>' + esc(it.meta || '') + '</small></button>';
-    }
-    html += '</div></div>';
-
     if (hasStep('roles') && boards().length) {
-      html += '<div class="step" data-step="board"><div class="step-label">板子</div><div class="chips">';
+      html += '<div class="step" data-step="board"><div class="step-label">版本</div><div class="chips">';
       var bs = boards();
       for (var k = 0; k < bs.length; k++) {
         var b = bs[k];
@@ -1696,27 +1815,40 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     }, 140);
   }
 
+  function renderCfgBar(r) {
+    var bar = document.getElementById('cfgBar');
+    if (!bar) return;
+    if (S.view !== 'config' || !hasStep('roles')) { bar.hidden = true; bar.innerHTML = ''; return; }
+    r = r || compute();
+    bar.hidden = false;
+    bar.innerHTML = '<div class="cfg-st" data-ok="' + (r.ok ? '1' : '0') + '"><b>' + esc(r.title) + '</b>'
+      + (r.lines && r.lines.length ? '<span>' + esc(r.lines[0]) + '</span>' : '') + '</div>'
+      + '<button class="play-btn cfg-go" id="cfgNext"' + (r.ok ? '' : ' disabled') + '>进入</button>';
+  }
+
   function renderRoles() {
     var panel = document.getElementById('rolesPanel');
-    if (!hasStep('roles')) { panel.style.display = 'none'; return; }
+    if (!hasStep('roles')) { panel.style.display = 'none'; renderCfgBar(); return; }
     panel.style.display = '';
 
     var b = board();
     var hint = document.getElementById('rolesHint');
     var body = document.getElementById('rolesBody');
 
-    if (!b) { S.preview = null; hint.textContent = ''; body.innerHTML = '<div class="footnote">先选板子。</div>'; return; }
+    if (!b) { S.preview = null; hint.textContent = ''; body.innerHTML = '<div class="roles-main"><div class="footnote">先选版本。</div></div>'; renderCfgBar(); return; }
     hint.textContent = b.desc || '';
     if (b.pending || b.fixed) S.preview = null;
     if (b.pending) {
-      body.innerHTML = '<div class="verdict" data-ok="2"><div class="verdict-t">' + esc(b.name) + '：不参与校验</div><ul><li>' + esc(b.pendingReason) + '</li></ul></div>';
+      body.innerHTML = '<div class="roles-main"><div class="verdict" data-ok="2"><div class="verdict-t">' + esc(b.name) + '：不参与校验</div><ul><li>' + esc(b.pendingReason) + '</li></ul></div></div>';
+      renderCfgBar();
       return;
     }
-    if (!S.count) { S.preview = null; body.innerHTML = '<div class="footnote">先选人数。</div>'; return; }
+    if (!S.count) { S.preview = null; body.innerHTML = '<div class="roles-main"><div class="footnote">先选人数。</div></div>'; renderCfgBar(); return; }
 
     var req = b.required[S.count] || {};
-    var html = '';
-    if (S.clearedNote) html += '<div class="verdict" data-ok="2"><div class="verdict-t">换人数后自动清掉了</div><ul><li>' + esc(S.clearedNote) + '</li></ul></div>';
+    var main = '';
+    var extra = '';
+    if (S.clearedNote) extra += '<div class="verdict" data-ok="2"><div class="verdict-t">换人数后自动清掉了</div><ul><li>' + esc(S.clearedNote) + '</li></ul></div>';
 
     /* ===== 角色表新版结构（用户 2026-12-22 指定）=====
      * 左上「备选区」：只列本人数与规则允许、还没上场的可选角色，点一下即移入下方上场区并从备选区消失；
@@ -1773,7 +1905,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       return '<div class="pool-camp ' + camp + (S.slotEdit === camp ? ' editing' : '') + '"><div class="pool-t"><span class="dot ' + camp + '"></span>' + t
         + ' <b>' + list.length + '</b></div>' + inner + '</div>';
     };
-    html += '<div class="zone-top' + (hasPool ? '' : ' no-pool') + '">'
+    main += '<div class="zone-top' + (hasPool ? '' : ' no-pool') + '">'
       + '<div class="zone-pool" data-zone="pool"><div class="group-title">备选区 <i>只列 ' + S.count + ' 人局能上场、还没上场的可选角色</i></div>'
       + (hasPool
         ? ('<div class="pool-camps">' + poolBox('good', goodPool) + poolBox('evil', evilPool) + '</div>')
@@ -1831,7 +1963,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       gSeats += ds0.take; gFill += ds0.take;
     }
     // 点上场区的角色：固定位给一句提示；可替换位不弹列表，改成在左上备选区点亮能上这个位的角色（见 poolCard）
-    html += '<div class="zone-stage" data-zone="stage"><div class="group-title">上场区 <i>本局需要 ' + (r0.needGood || 0) + ' 正义 / ' + (r0.needEvil || 0) + ' 邪恶 · 已排 ' + gFill + ' 正义 + ' + eFill + ' 邪恶</i></div>'
+    main += '<div class="zone-stage" data-zone="stage"><div class="group-title">上场区 <i>本局需要 ' + (r0.needGood || 0) + ' 正义 / ' + (r0.needEvil || 0) + ' 邪恶 · 已排 ' + gFill + ' 正义 + ' + eFill + ' 邪恶</i></div>'
       + (S.slotMsg ? ('<div class="slot-msg">' + esc(S.slotMsg) + '</div>') : '')
       + '<div class="camp-row">'
       + '<div class="camp-block good" data-dropcamp="good"><div class="camp-t"><span class="dot good"></span>正义方 <b>' + gFill + '</b> / ' + (r0.needGood || 0) + ' 位</div><div class="slot-grid">' + campCards.good + '</div></div>'
@@ -1842,7 +1974,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (ds0) {
       var d0 = S.deal || ensureDeal();
       var asideTxt = (d0 && d0.revealed) ? '已由盲眼猎手私下查看' : '面朝下';
-      html += '<div class="group"><div class="group-title">本局发牌 <i>官方规则 · 随机取 ' + ds0.take + ' 张 + 扣置 1 张</i></div>'
+      main += '<div class="group"><div class="group-title">本局发牌 <i>官方规则 · 随机取 ' + ds0.take + ' 张 + 扣置 1 张</i></div>'
         + '<div class="req-list">'
         + '<span class="req"><span class="dot good"></span>正义方<span class="cnt">×' + ds0.take + '</span><span class="tag">随机取</span></span>'
         + '<span class="req"><span class="dot evil"></span>邪恶方<span class="cnt">×' + (S.count - ds0.take) + '</span><span class="tag">全部发</span></span>'
@@ -1857,31 +1989,32 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 
     if (eg0 && eg0.length) {
       var chose = (S.either && eg0.indexOf(S.either) >= 0) ? S.either : null;
-      html += '<div class="group"><div class="group-title">' + S.count + ' 人局二选一 <i>由玩家自己选，工具只记录</i></div><div class="slot-grid">';
+      main += '<div class="group"><div class="group-title">' + S.count + ' 人局二选一 <i>由玩家自己选，工具只记录</i></div><div class="slot-grid">';
       for (var ei = 0; ei < eg0.length; ei++) {
         var eid = eg0[ei], em = meta(eid);
-        html += '<button class="slot swap good on" data-either="' + eid + '" aria-pressed="' + (chose === eid) + '" title="' + esc(em.zh + '：占一个好人位，二选一') + '">'
+        main += '<button class="slot swap good on" data-either="' + eid + '" aria-pressed="' + (chose === eid) + '" title="' + esc(em.zh + '：占一个好人位，二选一') + '">'
           + '<span class="tokwrap swap">' + (ART_TOK[eid] ? '<img src="assets/token/' + eid + '.png" alt="">' : '') + '</span>'
           + '<span class="nm">' + esc(em.zh) + '</span>'
           + '<span class="sub"><span class="flag">二选一</span></span></button>';
       }
-      html += '</div><div class="footnote">' + (chose ? ('已选：' + esc(meta(chose).zh) + '（要改直接点另一个）') : '还没选：全桌定好后点一下记录；不选也能正常播流程，好坏人头不受影响。') + '</div></div>';
+      main += '</div><div class="footnote">' + (chose ? ('已选：' + esc(meta(chose).zh) + '（要改直接点另一个）') : '还没选：全桌定好后点一下记录；不选也能正常播流程，好坏人头不受影响。') + '</div></div>';
     }
 
     if (b.fixed) {
       if (b.dc) {
-        html += '<div class="group"><div class="group-title">导演剪辑版规则 <i>作者原案</i></div><div class="footnote">'
+        extra += '<div class="group"><div class="group-title">导演剪辑版规则 <i>作者原案</i></div><div class="footnote">'
           + (b.dcRules || []).map(function (x) { return '· ' + esc(x); }).join('<br>') + '</div></div>';
       } else {
-        html += '<div class="group"><div class="group-title">可选角色 <i>这套是官方整包，不能勾</i></div><div class="footnote">这套配置是官方「推荐可选角色」整包，人数与好坏总数按原表固定，没有可替换的位置。</div></div>';
+        extra += '<div class="group"><div class="group-title">可选角色 <i>这套是官方整包，不能勾</i></div><div class="footnote">这套配置是官方「推荐可选角色」整包，人数与好坏总数按原表固定，没有可替换的位置。</div></div>';
       }
     }
 
     var notes = [];
     if (b.notes && b.notes[S.count]) notes.push('<div class="footnote"><b>本档说明：</b>' + esc(b.notes[S.count]) + '</div>');
     if (b.footnotes) for (var f = 0; f < b.footnotes.length; f++) notes.push('<div class="footnote">' + esc(b.footnotes[f]) + '</div>');
-    html += notes.join('');
-    body.innerHTML = html;
+    extra += notes.join('');
+    body.innerHTML = '<div class="roles-main' + (hasPool ? ' has-pool' : '') + '">' + main + '</div><div class="roles-extra">' + extra + '</div>';
+    renderCfgBar();
     S.popIn = '';        // 弹出动画只做一次
     S.pvAnim = '';
   }
@@ -1953,10 +2086,17 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
         + '</div></div>'
         + '<div class="src-line">第 ' + S.xiaRound + ' 轮 · 倒计时 ' + S.cdTotal + ' 秒 · 剩 5 秒开始读秒 · BGM ' + esc(bgmSlotLabel('xia')) + ' / ' + esc(bgmSlotLabel('xtalk')) + '</div>';
     }
+    var bb0 = board(), r0 = compute(), pk0 = pickedList();
+    var modeTxt = S.modeSet === 'newbie' ? '新手（全程教学）' : (S.modeSet === 'veteran' ? '老手（全程播报）' : '普通（首轮教学）');
+    var sum = '<div class="pick-sum"><b>准备好就可以进入：</b>版本 ' + esc(bb0 ? bb0.name : '-')
+      + ' · ' + S.count + ' 人 · 默认口吻 ' + modeTxt
+      + ' · 角色 ' + (pk0.length ? esc(pk0.map(function (id) { return meta(id).zh; }).join('、')) : '按版本默认')
+      + ' · ' + esc(r0.title) + '</div>';
     return '<div class="pick">'
-      + '<div class="pick-t">选一个阶段，从那一句开始播</div>'
+      + '<div class="pick-t">准备开始 · 再点「进入」开始游戏</div>'
+      + sum
       + '<div class="pick-grid">'
-      + '<button class="pick-btn go" data-start="1"><b>从开场播</b><span>T00 → T01 自动衔接，之后一段一点</span></button>'
+      + '<button class="pick-btn go" data-start="1"><b>进入</b><span>从开场播 · T00 → T01 自动衔接，之后一段一点</span></button>'
       + '<button class="pick-btn" data-continue="1"><b>从揭露开始</b><span>' + (S.count >= 6 ? '6 人以上：爪牙与摩根互认' : (isDC() ? '4–5 人：盲眼猎手竖拇指' : '4–5 人：王储举拇指')) + '</span></button>'
       + '<button class="pick-btn" data-jump="reveal"><b>揭露</b><span>闭眼 → 认人 → 睁眼</span></button>'
       + '<button class="pick-btn" data-jump="quest"><b>组队</b><span>编队 + 魔法指示物</span></button>'
@@ -1964,6 +2104,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       + '<button class="pick-btn" data-jump="transition"><b>过渡与护身符</b><span>换领袖 + 发护身符</span></button>'
       + '<button class="pick-btn" data-jump="final"><b>终局</b><span>讨论 → 猎杀 / 最后机会</span></button>'
       + '<button class="pick-btn" data-jump="hunt"><b>猎杀</b><span>盲眼猎手说两名正义方</span></button>'
+      + '<button class="pick-btn" data-cfgback="1"><b>修改配置</b><span>返回选版本、人数、角色</span></button>'
       + '</div></div>';
   }
 
@@ -2121,7 +2262,11 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     var app = document.querySelector('.app');
     var r = compute();
     var running = r.ok && (S.mode === 'run' || S.mode === 'cd');
-    if (app) app.dataset.mode = running ? 'run' : 'panel';
+    var viewNow = running ? 'run' : S.view;
+    if (app) { app.dataset.mode = running ? 'run' : 'panel'; app.dataset.view = viewNow; }
+    document.body.dataset.view = viewNow;
+    var pickBox = document.getElementById('pickView');
+    if (pickBox) pickBox.hidden = (viewNow !== 'pick');
 
     if (!r.ok) {
       if (stage) { stage.hidden = true; stage.innerHTML = ''; }
@@ -2327,12 +2472,42 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     render();
   }
 
+  document.getElementById('pickView').addEventListener('click', function (e) {
+    var t = e.target.closest('[data-pick-game]');
+    if (!t) return;
+    enterGame(t.dataset.pickGame);
+  });
+
+  document.getElementById('cfgBar').addEventListener('click', function (e) {
+    var t = e.target.closest('#cfgNext');
+    if (!t || t.disabled) return;
+    if (!compute().ok) return;
+    stopCd(); stopAudio();
+    S.mode = 'panel'; S.view = 'prep';
+    render();
+  });
+
   document.getElementById('backBtn').addEventListener('click', function (e) {
     if (S.mode === 'run' || S.mode === 'cd') {
-      e.preventDefault();          // 游戏里点返回：回到本工具的配置页，设置不丢
+      e.preventDefault();          // 游戏里点返回：回到对应讲解台准备页 / 配置页，设置不丢
       stopCd(); stopAudio();
       S.mode = 'panel'; S.wait = null; S.curId = null; S.lines = null;
       renderSteps(); renderPlayer(); renderStage(); render();
+      return;
+    }
+    if (S.view === 'prep') {
+      e.preventDefault();
+      stopCd(); stopAudio();
+      S.view = 'config';
+      render();
+      return;
+    }
+    if (S.view === 'config' || S.view === 'console') {
+      e.preventDefault();          // 回第一屏选游戏
+      stopCd(); stopAudio();
+      S.view = 'pick';
+      render();
+      return;
     }
   });
 
@@ -2614,7 +2789,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       return;
     }
     if (t.id === 'nextBtn') { goNext(); return; }
-    if (t.id === 'panelBtn') { stopCd(); au.pause(); S.mode = 'panel'; S.wait = null; renderPlayer(); renderStage(); return; }
+    if (t.id === 'panelBtn') { stopCd(); au.pause(); S.mode = 'panel'; S.wait = null; if (hasStep('roles')) S.view = 'prep'; renderPlayer(); renderStage(); return; }
     if (t.id === 'ledgerBtn') { S.showLedger = !S.showLedger; renderPlayer(); return; }
     if (t.id === 'cdSkip') { stopCd(); loadSeg('X02E', true); return; }
     if (t.id === 'cdReplay') { stopCd(); loadSeg(xiaId('X02'), true); return; }
@@ -2638,6 +2813,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (t.id === 'asideBtn') { var dd = ensureDeal(); if (dd) dd.revealed = true; renderPlayer(); return; }
     if (t.dataset.continue) { startRun(revealSeq()[0]); return; }
     if (t.dataset.start) { startRun(defaultStart()); return; }
+    if (t.dataset.cfgback) { stopCd(); stopAudio(); S.mode = 'panel'; S.view = 'config'; render(); return; }
     if (t.dataset.jump) { jump(t.dataset.jump); return; }
     if (t.dataset.track) { loadSeg(t.dataset.track, true); return; }
   }
@@ -2691,6 +2867,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
   function render() {
     applyTheme();
     ensureDeal();
+    renderPick();
     renderSteps();
     renderRoles();
     renderVerdict();
@@ -2704,9 +2881,10 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     var bs = boards();
     S.boardId = bs.length ? bs[0].id : null;
     S.count = (hasStep('count') && g.counts && g.counts.length) ? g.counts[1] : null;
+    S.view = 'pick';
     drawFirstLeader();   // 第一轮领袖随机抽一位（不写死 P1）
     window.__w007 = S;   // 只给自动化实测读状态用
-    window.__w007Api = { revealSeq: revealSeq, nextFrom: nextFrom, doubleFail: doubleFail, dcDoubleNow: dcDoubleNow, dcDealSpec: dcDealSpec, afterJudge: afterJudge, autoHoldSec: autoHoldSec, loadSeg: loadSeg, leaveRound: leaveRound, resetNewGame: resetNewGame, ensureDeal: ensureDeal };   // 只给自动化实测读流程用
+    window.__w007Api = { revealSeq: revealSeq, nextFrom: nextFrom, doubleFail: doubleFail, dcDoubleNow: dcDoubleNow, dcDealSpec: dcDealSpec, afterJudge: afterJudge, autoHoldSec: autoHoldSec, loadSeg: loadSeg, leaveRound: leaveRound, resetNewGame: resetNewGame, ensureDeal: ensureDeal, enterGame: enterGame };   // 只给自动化实测读流程用
     render();
   })();
 })();
