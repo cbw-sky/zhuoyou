@@ -219,9 +219,7 @@ body[data-theme="avalon"] .back:hover{transform:translateX(-2px);filter:drop-sha
 #verdictPanel > #verdict,
 #verdictPanel > #ledger{display:none}
 /* 清掉主持台底部小字：副标题与 W-007 版本号、以及两条 src-line 说明 */
-body[data-theme="xbw"] .tb-sub,
-body[data-theme="xbw"] .tb-title em,
-body[data-theme="xbw"] .src-line{display:none}
+body[data-theme="xbw"] .tb-title em{display:none}
 body[data-theme="xbw"] .stage-chip{background:rgba(255,241,206,.86);border:2.5px solid #1d1d1d;color:#8a3a12;border-radius:12px}
 /* 所有按钮统一贴未选中的青款方糖块，不再留默认黄/奶油底；选中态仍是橙款 */
 body[data-theme="xbw"] .pick-btn{
@@ -338,7 +336,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bor
 .back:hover{transform:translateX(-2px);border-color:var(--gold);color:var(--ink)}
 .tb-title{font-size:17px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:9px}
 .tb-title em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--gold);background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:999px;padding:3px 10px}
-.tb-sub{font-size:11.5px;color:var(--ink-3);margin-top:4px;letter-spacing:.3px}
 .tb-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex:0 0 auto}
 .stage-chip{
   display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:11px;
@@ -347,25 +344,88 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bor
 }
 .stage-chip i{font-style:normal;font-size:10px;font-weight:700;color:var(--ink-3);letter-spacing:.5px}
 
-/* ===== 入口第一屏：只选游戏（和说明书 W-009 的选游戏页一致） ===== */
-.pickview{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:8px 6px 14px}
+/* ===== 入口第一屏：只选游戏（换成启动页通用 UI 切图，视觉同 W-009 说明书选游戏页） ===== */
+.tb-logo{display:none}
+.pickview{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 .pickview[hidden]{display:none}
-.pick-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;width:100%;max-width:900px;margin:0 auto}
-.pick-head b{font-size:20px;font-weight:800;letter-spacing:.4px;color:var(--ink)}
-.pick-head span{font-size:12px;color:var(--ink-3);letter-spacing:.3px}
-.pick-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:100%;max-width:900px;margin:0 auto}
-.pickcard{
-  appearance:none;font-family:inherit;cursor:pointer;text-align:left;display:flex;align-items:center;gap:16px;
-  padding:18px 20px;border-radius:18px;background:var(--panel);border:1.5px solid var(--gold-line);color:var(--ink);
-  box-shadow:0 10px 26px -16px rgba(0,0,0,.8);transition:transform .15s ease,border-color .18s ease,filter .18s ease;
+/* 选游戏页整屏走浅纸通用 UI：背景1 模糊 + 30% 压暗、边框1 主框、1ui 黄色面板框、常用返回键与紫色箭头、1ui 字段图标 */
+body[data-theme="pick"]{background:#20201d;color:#291d17}
+body[data-theme="pick"]::before{
+  content:"";position:fixed;inset:-48px;z-index:0;pointer-events:none;
+  background:url("../../ui/sliced/背景1.png") center/cover no-repeat;
+  filter:blur(15px);
 }
-.pickcard:hover{transform:translateY(-2px);border-color:var(--gold);filter:brightness(1.1)}
-.pickcard .pc-ico{width:70px;height:70px;flex:0 0 auto;display:grid;place-items:center;border-radius:16px;background:rgba(0,0,0,.28);border:1.5px solid var(--gold-line);overflow:hidden}
-.pickcard .pc-ico img{width:100%;height:100%;object-fit:cover;display:block}
-.pickcard .pc-txt{min-width:0;flex:1 1 auto}
-.pickcard .pc-txt b{display:block;font-size:19px;font-weight:800;letter-spacing:.3px}
-.pickcard .pc-txt span{display:block;margin-top:6px;font-size:12.5px;color:var(--ink-3);line-height:1.5}
-.pickcard .pc-go{width:30px;height:30px;flex:0 0 auto;background:url("assets/ui/arrow-right.png") center/contain no-repeat;opacity:.85}
+body[data-theme="pick"]::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:rgba(26,23,19,.30);
+}
+body[data-theme="pick"] .desk{padding:26px;align-items:center;justify-content:center;overflow:hidden}
+body[data-theme="pick"] .app{
+  width:min(1360px,100%);height:100%;max-height:calc(100vh - 52px);gap:0;
+  background:#FFFCF7;border:30px solid transparent;
+  border-image:url("../../ui/sliced/边框1.png") 96 / 30px / 0 round;border-radius:0;
+  box-shadow:0 34px 60px -30px rgba(0,0,0,.55),0 8px 18px -10px rgba(0,0,0,.35);
+  padding:24px 30px 20px;overflow:hidden;
+}
+body[data-theme="pick"] .topbar{gap:14px;padding:0 0 16px;border-bottom:1px solid #E9E1D3}
+body[data-theme="pick"] .back{
+  width:44px;height:44px;border:0;border-radius:0;padding:0;
+  background:transparent url("../../ui/sliced/常用/btn_03_arrow_left_green.png") center/contain no-repeat;
+}
+body[data-theme="pick"] .back svg{display:none}
+body[data-theme="pick"] .back:hover{transform:translateY(-1px);filter:none}
+body[data-theme="pick"] .tb-logo{
+  display:block;width:52px;height:52px;flex:0 0 auto;
+  background:url("../../ui/sliced/icon/主持台.png") center/contain no-repeat;
+  filter:drop-shadow(0 4px 8px rgba(30,60,110,.25));
+}
+body[data-theme="pick"] .tb-title{font-size:18px;font-weight:800;letter-spacing:.1px;color:#231E18}
+body[data-theme="pick"] .tb-right{display:none}
+body[data-theme="pick"] .pickview{flex:1 1 auto;min-height:0;padding:16px 0 0}
+body[data-theme="pick"] .pick-panel{
+  flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
+  background:#FFFDF8;border:10px solid transparent;
+  border-image:url("../../ui/sliced/1ui/1ui_13_frame_yellow.png") 36 / 10px / 0 stretch;
+  padding:14px 16px 12px;
+}
+body[data-theme="pick"] .pick-head{
+  display:flex;align-items:center;gap:8px;flex:0 0 auto;
+  padding-bottom:10px;border-bottom:1px solid #E9E1D3;
+}
+body[data-theme="pick"] .pick-head .ico{
+  width:20px;height:20px;flex:0 0 auto;
+  background:url("../../ui/sliced/1ui/1ui_21_star_pink.png") center/contain no-repeat;
+}
+body[data-theme="pick"] .pick-head h2{margin:0;font-size:14px;font-weight:800;letter-spacing:.2px;color:#231E18}
+body[data-theme="pick"] .pick-cards{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start;
+  width:100%;max-width:none;margin:14px 0 0;
+}
+body[data-theme="pick"] .pickcard{
+  appearance:none;font-family:inherit;cursor:pointer;text-align:left;display:flex;align-items:center;gap:14px;
+  padding:14px;min-width:0;background:#FFFDF8;border:10px solid transparent;
+  border-image:url("../../ui/sliced/1ui/1ui_13_frame_yellow.png") 36 / 10px / 0 stretch;
+  border-radius:0;color:#291d17;
+  box-shadow:0 10px 16px -14px rgba(0,0,0,.45);
+  transition:transform .16s ease,box-shadow .2s ease,filter .2s ease;
+}
+body[data-theme="pick"] .pickcard:hover{
+  transform:translateY(-3px);border-color:transparent;
+  box-shadow:0 18px 24px -16px rgba(0,0,0,.5);filter:saturate(1.06) brightness(1.02);
+}
+body[data-theme="pick"] .pickcard:active{transform:translateY(0) scale(.99)}
+body[data-theme="pick"] .pickcard .pc-ico{
+  width:58px;height:58px;flex:0 0 auto;border-radius:50%;
+  background-color:#F4ECDD;background-position:center;background-size:68%;background-repeat:no-repeat;
+  border:2px solid #E6DAC6;box-shadow:inset 0 2px 5px rgba(0,0,0,.08);
+}
+body[data-theme="pick"] .pickcard .pc-txt{min-width:0;flex:1 1 auto}
+body[data-theme="pick"] .pickcard .pc-txt b{display:block;font-size:15px;font-weight:800;line-height:1.3;letter-spacing:.1px;color:#231E18}
+body[data-theme="pick"] .pickcard .pc-txt span{display:block;margin-top:3px;font-size:11.5px;font-weight:600;color:#6B5E4D;letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-theme="pick"] .pickcard .pc-go{
+  width:24px;height:24px;flex:0 0 auto;opacity:.85;
+  background:url("../../ui/sliced/常用/btn_04_arrow_right_purple.png") center/contain no-repeat;
+}
 
 /* ===== 步骤区 =====
  * 进游戏后不再在步骤区重复「游戏」一行（游戏已在第一屏选过）；阿瓦隆配置页放「版本 / 人数 / 默认口吻」，
@@ -475,14 +535,13 @@ body[data-view="config"] .step[data-step="mode"]{grid-area:2/1/3/3}
 .opt .flag{font-size:10px;font-weight:700;color:var(--pend-text);background:var(--pend-bg);border:1px solid var(--pend-border);border-radius:6px;padding:1px 5px}
 .opt[aria-pressed="true"]{color:var(--chip-on-text);background:var(--chip-on);border-color:var(--chip-on-border);box-shadow:0 8px 16px -12px rgba(0,0,0,.6)}
 .opt[disabled]{opacity:.42;cursor:not-allowed;transform:none}
-/* ===== 备选区 / 上场区 =====
- * 一张卡＝一个角色位：圆形头像在框里、名字在框下、角标在最下。
- * 框分两种（用户指定素材）：可被替换的位用细圆环 awalong_18（--img-ring-small）、
- * 固定位用齿轮框 awalong_02（--img-ring-big），头像嵌在框内。 */
+/* ===== 配置页角色表：左列备选区（上正义/下邪恶）、中列卡牌展示区、右列上场区（上正义/下邪恶） =====
+ * 2026-12-23 按玩家反馈重排：4–10 人各档一屏放下、不挤不错位；
+ * 一张卡＝圆形头像 + 名字（不再重复写「可替换位 / 固定位」小字）；细圆环＝可替换位、齿轮框＝固定位。 */
 .slot{
   appearance:none;font-family:inherit;width:100%;min-width:0;
-  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;
-  padding:9px 5px 8px;border-radius:12px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;
+  padding:clamp(3px,.45vh,5px) 1px;border-radius:10px;text-align:center;
   background:var(--req-bg);border:1.5px solid var(--req-border);color:var(--ink);
   touch-action:pan-y;-webkit-user-select:none;user-select:none;
 }
@@ -490,133 +549,108 @@ body[data-view="config"] .step[data-step="mode"]{grid-area:2/1/3/3}
 button.slot{cursor:pointer;background:var(--field);color:var(--ink-2);transition:transform .13s ease,border-color .18s ease,background .18s ease}
 button.slot:hover{transform:translateY(-1px);border-color:var(--gold-line)}
 button.slot:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.slot .tokwrap{width:62px;height:62px}
-.slot .tokwrap img{width:52px;height:52px}
+.slot .tokwrap{width:clamp(32px,4.6vh,52px);height:clamp(32px,4.6vh,52px)}
+.slot .tokwrap img{width:82%;height:82%}
 .tokwrap.fix{background-image:var(--img-ring-big)}
 .tokwrap.swap{background-image:var(--img-ring-small)}
-.slot .nm{font-size:11.5px;font-weight:700;line-height:1.2;letter-spacing:.2px;color:var(--ink);min-height:2.4em;display:flex;align-items:center;justify-content:center}
-.slot .sub{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;min-height:14px}
-.slot .cnt{font-size:10.5px;font-weight:700;color:var(--cnt-text);background:var(--cnt-bg);border-radius:6px;padding:0 5px}
-.slot .tag{font-size:10px;font-weight:700;color:var(--note);letter-spacing:.2px}
-.slot .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
-.slot .dot.good{background:var(--good)}
-.slot .dot.evil{background:var(--evil)}
-/* 阵营靠框色分辨：正义＝青、邪恶＝赤（沿用 awalong 素材的配色，不用布局图里的粉/蓝） */
+.slot .nm{font-size:clamp(9.5px,1.08vh,11px);font-weight:700;line-height:1.2;letter-spacing:0;color:var(--ink);min-height:1.2em;display:flex;align-items:center;justify-content:center;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 阵营靠框色分辨：正义＝青、邪恶＝赤（沿用 awalong 素材的配色） */
 .slot.good{border-color:rgba(79,154,142,.62);background:rgba(28,68,66,.34)}
 .slot.evil{border-color:rgba(192,90,63,.60);background:rgba(88,30,26,.34)}
 .slot.on{border-color:var(--chip-on-border);background:var(--chip-on)}
-.slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:7px}
-/* 1440×900 主档：角色表要在这个内窗里一屏看全（备选区两列 × 5 行 + 上场区两行 + 说明），
- * 所以这一档把卡片整体收一档；1920×1080 维持大卡。用户 2026-12-22：能不滚就不滚。 */
-@media (max-height:960px){
-  .zone-pool .slot{padding:6px 4px 5px;gap:3px}
-  .zone-pool .slot .tokwrap{width:46px;height:46px}
-  .zone-pool .slot .tokwrap img{width:38px;height:38px}
-  .zone-pool .slot .nm{font-size:10.5px;min-height:2.2em}
-  .zone-pool .slot .sub{min-height:12px}
-  .zone-pool .slot .tag{font-size:9px}
-  .zone-pool .slot-grid{gap:5px;grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
-  .pool-camp{padding:6px 6px 7px}
-  .zone-stage .slot{padding:6px 4px 5px;gap:3px}
-  .zone-stage .slot .tokwrap{width:46px;height:46px}
-  .zone-stage .slot .tokwrap img{width:38px;height:38px}
-  .zone-stage .slot .nm{font-size:10.5px;min-height:2.2em}
-  .zone-stage .slot .tag{font-size:9px}
-  .zone-stage .slot-grid{gap:5px}
-  .camp-block{padding:6px 6px 7px}
+.slot.pop{animation:slotPop .26s ease-out both}
+@keyframes slotPop{0%{transform:scale(.35);opacity:0}62%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+/* 三列网格：左右两栏等分、中列固定；上下两行等高，左右上下四块对齐 */
+.cfg-grid{
+  display:grid;grid-template-columns:minmax(0,.92fr) clamp(208px,15vw,250px) minmax(0,1.08fr);
+  grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+  gap:clamp(6px,.9vh,10px) clamp(8px,1vw,12px);
 }
+.zone-pool{grid-column:1;grid-row:1 / span 2;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:clamp(6px,.9vh,10px);min-width:0;min-height:0}
+.zone-preview{
+  grid-column:2;grid-row:1 / span 2;min-width:0;min-height:0;position:relative;
+  display:flex;flex-direction:column;padding:clamp(4px,.6vh,7px) clamp(5px,.5vw,8px) clamp(5px,.7vh,8px);
+  border:1.5px dashed rgba(217,178,106,.42);border-radius:12px;background:rgba(217,178,106,.06);
+}
+.zone-stage{
+  grid-column:3;grid-row:1 / span 2;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+  gap:clamp(6px,.9vh,10px);min-width:0;min-height:0;border-radius:14px;transition:box-shadow .25s ease;
+}
+/* 上场区配对正确＝确认光；不正确＝错误光（错误提示文字仍在下面 cfg-bar 那一行） */
+.zone-stage.ok{box-shadow:0 0 0 2px rgba(79,154,142,.55),0 0 22px 3px rgba(79,154,142,.40);animation:stageGlowOk 1.8s ease-in-out infinite}
+.zone-stage.bad{box-shadow:0 0 0 2px rgba(192,90,63,.60),0 0 22px 3px rgba(192,90,63,.42);animation:stageGlowBad 1.8s ease-in-out infinite}
+@keyframes stageGlowOk{0%,100%{box-shadow:0 0 0 2px rgba(79,154,142,.45),0 0 16px 2px rgba(79,154,142,.28)}50%{box-shadow:0 0 0 2px rgba(79,154,142,.78),0 0 26px 5px rgba(79,154,142,.55)}}
+@keyframes stageGlowBad{0%,100%{box-shadow:0 0 0 2px rgba(192,90,63,.48),0 0 16px 2px rgba(192,90,63,.30)}50%{box-shadow:0 0 0 2px rgba(192,90,63,.85),0 0 26px 5px rgba(192,90,63,.58)}}
+.pool-camp,.camp-block{
+  border-radius:12px;padding:clamp(4px,.6vh,6px) clamp(4px,.5vw,7px) clamp(5px,.7vh,7px);
+  border:1px dashed transparent;min-width:0;min-height:0;display:flex;flex-direction:column;
+}
+.pool-camp.good,.camp-block.good{border-color:rgba(79,154,142,.45);background:rgba(28,68,66,.16)}
+.pool-camp.evil,.camp-block.evil{border-color:rgba(192,90,63,.45);background:rgba(88,30,26,.16)}
+.pool-t,.camp-t{display:flex;align-items:center;gap:6px;font-size:clamp(10px,1.35vh,12px);font-weight:700;color:var(--ink-2);margin-bottom:clamp(3px,.6vh,6px);letter-spacing:.3px;flex:0 0 auto}
+.pool-t b,.camp-t b{color:var(--gold);font-size:clamp(11px,1.5vh,13px);font-variant-numeric:tabular-nums}
+.pool-t .dot,.camp-t .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.pool-t .dot.good,.camp-t .dot.good{background:var(--good)}
+.pool-t .dot.evil,.camp-t .dot.evil{background:var(--evil)}
+.pool-camp .slot-grid,.camp-block .slot-grid{flex:1 1 auto;align-content:start;display:grid;gap:clamp(3px,.55vh,6px)}
+.pool-camp .slot-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(3px,.5vh,5px)}
+.camp-block .slot-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(2px,.4vh,4px)}
 .camp-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.camp-block{border-radius:12px;padding:7px 8px 8px;border:1px dashed transparent;min-width:0}
-.camp-block.good{border-color:rgba(79,154,142,.45);background:rgba(28,68,66,.16)}
-.camp-block.evil{border-color:rgba(192,90,63,.45);background:rgba(88,30,26,.16)}
-.camp-t{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--ink-2);margin-bottom:7px;letter-spacing:.3px}
-.camp-t b{color:var(--gold);font-size:12.5px;font-variant-numeric:tabular-nums}
-.camp-t .dot{width:8px;height:8px;border-radius:50%}
-.camp-t .dot.good{background:var(--good)}
-.camp-t .dot.evil{background:var(--evil)}
+/* 固定配置版本（官方推荐包 / 导演剪辑版）：没有备选与展示，上场区占满并排 */
+.roles-main.no-pool .cfg-grid{flex:0 0 auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+.roles-main.no-pool .zone-stage{grid-column:1;grid-row:1;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:none}
+.zone-t{display:flex;align-items:center;gap:6px;font-size:clamp(10px,1.35vh,12px);font-weight:700;color:var(--ink-2);letter-spacing:.3px;flex:0 0 auto;margin-bottom:clamp(3px,.6vh,5px)}
 body[data-theme="xbw"] .slot.good{border-color:#7cc189;background:#f2fbf4}
 body[data-theme="xbw"] .slot.evil{border-color:#e2574c;background:#fdf1ed}
-body[data-theme="xbw"] .camp-block.good{border-color:#7cc189;background:#eefaf1}
-body[data-theme="xbw"] .camp-block.evil{border-color:#e2574c;background:#fdeeea}
-/* ===== 预览位：点备选区先出牌，再点一下（或点牌）才确认上场 =====
- * 布局按用户标注图：左上备选区、右上预览牌位、下方上场区铺满宽度；
- * 预览牌是一张方形金框牌，确认时光效 → 向下移动被上场区上沿「吃掉」→ 上场区里弹出这个角色。 */
-/* 角色表只保留 #rolesBody 这一层滚动：备选区不再自带内滚（两层互相抢手指），随内容自然撑高 */
-.zone-top{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:10px;height:auto;align-items:stretch;margin-bottom:0}
-/* 备选区里的卡比上场区更紧凑，两个阵营框里能多放几张 */
-.zone-pool .slot{padding:6px 4px 6px}
-.zone-pool .slot .tokwrap{width:50px;height:50px}
-.zone-pool .slot .tokwrap img{width:42px;height:42px}
-.zone-pool .slot .nm{font-size:11px;min-height:2.2em}
-.zone-pool .slot-grid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
-.zone-top.no-pool{display:block;height:auto}
-.zone-stage{flex:0 0 auto;margin-top:0}
-#rolesBody{display:flex;flex-direction:column;min-height:0}
-#rolesBody>.zone-top,#rolesBody>.zone-stage{flex:0 0 auto}
-.zone-pool{min-height:0;overflow:visible;padding-right:0}
-.zone-preview{position:relative;min-height:270px;overflow:hidden;border-radius:12px}
-.pv-empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px;text-align:center;border:1.5px dashed var(--panel-line);border-radius:12px;color:var(--ink-3);font-size:11px;line-height:1.55}
-.pv-empty b{font-size:11.5px;color:var(--ink-2);letter-spacing:.5px}
-/* 预览位＝整张官方方形角色卡 + 外层方形金框（assets/ui/frame-square.png，取自 ui\awalong\sliced\awalong_01_frame_square_empty.png）：
- * 金框位置与尺寸固定为 188×252.7（top:8，不随卡面变化）；卡面按原比例放大到 1.10 倍（162×226.7 → 178.2×249.4）居中压在框下，
- * 金框用 .pv-frame 绝对定位压在图上层（z-index:2，指针穿透）；卡面仍旧完整落在金框外沿以内、303:424 不变形。 */
+body[data-theme="xbw"] .pool-camp.good,body[data-theme="xbw"] .camp-block.good{border-color:#7cc189;background:#eefaf1}
+body[data-theme="xbw"] .pool-camp.evil,body[data-theme="xbw"] .camp-block.evil{border-color:#e2574c;background:#fdeeea}
+/* ===== 卡牌展示区：点备选区先出牌，再点一下（或点牌）才确认上场 =====
+ * 布局按玩家标注：中列卡牌展示区，确认时光效 → 向右飞进右列上场区 → 上场区里弹出这个角色。 */
+#rolesBody{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+#rolesBody>.roles-main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.zone-preview .pv-slot{position:relative;flex:1 1 auto;min-height:0}
+.zone-preview{z-index:2}
+.pv-empty{height:100%;display:grid;place-items:center}
+.pv-empty .ph-card{display:block;width:clamp(120px,15vh,168px);aspect-ratio:303 / 424;border:2px dashed var(--panel-line);border-radius:10px;opacity:.55}
+/* 预览位＝整张官方方形角色卡 + 外层方形金框（assets/ui/frame-square.png）：
+ * 金框 188×252.7 固定尺寸；卡面放大到 1.10 倍居中压在框下，.pv-clip 按框内圈 10px 圆角裁掉黑角。 */
 .pvcard{
-  position:absolute;left:50%;top:8px;width:188px;height:252.67px;transform:translateX(-50%);
+  position:absolute;left:50%;top:50%;width:188px;height:252.67px;transform:translate(-50%,-50%);
   border:0;background:transparent;cursor:pointer;border-radius:0;
   filter:drop-shadow(0 10px 20px rgba(0,0,0,.55));
   animation:pvIn .18s ease-out both;
 }
-/* 卡面比金框内圈大 10%，四角会从框内圈圆角处露出黑角（方卡 jpg 四角本身是黑的）：
- * 用 .pv-clip 按框内圈圆角（10px）裁切 + overflow:hidden，四角完全藏进框里 */
 .pvcard .pv-clip{position:absolute;left:50%;top:50%;z-index:1;width:calc((188px - 26px) * 1.10);aspect-ratio:303 / 424;transform:translate(-50%,-50%);border-radius:10px;overflow:hidden}
 .pvcard .pv-art{display:block;width:100%;height:100%;object-fit:cover;border-radius:0}
 .pvcard .pv-frame{position:absolute;inset:0;z-index:2;pointer-events:none;border:13px solid transparent;border-image:var(--img-frame) 30 fill / 13px stretch}
-/* 预览位关闭叉：阿瓦隆直接用素材图本身当按钮（assets/ui/btn-close.png ← ui\awalong\sliced\awalong_10_btn_close_x.png），
- * 不自画圆底/描边/底板；图标显示 22px，按钮点击区 30×30（比图标略大一点），卡在框右上角不压住卡面中间。 */
+/* 预览位关闭叉：直接用素材图本身当按钮（assets/ui/btn-close.png），图标 22px、点击区 30×30 */
 .pvcard .pv-x{position:absolute;right:-5px;top:-5px;width:30px;height:30px;padding:0;border:0;border-radius:0;background:transparent url("assets/ui/btn-close.png") center / 22px 22px no-repeat;color:transparent;font-size:0;line-height:0;cursor:pointer;display:block;z-index:3}
 .pvcard .pv-x:hover{filter:brightness(1.12)}
-@keyframes pvIn{from{opacity:0;transform:translateX(-50%) translateY(-8px) scale(.88)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes pvIn{from{opacity:0;transform:translate(-50%,-50%) translateY(-8px) scale(.88)}to{opacity:1;transform:translate(-50%,-50%)}}
 .pvcard.pv-swap{animation:pvSwap .2s ease-out both}
-@keyframes pvSwap{from{opacity:0;transform:translateX(-50%) rotate(6deg) scale(.84)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes pvSwap{from{opacity:0;transform:translate(-50%,-50%) rotate(6deg) scale(.84)}to{opacity:1;transform:translate(-50%,-50%)}}
 .pvcard.pv-glow{animation:pvGlow .3s ease-out both}
 @keyframes pvGlow{0%{filter:none;box-shadow:0 0 0 rgba(255,214,140,0)}42%{filter:brightness(1.5) saturate(1.15);box-shadow:0 0 26px 7px rgba(255,214,140,.85)}100%{filter:none;box-shadow:0 0 0 rgba(255,214,140,0)}}
+/* 确认上场：卡牌向右飞进上场区（--fly-x 由 confirmPreview 按展示区与上场区中心距实测写入） */
 .pvcard.pv-shred{animation:pvShred .3s cubic-bezier(.5,.04,.92,.55) forwards}
-@keyframes pvShred{to{transform:translateX(-50%) translateY(380px);opacity:.82}}
+@keyframes pvShred{to{transform:translate(calc(-50% + var(--fly-x,300px)),-50%) scale(.5);opacity:.12}}
 .pvcard.pv-out{animation:pvOut .13s ease-in forwards}
-@keyframes pvOut{to{opacity:0;transform:translateX(-50%) scale(.88)}}
-.slot.pop{animation:slotPop .26s ease-out both}
-@keyframes slotPop{0%{transform:scale(.35);opacity:0}62%{transform:scale(1.08)}100%{transform:none;opacity:1}}
-/* ===== 备选区按阵营分两个框（左正义 / 右邪恶） ===== */
-.pool-camp{border-radius:12px;padding:7px 8px 8px;border:1px dashed transparent;margin-bottom:8px}
-/* 两个阵营框等宽等高：列宽 1fr 已等宽，行高靠 stretch 拉平，空的那边也撑到同高 */
-.pool-camps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
-.pool-camps .pool-camp{display:flex;flex-direction:column;margin-bottom:0}
-.pool-camp.good{border-color:rgba(79,154,142,.45);background:rgba(28,68,66,.16)}
-.pool-camp.evil{border-color:rgba(192,90,63,.45);background:rgba(88,30,26,.16)}
-.pool-t{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--ink-2);margin-bottom:6px}
-.pool-t b{color:var(--gold);font-variant-numeric:tabular-nums}
-.pool-t .dot{width:8px;height:8px;border-radius:50%}
-.pool-t .dot.good{background:var(--good)}
-.pool-t .dot.evil{background:var(--evil)}
-/* 空的一方不留占位文字，框本身撑满同高 */
-.pool-camp .slot-grid{flex:1 1 auto;align-content:start}
-/* 待选位：只画一个圆框 + 一个方框，不放头像不放名字 */
-.slot.empty{background:transparent;border-style:dashed;border-color:var(--panel-line);opacity:.65;justify-content:center;gap:6px;min-height:106px}
-.ph-c{display:block;width:52px;height:52px;border-radius:50%;border:2px dashed var(--ink-3);opacity:.55}
-.ph-s{display:block;width:44px;height:13px;border-radius:3px;border:2px dashed var(--ink-3);opacity:.45}
-/* 点上场区的可替换位 → 不弹列表，直接在左上备选区把「能上这个位的角色」点亮，其余压暗 */
+@keyframes pvOut{to{opacity:0;transform:translate(-50%,-50%) scale(.88)}}
+/* 待选位（二选一待定）：只画一个圆框 + 一个方框 */
+.slot.empty{background:transparent;border-style:dashed;border-color:var(--panel-line);opacity:.65;justify-content:center;gap:4px;min-height:0}
+.ph-c{display:block;width:clamp(26px,3.6vh,42px);height:clamp(26px,3.6vh,42px);border-radius:50%;border:2px dashed var(--ink-3);opacity:.55}
+.ph-s{display:block;width:clamp(24px,3.2vh,38px);height:9px;border-radius:3px;border:2px dashed var(--ink-3);opacity:.45}
+/* 点上场区的可替换位 → 直接在左列备选区把「能上这个位的角色」点亮，其余压暗 */
 .slot.can-take{box-shadow:0 0 0 2px var(--gold) inset,0 0 14px rgba(217,178,106,.55);animation:takePulse 1.15s ease-in-out infinite}
 .slot.can-take .nm{color:var(--gold)}
 .slot.dim{opacity:.32;filter:saturate(.5)}
 @keyframes takePulse{0%,100%{box-shadow:0 0 0 2px var(--gold) inset,0 0 10px rgba(217,178,106,.35)}50%{box-shadow:0 0 0 2px var(--gold) inset,0 0 18px rgba(217,178,106,.7)}}
 .pool-camp.editing{outline:2px dashed var(--gold);outline-offset:2px}
-.slot-msg{margin:0 0 8px;padding:6px 10px;border-radius:10px;border:1px solid var(--pend-border);background:var(--pend-bg);color:var(--pend-text);font-size:11px;font-weight:600}
+.slot-msg{margin:0 0 6px;padding:5px 10px;border-radius:10px;border:1px solid var(--pend-border);background:var(--pend-bg);color:var(--pend-text);font-size:11px;font-weight:600;flex:0 0 auto}
 .slot.dragging{opacity:.45}
 .camp-block.drop-hover{outline:2px dashed var(--gold);outline-offset:2px}
-body[data-theme="xbw"] .pool-camp.good{background:#eefaf1;border-color:#7cc189}
-body[data-theme="xbw"] .pool-camp.evil{background:#fdeeea;border-color:#e2574c}
 @media (prefers-reduced-motion:reduce){
-  .pvcard,.slot.pop{animation-duration:.01ms}
+  .pvcard,.slot.pop,.zone-stage{animation-duration:.01ms}
 }
 .footnote{font-size:11.5px;line-height:1.6;color:var(--ink-3);margin-top:10px}
 .footnote b{color:var(--note);font-weight:700}
@@ -743,7 +777,6 @@ body[data-theme="avalon"] .pick-btn span{color:rgba(236,221,196,.80)}
 body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 .empty-note{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px;color:var(--empty-ink);font-size:12.5px;line-height:1.7}
 .empty-note b{font-size:13.5px;color:var(--note);font-weight:700}
-.src-line{font-size:11px;color:var(--ink-3);letter-spacing:.2px;word-break:break-all;flex:0 0 auto}
 
 /* ===== 三页显隐：选游戏 / 阿瓦隆配置 / 阿瓦隆准备（原粉色框选阶段块） ===== */
 .app[data-view="pick"] .steps,
@@ -769,48 +802,17 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 .cfg-st span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cfg-go{flex:0 0 auto;width:130px;height:40px;font-size:14px}
 
-/* 配置页（第一页）角色表：全宽一屏看全，选人区不靠翻，长篇说明单独一块可滚 */
-#rolesBody{display:flex;flex-direction:column;min-height:0}
-.roles-main{flex:0 0 auto;display:flex;flex-direction:column;min-height:0}
-.roles-extra{flex:1 1 auto;min-height:0;overflow:auto;padding-right:4px}
-/* 配置页把预览位挪到右侧，与备选区 / 上场区并排，省下一整张牌的高度 */
-body[data-view="config"] .roles-main.has-pool{display:grid;grid-template-columns:minmax(0,1fr) 200px;grid-template-rows:auto auto;column-gap:10px;row-gap:6px;align-items:start}
-body[data-view="config"] .roles-main.has-pool .zone-top{display:contents}
-body[data-view="config"] .roles-main.has-pool .zone-pool{grid-column:1;grid-row:1;min-width:0}
-body[data-view="config"] .roles-main.has-pool .zone-preview{grid-column:2;grid-row:1 / span 2;min-width:0}
-body[data-view="config"] .roles-main.has-pool .zone-stage{grid-column:1;grid-row:2;min-width:0;margin-top:0}
-body[data-view="config"] .roles-main:not(.has-pool) .zone-top{display:none}
-body[data-view="config"] .zone-top{grid-template-columns:minmax(0,1fr) 200px;gap:10px;margin-bottom:6px}
-body[data-view="config"] .group-title{margin-bottom:4px;font-size:10.5px}
-body[data-view="config"] .zone-pool .slot-grid{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:5px}
-body[data-view="config"] .zone-pool .slot{padding:4px 3px;gap:2px}
-body[data-view="config"] .zone-pool .slot .tokwrap{width:42px;height:42px}
-body[data-view="config"] .zone-pool .slot .tokwrap img{width:34px;height:34px}
-body[data-view="config"] .zone-pool .slot .nm{font-size:10px;min-height:1.25em;line-height:1.2}
-body[data-view="config"] .zone-pool .slot .sub{min-height:11px}
-body[data-view="config"] .zone-pool .slot .tag{font-size:8.5px;line-height:1.15}
-body[data-view="config"] .pool-camps{gap:6px}
-body[data-view="config"] .pool-camp{padding:4px 6px 6px}
-body[data-view="config"] .pool-t{font-size:10px;margin-bottom:4px}
-body[data-view="config"] .zone-preview{min-height:264px}
-body[data-view="config"] .zone-stage{margin-top:4px}
-body[data-view="config"] .zone-stage .slot-grid{grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:5px}
-body[data-view="config"] .zone-stage .slot{padding:4px 3px;gap:2px}
-body[data-view="config"] .zone-stage .slot .tokwrap{width:42px;height:42px}
-body[data-view="config"] .zone-stage .slot .tokwrap img{width:34px;height:34px}
-body[data-view="config"] .zone-stage .slot .nm{font-size:10px;min-height:1.25em;line-height:1.2}
-body[data-view="config"] .zone-stage .slot .tag{font-size:8.5px;line-height:1.15}
-body[data-view="config"] .zone-stage .footnote{font-size:10px;line-height:1.4;margin-top:5px}
-body[data-view="config"] .camp-row{gap:8px}
-body[data-view="config"] .camp-block{padding:5px 6px 6px}
-body[data-view="config"] .camp-t{font-size:10px;margin-bottom:4px}
-body[data-view="config"] .footnote{font-size:10.5px;line-height:1.45}
-body[data-view="config"] .roles-extra{padding-top:2px}
+/* 配置页（第一页）角色表：一整块 flex 撑满，三列网格见上方 .cfg-grid；不靠翻页 */
+.roles-main{display:flex;flex-direction:column;min-height:0}
+.roles-main.has-pool{flex:1 1 auto}
+.roles-main.no-pool{flex:0 0 auto}
+.slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:7px}
+.roles-main.no-pool .camp-block{min-height:96px}
+.roles-main .group{margin-bottom:8px;flex:0 0 auto}
 
 /* ===== 舞台视图：一屏一个动作（平板横放时字大、要点清楚） ===== */
 .app[data-mode="run"] .steps,
 .app[data-mode="run"] .body{display:none}
-.app[data-mode="run"] .tb-sub{display:none}
 .stage{
   flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;justify-content:safe center;gap:9px;
   background:var(--stage-bg);overflow:auto;
@@ -822,7 +824,6 @@ body[data-view="config"] .roles-extra{padding-top:2px}
 .st-top{flex:0 0 auto;display:flex;align-items:baseline;gap:10px}
 .st-seg{font-size:12.5px;font-weight:700;letter-spacing:.6px;color:var(--gold);background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:999px;padding:3px 11px}
 .st-no{margin-left:auto;font-size:11.5px;color:var(--ink-3);letter-spacing:.3px;font-variant-numeric:tabular-nums}
-.st-bgm{font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--ink-2);background:var(--pill-bg);border:1px solid var(--pill-border);border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
 .st-leader{font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--gold);background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
 .st-act{flex:0 0 auto;font-size:clamp(28px,4.4vw,50px);font-weight:800;letter-spacing:3px;line-height:1.12;color:var(--ink)}
 .st-line{flex:0 0 auto;font-size:clamp(19px,2.4vw,27px);line-height:1.5;letter-spacing:.5px;color:var(--ink);max-height:34vh;overflow:auto;padding-right:4px}
@@ -869,7 +870,6 @@ body[data-view="config"] .roles-extra{padding-top:2px}
 }
 @media (max-width:640px){
   .tb-title em{display:none}
-  .tb-sub{display:none}
   .stage-chip{height:30px;font-size:11px;padding:0 9px}
   .chip{height:32px;padding:0 11px;font-size:12px}
   .req,.opt{min-height:34px;font-size:12px}
@@ -883,9 +883,9 @@ body[data-view="config"] .roles-extra{padding-top:2px}
       <a class="back" id="backBtn" href="../../design/design-shell.html" aria-label="返回">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg>
       </a>
+      <span class="tb-logo" aria-hidden="true"></span>
       <div>
         <div class="tb-title">主持台</div>
-        <div class="tb-sub">选游戏 → 选版本 → 选人数 → 选角色 → 进入 → 按阶段播主持词</div>
       </div>
       <div class="tb-right">
         <span class="stage-chip" id="stageChip"><i>阶段</i>开场 · 第 1 轮</span>
@@ -900,7 +900,7 @@ body[data-view="config"] .roles-extra{padding-top:2px}
 
     <main class="body">
       <section class="panel" id="rolesPanel">
-        <div class="panel-head"><b>角色表</b><span id="rolesHint"></span></div>
+        <div class="panel-head"><b>角色表</b></div>
         <div class="scroll" id="rolesBody"></div>
         <div class="cfg-bar" id="cfgBar" hidden></div>
       </section>
@@ -1588,23 +1588,23 @@ body[data-view="config"] .roles-extra{padding-top:2px}
     document.body.dataset.theme = sk;
     document.body.dataset.game = S.gameId || '';
     var mc = document.querySelector('meta[name="theme-color"]');
-    if (mc) mc.setAttribute('content', sk === 'xbw' ? '#f2ab24' : '#1a1f27');
+    if (mc) mc.setAttribute('content', sk === 'xbw' ? '#f2ab24' : (sk === 'pick' ? '#997f6c' : '#1a1f27'));
   }
 
   /* ---------- 入口第一屏：选游戏 ---------- */
   function renderPick() {
     var box = document.getElementById('pickView');
     if (!box) return;
-    var html = '<div class="pick-head"><b>选一款游戏</b><span>选中游戏后进入对应讲解台</span></div><div class="pick-cards">';
+    var html = '<div class="pick-panel"><div class="pick-head"><span class="ico" aria-hidden="true"></span><h2>选一款游戏</h2></div><div class="pick-cards">';
     for (var i = 0; i < D.games.length; i++) {
       var it = D.games[i];
-      var ico2 = it.id === 'xiabaiwang' ? 'assets/xbw/mic.png' : 'assets/crest/good-crest.jpg';
+      var ico2 = it.id === 'xiabaiwang' ? '../../ui/sliced/1ui/1ui_09_chat_teal.png' : '../../ui/sliced/1ui/1ui_29_crown_purple.png';
       html += '<button class="pickcard" data-pick-game="' + it.id + '" aria-label="' + esc(it.name) + '">'
-        + '<span class="pc-ico"><img src="' + ico2 + '" alt=""></span>'
+        + '<span class="pc-ico" style="background-image:url(\'' + ico2 + '\')"></span>'
         + '<span class="pc-txt"><b>' + esc(it.name) + '</b><span>' + esc(it.meta || '') + '</span></span>'
         + '<span class="pc-go" aria-hidden="true"></span></button>';
     }
-    html += '</div>';
+    html += '</div></div>';
     box.innerHTML = html;
   }
   function enterGame(id) {
@@ -1777,7 +1777,7 @@ body[data-view="config"] .roles-extra{padding-top:2px}
   try { prepWavSfx(); } catch (e) {}
   function previewHtml(count) {
     if (!S.preview) {
-      return '<div class="pv-empty"><b>预览位</b><span>点左上角的角色卡<br>这里先弹出它的牌<br>再点一下才上场</span></div>';
+      return '<div class="pv-empty"><span class="ph-card" aria-hidden="true"></span></div>';
     }
     var pm = meta(S.preview), pc = pm.camp === 'good' ? 'good' : 'evil';
     var cardSrc = ART_PVCARD[S.preview] ? ('assets/awcard/' + S.preview + '.jpg') : '';
@@ -1808,6 +1808,13 @@ body[data-view="config"] .roles-extra{padding-top:2px}
     var pv = document.querySelector('.zone-preview .pvcard');
     sfx('confirm');
     if (!pv) { applyPick(id); return; }
+    // 卡牌向右飞进上场区：按展示区与上场区实际中心距写入 --fly-x
+    var stageEl = document.querySelector('#rolesBody .zone-stage');
+    if (stageEl) {
+      var pr = pv.getBoundingClientRect(), sr = stageEl.getBoundingClientRect();
+      var dx = Math.round((sr.left + sr.width / 2) - (pr.left + pr.width / 2));
+      pv.style.setProperty('--fly-x', dx + 'px');
+    }
     pv.classList.add('pv-glow');
     setTimeout(function () {
       pv.classList.add('pv-shred');
@@ -1832,11 +1839,9 @@ body[data-view="config"] .roles-extra{padding-top:2px}
     panel.style.display = '';
 
     var b = board();
-    var hint = document.getElementById('rolesHint');
     var body = document.getElementById('rolesBody');
 
-    if (!b) { S.preview = null; hint.textContent = ''; body.innerHTML = '<div class="roles-main"><div class="footnote">先选版本。</div></div>'; renderCfgBar(); return; }
-    hint.textContent = b.desc || '';
+    if (!b) { S.preview = null; body.innerHTML = '<div class="roles-main"><div class="footnote">先选版本。</div></div>'; renderCfgBar(); return; }
     if (b.pending || b.fixed) S.preview = null;
     if (b.pending) {
       body.innerHTML = '<div class="roles-main"><div class="verdict" data-ok="2"><div class="verdict-t">' + esc(b.name) + '：不参与校验</div><ul><li>' + esc(b.pendingReason) + '</li></ul></div></div>';
@@ -1847,14 +1852,12 @@ body[data-view="config"] .roles-extra{padding-top:2px}
 
     var req = b.required[S.count] || {};
     var main = '';
-    var extra = '';
-    if (S.clearedNote) extra += '<div class="verdict" data-ok="2"><div class="verdict-t">换人数后自动清掉了</div><ul><li>' + esc(S.clearedNote) + '</li></ul></div>';
 
-    /* ===== 角色表新版结构（用户 2026-12-22 指定）=====
-     * 左上「备选区」：只列本人数与规则允许、还没上场的可选角色，点一下即移入下方上场区并从备选区消失；
-     * 下方「上场区」：本局全部位置按阵营排开，可被替换的位用细圆环框、固定位用齿轮框；
-     * 右侧仍是规则说明与判定结论。
-     * 只重排视觉：勾选状态还是原来的 S.picked（点备选＝true、点上场区的可选卡＝false），校验/流程一行没动。 */
+    /* ===== 角色表结构（2026-12-23 按玩家反馈重排）=====
+     * 左列备选区：上正义方备选区 / 下邪恶方备选区；
+     * 中列卡牌展示区：点备选区先出牌，再点一下（或点牌）确认上场，牌向右飞进上场区；
+     * 右列上场区：上正义方上场区 / 下邪恶方上场区，配对正确亮确认光、不正确亮错误光。
+     * 勾选状态仍是 S.picked，校验 / 流程 / 台词一行没动。 */
     var ds0 = dcDealSpec();
     var eg0 = (b.either && b.either[S.count]) || null;
     var r0 = compute();
@@ -1888,33 +1891,24 @@ body[data-view="config"] .roles-extra{padding-top:2px}
       var c2 = om2.camp === 'good' ? 'good' : 'evil';
       var hi = !!S.slotEdit && S.slotEdit === c2;   // 正在给这个阵营的可替换位挑人 → 备选区点亮能上这个位的角色
       var dim = !!S.slotEdit && !hi;                // 另一端整体压暗，不再额外弹列表
-      var tip = om2.zh + '（' + S.count + ' 人局：点一下先在右边出牌，再点一下才上场；也可以直接拖到下面的上场区）'
+      var tip = om2.zh + '（' + S.count + ' 人局：点一下先在中间出牌，再点一下才上场；也可以直接拖到右边的上场区）'
         + (hi ? '｜现在点它就是换到这个可替换位上' : '') + (om2.note ? '：' + om2.note : '') + (om2.source ? '｜来源：' + om2.source : '');
       return '<button class="slot swap ' + c2 + (on2 ? ' on' : '') + (hi ? ' can-take' : '') + (dim ? ' dim' : '') + '" data-optional="' + oid2 + '" draggable="true" aria-pressed="' + on2 + '" title="' + esc(tip) + '">'
         + '<span class="tokwrap swap">' + (ART_TOK[oid2] ? '<img src="assets/token/' + oid2 + '.png" alt="">' : '') + '</span>'
-        + '<span class="nm">' + esc(om2.zh) + '</span>'
-        + '<span class="sub"><span class="tag">' + (ART_TOK[oid2] ? '可替换位' : '可替换位 · 缺头像素材') + '</span></span></button>';
+        + '<span class="nm">' + esc(om2.zh) + '</span></button>';
     };
     var goodPool = legal.filter(function (x) { return meta(x).camp === 'good'; });
     var evilPool = legal.filter(function (x) { return meta(x).camp === 'evil'; });
     var poolBox = function (camp, list) {
-      var t = camp === 'good' ? '正义方可选' : '邪恶方可选';
+      var t = camp === 'good' ? '正义方备选区' : '邪恶方备选区';
       var inner = list.length
         ? '<div class="slot-grid">' + list.map(function (x) { return poolCard(x, meta(x)); }).join('') + '</div>'
         : '';
       return '<div class="pool-camp ' + camp + (S.slotEdit === camp ? ' editing' : '') + '"><div class="pool-t"><span class="dot ' + camp + '"></span>' + t
         + ' <b>' + list.length + '</b></div>' + inner + '</div>';
     };
-    main += '<div class="zone-top' + (hasPool ? '' : ' no-pool') + '">'
-      + '<div class="zone-pool" data-zone="pool"><div class="group-title">备选区 <i>只列 ' + S.count + ' 人局能上场、还没上场的可选角色</i></div>'
-      + (hasPool
-        ? ('<div class="pool-camps">' + poolBox('good', goodPool) + poolBox('evil', evilPool) + '</div>')
-        : '')
-      + '</div>'
-      + (hasPool ? ('<aside class="zone-preview" data-zone="preview">' + previewHtml(S.count) + '</aside>') : '')
-      + '</div>';
 
-    /* --- 下方：上场区（一个位一张牌，不合并；按阵营分开，空位画成待选位） --- */
+    /* --- 上场区（一个位一张牌，不合并；按阵营分开，空位画成待选位） --- */
     var posList = [];
     for (id in req) {
       m = meta(id);
@@ -1937,18 +1931,15 @@ body[data-view="config"] .roles-extra{padding-top:2px}
     }
     var gFill = 0, eFill = 0, campCards = { good: '', evil: '' }, gSeats = 0, eSeats = 0;
     var emptySlot = function (why) {
-      return '<span class="slot empty"><span class="ph-c"></span><span class="ph-s"></span>'
-        + '<span class="sub"><span class="tag">待选位</span></span></span>';
+      return '<span class="slot empty"><span class="ph-c"></span><span class="ph-s"></span></span>';
     };
     var seatCard = function (cid, camp, swap, taken) {
       var wrap = '<span class="tokwrap ' + (swap ? 'swap' : 'fix') + '">' + (ART_TOK[cid] ? '<img src="assets/token/' + cid + '.png" alt="">' : '') + '</span>';
       var nm = '<span class="nm">' + esc(meta(cid).zh) + '</span>';
-      var tag = (taken ? '已上场 · 点一下退回' : (swap ? '可替换位' : '固定位')) + (ART_TOK[cid] ? '' : ' · 缺头像素材');
-      var sub = '<span class="sub"><span class="tag">' + tag + '</span></span>';
       var pop = (S.popIn === cid ? ' pop' : '');
-      if (taken) return '<button class="slot swap ' + camp + ' taken' + pop + '" data-optional="' + cid + '" aria-pressed="true" title="点一下把这个角色退回备选区">' + wrap + nm + sub + '</button>';
-      if (swap) return '<button class="slot swap ' + camp + pop + '" data-slotedit="' + camp + '" title="点一下：左上备选区会点亮能换到这个位上的角色">' + wrap + nm + sub + '</button>';
-      return '<span class="slot ' + camp + ' fix" data-fixslot="1" title="固定位，规则里不能换">' + wrap + nm + sub + '</span>';
+      if (taken) return '<button class="slot swap ' + camp + ' taken' + pop + '" data-optional="' + cid + '" aria-pressed="true" title="点一下把这个角色退回备选区">' + wrap + nm + '</button>';
+      if (swap) return '<button class="slot swap ' + camp + pop + '" data-slotedit="' + camp + '" title="点一下：左列备选区会点亮能换到这个位上的角色">' + wrap + nm + '</button>';
+      return '<span class="slot ' + camp + ' fix" data-fixslot="1" title="固定位，规则里不能换">' + wrap + nm + '</span>';
     };
     for (i = 0; i < posList.length; i++) {
       var P = posList[i];
@@ -1959,61 +1950,51 @@ body[data-view="config"] .roles-extra{padding-top:2px}
     }
     if (ds0) {
       campCards.good += '<span class="slot good"><span class="tokwrap fix"><img src="assets/crest/good-crest.jpg" alt=""></span>'
-        + '<span class="nm">随机 ' + ds0.take + ' 张</span><span class="sub"><span class="tag">发牌决定 · 固定位</span></span></span>';
+        + '<span class="nm">随机 ' + ds0.take + ' 张</span></span>';
       gSeats += ds0.take; gFill += ds0.take;
     }
-    // 点上场区的角色：固定位给一句提示；可替换位不弹列表，改成在左上备选区点亮能上这个位的角色（见 poolCard）
-    main += '<div class="zone-stage" data-zone="stage"><div class="group-title">上场区 <i>本局需要 ' + (r0.needGood || 0) + ' 正义 / ' + (r0.needEvil || 0) + ' 邪恶 · 已排 ' + gFill + ' 正义 + ' + eFill + ' 邪恶</i></div>'
-      + (S.slotMsg ? ('<div class="slot-msg">' + esc(S.slotMsg) + '</div>') : '')
-      + '<div class="camp-row">'
-      + '<div class="camp-block good" data-dropcamp="good"><div class="camp-t"><span class="dot good"></span>正义方 <b>' + gFill + '</b> / ' + (r0.needGood || 0) + ' 位</div><div class="slot-grid">' + campCards.good + '</div></div>'
-      + '<div class="camp-block evil" data-dropcamp="evil"><div class="camp-t"><span class="dot evil"></span>邪恶方 <b>' + eFill + '</b> / ' + (r0.needEvil || 0) + ' 位</div><div class="slot-grid">' + campCards.evil + '</div></div>'
+    var stageCls = r0.ok ? ' ok' : (r0.kind === 'bad' ? ' bad' : '');
+    // 点上场区的角色：固定位给一句提示；可替换位不弹列表，改成在左列备选区点亮能上这个位的角色（见 poolCard）
+    main += '<div class="cfg-grid' + (hasPool ? ' has-pool' : ' no-pool') + '">'
+      + (hasPool
+        ? ('<div class="zone-pool" data-zone="pool">' + poolBox('good', goodPool) + poolBox('evil', evilPool) + '</div>'
+          + '<aside class="zone-preview" data-zone="preview"><div class="zone-t">卡牌展示区</div><div class="pv-slot">' + previewHtml(S.count) + '</div></aside>')
+        : '')
+      + '<div class="zone-stage' + stageCls + '" data-zone="stage">'
+      + '<div class="camp-block good" data-dropcamp="good"><div class="camp-t"><span class="dot good"></span>正义方上场区 <b>' + gFill + '</b> / ' + (r0.needGood || 0) + '</div><div class="slot-grid">' + campCards.good + '</div></div>'
+      + '<div class="camp-block evil" data-dropcamp="evil"><div class="camp-t"><span class="dot evil"></span>邪恶方上场区 <b>' + eFill + '</b> / ' + (r0.needEvil || 0) + '</div><div class="slot-grid">' + campCards.evil + '</div></div>'
       + '</div>'
-      + '<div class="footnote">细圆环框＝可以被左上角备选区替换的位（点一下这个位，左上会把能换上来的人点亮，点那个人即完成替换）；齿轮框＝固定位，不能换；只画框不画人的是待选位。</div></div>';
+      + '</div>';
 
     if (ds0) {
       var d0 = S.deal || ensureDeal();
       var asideTxt = (d0 && d0.revealed) ? '已由盲眼猎手私下查看' : '面朝下';
-      main += '<div class="group"><div class="group-title">本局发牌 <i>官方规则 · 随机取 ' + ds0.take + ' 张 + 扣置 1 张</i></div>'
+      main += '<div class="group"><div class="group-title">本局发牌</div>'
         + '<div class="req-list">'
         + '<span class="req"><span class="dot good"></span>正义方<span class="cnt">×' + ds0.take + '</span><span class="tag">随机取</span></span>'
         + '<span class="req"><span class="dot evil"></span>邪恶方<span class="cnt">×' + (S.count - ds0.take) + '</span><span class="tag">全部发</span></span>'
         + '<span class="req"><span class="dot pending"></span>扣置牌<span class="cnt">×1</span><span class="tag">' + asideTxt + '</span></span>'
         + '</div>'
-        + '<div class="footnote">3 张正义方角色牌（教士 / 公爵 / 侍从）随机取 2 张，与邪恶方角色牌洗匀后发给每位玩家；多余的那 1 张面朝下扣置。发牌张数 = ' + S.count + ' 人 + 1 张扣置 = ' + (S.count + 1) + ' 张。这里不需要任何选择，牌已经随机分好，直接进流程；扣置牌屏幕不公开，只在猎杀环节由盲眼猎手私下查看实体牌。</div>'
-        + '<div class="footnote">三张正义牌的能力：教士＝知道第一个队长的阵营；公爵＝最后指认阶段角色公开后，可让任意一名玩家放下一只手；侍从＝被放魔法指示物时反而必须出失败。</div>'
         + '<div class="st-ctrl"><button class="mini" id="selfSeatToggle" aria-pressed="' + !!S.selfSeatMode + '">无主持自助看牌：' + (S.selfSeatMode ? '开' : '关') + '</button></div>'
-        + '<div class="footnote">无主持自助看牌默认关闭：有主持时屏幕不提供翻牌入口，只提示各自查看手中的身份牌；开启后按 P1→P2… 顺序逐人查看本人一张，看完立即盖回，不能连续翻看多人。</div>'
         + '</div>';
     }
 
     if (eg0 && eg0.length) {
       var chose = (S.either && eg0.indexOf(S.either) >= 0) ? S.either : null;
-      main += '<div class="group"><div class="group-title">' + S.count + ' 人局二选一 <i>由玩家自己选，工具只记录</i></div><div class="slot-grid">';
+      main += '<div class="group"><div class="group-title">' + S.count + ' 人局二选一</div><div class="slot-grid">';
       for (var ei = 0; ei < eg0.length; ei++) {
         var eid = eg0[ei], em = meta(eid);
-        main += '<button class="slot swap good on" data-either="' + eid + '" aria-pressed="' + (chose === eid) + '" title="' + esc(em.zh + '：占一个好人位，二选一') + '">'
+        main += '<button class="slot swap good' + (chose === eid ? ' on' : '') + '" data-either="' + eid + '" aria-pressed="' + (chose === eid) + '" title="' + esc(em.zh + '：占一个好人位，二选一') + '">'
           + '<span class="tokwrap swap">' + (ART_TOK[eid] ? '<img src="assets/token/' + eid + '.png" alt="">' : '') + '</span>'
-          + '<span class="nm">' + esc(em.zh) + '</span>'
-          + '<span class="sub"><span class="flag">二选一</span></span></button>';
+          + '<span class="nm">' + esc(em.zh) + '</span></button>';
       }
-      main += '</div><div class="footnote">' + (chose ? ('已选：' + esc(meta(chose).zh) + '（要改直接点另一个）') : '还没选：全桌定好后点一下记录；不选也能正常播流程，好坏人头不受影响。') + '</div></div>';
+      main += '</div>' + (chose ? '<div class="zone-t">已选：' + esc(meta(chose).zh) + '</div>' : '') + '</div>';
     }
 
-    if (b.fixed) {
-      if (b.dc) {
-        extra += '<div class="group"><div class="group-title">导演剪辑版规则 <i>作者原案</i></div><div class="footnote">'
-          + (b.dcRules || []).map(function (x) { return '· ' + esc(x); }).join('<br>') + '</div></div>';
-      } else {
-        extra += '<div class="group"><div class="group-title">可选角色 <i>这套是官方整包，不能勾</i></div><div class="footnote">这套配置是官方「推荐可选角色」整包，人数与好坏总数按原表固定，没有可替换的位置。</div></div>';
-      }
-    }
-
-    var notes = [];
-    if (b.notes && b.notes[S.count]) notes.push('<div class="footnote"><b>本档说明：</b>' + esc(b.notes[S.count]) + '</div>');
-    if (b.footnotes) for (var f = 0; f < b.footnotes.length; f++) notes.push('<div class="footnote">' + esc(b.footnotes[f]) + '</div>');
-    extra += notes.join('');
-    body.innerHTML = '<div class="roles-main' + (hasPool ? ' has-pool' : '') + '">' + main + '</div><div class="roles-extra">' + extra + '</div>';
+    body.innerHTML = '<div class="roles-main' + (hasPool ? ' has-pool' : ' no-pool') + '">'
+      + (S.clearedNote ? '<div class="slot-msg">' + esc(S.clearedNote) + '</div>' : '')
+      + (S.slotMsg ? '<div class="slot-msg">' + esc(S.slotMsg) + '</div>' : '')
+      + main + '</div>';
     renderCfgBar();
     S.popIn = '';        // 弹出动画只做一次
     S.pvAnim = '';
@@ -2083,8 +2064,7 @@ body[data-view="config"] .roles-extra{padding-top:2px}
         + '<button class="pick-btn" data-track="X02' + pre + '"><b>老实人看答案</b><span>X02' + pre + ' · 播完自动开始倒计时</span></button>'
         + '<button class="pick-btn" data-track="X02E"><b>翻回题卡</b><span>X02E · 倒计时结束后自动播</span></button>'
         + '<button class="pick-btn" data-track="X03' + pre + '"><b>发言阶段</b><span>X03' + pre + '</span></button>'
-        + '</div></div>'
-        + '<div class="src-line">第 ' + S.xiaRound + ' 轮 · 倒计时 ' + S.cdTotal + ' 秒 · 剩 5 秒开始读秒 · BGM ' + esc(bgmSlotLabel('xia')) + ' / ' + esc(bgmSlotLabel('xtalk')) + '</div>';
+        + '</div></div>';
     }
     var bb0 = board(), r0 = compute(), pk0 = pickedList();
     var modeTxt = S.modeSet === 'newbie' ? '新手（全程教学）' : (S.modeSet === 'veteran' ? '老手（全程播报）' : '普通（首轮教学）');
@@ -2137,7 +2117,7 @@ body[data-view="config"] .roles-extra{padding-top:2px}
     var left = Math.max(0, S.cdLeft);
     var pct = S.cdTotal ? (left / S.cdTotal) * 100 : 0;
     return '<div class="stage">'
-      + '<div class="st-top"><span class="st-seg">瞎掰王 · 看答案倒计时</span><span class="st-bgm" id="stBgm">BGM</span><span class="st-no">' + S.cdTotal + ' 秒</span></div>'
+      + '<div class="st-top"><span class="st-seg">瞎掰王 · 看答案倒计时</span><span class="st-no">' + S.cdTotal + ' 秒</span></div>'
       + '<div class="st-act">老实人看答案</div>'
       + '<div class="st-hold"><div class="cd-num' + (left <= 5 ? ' hot' : '') + '">' + left + '</div>'
       + '<div class="st-hold-sub">剩 5 秒开始读秒</div>'
@@ -2173,7 +2153,6 @@ body[data-view="config"] .roles-extra{padding-top:2px}
     var html = '<div class="stage">';
     html += '<div class="st-top"><span class="st-seg">' + esc(stageOf(S.curId)) + ' · ' + esc(S.curId || '') + '</span>'
       + (skinOf() === 'avalon' ? '<span class="st-leader" id="stLeader">本轮领袖：P' + S.leader + '</span>' : '')
-      + '<span class="st-bgm" id="stBgm">BGM</span>'
       + '<span class="st-no">第 ' + S.round + ' 轮 · 段 ' + segIndexOf(S.curId) + ' / ' + (A.segments || []).length + '</span></div>';
 
     html += '<div class="st-act">' + esc(seg.act || seg.label) + '</div>';
