@@ -1083,3 +1083,12 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - **人数菜单排查**：本地/线上源码实际均为 2–8 七个选项；本机 4 档视口（1440×900 / 1920×1080 / 390×844 / 820×1180）实测菜单 222×118px、七项全部在视口内且 `elementFromPoint` 命中自身、触控逐个点选 2–8 均生效并收起，未复现「只剩 2、3」。为消除「选项写死在静态 HTML + 菜单宽度依赖 `width:max-content`，遇窄容器 / 样式覆盖 / 截断会少档」的隐患：选项改由 `MIN_COUNT–MAX_COUNT` 统一生成，菜单固定宽度 4 列网格（桌面 222px / 手机 196px，`grid-auto-rows` 固定，`overflow:visible`），验收新增逐项在视口内且命中自身断言。
 - **验证**：`.tmp\w002v3-audit.mjs` 两档（1440×900 / 1920×1080）× 2–8 人 × 连续 5 遍 = 70 流程 / 2899 项断言全过（含菜单七项在视口内且可命中），0 报错 0 404（`.tmp\w002v3-local-result.txt`）；`.tmp\w002v3-menu-probe.mjs` 4 档视口触控逐项点 2–8 全过；截图 `.screenshots\w002v3_local_*.png`、`w002-menu-probe-*.png`。
 - **留痕**：验收 `F:\ai\zhuoyou\验收条件.md` ZY-107、项目坑 `F:\ai\zhuoyou\wiki_桌游\pitfalls.md` PIT-0108、总坑 `F:\ai\rule\踩坑归档.md` P-460、偏好 `F:\ai\rule\偏好.md` U-262、总 WIKI 2026-12-23 22:0x 条；`design-start-player.md` / `widget-start-player.md` 同步 v3.1。
+
+## W-003 掷骰子 v2.3 · 掷骰音效响度上调到 W-007 已验收档（2026-12-23 22:17）
+
+- **问题**：用户实玩反馈掷骰音效太小听不见，要求提到与其他已验收工具同档，并确认单击单颗与双击全部重掷都有声、不破音。
+- **改前实测**（OfflineAudioContext 48000Hz，模拟页面合成链，随机噪声 6 次取最坏）：滚动嗒声峰值 0.0626（-24.1 dBFS）、活跃 RMS 0.0082（-41.7 dBFS）、最大 50ms RMS 0.0063（-44.0 dBFS）；落点声峰值 0.1516（-16.4 dBFS）、活跃 RMS 0.0317（-30.0 dBFS）、最大 50ms 0.0395（-28.1 dBFS）。
+- **改动**（`F:\ai\zhuoyou\widgets\w-003-dice-roller\design-dice-roller.html`）：`playRollSound()` 增益由 0.12−i×0.0045 改 0.95−i×0.028；`playRattle()` Q 1.1→0.8、单声时长 0.035+i×0.003 改 0.055+i×0.003；`playLandSound()` 落地增益 0.15→0.44、880Hz 脆点 0.06→0.2；其余代码、结构、配色一行未动，仍为 Web Audio 现场合成。
+- **改后实测**：滚动嗒声峰值 0.5978（-4.5 dBFS，6 次均值约 0.526 / -5.6 dBFS）、活跃 RMS 0.0570（-24.8 dBFS）、最大 50ms 0.0591（-24.6 dBFS）；落点声峰值 0.4339（-7.3 dBFS）、活跃 RMS 0.0837（-21.6 dBFS）、最大 50ms 0.1096（-19.2 dBFS）；削波样本 0。参照 W-007 已验收短音（0.45）同口径复算：峰值 0.4268（-7.4）、活跃 RMS 0.0814（-21.8）、最大 50ms 0.1131（-18.9）——落点声与参照三项均在 ±1 dB 内，滚动嗒声峰值略高、活跃 RMS 低约 3 dB，同档可闻且不刺耳。
+- **验证**：`.tmp\w003-audio-measure.mjs`（改前 `F:\ai\zhuoyou\.tmp\w003-audio-before.json`、改后 `F:\ai\zhuoyou\.tmp\w003-audio-after.json`）；`.tmp\w003-audio-verify.mjs` 18/18（1440×900 与 1920×1080：点击前 contexts=0，单击单颗 contexts=1 / buf=12 / osc=2 / maxGain=0.95，8 人双击全部重掷 buf=12 / osc=2 且 8 颗全出结果，0 报错 0 404）。
+- **PWA**：`pwa\precache.js` 版本 `20261223-19` → `20261223-20`。留痕：验收 ZY-108、项目坑 PIT-0109、总坑 P-461、总验收 Z-050、偏好 2026-12-23 22:17 条、`widget-dice-roller.md` / `design-dice-roller.md` 第十节。

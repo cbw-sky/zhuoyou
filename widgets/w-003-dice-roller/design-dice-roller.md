@@ -129,3 +129,11 @@
 - **玩家编号牌**：原先把 `num_0x_digit_x_*.png` 作为 `.dice-wrapper` 的背景图贴在底盘下缘，会被圆形 `border-radius:50%` 裁掉、又被 3D 骰面挡住。现改为每颗骰子内独立 `span.die-no`（`position:absolute; left:0; top:0; width:19.5%; height:19.5%`，`background:var(--plate) center/contain no-repeat`，`pointer-events:none`），贴左上角、不参与文档流、不改骰子尺寸与排列逻辑；1～8 人 8 色映射仍走 `PLATE_DICE`。
 - **掷骰音效**：Web Audio 现场合成，不引任何 mp3/ogg/wav。`playRollSound()` 按 1.1s 滚动时长排 12 下带通白噪嗒嗒声（增益 0.12 递减至 0.07）；`playLandSound()` 在 roll Promise 停定后响一声低闷落地（triangle 240→120Hz，增益 0.15）加短脆点（sine 880Hz，增益 0.06）。`ensureAudio()` 只在点击/双击事件里首次创建或 `resume()`，点击前不创建 AudioContext，满足浏览器自动播放策略；音量峰值 0.15 与 W-001 钟声同一档。
 - **实测**：`.tmp\w003-verify.mjs` 连续 5 遍 × 31 项 = 155/155 全过（1440×900 / 1920×1080 × 1～8 人 × 6 种面数：编号牌在屏内、不压可见骰面/角按钮/其它编号牌、中心点未被遮挡、`scroll=视口`、`pageerror=0`；点击前 `contexts=0`，点击后滚动 12 声，停定 2 个振荡器、`maxGain=0.15`；8 人双击全部重掷同样有滚动声与落点声）。截图 `F:\ai\zhuoyou\.screenshots\w003-player-plate\finaldefault-1440x900.png`、`finaldefault-1920x1080.png`、`final-1440x900-p8.png`、`final-1920x1080-p8.png`。
+
+## 十、掷骰音效响度上调（2026-12-23 22:17，v2.3）
+
+- **问题**：用户实玩反馈掷骰音效太小听不见。旧档 `playRollSound()` 增益 0.12→0.0705、`playRattle()` Q=1.1、dur 0.035s，`playLandSound()` 落地 0.15 + 脆点 0.06；OfflineAudioContext 实测滚动嗒声峰值仅 0.0626（-24.1 dBFS）、活跃 RMS 0.0082（-41.7 dBFS）、最大 50ms RMS 0.0063（-44.0 dBFS），落点声峰值 0.1516（-16.4 dBFS）、活跃 RMS 0.0317（-30.0 dBFS）、最大 50ms 0.0395（-28.1 dBFS）。
+- **现行参数（与 W-007 已验收的瞎掰王合成音同档，该档对齐阿瓦隆真 wav）**：`playRollSound()` 增益 0.95→0.642（步差 0.028），`playRattle()` Q=0.8、dur 0.055 + i×0.003；`playLandSound()` 落地 triangle 240→120Hz 增益 0.44，脆点 sine 880Hz 增益 0.2；仍是 Web Audio 现场合成、参数结构不变，仅调增益/带宽/单声时长。
+- **实测（OfflineAudioContext 48000Hz，改后随机噪声 6 次取最坏）**：滚动嗒声峰值 0.5978（-4.5 dBFS，6 次均值约 0.526 / -5.6 dBFS）、活跃 RMS 0.0570（-24.8 dBFS）、最大 50ms RMS 0.0591（-24.6 dBFS）、活跃时长约 432ms、削波 0；落点声峰值 0.4339（-7.3 dBFS）、活跃 RMS 0.0837（-21.6 dBFS）、最大 50ms RMS 0.1096（-19.2 dBFS）、削波 0。参照档（W-007 短音 0.45）同口径复算：峰值 0.4268（-7.4）、活跃 RMS 0.0814（-21.8）、最大 50ms 0.1131（-18.9）。
+- **运行时验证**：`.tmp\w003-audio-verify.mjs`（1440×900 与 1920×1080 各 1 遍）18/18 通过：点击前 `contexts=0`，单击单颗 `contexts=1 / buf=12 / osc=2 / maxGain=0.95`，8 人双击全部重掷同样 `buf=12 / osc=2` 且 8 颗全出结果，0 报错 0 404。
+- **留痕**：验收 ZY-108、项目坑 PIT-0109、总坑 P-461、偏好 2026-12-23 22:17 条、项目 wiki W-003 v2.3；`pwa\precache.js` 版本升到 `20261223-20`。

@@ -1019,3 +1019,11 @@
 - **改法**：新 logo 入库同日补全 21 款游戏 brief/fields 各九段（0 未记录）；讲解员删音色标签/语速，页签右侧加 0–1 音量条并实时写 utterance.volume；简要版九段加 is-clickable 委托点击 / 键盘 Enter，按 secKey 找 chunk 下标调 narratorStart(idx)；整段删除 QA 视图、CSS、JS 与按钮；编辑按钮删除只留新增；详细规则用 **关键** 标记渲染为加粗并断言比例 <15%；PWA 预缓存补新 logo 并 5 遍离线验收。
 - **预防**：新增游戏 logo ≠ 只换图，必须同步补齐该游戏两版九段并断言 0 未记录；删功能要按「HTML + CSS + JS + 数据 + 测试」整段清；讲解类工具把音量、点步跳讲、状态显示一起验；加粗用「有且不过量」双断言。
 - **关联**：`F:\ai\zhuoyou\widgets\w-009-manual\design-manual.html`、`data\manuals-data.js`、`ui\sliced\icon\`、`.tmp\w009r4-verify.mjs`（5×49）、`.tmp\w009r4-online.mjs`（5×22）、`.tmp\pwa-verify.mjs`（5×115）、验收 ZY-105 / ZY-106。
+
+## PIT-0109 W-003 掷骰音效按「增益 0.05~0.16 同档」定值，实测能量比参照低 15~40 dB 听不清（2026-12-23）
+
+- **现象**：用户反馈掷骰音效太小听不清；代码里滚动嗒声增益 0.12→0.0705、落点声 0.15 都落在旧验收写的 0.05~0.16 区间内，看起来「已加音效」，实际 OfflineAudioContext 实测滚动嗒声峰值仅 0.0626（-24.1 dBFS）、活跃 RMS 0.0082（-41.7 dBFS）、最大 50ms RMS 0.0063（-44.0 dBFS），落点声峰值 0.1516（-16.4 dBFS）、活跃 RMS 0.0317（-30.0 dBFS）。
+- **根因**：带通白噪短脉冲（Q 1.1、35ms）峰值因数高、能量低，GainNode 设 0.12 实际输出 RMS 只有 -42 dBFS；旧验收 ZY-084 只断「增益节点最大值在 0.05~0.16」，没按峰值 / 活跃 RMS / 最大 50ms RMS 与已验收参照（W-007 对齐阿瓦隆 wav：峰值 0.43 / 活跃 RMS 0.08 / 最大 50ms 0.11）对齐。同型问题此前已在 W-007 瞎掰王出现过（ZY-061）。
+- **改法**：滚动声增益 0.95→0.642、Q 0.8、单声 55ms+i×3ms；落点声落地 0.44、脆点 0.2。改后滚动嗒声峰值 0.60（-4.5 dBFS）/ 活跃 RMS 0.057 / 最大 50ms 0.059；落点声 0.434 / 0.084 / 0.110；削波 0。
+- **以后怎么检查**：合成音效验收必须给「峰值 / 活跃 RMS / 最大 50ms RMS」实测值并与某个已验收参照对比（偏差 ≤3~6 dB），不得只看 GainNode 设定值或 maxGain 区间；改完用真实点击跑单击与双击两条路径，断言削波 0。
+- **关联**：`F:\ai\zhuoyou\widgets\w-003-dice-roller\design-dice-roller.html`、`.tmp\w003-audio-measure.mjs`、`.tmp\w003-audio-verify.mjs`、验收 `F:\ai\zhuoyou\验收条件.md` ZY-108、总坑 P-461、总验收 Z-050。
