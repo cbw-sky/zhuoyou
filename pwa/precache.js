@@ -4,7 +4,7 @@
  * 页面内容有改动、需要让 iPad 拉新时，把 ZHUOYOU_VERSION 改大（如 20261224-1），
  * Service Worker 激活时会清掉旧版本缓存。
  */
-self.ZHUOYOU_VERSION = '20261223-5';
+self.ZHUOYOU_VERSION = '20261223-6';
 self.ZHUOYOU_PRECACHE = [
   'assets/dice-roller/css-dice-roller.umd.js',
   'assets/dice-roller/style.css',

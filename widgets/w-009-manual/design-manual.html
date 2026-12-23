@@ -157,11 +157,6 @@ body::after{
 .panel-head h2{margin:0;font-size:14px;font-weight:800;letter-spacing:.2px;color:#231E18}
 .panel-head em{font-style:normal;font-size:11px;font-weight:600;color:#6B5E4D;margin-left:auto;letter-spacing:.2px}
 
-.side-note{
-  flex:0 0 auto;margin-top:10px;padding-top:10px;border-top:1px solid var(--paper-line);
-  font-size:10.5px;line-height:1.55;color:var(--muted);
-}
-
 /* ============ 第 1 页：选游戏 ============ */
 .pick-scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:14px 4px 6px}
 .pick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -214,14 +209,12 @@ body::after{
   font-family:var(--font);font-size:13.5px;font-weight:800;color:#4A3B2E;letter-spacing:.1px;
   transition:background .16s ease,border-color .16s ease,box-shadow .16s ease;
 }
-.tab em{font-style:normal;font-size:10.5px;font-weight:600;color:#8A7B66;margin-left:2px}
 .tab-ico{width:20px;height:20px;flex:0 0 auto;background:center/contain no-repeat}
 .tab:hover{background:#F6EEDF;border-color:#D8C7AC}
 .tab.is-active{
   background:#F2E6D1;border-color:var(--accent);color:#231E18;
   box-shadow:0 0 0 3px rgba(178,143,120,.16);
 }
-.tab.is-active em{color:#6B5E4D}
 
 .manual-scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:12px 8px 6px 2px}
 .manual-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
@@ -280,7 +273,6 @@ body::after{
 .inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(178,143,120,.18)}
 .inp::placeholder{color:#A79A88;font-weight:500}
 textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
-.key-note{margin-top:6px;font-size:10.5px;line-height:1.5;color:var(--muted)}
 
 .qa-ctx{flex:0 0 auto;padding:12px 0;border-bottom:1px solid var(--paper-line);display:flex;flex-direction:column;gap:9px}
 .ctx-field{min-width:0}
@@ -304,7 +296,6 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
 .qa-input .row{display:flex;gap:8px;align-items:flex-end}
 .qa-input textarea{height:62px;min-height:62px;max-height:120px;resize:none}
 .qa-input .btn{height:38px;flex:0 0 auto;padding:0 14px}
-.qa-hint{margin-top:6px;font-size:10.5px;line-height:1.5;color:var(--muted)}
 
 /* ============ 讲解员（Web Speech API，本地朗读，不联网） ============ */
 .narrator{
@@ -342,11 +333,14 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
 .nseg-btn:hover{background:#F4ECDD}
 .nseg-btn.is-active{background:var(--accent);color:#FFFCF7}
 .nseg-btn:disabled{opacity:.35;cursor:default}
+.nseg-static{
+  height:24px;padding:0 10px;border-radius:7px;display:inline-flex;align-items:center;
+  background:var(--accent);color:#FFFCF7;font-size:11px;font-weight:800;letter-spacing:.2px;
+}
 .narrate-status{
   margin-left:auto;font-size:10.5px;font-weight:700;color:#6B5E4D;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px;
 }
-.narrate-note{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.1px}
 .sec.is-speaking{
   border-color:var(--accent);
   box-shadow:0 0 0 3px rgba(178,143,120,.18);
@@ -450,7 +444,7 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
         </button>
         <div class="logo" aria-hidden="true"></div>
         <div class="tb-title">
-          <div class="tpl"><span id="pageTitle">说明书</span><em id="pageSub">选一款游戏开始</em></div>
+          <div class="tpl"><span id="pageTitle">说明书</span></div>
         </div>
       </div>
       <div class="tb-actions">
@@ -469,12 +463,10 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
         <div class="panel-head">
           <span class="ico" style="background-image:url('../../ui/sliced/1ui/1ui_21_star_pink.png')"></span>
           <h2>选一款游戏</h2>
-          <em id="gameCount">0 款</em>
         </div>
         <div class="pick-scroll">
           <div class="pick-grid" id="gameGrid"></div>
         </div>
-        <div class="side-note">规则正文由用户纯文本录入并保存在本机浏览器；选中游戏后进入它的说明书页，可随时返回重选。</div>
       </section>
     </main>
 
@@ -484,17 +476,17 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
         <div class="panel-head">
           <span class="ico" id="manualHeadIco" style="background-image:url('../../ui/sliced/1ui/1ui_33_target_blue.png')"></span>
           <h2 id="manualHeadTitle">说明书</h2>
-          <em id="manualHeadMeta">简要说明 · 给讲解员念</em>
+          <em id="manualHeadSub"></em>
         </div>
 
         <div class="tabs" role="tablist" aria-label="规则版本">
           <button class="tab is-active" id="tabBrief" type="button" role="tab" aria-selected="true" data-tab="brief">
             <span class="tab-ico" style="background-image:url('../../ui/sliced/1ui/1ui_01_play_blue.png')"></span>
-            简要说明<em>讲解员照着念</em>
+            简要说明
           </button>
           <button class="tab" id="tabFull" type="button" role="tab" aria-selected="false" data-tab="full">
             <span class="tab-ico" style="background-image:url('../../ui/sliced/1ui/1ui_05_menu_purple.png')"></span>
-            详细规则<em>想细看自己翻</em>
+            详细规则
           </button>
         </div>
 
@@ -512,20 +504,13 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
               <span class="nbtn-ico" style="background-image:url('../../ui/sliced/2ui/2ui_05_btn_close_green.png')"></span>
               <span>停止</span>
             </button>
-            <span class="narrate-status" id="narrateStatus">待命 · 只念简要版</span>
+            <span class="narrate-status" id="narrateStatus">待命</span>
           </div>
           <div class="narr-row">
             <div class="nseg" role="group" aria-label="音色">
               <span class="nseg-label">音色</span>
-              <button class="nseg-btn is-active" id="voiceA" type="button" data-voice="0" title="音色一">一</button>
-              <button class="nseg-btn" id="voiceB" type="button" data-voice="1" title="音色二">二</button>
+              <span class="nseg-static">二</span>
             </div>
-            <div class="nseg" role="group" aria-label="语速">
-              <span class="nseg-label">语速</span>
-              <button class="nseg-btn is-active" id="rateNormal" type="button" data-rate="1">标准</button>
-              <button class="nseg-btn" id="rateSlow" type="button" data-rate="0.85">慢速</button>
-            </div>
-            <span class="narrate-note" id="narrateVoiceName"></span>
           </div>
         </div>
 
@@ -549,29 +534,26 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
               <span class="state-pill" id="keyState">未填 · 本地条目回答</span>
             </div>
             <div class="key-row">
-              <input class="inp" id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-...（只存本机浏览器）" />
+              <input class="inp" id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..." />
               <button class="btn small" id="btnSaveKey" type="button">保存</button>
               <button class="btn small ghost" id="btnClearKey" type="button">清除</button>
             </div>
-            <div class="key-note">页面不预置任何密钥；不填 Key 时只从本地已录入条目里找答案，填了才走模型，不做联网搜索。</div>
           </div>
 
           <div class="qa-ctx">
             <div class="ctx-field">
               <label for="ctxPlayers">本局人数</label>
-              <input class="inp" id="ctxPlayers" type="text" placeholder="如：6" />
+              <input class="inp" id="ctxPlayers" type="text" />
             </div>
             <div class="ctx-field">
               <label for="ctxFactions">阵营配比</label>
-              <input class="inp" id="ctxFactions" type="text" placeholder="如：好人 3 / 坏人 3" />
+              <input class="inp" id="ctxFactions" type="text" />
             </div>
             <div class="ctx-field">
               <label for="ctxRoles">本局启用角色</label>
-              <input class="inp" id="ctxRoles" type="text" placeholder="如：教士、盲眼猎手；没有就留空" />
+              <input class="inp" id="ctxRoles" type="text" />
             </div>
           </div>
-
-          <div class="side-note">本页是独立问答入口：返回说明书页可继续看简要说明或详细规则；本局实况按游戏分别保留。</div>
         </section>
 
         <section class="panel purple qa-main">
@@ -585,10 +567,9 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
 
           <div class="qa-input">
             <div class="row">
-              <textarea class="inp" id="question" placeholder="问一条规则，例如：这轮需要几张失败牌才算失败？"></textarea>
+              <textarea class="inp" id="question" placeholder="输入问题"></textarea>
               <button class="btn primary" id="btnAsk" type="button">发送</button>
             </div>
-            <div class="qa-hint">Enter 发送 · Shift+Enter 换行；说明书没记录的内容会直接说没记录，不编造。</div>
           </div>
         </section>
       </div>
@@ -603,7 +584,6 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     <header class="sheet-head">
       <div>
         <h3 id="editorTitle">编辑说明书</h3>
-        <p>纯文本录入：每段分「简要说明」（给讲解员念）与「详细规则」（玩家自己翻）两个框；保存到本机浏览器，没写的显示「未记录」。</p>
       </div>
       <button class="x-btn" id="editorClose" type="button" aria-label="关闭">×</button>
     </header>
@@ -612,11 +592,11 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
       <div class="form-row three">
         <div class="field">
           <label for="fName">游戏名称</label>
-          <input class="inp" id="fName" type="text" placeholder="如：阿瓦隆2：亚瑟传奇" />
+          <input class="inp" id="fName" type="text" />
         </div>
         <div class="field">
           <label for="fSub">一句话标签</label>
-          <input class="inp" id="fSub" type="text" placeholder="如：4–10 人 · 隐藏阵营" />
+          <input class="inp" id="fSub" type="text" />
         </div>
         <div class="field">
           <label for="fGoalType">目标大类</label>
@@ -783,11 +763,7 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
   }
   function currentChat(){
     var id = state.currentId || '_';
-    if (!state.chats[id]) state.chats[id] = [{
-      role: 'bot',
-      text: '我会按这本说明书回答规则问题。没填 DeepSeek Key 时只从本地已录入条目里找答案；没记录的内容我会直接说没记录。',
-      meta: '本地提示'
-    }];
+    if (!state.chats[id]) state.chats[id] = [];
     return state.chats[id];
   }
   function filledCount(obj){
@@ -804,17 +780,14 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     var g = currentGame();
     if (state.view === 'pick'){
       $('pageTitle').textContent = '说明书';
-      $('pageSub').textContent = '先选一款游戏';
       $('btnBack').title = '返回启动页';
       $('btnBack').setAttribute('aria-label', '返回启动页');
     } else if (state.view === 'qa'){
-      $('pageTitle').textContent = g ? g.name : '说明书';
-      $('pageSub').textContent = 'DeepSeek 问答';
+      $('pageTitle').textContent = g ? ('DeepSeek 问答 · ' + g.name) : 'DeepSeek 问答';
       $('btnBack').title = '返回说明书';
       $('btnBack').setAttribute('aria-label', '返回说明书');
     } else {
       $('pageTitle').textContent = g ? g.name : '说明书';
-      $('pageSub').textContent = state.tab === 'brief' ? '简要说明 · 给讲解员念' : '详细规则 · 想细看自己翻';
       $('btnBack').title = '返回重选游戏';
       $('btnBack').setAttribute('aria-label', '返回重选游戏');
     }
@@ -859,7 +832,6 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
       });
       box.appendChild(btn);
     });
-    $('gameCount').textContent = state.games.length + ' 款';
   }
 
   /* ---------- 渲染：说明书页 ---------- */
@@ -870,7 +842,6 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
       '<div class="sec-head">' +
         '<span class="sec-ico" style="background-image:url(\'' + ICONS[item.key] + '\')"></span>' +
         '<b>' + esc(item.title) + '</b>' +
-        '<i>' + esc(item.hint) + '</i>' +
       '</div>' +
       '<div class="sec-body' + (empty ? ' is-empty' : '') + '">' + (empty ? '未记录' : esc(val)) + '</div>' +
     '</div>';
@@ -880,7 +851,7 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     var box = $('manualScroll');
     var isBrief = state.tab === 'brief';
     $('manualHeadTitle').textContent = g ? g.name : '说明书';
-    $('manualHeadMeta').textContent = isBrief ? '简要说明 · 给讲解员念' : '详细规则 · 自己翻';
+    $('manualHeadSub').textContent = g ? (g.sub || '') : '';
     $('manualHeadIco').style.backgroundImage = "url('" + (g ? (GAME_ICONS[g.id] || GAME_ICON_DEFAULT) : GAME_ICON_DEFAULT) + "')";
     $('tabBrief').classList.toggle('is-active', isBrief);
     $('tabFull').classList.toggle('is-active', !isBrief);
@@ -892,15 +863,7 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
       return;
     }
     var dataObj = isBrief ? g.brief : g.fields;
-    var html = '<div class="manual-head">' +
-      '<div>' +
-        '<h1>' + esc(g.name) + '</h1>' +
-        '<div class="manual-meta">' +
-          '<span class="chip">' + esc(g.sub || '人数未记录') + '</span>' +
-          '<span class="chip' + (isBrief ? ' ok' : '') + '">' + (isBrief ? '简要说明 · 讲解员只念这一版' : '详细规则 · 玩家自己翻') + '</span>' +
-        '</div>' +
-      '</div>' +
-    '</div>';
+    var html = '';
     html += '<div class="group-title">介绍这款桌游</div>';
     (BASE.template.intro || []).forEach(function(it){
       html += sectionHtml(it, dataObj, state.tab);
@@ -916,7 +879,7 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
   /* ---------- 渲染：问答页 ---------- */
   function renderKeyState(){
     var on = !!state.apiKey;
-    $('keyState').textContent = on ? '已填 · DeepSeek 回答' : '未填 · 本地条目回答';
+    $('keyState').textContent = on ? '已填' : '未填';
     $('keyState').className = 'state-pill' + (on ? ' on' : '');
     $('qaMode').textContent = on ? 'DeepSeek' : '本地条目';
     $('keyInput').value = on ? state.apiKey : '';
@@ -965,7 +928,7 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
   var TTS = {
     supported: !!(window.speechSynthesis && window.SpeechSynthesisUtterance),
     voices: [],
-    voiceIdx: 0,
+    voiceIdx: 1,
     rate: 1,
     status: 'idle',      /* idle | speaking | paused */
     chunks: [],
@@ -1062,28 +1025,20 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     $('btnNarratePause').disabled = !active;
     $('btnNarrateStop').disabled = !active;
     $('narratePauseTxt').textContent = TTS.status === 'paused' ? '继续' : '暂停';
-    $('voiceA').classList.toggle('is-active', TTS.voiceIdx === 0);
-    $('voiceB').classList.toggle('is-active', TTS.voiceIdx === 1);
-    $('rateNormal').classList.toggle('is-active', TTS.rate === 1);
-    $('rateSlow').classList.toggle('is-active', TTS.rate !== 1);
     var status = $('narrateStatus');
     if (!TTS.supported){
       status.textContent = '当前浏览器不支持语音合成';
     } else if (TTS.status === 'speaking'){
       var ch = TTS.chunks[TTS.qIndex];
-      status.textContent = ch ? ('正在讲简要版 ' + ch.order + '/9 · ' + ch.secTitle) : '正在讲简要版';
+      status.textContent = ch ? ('正在讲 ' + ch.order + '/9 · ' + ch.secTitle) : '正在讲';
     } else if (TTS.status === 'paused'){
       var ch2 = TTS.chunks[TTS.qIndex];
       status.textContent = ch2 ? ('已暂停 · ' + ch2.secTitle) : '已暂停';
     } else if (TTS.done){
-      status.textContent = '已念完 · 简要版共 ' + TTS.sectionCount + ' 段';
+      status.textContent = '已念完';
     } else {
-      status.textContent = '待命 · 只念简要版';
+      status.textContent = '待命';
     }
-    var v = TTS.voices.length ? TTS.voices[Math.min(TTS.voiceIdx, TTS.voices.length - 1)] : null;
-    var vname = v ? (v.name + (v.lang ? ' · ' + v.lang : '')) : '浏览器默认音色';
-    if (TTS.voiceIdx === 1 && TTS.voices.length < 2) vname += '（降调）';
-    $('narrateVoiceName').textContent = '当前音色：' + vname;
   }
   function narratorStop(){
     TTS.session++;
@@ -1113,9 +1068,9 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     try { u = new window.SpeechSynthesisUtterance(ch.text); }
     catch(e){ TTS.status = 'idle'; updateNarratorUi(); return; }
     u.lang = 'zh-CN';
-    if (TTS.voices.length) u.voice = TTS.voices[Math.min(TTS.voiceIdx, TTS.voices.length - 1)];
-    u.rate = TTS.rate;
-    u.pitch = TTS.voiceIdx === 1 ? 0.85 : 1.0;
+    if (TTS.voices.length) u.voice = TTS.voices[Math.min(1, TTS.voices.length - 1)];
+    u.rate = 1;
+    u.pitch = 0.85;
     u.onstart = function(){
       if (session !== TTS.session || TTS.currentUtterance !== u) return;
       TTS.currentSec = ch.secKey;
@@ -1181,16 +1136,6 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     } else {
       updateNarratorUi();
     }
-  }
-  function narratorSetVoice(idx){
-    if (idx === TTS.voiceIdx) return;
-    TTS.voiceIdx = idx;
-    narratorRestartIfActive();
-  }
-  function narratorSetRate(r){
-    if (r === TTS.rate) return;
-    TTS.rate = r;
-    narratorRestartIfActive();
   }
 
   /* ---------- 上下文输入 ---------- */
@@ -1354,15 +1299,15 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
       var wrap = document.createElement('div');
       wrap.className = 'edit-sec';
       wrap.innerHTML =
-        '<label>' + esc(item.title) + ' <em>' + esc(item.hint) + '</em></label>' +
+        '<label>' + esc(item.title) + '</label>' +
         '<div class="edit-pair">' +
           '<div class="edit-field brief">' +
-            '<span>简要说明 <i>给讲解员念</i></span>' +
-            '<textarea class="inp" id="eb_' + item.key + '" data-kind="brief" data-key="' + esc(item.key) + '" placeholder="一两句大白话，讲解员照着念；没写就留空"></textarea>' +
+            '<span>简要说明</span>' +
+            '<textarea class="inp" id="eb_' + item.key + '" data-kind="brief" data-key="' + esc(item.key) + '"></textarea>' +
           '</div>' +
           '<div class="edit-field full">' +
-            '<span>详细规则 <i>玩家自己翻</i></span>' +
-            '<textarea class="inp" id="ef_' + item.key + '" data-kind="full" data-key="' + esc(item.key) + '" placeholder="逐条写清完整规则；没写就留空，页面显示未记录"></textarea>' +
+            '<span>详细规则</span>' +
+            '<textarea class="inp" id="ef_' + item.key + '" data-kind="full" data-key="' + esc(item.key) + '"></textarea>' +
           '</div>' +
         '</div>';
       return wrap;
@@ -1524,10 +1469,6 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     $('btnNarrate').addEventListener('click', function(){ narratorStart(0); });
     $('btnNarratePause').addEventListener('click', narratorTogglePause);
     $('btnNarrateStop').addEventListener('click', function(){ narratorStop(); });
-    $('voiceA').addEventListener('click', function(){ narratorSetVoice(0); });
-    $('voiceB').addEventListener('click', function(){ narratorSetVoice(1); });
-    $('rateNormal').addEventListener('click', function(){ narratorSetRate(1); });
-    $('rateSlow').addEventListener('click', function(){ narratorSetRate(0.85); });
     if (TTS.supported){
       if (typeof window.speechSynthesis.addEventListener === 'function'){
         window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
