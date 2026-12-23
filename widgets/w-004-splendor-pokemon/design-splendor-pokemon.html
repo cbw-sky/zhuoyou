@@ -311,8 +311,8 @@
     display:flex;align-items:center;gap:8px;
     transition:opacity .35s ease;
   }
-  /* 闲置 4 秒后右上角控件淡到与返回键同一透明度；一有操作、悬停或面板打开即恢复 */
-  .table.idle .corner-top-right{opacity:.55}
+  /* 闲置 4 秒后右上角控件淡到 0.3；一有操作、悬停或面板打开即恢复不透明 */
+  .table.idle .corner-top-right{opacity:.3}
   .table.idle .corner-top-right:hover{opacity:1}
   .corner-count{
     display:flex;align-items:center;gap:8px;

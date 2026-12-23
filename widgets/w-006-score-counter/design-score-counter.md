@@ -103,3 +103,9 @@
 - 步长：`currentStep()` 仅保留卡卡颂 `clamp(step,1,9)`，其余直接用 `step`；`#stepChips` 增加 `data-step="10000"`，`MAX_STEP=99999`，`#customStep maxlength="5"`。
 - 切换：`setGame` 记录 `stepBeforeVegas`，进入拉斯维加斯 `setStep(10000)`，离开时 `setStep(stepBeforeVegas)`；`updateStepUI()` 恢复为纯数字显示（`stepNow=+10000`，不再出现「万」字）。
 
+
+
+## 十二、v1.4c 闲置透明度（2026-12-23）
+
+- `.table.idle .corner-top-right` 透明度 0.55 → **0.3**；`.corner-back` 0.55 不变；`.table.idle .corner-top-right:hover{opacity:1}` 与 JS 唤醒逻辑不变。
+

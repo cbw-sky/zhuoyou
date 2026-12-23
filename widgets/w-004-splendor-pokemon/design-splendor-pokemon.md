@@ -127,3 +127,9 @@
 - JS：`wakeControls()` 监听 `pointerdown / pointermove / keydown / wheel / touchstart` 清掉 `idle` 并重排 4 秒定时器；`controlsBusy()` 在拖动、进化路线、规则弹窗、样式面板、调试台任一打开时不让进入闲置态。
 - 桌面中央只留标题 `h1`（`.table-center p` 元素删除），进化路线 / 规则标题右侧的说明 `span` 删除；其余面板内容、参数滑杆、拖拽、计分逻辑原样。
 
+
+
+## 十一、v1.2 闲置透明度（2026-12-23）
+
+- `.table.idle .corner-top-right` 透明度 0.55 → **0.3**；`.corner-back` 0.55 不变；恢复逻辑不变。
+
