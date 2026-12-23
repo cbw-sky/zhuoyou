@@ -876,3 +876,27 @@
 - 处理：把高亮光效选择器写成 `.seat.active, .seat.active:not(.dragging):hover`，悬停只保留放大 1.04 与高亮阴影；同时放大外环与光晕（5px 金环 + 深色分隔 + 外扩光晕 + `::after` -18px 3px 金环）。
 - 预防：改任何「高亮 / 选中 / 当前」态样式前，先用 `getComputedStyle` 在悬停与非悬停两种情况下断言关键属性一致；与 hover 共存的状态要把悬停态并进同一选择器组。
 - 关联：`F:\ai\zhuoyou\widgets\w-001-turn-timer\design-turn-timer.html` L143-148、L499-516；`.tmp\w001-glow-verify.mjs`；`.screenshots\w001-glow-after_1440x900.png`、`.screenshots\w001-glow-after_1920x1080.png`；验收 ZY-079。
+
+## PIT-0093 预缓存清单只抓 src/href/url()，漏掉 JS 字符串数组里的切图（2026-12-23）
+
+- 现象：第一版预缓存清单只扫 `src=` / `href=` / `url()`，断网打开 W-009 说明书时 6 张面板图标（`1ui_04_gear_hazard`、`1ui_08_fastforward_orange`、`1ui_22_cloud_teal`、`1ui_23_triangle_yellow`、`1ui_29_crown_purple`、`1ui_30_sign_warning`）请求被 Service Worker 回 504。
+- 根因：W-009 把九段字段图标放在页面 JS 的字符串数组里（`'../../ui/sliced/1ui/1ui_22_cloud_teal.png'`），既不在 HTML 标签也不在 CSS `url()`；只按标签抽路径必然漏。
+- 处理：生成器 `.tmp\gen-precache.mjs` 增加引号字符串正则，抽取所有以切图/字体/音频扩展名结尾且含 `/` 的相对路径，再按页面目录解析；清单从 313 条补到 320 条。
+- 预防：PWA 预缓存清单用「静态扫描（含 JS 字符串）+ 断网逐个入口实录 Network 请求」双向核对；任何 504/未缓存请求即判失败。
+- 关联：`F:\ai\zhuoyou\.tmp\gen-precache.mjs`、`F:\ai\zhuoyou\pwa\precache.js`、`.tmp\pwa-verify.mjs`、验收 ZY-081。
+
+## PIT-0094 入口页缺 favicon 链接，断网时请求作用域外的 `/favicon.ico`（2026-12-23）
+
+- 现象：断网打开 W-007 主持台时网络出现一条 `FAIL net::ERR_INTERNET_DISCONNECTED http://127.0.0.1:8992/favicon.ico`；别的页面没有。
+- 根因：W-007 的 `<head>` 没有 `<link rel="icon" href="data:," />`（上轮全站体检漏了 W-007），浏览器默认请求站点根的 `/favicon.ico`——不在 `/zhuoyou/` 作用域内，Service Worker 接管不到，离线必失败。
+- 处理：W-007 与根跳转 `index.html` 的 `<head>` 补 `<link rel="icon" href="data:," />`（只加标签，不改视觉与功能）。
+- 预防：范围内每个入口页 / 根跳转页都查 favicon 链接；断网验收断言 0 条加载失败、0 条作用域外请求。
+- 关联：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`、`F:\ai\zhuoyou\index.html`、`.tmp\pwa-verify.mjs`、验收 ZY-082、既有 PIT-0088。
+
+## PIT-0095 只开页面级离线模拟，Service Worker 自身仍能联网，离线验收假过（2026-12-23）
+
+- 现象：CDP `Network.emulateNetworkConditions { offline: true }` 只作用于页面会话；首版离线探测 `fetch('/zhuoyou/__probe__')` 竟返回 404（本地静态服务仍可达），说明 Service Worker 的后台 `fetch()` 还在走网络，缺预缓存的资源会被「后台更新」救回来、掩盖离线缺口。
+- 根因：浏览器离线模拟按会话/目标生效，Service Worker 是独立目标会话；不额外处理它就会继续联网。
+- 处理：本地验收在预缓存装完后直接关停静态服务（真无网）并断言探测返回 504/失败；线上验收用 `Target.getTargets` 找到 `service_worker` 目标、attach 后同样置离线；两条都额外断言主文档响应 `fromServiceWorker=true`。页面会话之外的 SW 目标网络事件不计入页面报错（后台更新失败已被 SW 捕获）。
+- 预防：任何 SW/离线验收都要先证明「真断网」：① 探测请求拿不到 200/404 ② 文档由 SW 供页 ③ 关服或对 SW 目标置离线，三者缺一不算通过。
+- 关联：`F:\ai\zhuoyou\.tmp\pwa-verify.mjs`、`F:\ai\zhuoyou\.tmp\pwa-verify-online.mjs`、`F:\ai\zhuoyou\.tmp\pwa-cache-version-test.mjs`、验收 ZY-083。

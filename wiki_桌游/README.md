@@ -917,3 +917,13 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - 未动范围：计时逻辑、座位号切图、上一位/下一位切图、座位 112px 尺寸与布局均未改。
 - 验证：`.tmp\w001-glow-verify.mjs` 悬停光效保留 / 切下一位唯一跟随 / 上下一位切图不变 / 0 控制台错误全过；两档截图 `F:\ai\zhuoyou\.screenshots\w001-glow-after_1440x900.png`、`w001-glow-after_1920x1080.png`（改前 `w001-glow-before_*.png`）。
 - 留痕：验收 ZY-079、PIT-0092、`design-turn-timer.md` / `widget-turn-timer.md`。
+
+## PWA 离线能力（2026-12-23 16:35，提交 `5e76dbb`）
+
+- **清单与图标**：`F:\ai\zhuoyou\manifest.json`（name/short_name「桌游小工具」、display `standalone`、orientation `landscape`、theme_color/background_color `#997f6c` 取暖纸底、start_url `./design/design-shell.html`、scope `./`、icons 192/512/maskable 512）；图标由 `ui\sliced\icon\掷骰子.png` 派生到 `F:\ai\zhuoyou\pwa\icons\`（`icon-192.png`、`icon-512.png`、`icon-maskable-512.png`、`apple-touch-icon-180.png`，暖纸底 `#997f6c`）。
+- **Service Worker**：`F:\ai\zhuoyou\sw.js`，作用域 `/zhuoyou/`；`F:\ai\zhuoyou\pwa\register.js` 负责注册（`file://` 静默跳过），挂到启动页、根跳转页与 9 个入口页的 `<head>`（同一批 `<head>` 还加 manifest、apple-touch-icon、apple-mobile-web-app 系列 meta / theme-color；W-007 补 `<link rel="icon" href="data:," />`）。只加离线层，页面功能与视觉零改动；W-005 单文件版 `widgets\w-005-riichi-score\index.html` 未改任何内容。
+- **预缓存**：`F:\ai\zhuoyou\pwa\precache.js`（`ZHUOYOU_VERSION = '20261223-1'`，320 个文件 / 52.12MB）= 启动页 + 根跳转页 + 9 个入口页（W-005 含 `design-riichi-room.html` 与线上单文件版 `index.html`）+ 各页引用到的切图/字体/音频（含 W-007 全部 96 句 mp3、4 首 BGM、四类 sfx wav、26 张 awcard、26 张 token 等）。W-005 的 1.79GB 本地素材（`assets\riichi-score\`，未入库）不在清单内、不预缓存；`web-assets\` 的拍照识别模型与运行时（约 20MB）也不在清单内，识别功能需联网。
+- **策略**：install 8 并发逐个 `fetch(cache:'reload')` 写入 `zhuoyou-pwa-20261223-1`，任一条失败则安装失败；fetch 对同源 `/zhuoyou/` 下 GET 一律「先给缓存、后台更新」（stale-while-revalidate；导航忽略查询串并把无查询 URL 作为缓存键；只缓存 200 basic 完整响应）；activate 删除其它 `zhuoyou-pwa-*` 旧缓存并 `clients.claim()`。发新版要让 iPad 拉到新内容：把 `pwa\precache.js` 的 `ZHUOYOU_VERSION` 改大（如 `20261224-1`），新 SW 激活即清旧缓存。
+- **添加到主屏幕（iPad 用法）**：Safari 打开 `https://cbw-sky.github.io/zhuoyou/` → 点「分享」按钮 → 「添加到主屏幕」→ 名称「桌游小工具」→「添加」。第一次联网从主屏图标（或 Safari）打开后停留十几秒，等后台把离线包下完（约 52MB；控制台 `caches.keys()` 应出现 `zhuoyou-pwa-20261223-1`，`caches.open(...).keys()` 320 条）。之后断网也能打开启动页与 9 个工具；联网打开一次再关掉重开即用上新版本。W-005 的拍照识别需联网。
+- **验收**：本地 `.tmp\pwa-verify.mjs`（按 `/zhuoyou/` 路径起静态服务，每遍先联网首访等 320 条预缓存装完 → 关停服务 + 浏览器离线 → 逐个打开启动页 + 9 个工具 + W-005 单文件版带参数，1440×900 与 1920×1080 两档，每遍 115 项、连续 5 遍 115/115；截图 `.screenshots\pwa-offline-20261223\` 11 页 × 2 档）；线上 `.tmp\pwa-verify-online.mjs`（GitHub Pages 首访 → 页面会话 + Service Worker 目标会话一起离线 → 两档 115/115；截图 `.screenshots\pwa-online-offline-20261223\`）；版本切换清旧缓存 `.tmp\pwa-cache-version-test.mjs` PASS；线上 20 文件回查与本地一致（HTML 仅 CRLF/LF，PWA 文件 SHA256 全同）。
+- **坑**：PIT-0093（JS 字符串数组里的切图漏预缓存）、PIT-0094（缺 favicon 链接断网请求出作用域）、PIT-0095（页面级离线模拟不拦 Service Worker 自身 fetch，离线验收假过）。
