@@ -1001,3 +1001,11 @@
 - **以后怎么检查**：任何「设置页只留某一项」的改版，先列出旧设置容器与旧流程依赖的 DOM / CSS / JS，整段删除后 grep 旧 ID / 旧文案必须 0 命中；所有可调档位用「单按钮 + 展开选择 + 选完收起」模式，不在主界面平铺。
 - **证据位置**：`F:\ai\zhuoyou\widgets\w-002-start-player\design-start-player.html`、`design-start-player.md`、`widget-start-player.md`、`F:\ai\zhuoyou\.tmp\w002v3-audit.mjs`（2829 项断言）、`F:\ai\zhuoyou\.screenshots\w002v3_local_1440x900_menu.png`、验收 `F:\ai\zhuoyou\验收条件.md` ZY-104。
 - **同类排查**：W-002 随机起始玩家（**已触发**，已改）；其它带设置抽屉 / 平铺档位的工具页（**可能触发**：改版前按同口径整段清理并断言旧文案 0 命中）；无设置页页面（**不适用**）。
+
+## PIT-0107 W-009 只换新 logo 没补游戏规则；讲解员残留音色标签/选项，AI 入口与编辑按钮未整段清掉（2026-12-23）
+
+- **现象**：新一批游戏 logo 进目录后，说明书列表只有 7 款且多款 0/9 未记录；讲解员下仍亮着「音色 二」标签、没有音量条、九段不能点着跳讲；右上残留「编辑说明书」和「DeepSeek 问答」入口，页面还留着整套 Key/上下文/聊天代码。
+- **根因**：上一版把重点放在布局与朗读过滤，数据层只填了阿瓦隆2，其余游戏用空占位；删入口时只隐藏按钮没清整套 DOM/CSS/JS；讲解音量与点步跳讲未纳入交互。
+- **改法**：新 logo 入库同日补全 21 款游戏 brief/fields 各九段（0 未记录）；讲解员删音色标签/语速，页签右侧加 0–1 音量条并实时写 utterance.volume；简要版九段加 is-clickable 委托点击 / 键盘 Enter，按 secKey 找 chunk 下标调 narratorStart(idx)；整段删除 QA 视图、CSS、JS 与按钮；编辑按钮删除只留新增；详细规则用 **关键** 标记渲染为加粗并断言比例 <15%；PWA 预缓存补新 logo 并 5 遍离线验收。
+- **预防**：新增游戏 logo ≠ 只换图，必须同步补齐该游戏两版九段并断言 0 未记录；删功能要按「HTML + CSS + JS + 数据 + 测试」整段清；讲解类工具把音量、点步跳讲、状态显示一起验；加粗用「有且不过量」双断言。
+- **关联**：`F:\ai\zhuoyou\widgets\w-009-manual\design-manual.html`、`data\manuals-data.js`、`ui\sliced\icon\`、`.tmp\w009r4-verify.mjs`（5×49）、`.tmp\w009r4-online.mjs`（5×22）、`.tmp\pwa-verify.mjs`（5×115）、验收 ZY-105 / ZY-106。
