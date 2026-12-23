@@ -2509,7 +2509,7 @@ function renderFinished() {
       <div class="finish-head">
         <h2>最终顺位</h2>
         ${S.finishNote ? `<div class="finish-note">${esc(S.finishNote)}</div>` : ''}
-        <div class="sub">${roundWindName()}场结束 · 共 ${S.history.length} 条记录 · 供托 ${S.kyotaku} 根未分配</div>
+        <div class="sub">${S.rounds === 'single' ? '一局结束' : `${roundWindName()}场结束`} · 共 ${S.history.length} 条记录 · 供托 ${S.kyotaku} 根未分配</div>
       </div>
       <div class="fin-list${once ? ' anim' : ''}">${rows}</div>
       <div class="finish-foot">
@@ -3921,7 +3921,9 @@ function confirmScore() {
 
   const winds = currentPlayers().map((p, i) => seatWindName(i));
   /* 任一家分数变成负数（被飞）→ 本局结算后直接结束牌局，不进下一局 */
+  /* 一局档＝只打这一手：庄家和了、闲家和了都立刻终局结算，不再连庄、不进下一局 */
   if (bustedSeats().length) finishByBust();
+  else if (S.rounds === 'single') finishRanking();
   else if (!isDealer(winner)) advanceKyoku(true);
   else resetNextDeal();   /* 庄家连庄：局数不变，但也要把下一局的骰子摆出来 */
   S.lastScore = { before, after: S.players.map(p => p.score), delta, winner, payers, kyotakuBonus, winds };
@@ -4147,7 +4149,10 @@ function confirmDraw() {
   /* 先记账再推进局数：最后一局流局时，结束页必须用结算后的分数 */
   const winds = currentPlayers().map((p, i) => seatWindName(i));
   /* 流局结算后同样检查被飞：负分直接终局 */
-  if (bustedSeats().length) finishByBust(); else advanceKyoku(rotate);
+  /* 一局档＝只打这一手：荒牌流局 / 流局满贯 / 途中流局任一结果都立刻终局结算，不再连庄、不进下一局 */
+  if (bustedSeats().length) finishByBust();
+  else if (S.rounds === 'single') finishRanking();
+  else advanceKyoku(rotate);
   S.lastScore = { before, after: S.players.map(p => p.score), delta, winner: -1, payers: [], kyotakuBonus: 0, winds };
   closeSheet();
   showScoreAnimation(() => {
