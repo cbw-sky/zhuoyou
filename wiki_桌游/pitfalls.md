@@ -1035,3 +1035,20 @@
 - **改法**：`design-host-podium.html` 的 `renderSteps()` 口吻按钮只输出短名 `新手 / 普通 / 老手`，删 `<small>` 拼接与 `.step[data-step="mode"] .chip small` 样式；`title` 保留（桌面悬停可见，平板不可见）；口吻整行、三档逻辑与默认「普通」不变。
 - **以后怎么检查**：清小字类需求要按「页面全部可见文本」扫一遍，不能只按上一轮清单核；只要页面上还有 `<small>` / 说明句 / 括号注记，就逐条确认是否属于要删的小字；验收脚本加「页面 innerText 不得命中待删文案」断言，并在两档视口 × 在线 + 安装态断网离线都跑一遍。
 - **关联**：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`、`F:\ai\zhuoyou\.tmp\w007r62-mode-verify.mjs`（5×38）、`.screenshots\w007r62-mode\`、验收 `F:\ai\zhuoyou\验收条件.md` ZY-109、总坑 P-462。
+
+
+## PIT-0111 配置页内容撑高 + 内部滚动导致下方大片空白、固定尺寸展示牌溢出框（2026-12-23 W-007）
+
+- **现象**：阿瓦隆配置页 4–5 人时中列展示区只有 222.6px 高、下方空 178px（1920×1080 空 270px），选中角色后固定展示牌比框还高上下压框；不同人数框体高度 222.6↔347.8 跳变。
+- **根因**：`.cfg-grid` 在 flex 列里没有 `flex:1`（高度被内容决定），`#rolesBody` 带 `.scroll` 仍可内部滚动；`.zone-preview` 内绝对定位的牌不撑高容器；`.roles-main.no-pool` 为 `flex:0 0 auto`。
+- **改法**：`#rolesBody{overflow:hidden}`，`.cfg-grid{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}`；标准版三列固定、卡片按行高撑满并用容器查询单位适配；固定版本预留固定附加区高度（无附加块取消）；`.pv-slot{container-type:size}` + `fitPreviewCard()` 按实测宽高等比缩放整张牌。
+- **预防 / 验收**：3 版本 × 4–10 人逐档断言 `scrollHeight<=clientHeight`、`main` 底边与 `#rolesBody` 底边差 ≤1.5px、容器矩形尺寸逐档唯一、卡与名字不出框、选中角色时展示牌 rect 落在展示区内；两档视口逐档截图。
+- **关联**：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`、`.tmp\w007r62-verify.mjs`、`F:\ai\zhuoyou\验收条件.md` ZY-110、总坑 `F:\ai\rule\踩坑归档.md` P-463。
+
+## PIT-0112 音量滑杆只作上限 + 独立静音态：显示 100% 实际 0.75、静音后拖滑杆无声、0% 仍显示有声（2026-12-23 W-007）
+
+- **现象**：准备页拉到 100% 实际 `audio.volume` 仅 0.75，播报页人声在播时显示 70% 实际 0.175；点过喇叭静音后拖滑杆数值/填充变化但实际输出始终 0；拖到 0% 喇叭键仍是有声态。
+- **根因**：`S.bgmCap` 先与阶段 gain 取 min 再乘 duck，不是最终输出；`S.bgmMute` 与滑杆值独立且 `onBgmVolInput` 不清 `bgmMute`；ramp 900ms 与拖动不同步；`bgmBarHtml` 仍输出 `#bgmNow` 曲名/百分比。
+- **改法**：`bgmDesired()` 直接返回 `bgmShownVol()`（`bgmMute/paused` 时为 0），`bgmApply()` 直接写 `el.volume`，0 时所有音轨归零并 `pause()`；`input/change` 都绑；静音态由有效音量推导，`S.bgmLastVol` 供喇叭键恢复；播报/读秒页 `bgmBarHtml(true)` 去掉百分比与曲名；切槽/离页清旧轨、`pick` 页不播。
+- **预防 / 验收**：真实鼠标拖 0/10/39/70/100，逐档断言 `audio.volume==value/100`、0% 所有音轨 `volume=0 && paused`、拖动中途采样相等、滑块/`--p`/百分比/喇叭 `aria-pressed` 四点一致、喇叭再点恢复静音前音量；播报页文本不得命中 `BGM`/曲名/`%`，两档本地+线上连续 5 遍。
+- **关联**：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`、`.tmp\w007r62-verify.mjs`、`F:\ai\zhuoyou\验收条件.md` ZY-110、总坑 `F:\ai\rule\踩坑归档.md` P-464。

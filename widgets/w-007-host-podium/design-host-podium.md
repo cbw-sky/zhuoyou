@@ -136,3 +136,13 @@
 - 现象：平板实机上「默认口吻」三个胶囊里仍带着 `全程教学模式 / 只有第 1 段教学 / 无教学全程播报模式` 三段说明小字；这三段属上轮「删多余小字」漏项。
 - 改法：`renderSteps()` 里口吻按钮只输出短名（`新手 / 普通 / 老手`），不再拼 `<small>` 说明；删掉 `.step[data-step="mode"] .chip small` 规则。`title` 保留（仅桌面悬停提示，平板上不可见）。三档口吻逻辑、默认值（普通）、按钮切换、阿瓦隆与瞎掰王共用关系均未动；瞎掰王倒计时三档的「老实人看答案」小字不动。整行「默认口吻」保留（口吻是摆盘配置，ZY-030 要求放配置页）。
 - 验证：`.tmp\w007r62-mode-verify.mjs` 连续 5 遍 × 38 项 = 190/190（1440×900 / 1920×1080 × 在线态 + 安装态断网离线态：口吻行只剩短名、无 `<small>`、页面文本无泄漏、按钮在视口内、三档可切换、离线由 Service Worker 供页 0 报错）；截图 `.screenshots\w007r62-mode\{online,offline}_config_{1440x900,1920x1080}.png`。`pwa\precache.js` 版本 `20261223-20`。
+
+### 2026-12-23 23:05 配置页三栏定尺排满 + 两阵营独立框 + 替换高亮不串台 + 展示牌等比入框 + BGM 真静音
+
+- 排版：`.cfg-grid` `flex:1 1 auto;min-height:0` 撑满 `#rolesBody`（`overflow:hidden`，不再内部滚动）；三列 `0.92fr : clamp(280px,19.45vw,374px) : 1.08fr`、两行 `minmax(0,1fr)`、gap `clamp(8px,1.2vh,13px)`；`.zone-pool/.zone-stage` 间距同 gap。标准版 4–10 人备选 388.1×194.9 / 上场 455.6×194.9（1440×900）、528.2×259.9 / 620.1×259.9（1920×1080）固定不变；固定版本 `.roles-main.no-pool` 预留 112px 附加区（`.has-extra` 才生效），无附加块时取消留白。
+- 卡位与网格：`.pool-camp/.camp-block .slot-grid` `auto-fit minmax(clamp(58px,4.7vw,92px),1fr)`、`grid-auto-rows:minmax(0,1fr)`；卡位 `height:100%;container-type:size`，头像 `min(76cqw,68cqh)`、名字 `min(1.25vh,14cqw,13px)`；固定版 3 列 × 2 行、卡高 `max-height:20vh` 居中。
+- 展示区：`.pv-slot{container-type:size}`，`.pv-empty .ph-card` 按 `88cqw/88cqh` 等比；`.pvcard` 加 `--pvs` 与 `.pv-inner` 内层缩放，`fitPreviewCard()` 在 renderRoles/renderPlayer/resize 时按 `.pv-slot` 实测宽高等比写入（1440×900 1.4027、1920×1080 1.8906）。
+- 上场区：`.camp-block` 实线 1.5px 阵营边框 + 渐变底，彼此间距 10.8/12.95px；确认/错误光改 `.zone-stage.ok/.bad .camp-block`，类名与 `#cfgBar` 不变。
+- 替换态：`.slot.can-take` 2px 金边 + 金外圈呼吸；删 `.slot.dim`；点击固定位 `S.slotEdit=''`；点未点亮备选卡先清 `slotEdit/slotMsg` 再普通点选；点亮点才直接 `applyPick`。
+- BGM：`S.bgmCap` 即输出音量；`bgmShownVol()/bgmIsMuted()/syncBgmUI()` 统一四处 UI；0% 全音轨 `volume=0` 并暂停；新增 `S.bgmLastVol` 供喇叭键恢复；`bgmBarHtml(compact)` 播报/读秒页不输出 `#bgmVolNum` 与 `#bgmNow`；`pick` 页 `v=0`；`bgmApply` 直接落档并暂停旧轨；`bgmEl` 加 `ended` 兜底；`onBgmVolInput` 同时绑 `input/change`。`pwa\precache.js` `20261223-20`→`20261223-21`。
+- 验证：本地/线上各两档连续 5 遍 × 24 项 = 240/240（`.tmp\w007r62-verify.mjs`）；截图 `.screenshots\w007r62_config_*`、`w007r62_preview_*`、`w007r62_stage_*`；commit `be748e3`。

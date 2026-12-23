@@ -1101,3 +1101,14 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - **验证**：`.tmp\w007r62-mode-verify.mjs` 5 遍 × 38 项 = 190/190（`.tmp\w007r62-mode-verify-5pass.log`）：1440×900 与 1920×1080 两档 × 在线态 + 安装态断网离线态（Service Worker 供页），口吻行只剩短名、无 `<small>`、页面可见文本无这三段文案、按钮都在视口内、三档仍可切换、默认仍普通、0 报错 0 404；离线启动页 9 入口与主持台都能打开。截图 `.screenshots\w007r62-mode\{online,offline}_config_{1440x900,1920x1080}.png`。
 - **留痕**：验收 ZY-109、项目坑 PIT-0110、总坑 P-462、偏好 U-263、`design-host-podium.md` / `widget-host-podium.md` 2026-12-23 22:25 节。
 - **上线回查**：commit `f6c20a4` 已推 `main`；线上页面 `data-modeset` 按钮 `small` 0 命中、`.step[data-step="mode"] .chip small` 0 命中；`.tmp\w007r62-mode-online.mjs` 线上 1440×900 / 1920×1080 连续 5 遍 × 10 项 = 50/50（`.tmp\w007r62-mode-online-5pass.log`），线上 `pwa/precache.js` 版本 `20261223-20`；截图 `.screenshots\w007r62-mode\online_live_config_*.png`。
+
+
+## W-007 主持台 · 阿瓦隆配置页三栏定尺排满 + 替换高亮不串台 + BGM 音量真静音与播报页清小字（2026-12-23 23:05）
+
+- **配置页排版**：`design-host-podium.html` 的 `.cfg-grid` 撑满 `#rolesBody`（`overflow:hidden` 不再内部滚动），三列 `0.92fr : clamp(280px,19.45vw,374px) : 1.08fr`、两行 `minmax(0,1fr)`、gap `clamp(8px,1.2vh,13px)`；标准版 4–10 人备选 / 展示 / 上场框尺寸逐档固定（1440×900 备选 388.1×194.9、上场 455.6×194.9；1920×1080 528.2×259.9 / 620.1×259.9）。固定版本为发牌 / 二选一预留 112px，无附加块时取消留白。卡片按行高撑满、头像与名字用容器查询单位适配，池 / 上场网格 `auto-fit` 最小列宽 `clamp(58px,4.7vw,92px)`。
+- **展示牌入框**：`.pv-slot` 设 `container-type:size`、`.pvcard` 增 `--pvs` + `.pv-inner`，`fitPreviewCard()` 按实测宽高等比缩放（1440×900 1.4027、1920×1080 1.8906）；4–10 人选中角色卡牌完整落在框内。
+- **两阵营独立框**：`.camp-block.good/.evil` 各自实线边框 + 背景渐变、独立成框，gap 10.8 / 12.95px；确认光 / 错误光沿用原 keyframes 改套到两个阵营框上，`.zone-stage.ok/.bad` 类名与底部提示行不变。
+- **替换态**：`.slot.can-take` 改 2px 金边 + 外圈金描边呼吸，取消 `.dim`（不可替换保持原样）；点固定位或切换点选清 `S.slotEdit/S.slotMsg`，旧高亮与 `editing` 提示一并撤掉；点未点亮卡先撤替换态再走普通点选。
+- **BGM**：`S.bgmCap` 即实际输出音量，0% 所有音轨立即 `volume=0` 并暂停（含人声在播 duck 支路），`input/change` 拖动实时落档；喇叭键与 0%/静音态联动，`S.bgmLastVol` 记录上次音量供再点恢复；播报 / 读秒页 `bgmBarHtml(true)` 去掉曲名与百分比小字，配置（准备）页保留音量条；切槽/离页旧轨归零暂停、`pick` 页不播 BGM。`pwaprecache.js` 版本 `20261223-20` → `20261223-21`。
+- **验证**：本地/线上两档 1440×900 / 1920×1080 各连续 5 遍 × 24 项 = 240/240（`.tmpw007r62-verify.mjs`，日志 `.tmpw007r62-verify-5pass.log` / `w007r62-online-5pass.log`）；`w007-flow-reconcile.js` 345/345；线上页面 177,066 B 与 git blob 一致；截图 `.screenshotsw007r62_config_*`（标准版 4–10 人 × 两档 + 固定版 10 人）、`w007r62_preview_*`、`w007r62_stage_*`。
+- **留痕**：验收 ZY-110、项目坑 PIT-0111/PIT-0112、总坑 P-463/P-464、总验收 Z-051、偏好 U-264、`design-host-podium.md` / `widget-host-podium.md` 2026-12-23 23:05 节；commit `be748e3` 已推 `main`。
