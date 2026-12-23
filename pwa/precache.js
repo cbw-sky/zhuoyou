@@ -1,10 +1,10 @@
-﻿/* 自动生成（F:/ai/zhuoyou/.tmp/gen-precache.mjs），勿手改清单外的逻辑。
+/* 自动生成（F:/ai/zhuoyou/.tmp/gen-precache.mjs），勿手改清单外的逻辑。
  * 离线预缓存清单：启动页 + 9 个入口页（W-005 走线上单文件版 index.html）+ 各页引用到的切图 / 字体 / 音频。
  * 不含 W-005 的 1.79GB 本地素材（assets/riichi-score，未入库），也不含 web-assets 模型（按需联网）。
  * 页面内容有改动、需要让 iPad 拉新时，把 ZHUOYOU_VERSION 改大（如 20261224-1），
  * Service Worker 激活时会清掉旧版本缓存。
  */
-self.ZHUOYOU_VERSION = '20261223-15';
+self.ZHUOYOU_VERSION = '20261223-17';
 self.ZHUOYOU_PRECACHE = [
   'assets/dice-roller/css-dice-roller.umd.js',
   'assets/dice-roller/style.css',
@@ -33,9 +33,6 @@ self.ZHUOYOU_PRECACHE = [
   'ui/sliced/1ui/1ui_04_gear_hazard.png',
   'ui/sliced/1ui/1ui_05_menu_purple.png',
   'ui/sliced/1ui/1ui_08_fastforward_orange.png',
-  'ui/sliced/1ui/1ui_09_chat_teal.png',
-  'ui/sliced/1ui/1ui_10_texture_shards_green.png',
-  'ui/sliced/1ui/1ui_11_texture_lightning_purple.png',
   'ui/sliced/1ui/1ui_12_frame_blue.png',
   'ui/sliced/1ui/1ui_13_frame_yellow.png',
   'ui/sliced/1ui/1ui_14_frame_purple.png',
@@ -45,23 +42,39 @@ self.ZHUOYOU_PRECACHE = [
   'ui/sliced/1ui/1ui_29_crown_purple.png',
   'ui/sliced/1ui/1ui_30_sign_warning.png',
   'ui/sliced/1ui/1ui_33_target_blue.png',
-  'ui/sliced/1ui/1ui_34_sparkle_pink.png',
   'ui/sliced/2ui/2ui_03_btn_pause_orange.png',
   'ui/sliced/2ui/2ui_05_btn_close_green.png',
   'ui/sliced/2ui/2ui_08_icon_gear_orange.png',
+  'ui/sliced/icon/flip7.png',
   'ui/sliced/icon/主持台.png',
+  'ui/sliced/icon/兔女郎公司.png',
+  'ui/sliced/icon/勃垦第城堡.png',
+  'ui/sliced/icon/卡卡颂.png',
+  'ui/sliced/icon/印加宝藏.png',
   'ui/sliced/icon/回合倒计时.png',
+  'ui/sliced/icon/德州扑克.png',
+  'ui/sliced/icon/忍者刺杀之夜.png',
+  'ui/sliced/icon/恶魔轮盘.png',
+  'ui/sliced/icon/情书.png',
+  'ui/sliced/icon/拉斯维加斯.png',
   'ui/sliced/icon/掷骰子.png',
+  'ui/sliced/icon/日本麻将.png',
   'ui/sliced/icon/日麻牌局助手.png',
+  'ui/sliced/icon/星杯.png',
+  'ui/sliced/icon/牛头王.png',
+  'ui/sliced/icon/王冠之心.png',
   'ui/sliced/icon/璀璨宝石宝可梦.png',
+  'ui/sliced/icon/瞎掰王.png',
+  'ui/sliced/icon/花砖物语.png',
   'ui/sliced/icon/计分器.png',
   'ui/sliced/icon/说明书.png',
+  'ui/sliced/icon/赎罪之旅.png',
+  'ui/sliced/icon/达芬奇密码.png',
+  'ui/sliced/icon/阿瓦隆2.png',
   'ui/sliced/icon/随机起始玩家.png',
+  'ui/sliced/icon/骗子酒馆.png',
   'ui/sliced/yuan/yuan_01_circle_lightning_teal.png',
-  'ui/sliced/yuan/yuan_03_circle_splat_blue_pink.png',
-  'ui/sliced/yuan/yuan_04_circle_brick_orange_green.png',
   'ui/sliced/yuan/yuan_05_circle_refresh_mint.png',
-  'ui/sliced/yuan/yuan_07_circle_lightning_orange.png',
   'ui/sliced/常用/btn_03_arrow_left_green.png',
   'ui/sliced/常用/btn_04_arrow_right_purple.png',
   'ui/sliced/常用/btn_05_plus_red.png',
@@ -331,4 +344,3 @@ self.ZHUOYOU_PRECACHE = [
   'widgets/w-009-manual/data/manuals-data.js',
   'widgets/w-009-manual/design-manual.html',
 ];
-

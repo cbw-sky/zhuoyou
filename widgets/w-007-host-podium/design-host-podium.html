@@ -415,9 +415,8 @@ body[data-theme="pick"] .pickcard:hover{
 }
 body[data-theme="pick"] .pickcard:active{transform:translateY(0) scale(.99)}
 body[data-theme="pick"] .pickcard .pc-ico{
-  width:58px;height:58px;flex:0 0 auto;border-radius:50%;
-  background-color:#F4ECDD;background-position:center;background-size:68%;background-repeat:no-repeat;
-  border:2px solid #E6DAC6;box-shadow:inset 0 2px 5px rgba(0,0,0,.08);
+  width:64px;height:64px;flex:0 0 auto;border-radius:50%;
+  background-color:transparent;background-position:center;background-size:contain;background-repeat:no-repeat;
 }
 body[data-theme="pick"] .pickcard .pc-txt{min-width:0;flex:1 1 auto}
 body[data-theme="pick"] .pickcard .pc-txt b{display:block;font-size:15px;font-weight:800;line-height:1.3;letter-spacing:.1px;color:#231E18}
@@ -1598,7 +1597,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     var html = '<div class="pick-panel"><div class="pick-head"><span class="ico" aria-hidden="true"></span><h2>选一款游戏</h2></div><div class="pick-cards">';
     for (var i = 0; i < D.games.length; i++) {
       var it = D.games[i];
-      var ico2 = it.id === 'xiabaiwang' ? '../../ui/sliced/1ui/1ui_09_chat_teal.png' : '../../ui/sliced/1ui/1ui_29_crown_purple.png';
+      var ico2 = it.id === 'xiabaiwang' ? '../../ui/sliced/icon/瞎掰王.png' : '../../ui/sliced/icon/阿瓦隆2.png';
       html += '<button class="pickcard" data-pick-game="' + it.id + '" aria-label="' + esc(it.name) + '">'
         + '<span class="pc-ico" style="background-image:url(\'' + ico2 + '\')"></span>'
         + '<span class="pc-txt"><b>' + esc(it.name) + '</b><span>' + esc(it.meta || '') + '</span></span>'
