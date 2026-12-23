@@ -80,3 +80,6 @@
 - 手机（390 × 844 视口）：[design-shell-mobile.png](../assets/shell/design-shell-mobile.png)
 
 > 以上截图为 W-001～W-003 三卡时期；W-004 加入后桌面为 4 列、手机为 2 × 2，交互与入口样式不变。2026-12-20 加入 W-007 主持台后共 7 张卡：桌面 5 列（第二行 2 张），iPad 竖屏 3 列，手机 2 列。
+
+
+> 2026-12-23 23:33 总 LOGO：顶栏 `.sun-mark` 背景由 `ui/sliced/1ui/1ui_33_target_blue.png` 换成项目总 LOGO `ui/logo1.png`（799×809 圆形徽章，`center/contain`，桌面 52×52 / 手机 44×44 不变，不拉伸）；同步由 `logo1.png` 重生成 `pwa/icons/` 四档图标（含 maskable 512），`manifest.json` 路径不变，`pwa/precache.js` 升到 `20261223-22` 并纳入 `ui/logo1.png`。证据：`.tmp/logo-verify.mjs`（16/16）、截图 `.screenshots/logo-20261223/shell-1440x900.png`、`shell-1920x1080.png`、commit `bae2425`。
