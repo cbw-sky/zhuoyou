@@ -927,3 +927,10 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - **添加到主屏幕（iPad 用法）**：Safari 打开 `https://cbw-sky.github.io/zhuoyou/` → 点「分享」按钮 → 「添加到主屏幕」→ 名称「桌游小工具」→「添加」。第一次联网从主屏图标（或 Safari）打开后停留十几秒，等后台把离线包下完（约 52MB；控制台 `caches.keys()` 应出现 `zhuoyou-pwa-20261223-1`，`caches.open(...).keys()` 320 条）。之后断网也能打开启动页与 9 个工具；联网打开一次再关掉重开即用上新版本。W-005 的拍照识别需联网。
 - **验收**：本地 `.tmp\pwa-verify.mjs`（按 `/zhuoyou/` 路径起静态服务，每遍先联网首访等 320 条预缓存装完 → 关停服务 + 浏览器离线 → 逐个打开启动页 + 9 个工具 + W-005 单文件版带参数，1440×900 与 1920×1080 两档，每遍 115 项、连续 5 遍 115/115；截图 `.screenshots\pwa-offline-20261223\` 11 页 × 2 档）；线上 `.tmp\pwa-verify-online.mjs`（GitHub Pages 首访 → 页面会话 + Service Worker 目标会话一起离线 → 两档 115/115；截图 `.screenshots\pwa-online-offline-20261223\`）；版本切换清旧缓存 `.tmp\pwa-cache-version-test.mjs` PASS；线上 20 文件回查与本地一致（HTML 仅 CRLF/LF，PWA 文件 SHA256 全同）。
 - **坑**：PIT-0093（JS 字符串数组里的切图漏预缓存）、PIT-0094（缺 favicon 链接断网请求出作用域）、PIT-0095（页面级离线模拟不拦 Service Worker 自身 fetch，离线验收假过）。
+
+## W-003 掷骰子 v2.2 · 玩家编号牌独立可见 + 掷骰音效（2026-12-23 17:01）
+
+- 玩家编号：原先数字牌是 `.dice-wrapper` 的背景图贴在底盘下缘，被圆形 `border-radius:50%` 裁掉又被骰面压住；现改为每颗骰子内独立 `span.die-no`（左上角 19.5% × 19.5%，`--plate` 作 `background`，`pointer-events:none`），骰子数量 / 面数 / 尺寸 / 排列 / 8 色映射均未动。1440×900 与 1920×1080、1～8 人、D4～D20 全部完整可见、不压骰面、不压角按钮、不出屏。
+- 音效：Web Audio 现场合成，无外部音频文件；`playRollSound()` 滚动 1.1s 内 12 下带通白噪嗒嗒声（增益 0.12→0.07），`playLandSound()` 停定一声低闷落地（240→120Hz，增益 0.15）+ 880Hz 短脆点（0.06）；首次点击（点击/双击事件）才创建/`resume()` AudioContext，点击前 `contexts=0`，峰值 0.15 与 W-001 钟声同一档。
+- 验证：`F:\ai\zhuoyou\.tmp\w003-verify.mjs` 连续 5 遍 × 31 项 = 155/155（`.tmp\w003-verify-5pass.log`）；截图 `F:\ai\zhuoyou\.screenshots\w003-player-plate\finaldefault-1440x900.png`、`finaldefault-1920x1080.png`、`final-1440x900-p8.png`、`final-1920x1080-p8.png`。
+- PWA：`pwa\precache.js` 版本 `20261223-2` → `20261223-3`，让已装主屏的 iPad 拉取新版。留痕：验收 ZY-084、项目坑 PIT-0096、`widget-dice-roller.md` / `design-dice-roller.md`、`F:\ai\rule\WIKI.md` 2026-12-23 17:01 条。
