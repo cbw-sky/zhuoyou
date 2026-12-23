@@ -456,7 +456,7 @@ body.table-mode .mj{border:0;border-radius:0;padding:18px}
 /* 骰子：直接用掷骰小工具那套 3D 骰子（六面拼接），这里只当容器 */
 .dice-host{
   flex:1 1 auto;min-height:0;width:100%;
-  display:flex;align-items:center;justify-content:center;gap:6%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:3%;cursor:pointer;
 }
 .dice-host .dice-wrapper{margin:0;animation:none;flex:0 0 auto}
 .dice-host .face-content{text-shadow:none;font-family:var(--font);font-weight:800}
@@ -533,7 +533,7 @@ body.table-mode .mj{border:0;border-radius:0;padding:18px}
 .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line-2);position:sticky;top:-18px;background:#fffdf7;z-index:2}
 .sheet-title{font-size:19px;font-weight:900;margin:0}
 .sheet-sub{font-size:11.5px;color:var(--ink-3);margin-top:3px;line-height:1.5}
-.x-btn{width:34px;height:34px;flex:0 0 auto;border-radius:11px;border:1.5px solid var(--line);background:#fffaf0;color:var(--ink-2);font-size:18px;line-height:1}
+.x-btn{width:34px;height:34px;flex:0 0 auto;border-radius:11px;border:0;padding:0;cursor:pointer;background:transparent url('../../assets/riichi-score/ui/user/live/close.png') center/contain no-repeat;color:transparent;font-size:0;line-height:1}
 .sheet-body{display:flex;flex-direction:column;gap:14px;padding-top:12px}
 .sec{border:1.5px solid var(--line-2);border-radius:18px;padding:12px;background:#fffdf7;min-width:0}
 .sec h3{margin:0 0 8px;font-size:13px;font-weight:900;display:flex;align-items:center;gap:7px}
@@ -550,7 +550,7 @@ body.table-mode .mj{border:0;border-radius:0;padding:18px}
 .sheet .sheet-head{position:static;border-bottom:1px solid rgba(255,220,150,.32);background:transparent;align-items:center}
 .sheet .sheet-title{color:#ffe8b0}
 .sheet .sheet-sub{color:#a9bdd8}
-.sheet .x-btn{background:rgba(255,255,255,.08);border-color:rgba(255,220,150,.4);color:#ffe8b0}
+.sheet .x-btn{background:transparent url('../../assets/riichi-score/ui/user/live/close.png') center/contain no-repeat;border:0;color:transparent}
 .sheet .sheet-body{padding-top:14px}
 .sheet .sheet-foot{position:static;border-top:1px solid rgba(255,220,150,.32);background:transparent;align-items:center;flex-wrap:nowrap;justify-content:space-between}
 .sheet .sec{background:rgba(8,20,38,.55);border:1px solid rgba(120,160,220,.32);border-radius:16px}
@@ -772,9 +772,6 @@ body.finish-mode .screen{padding:8px;display:flex;align-items:center;justify-con
 .finish-hist .h-sub{color:#9db1cc}
 .finish-hist .h-ico{background:rgba(127,200,179,.2);color:#9fe3cf}
 
-/* 牌库：小图密排，34 张 3 行能放完，不再把弹窗顶出屏幕 */
-.sheet .tile-picker{grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;justify-items:center}
-.sheet .tile-picker .tile{max-width:38px}
 .sheet .meld{background:rgba(8,20,38,.55);border-color:rgba(120,160,220,.3)}
 .sheet .meld .mt{color:#a2b6d2}
 /* 弹窗改成「头/脚固定 + 中间滚动」，牌库再长也压不到翻页键 */
@@ -857,13 +854,12 @@ body.finish-mode .screen{padding:8px;display:flex;align-items:center;justify-con
 .meld-chip .ml-alt{font-size:10px;font-weight:800;color:#9fd8ff;white-space:nowrap;border:1px dashed rgba(159,216,255,.65);border-radius:7px;padding:1px 4px;cursor:pointer}
 .meld-chip.quad .ml{color:#9ff0c8}
 .meld-chip.holding{transform:scale(1.06);border-color:#ff7a63;box-shadow:0 0 0 2px rgba(255,122,99,.9),0 0 14px rgba(255,90,60,.55)}
-/* 吃 / 碰 / 杠 三个投放区：只做判定，牌库的牌拖进来或点进来，凑够一副就自动上推 */
-.zone-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
-.drop-zone{min-width:0;min-height:84px;border:1.5px dashed rgba(255,220,150,.45);border-radius:12px;padding:6px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:rgba(10,24,44,.35);cursor:pointer;transition:border-color .12s,box-shadow .12s,background .12s}
+/* 吃 / 碰 / 杠 三个投放区：只接受拖拽投放（牌库牌拖入），不再点选 */
+.zone-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
+.drop-zone{min-width:0;min-height:44px;border:1.5px dashed rgba(255,220,150,.45);border-radius:12px;padding:4px 6px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;background:rgba(10,24,44,.35);cursor:default;transition:border-color .12s,box-shadow .12s,background .12s}
 .drop-zone .dz-name{font-size:14px;font-weight:900;color:#ffe8b0;line-height:1}
-.drop-zone .dz-tip{font-size:10px;color:#a9bccf;line-height:1.25;text-align:center}
-.drop-zone .dz-tiles{display:flex;gap:2px;align-items:center;min-height:28px;flex-wrap:wrap;justify-content:center}
-.drop-zone.on{border-color:#ffcf6e;background:rgba(58,40,10,.55);box-shadow:inset 0 0 0 2px rgba(255,207,110,.45)}
+.drop-zone .dz-tiles{display:flex;gap:2px;align-items:center;min-height:0;flex-wrap:wrap;justify-content:center}
+.drop-zone .dz-hint{font-size:10px;color:#a2b6d2;line-height:1}
 .drop-zone.hot{border-color:#7ef0b0;background:rgba(10,60,40,.6);box-shadow:inset 0 0 0 2px rgba(126,240,176,.5)}
 /* 手机 / 窄屏：三格并排太挤，吃碰各占一半、杠独占一行 */
 @media (max-width:520px){
@@ -875,6 +871,7 @@ body.finish-mode .screen{padding:8px;display:flex;align-items:center;justify-con
 .tile.dragging{opacity:.45}
 .drag-ghost{position:fixed;left:0;top:0;z-index:9999;width:52px;height:74px;pointer-events:none;opacity:.94;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55));transform:translate(-9999px,-9999px)}
 .drag-ghost img{display:block;width:100%;height:100%;border-radius:5px}
+.sheet.sheet{width:min(940px,calc(100vw - 24px));padding:16px 20px 12px}
 /* 计分页按「点胡了的那一家」旋转：谁点谁在正下方，别家点不再倒着看不清 */
 .score-sheet.face-right{left:calc(50% - 100dvh / 2);top:calc(50% - 100dvw / 2);right:auto;bottom:auto;width:100dvh;height:100dvw;max-width:none;max-height:none;transform:rotate(-90deg)}
 .score-sheet.face-left{left:calc(50% - 100dvh / 2);top:calc(50% - 100dvw / 2);right:auto;bottom:auto;width:100dvh;height:100dvw;max-width:none;max-height:none;transform:rotate(90deg)}
@@ -893,6 +890,69 @@ body.finish-mode .screen{padding:8px;display:flex;align-items:center;justify-con
 .meld.tap{cursor:pointer}
 .meld.tap:active{background:#f6efe1}
 .meld .mini{color:#8a6a3a}
+/* 牌库：一屏放全 37 张（宽屏两行），不滚动；宽弹窗给牌库留横向空间 */
+.sheet .tile-picker{grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:3px;justify-items:center}
+.sheet .tile-picker .tile{max-width:38px}
+.hand-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.hand-head h3{margin:0}
+.hand-count{font-size:11px;white-space:nowrap}
+.hand-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;min-height:30px}
+.hand-sub>.muted{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hand-mode{flex:0 0 auto}
+.hand-mode .btn{min-width:0;min-height:0;height:28px;padding:0 12px;font-size:12px}
+.hand-recog{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px;min-height:26px}
+.hand-recog .btn.small{min-height:0;height:24px;padding:0 8px;font-size:11px}
+.hand-tiles-row{display:flex;align-items:center;margin-top:3px}
+.hand-tiles{min-height:58px;width:100%}
+.hand-tiles .tile{touch-action:none}
+.hand-win-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px;min-height:28px}
+.hand-win-row .tile.small{width:24px;height:38px}
+.hand-win-row .tile.small.win::before{font-size:7px;left:-3px;top:-5px}
+.hand-meld-head{display:flex;align-items:center;justify-content:space-between;margin-top:3px;height:18px}
+.meld-row{min-height:42px;margin-top:2px}
+.meld-row .tile.small{width:24px;height:38px}
+.hand-page{display:flex;flex-direction:column;min-width:0}
+.hand-left{min-width:0}
+.hand-lib{margin-top:5px;min-width:0}
+.tile-picker.del-hot{outline:2px solid rgba(255,110,90,.9);outline-offset:3px;border-radius:8px;box-shadow:0 0 14px rgba(255,90,60,.35)}
+/* 短屏（手机横屏）：手牌区在左、牌库在右，37 张牌一屏放全不往下拉 */
+@media (max-height:520px){
+  .score-sheet .sheet-head{padding-bottom:4px}
+  .score-sheet .sheet-foot{padding-top:4px}
+  .score-sheet .sheet-body{padding-top:4px}
+  .hand-page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;align-items:start}
+  .hand-left{grid-column:1}
+  .hand-lib{grid-column:2;margin-top:0}
+  .hand-lib .tile-picker{grid-template-columns:repeat(auto-fill,minmax(28px,1fr));gap:2px}
+  .hand-lib .tile-picker .tile{max-width:31px}
+  .hand-head{margin-bottom:0}
+  .hand-count{font-size:10px}
+  .hand-sub{min-height:24px;margin-top:0}
+  .hand-sub>.muted{font-size:10.5px}
+  .hand-mode .btn{min-height:0;height:22px;padding:0 8px;font-size:10.5px}
+  .hand-recog{min-height:20px;margin-top:2px}
+  .hand-recog .btn.small{min-height:0;height:20px;padding:0 6px;font-size:10px}
+  .hand-tiles-row{margin-top:1px}
+  .hand-tiles{min-height:46px}
+  .hand-tiles .tile{width:30px;height:46px}
+  .hand-win-row{min-height:22px;margin-top:0}
+  .hand-win-row .btn.small{min-height:0;height:22px;padding:0 8px;font-size:10px}
+  .hand-win-row .tile.small{width:18px;height:28px}
+  .hand-meld-head{display:none}
+  .meld-row{min-height:26px;margin-top:0}
+  .meld-row .tile.small{width:19px;height:30px}
+  .zone-row{margin-top:2px;gap:4px}
+  .drop-zone{min-height:28px;padding:2px 4px;gap:4px}
+  .drop-zone .dz-name{font-size:12px}
+  .drop-zone .dz-hint{font-size:9px}
+  .score-sheet .sec{padding:8px}
+  .meld-row{min-height:24px;max-height:32px;align-items:center}
+  .meld-chip{padding:1px 4px;gap:3px;border-radius:8px}
+  .meld-chip .ml{font-size:9px}
+  .meld-chip .ml-alt{font-size:8px;padding:0 2px}
+  .meld-row .tile.small{width:15px;height:24px}
+}
+
 .hidden{display:none!important}
 .toast{
   position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));top:auto;transform:translateX(-50%) translateY(10px);z-index:120;
@@ -2989,7 +3049,6 @@ function openScore(winnerIdx, method) {
     kyotaku: S.kyotaku,
     riichi: !!S.players[w].riichi,
     ippatsu: false,
-    dropTarget: 'hand',
     meldOpen: true,
     haitei: false,
     manual: false,
@@ -3203,36 +3262,17 @@ function redAside(t, skip) {
   return c;
 }
 /* ---- 副露：手牌下面一行是副露行，再下面是「吃 / 碰 / 杠」三个投放区。
-        三个区只做判定：牌库的牌拖进来、或先点格子再点牌库，凑够一副就自动上推到副露行 ---- */
+        三个区只接受拖拽投放（牌库牌拖进来）；先点格子再点牌的点选方式已删除 ---- */
 const ZONE_DEF = {
-  sequence: { label: '吃', need: 3, tip: '顺子：同色连着的 3 张（放一张自动补齐，有多种吃法可改选）' },
-  triplet: { label: '碰', need: 3, tip: '刻子：3 张一样（放一张自动补齐）' },
-  quad: { label: '杠', need: 4, tip: '杠：4 张一样（放一张自动补齐）' }
+  sequence: { label: '吃', need: 3 },
+  triplet: { label: '碰', need: 3 },
+  quad: { label: '杠', need: 4 }
 };
 function zoneHtml(type) {
   const d = ZONE_DEF[type];
-  const on = (draft.dropTarget || 'hand') === type;
-  const buf = (draft.zoneBuf && draft.zoneBuf.type === type) ? draft.zoneBuf.tiles : [];
-  const tiles = buf.map((t, k) => `<span class="tile small" onclick="event.stopPropagation();bufRemove(${k})" title="点一下拿回来">${tileImg(t)}</span>`).join('');
-  const tip = on
-    ? '点牌库任意一张，剩下的自动补齐（多解会给你「换吃法」）'
-    : d.tip;
-  return `<div class="drop-zone${on ? ' on' : ''}" data-type="${type}" onclick="tapZone('${type}')">
+  return `<div class="drop-zone" data-type="${type}">
     <div class="dz-name">${d.label}</div>
-    <div class="dz-tiles">${tiles}</div>
-    <div class="dz-tip">${tip}</div></div>`;
-}
-function tapZone(type) {
-  const cur = draft.dropTarget || 'hand';
-  if (cur !== type) { draft.dropTarget = type; draft.zoneBuf = { type, tiles: [] }; renderScoreSheet(); return; }
-  if (draft.zoneBuf && draft.zoneBuf.tiles.length) { draft.zoneBuf = { type, tiles: [] }; renderScoreSheet(); toast(`已清空「${ZONE_DEF[type].label}」`); return; }
-  draft.dropTarget = 'hand';
-  renderScoreSheet();
-}
-function bufRemove(k) {
-  if (!draft.zoneBuf) return;
-  draft.zoneBuf.tiles.splice(k, 1);
-  renderScoreSheet();
+    <div class="dz-tiles"><span class="dz-hint">拖牌进来</span></div></div>`;
 }
 function zoneCheck(type, tiles) {
   const ts = tiles.map(normalizeTile);
@@ -3271,19 +3311,17 @@ function meldOptions(type, tile) {
   }
   return out;
 }
-function dzAdd(t) {
-  const type = draft.dropTarget;
-  if (!type || type === 'hand') return addTile(t);
+/* 一张牌投进投放区：按牌理自动补齐一副并上推到副露行 */
+function addToZone(type, t) {
   const nm = normalizeTile(t);
   if (tileCopies(nm) >= 4) { toast(`${tileName(nm)} 已用 4 张，放不进这一副`); return false; }
   const opts = meldOptions(type, t);
-  if (!opts.length) return false;   /* 牌库里根本不会列出凑不成副的牌，这里只是兜底 */
+  if (!opts.length) { toast(`${tileName(nm)} 凑不成${ZONE_DEF[type].label}`); return false; }
   if (!pushMeld(type, opts[0], true, opts)) return false;
   if (opts.length > 1) toast(`${tileName(nm)} 有 ${opts.length} 种吃法，先用的是 ${opts[0].map(tileName).join('')}；点副露上的「换吃法」改`);
   return true;
 }
-/* 牌库的牌：按下就能拖（鼠标 / 手指同一套 pointer 事件），松手落在格子里就放进去；
-   没拖动就是普通轻点，按当前接收格加到手牌或放进去 */
+/* 牌库的牌：按住拖进「吃 / 碰 / 杠」投放区；没拖动就是普通轻点，直接加进上方手牌 */
 let pDrag = null, dragEndedAt = 0;
 function dzPointerDown(e, t) {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -3322,10 +3360,8 @@ function dzPointerUp() {
   if (!d.started) return;
   dragEndedAt = Date.now();
   const type = d.zone && d.zone.getAttribute('data-type');
-  if (!type) { toast('要拖到「吃 / 碰 / 杠」的格子里才算'); return; }
-  /* 同一格连拖几张要接着攒，只有换格才清空（清空交给 dzAdd 判类型） */
-  draft.dropTarget = type;
-  dzAdd(d.t);
+  if (!type) return;
+  addToZone(type, d.t);
 }
 function dzPointerCancel() {
   if (!pDrag) return;
@@ -3334,11 +3370,81 @@ function dzPointerCancel() {
   if (pDrag.zone) pDrag.zone.classList.remove('hot');
   pDrag = null;
 }
-/* 牌库轻点：按当前接收格决定加到手牌、还是放进吃/碰/杠（刚拖完的那一下不算） */
+/* 牌库轻点：直接加进上方手牌（刚拖完的那一下不算） */
 function dropTile(t) {
   if (!draft) return;
   if (Date.now() - dragEndedAt < 350) return;
-  dzAdd(t);
+  addTile(t);
+}
+/* 手牌：轻点＝选为和牌张；按住拖回牌库＝删除这张 */
+let hDrag = null, handDragEndAt = 0;
+function handPointerDown(e, i) {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (!draft || draft.tiles[i] == null) return;
+  hDrag = { i, t: draft.tiles[i], x: e.clientX, y: e.clientY, el: e.currentTarget, started: false, ghost: null, over: null, zone: null };
+  try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { }
+}
+function handPointerMove(e) {
+  if (!hDrag) return;
+  const dx = e.clientX - hDrag.x, dy = e.clientY - hDrag.y;
+  if (!hDrag.started) {
+    if (Math.sqrt(dx * dx + dy * dy) < 8) return;
+    hDrag.started = true;
+    const g = document.createElement('div');
+    g.className = 'drag-ghost';
+    g.innerHTML = tileImg(hDrag.t);
+    document.body.appendChild(g);
+    hDrag.ghost = g;
+    if (hDrag.el) hDrag.el.classList.add('dragging');
+  }
+  hDrag.ghost.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -50%)`;
+  const hit = document.elementFromPoint(e.clientX, e.clientY);
+  const pk = (hit && hit.closest) ? hit.closest('.tile-picker') : null;
+  const zn = (!pk && hit && hit.closest) ? hit.closest('.drop-zone') : null;
+  if (pk !== hDrag.over) {
+    if (hDrag.over) hDrag.over.classList.remove('del-hot');
+    hDrag.over = pk;
+    if (pk) pk.classList.add('del-hot');
+  }
+  if (zn !== hDrag.zone) {
+    if (hDrag.zone) hDrag.zone.classList.remove('hot');
+    hDrag.zone = zn;
+    if (zn) zn.classList.add('hot');
+  }
+}
+function handPointerUp() {
+  if (!hDrag) return;
+  const d = hDrag;
+  hDrag = null;
+  if (d.ghost) d.ghost.remove();
+  if (d.el) d.el.classList.remove('dragging');
+  if (d.over) d.over.classList.remove('del-hot');
+  if (d.zone) d.zone.classList.remove('hot');
+  if (!d.started) return;
+  handDragEndAt = Date.now();
+  if (d.over) {
+    removeHandTile(d.i);
+    toast(`已把 ${tileName(d.t)} 拖回牌库删除`);
+  } else if (d.zone) {
+    const type = d.zone.getAttribute('data-type');
+    removeHandTile(d.i);
+    addToZone(type, d.t);
+  }
+}
+function handPointerCancel() {
+  if (!hDrag) return;
+  if (hDrag.ghost) hDrag.ghost.remove();
+  if (hDrag.el) hDrag.el.classList.remove('dragging');
+  if (hDrag.over) hDrag.over.classList.remove('del-hot');
+  if (hDrag.zone) hDrag.zone.classList.remove('hot');
+  hDrag = null;
+}
+function selectWinTile(i) {
+  if (Date.now() - handDragEndAt < 350) return;
+  if (!draft || draft.tiles[i] == null) return;
+  draft.winIdx = i;
+  draft.winTile = draft.tiles[i];
+  renderScoreSheet();
 }
 function tapMeld(i) {
   /* 长按删除后补发的轻点要吃掉 */
@@ -3387,9 +3493,6 @@ function holdEnd(e) {
   if (tileHold && e && (Math.abs(e.clientX - tileHold.x) > 12 || Math.abs(e.clientY - tileHold.y) > 12)) { holdCancel(); return; }
   holdCancel();
 }
-function holdTileStart(e, i) { holdStart(e, 'hand', i); }
-function holdTileEnd(e) { holdEnd(e); }
-function holdTileCancel() { holdCancel(); }
 function holdMeldStart(e, i) { holdStart(e, 'meld', i); }
 function removeHandTile(idx) {
   draft.tiles.splice(idx, 1);
@@ -3621,7 +3724,7 @@ function tileCountHint() {
   /* 总张数＝门前手牌＋副露张数（杠按实体 4 张算），上限也因此从 14 变到 14＋杠数 */
   const total = draft.tiles.length + meldTiles;
   const cap = 14 + kanCount;
-  return `<span class="muted">手牌 ${total}/${cap} 张（门前 ${draft.tiles.length} ＋ 副露 ${meldTiles}）· 副露 ${draft.melds.length} 组</span>`;
+  return `<span class="muted">手牌 ${total}/${cap} 张（门前 ${draft.tiles.length} ＋ 副露 ${meldTiles}）</span>`;
 }
 
 function renderScoreSheet() {
@@ -3636,19 +3739,15 @@ function renderScoreSheet() {
     if (ad != null) draft.dora = ad;
   }
   const n = playerCount();
-  /* 和牌者不再在弹窗里选：谁按的「胡了」就记谁；放铳者/听牌按钮用全局 SEAT_COL 上色 */
-  /* 手牌：轻点＝这张牌的替换/设和牌张页；长按 0.45 秒＝直接删除（带按压反馈，手指一移动就取消） */
-  const handTiles = draft.tiles.map((t, i) => `<span class="tile selectable ${draft.winIdx === i ? 'win' : ''} ${isRedTile(t) ? 'red' : ''}" onclick="openTileSheet('hand',${i})" onpointerdown="holdTileStart(event,${i})" onpointerup="holdTileEnd(event)" onpointercancel="holdTileCancel()" onpointerleave="holdTileCancel()" oncontextmenu="return false" title="轻点改这张 · 长按删除">${tileImg(t)}</span>`).join('');
-  /* 接收格是「吃 / 碰 / 杠」时，牌库只列这一格真能凑成副的牌：选不到，就不用弹说明兜 */
-  const zoneTarget = draft.dropTarget && draft.dropTarget !== 'hand' ? draft.dropTarget : '';
-  const pickerList = zoneTarget ? tilePickerList().filter(t => meldOptions(zoneTarget, t).length) : tilePickerList();
-  const picker = pickerList.map(t => {
+  /* 和牌者不在弹窗里选：谁按的「胡了」就记谁 */
+  /* 手牌：轻点＝选为和牌张；按住拖回牌库＝删除这张 */
+  const handTiles = draft.tiles.map((t, i) => `<span class="tile selectable ${draft.winIdx === i ? 'win' : ''} ${isRedTile(t) ? 'red' : ''}" onclick="selectWinTile(${i})" onpointerdown="handPointerDown(event,${i})" onpointermove="handPointerMove(event)" onpointerup="handPointerUp(event)" onpointercancel="handPointerCancel()" oncontextmenu="return false" title="点选为和牌张 · 拖回牌库删除">${tileImg(t)}</span>`).join('');
+  /* 牌库：轻点直接加进手牌；按住拖进「吃 / 碰 / 杠」投放区 */
+  const picker = tilePickerList().map(t => {
     const nm = normalizeTile(t);
-    /* 已满 4 张、红 5 每种只有 1 张、或门前手牌已满就置灰，点了也加不进去 */
     const full = tileCopies(nm) >= 4 || (isRedTile(t) && redAside(t) >= 1);
-    const toHand = !draft.dropTarget || draft.dropTarget === 'hand';
-    const dis = full || (toHand && draft.tiles.length >= 14 - 3 * draft.melds.length);
-    return `<button class="tile selectable${isRedTile(t) ? ' red' : ''}" ${dis ? 'disabled' : ''} onpointerdown="dzPointerDown(event,'${t}')" onpointermove="dzPointerMove(event)" onpointerup="dzPointerUp(event)" onpointercancel="dzPointerCancel()" onclick="dropTile('${t}')" title="${esc(tileName(t))}${full ? '（已经没有这张了）' : '（轻点放进接收格，按住可以直接拖进「吃 / 碰 / 杠」）'}">${tileImg(t)}</button>`;
+    const dis = full || draft.tiles.length >= 14 - 3 * draft.melds.length;
+    return `<button class="tile selectable${isRedTile(t) ? ' red' : ''}" ${dis ? 'disabled' : ''} onpointerdown="dzPointerDown(event,'${t}')" onpointermove="dzPointerMove(event)" onpointerup="dzPointerUp(event)" onpointercancel="dzPointerCancel()" onclick="dropTile('${t}')" title="${esc(tileName(t))}">${tileImg(t)}</button>`;
   }).join('');
   /* 暗杠按牌桌规矩摆：左一张牌背 ＋ 中间两张明牌 ＋ 右一张牌背；明杠四张明牌 */
   const backTile = `<span class="tile small"><img class="tf" src="${TILE_BACK}" alt="牌背" draggable="false" /></span>`;
@@ -3671,7 +3770,7 @@ function renderScoreSheet() {
     ? `<button class="btn pbtn ${draft.discarder === i ? 'on' : ''}" style="--pc:${SEAT_COL[i % 4]}" onclick="setDiscarder(${i})">${seatWindName(i)} · ${esc(playerName(i))}</button>` : '').join('');
   const rec = S.recognition;
   const recDot = rec.status === 'ok' ? 'ok' : rec.status === 'error' ? 'err' : rec.status === 'loading' ? 'warn' : '';
-  const recText = rec.status === 'loading' ? '正在加载模型 / 识别…' : rec.status === 'ok' ? `识别到 手牌 ${rec.zones ? rec.zones.hand : rec.detections.length} 张${rec.zones && rec.zones.melds.length ? ` · 副露 ${rec.zones.melds.length} 组${rec.zones.melds.filter(m => m && m.kan).length ? `（含 ${rec.zones.melds.filter(m => m && m.kan).length} 杠）` : ''}` : ''}${rec.zones && rec.zones.winTile ? ` · 和牌张 ${tileName(rec.zones.winTile)}` : ''}，可逐张修正` : rec.status === 'error' ? rec.message : '拍照或选图后自动识别；不拍照也可以手动录牌。';
+  const recText = rec.status === 'loading' ? '正在加载模型 / 识别…' : rec.status === 'ok' ? `识别到 手牌 ${rec.zones ? rec.zones.hand : rec.detections.length} 张${rec.zones && rec.zones.melds.length ? ` · 副露 ${rec.zones.melds.length} 组${rec.zones.melds.filter(m => m && m.kan).length ? `（含 ${rec.zones.melds.filter(m => m && m.kan).length} 杠）` : ''}` : ''}${rec.zones && rec.zones.winTile ? ` · 和牌张 ${tileName(rec.zones.winTile)}` : ''}，可逐张修正` : rec.status === 'error' ? rec.message : '';
   /* ---- 分页：手牌 → 和牌方式 → 条件 → 算分，一页只放一件事 ---- */
   const page = draft.page;
   const pi = Math.max(0, SCORE_PAGES.indexOf(page));
@@ -3681,45 +3780,59 @@ function renderScoreSheet() {
   ).join('');
   const winTileBox = draft.winTile
     ? `<span class="tile small">${tileImg(draft.winTile)}</span><span class="muted" style="margin-left:6px">${esc(tileName(draft.winTile))}</span>`
-    : '<span class="muted">还没选：点下面牌库里的那张牌</span>';
-  const pageHand = `
-      <div class="sec">
-        <h3><em>1</em>${draft.manual ? '番数 / 符数 / 和牌张' : '手牌 / 和牌张'}</h3>
-        <div class="muted" style="margin-bottom:6px">${esc(playerName(draft.winner))} · ${seatWindName(draft.winner)}家 · 场风${roundWindName()} · ${isDealer(draft.winner) ? '庄家' : '闲家'}</div>
-        <div class="seg">
-          <button class="btn ${!draft.manual ? 'on' : ''}" onclick="setManualMode(false)">手牌算分</button>
-          <button class="btn ${draft.manual ? 'on' : ''}" onclick="setManualMode(true)">手动番符</button>
+    : '<span class="muted">未指定</span>';
+  const pageHand = draft.manual ? `
+      <div class="sec hand-page">
+        <div class="hand-head">
+          <h3><em>1</em>番数 / 符数 / 和牌张</h3>
+          ${tileCountHint()}
         </div>
-        ${draft.manual ? `
-          <div class="grid2" style="margin-top:9px">
-            <div class="field"><label>番数（含宝牌/赤）</label><input type="number" min="1" max="99" value="${draft.manualHan}" oninput="setManualNum('manualHan',this.value)" /></div>
-            <div class="field"><label>符数</label><input type="number" min="20" max="200" step="10" value="${draft.manualFu}" oninput="setManualNum('manualFu',this.value)" /></div>
+        <div class="hand-sub">
+          <span class="muted">${esc(playerName(draft.winner))} · ${seatWindName(draft.winner)}家 · 场风${roundWindName()} · ${isDealer(draft.winner) ? '庄家' : '闲家'}</span>
+          <span class="seg hand-mode">
+            <button class="btn" onclick="setManualMode(false)">手牌算分</button>
+            <button class="btn on" onclick="setManualMode(true)">手动番符</button>
+          </span>
+        </div>
+        <div class="grid2" style="margin-top:7px">
+          <div class="field"><label>番数（含宝牌/赤）</label><input type="number" min="1" max="99" value="${draft.manualHan}" oninput="setManualNum('manualHan',this.value)" /></div>
+          <div class="field"><label>符数</label><input type="number" min="20" max="200" step="10" value="${draft.manualFu}" oninput="setManualNum('manualFu',this.value)" /></div>
+        </div>
+        <div class="row between" style="margin-top:7px;height:24px"><span class="muted">和的是哪张牌</span>${winTileBox}</div>
+        <div class="tile-picker" style="margin-top:6px">${winPicker}</div>
+      </div>` : `
+      <div class="sec hand-page">
+        <div class="hand-left">
+          <div class="hand-head">
+            <h3><em>1</em>手牌 / 和牌张</h3>
+            ${tileCountHint()}
           </div>
-          <div class="row between" style="margin-top:9px"><div class="muted">和的是哪张牌（点选，记进牌局记录）</div>${winTileBox}</div>
-          <div class="tile-picker" style="margin-top:6px">${winPicker}</div>
-          <div class="muted" style="margin-top:7px">番/符由你直接填，点数自动按自摸/荣和、三麻自摸损、本场与供托计算；不接识别。</div>` : `
-          <div class="recognize-box">
-            <div class="row between">
-              <div class="row"><span class="status-dot ${recDot}"></span><span class="muted" id="recogStatus">${recText}</span></div>
-              <div class="row">
-                <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden" onchange="onPhotoPicked(this)" />
-                <button class="btn small" onclick="document.getElementById('photoInput').click()">拍照 / 选图</button>
-                <button class="btn small" onclick="recognizeCurrentPhoto()" ${rec.image ? '' : 'disabled'}>重新识别</button>
-              </div>
+          <div class="hand-sub">
+            <span class="muted">${esc(playerName(draft.winner))} · ${seatWindName(draft.winner)}家 · 场风${roundWindName()} · ${isDealer(draft.winner) ? '庄家' : '闲家'}</span>
+            <span class="seg hand-mode">
+              <button class="btn on" onclick="setManualMode(false)">手牌算分</button>
+              <button class="btn" onclick="setManualMode(true)">手动番符</button>
+            </span>
+          </div>
+          <div class="hand-recog">
+            <div class="row">${recText ? `<span class="status-dot ${recDot}"></span>` : ''}<span class="muted" id="recogStatus">${recText}</span></div>
+            <div class="row">
+              <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden" onchange="onPhotoPicked(this)" />
+              <button class="btn small" onclick="document.getElementById('photoInput').click()">拍照 / 选图</button>
+              <button class="btn small" onclick="recognizeCurrentPhoto()" ${rec.image ? '' : 'disabled'}>重新识别</button>
             </div>
-            ${rec.image ? `<div class="thumbs" style="margin-top:8px"><img class="thumb wide" id="recogPreview" src="${rec.preview || rec.image}" alt="手牌照片" /><div class="muted">${rec.status === 'ok' ? `置信度阈值 ${rec.threshold.toFixed(2)}` : '照片已载入'}</div></div>` : ''}
           </div>
-          <div class="row between" style="margin-top:8px;height:20px"><div class="muted">轻点手牌改这张 · 长按手牌删除</div>${tileCountHint()}</div>
-          <div class="tiles scroll" style="min-height:58px;height:58px;margin-top:4px">${handTiles || '<span class="muted">尚未录入手牌</span>'}</div>
-          <div class="row between" style="margin-top:6px;height:46px">
+          ${rec.image ? `<div class="thumbs" style="margin-top:6px"><img class="thumb wide" id="recogPreview" src="${rec.preview || rec.image}" alt="手牌照片" /></div>` : ''}
+          <div class="hand-tiles-row"><div class="tiles scroll hand-tiles">${handTiles || '<span class="muted">尚未录入手牌</span>'}</div></div>
+          <div class="hand-win-row">
             <div class="row"><span class="picker-label" style="margin:0">和牌张</span>${draft.winTile ? `<span class="tile small win">${tileImg(draft.winTile)}</span><span class="muted">${esc(tileName(draft.winTile))}</span>` : '<span class="muted">未指定</span>'}</div>
-            <div class="row"><button class="btn small" onclick="openTileSheet('win',0)">更换和牌张</button><button class="btn small" onclick="clearHand()">清空手牌</button></div>
+            <button class="btn small" onclick="clearHand()">清空手牌</button>
           </div>
-          <div class="row between" style="margin-top:8px;height:20px"><div class="mz-title">副露 · ${draft.melds.length} 组</div><span class="muted">杠点一下切明/暗 · 长按删除</span></div>
-          <div class="meld-row">${meldRow || '<span class="muted">还没有副露：把牌放进下面「吃 / 碰 / 杠」，凑成一副就自动上来</span>'}</div>
+          <div class="hand-meld-head"><span class="mz-title">副露 · ${draft.melds.length} 组</span><span class="muted">杠点一下切明/暗</span></div>
+          <div class="meld-row">${meldRow || '<span class="muted">无副露</span>'}</div>
           <div class="zone-row">${['sequence', 'triplet', 'quad'].map(k => zoneHtml(k)).join('')}</div>
-          <div class="picker-label">牌库 · 点一下放进「${(draft.dropTarget || 'hand') === 'hand' ? '手牌' : ZONE_DEF[draft.dropTarget].label}」${(draft.dropTarget || 'hand') === 'hand' ? '' : '（再点一下那个格子就回到手牌）'} · 也可以按住牌直接拖进格子</div>
-          <div class="tile-picker">${picker}</div>`}
+        </div>
+        <div class="hand-lib"><div class="tile-picker">${picker}</div></div>
       </div>`;
   const pageMethod = `
       <div class="sec">
