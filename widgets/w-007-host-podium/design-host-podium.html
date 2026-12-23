@@ -1070,9 +1070,9 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
   }
   function revealSeq() {
     if (isDC()) {
-      // 6 人及以上：盲眼杀手不竖大拇指，邪恶方不知道他的身份；爪牙与摩根互认
+      // 6 人及以上：盲眼猎手不竖大拇指，邪恶方不知道他的身份；爪牙与摩根互认
       if (S.count >= 6) return ['T02', 'T04', 'T05', 'T11'];
-      // 4/5 人：按基础版让盲眼杀手竖大拇指，邪恶方互认；本档没有王储，不走 T07–T10
+      // 4/5 人：按基础版让盲眼猎手竖大拇指，邪恶方互认；本档没有王储，不走 T07–T10
       return ['T02', 'T03', 'T04', 'T05', 'T06', 'T11'];
     }
     if (S.count >= 6) {
@@ -1242,7 +1242,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
   function segLineIds(id) {
     var s = LN.segments[id]; if (!s) return [];
     var a = s.ids.slice();
-    // 导演剪辑版三胜即终局，T23 的「没有盲眼杀手时…」提醒不适用，整条不播
+    // 导演剪辑版三胜即终局，T23 的「没有盲眼猎手时…」提醒不适用，整条不播
     if (s.tip && teachNow() && !(isDC() && id === 'T23')) a.push(s.tip);
     // 4/5 人档的扣置牌可能是教士：T31 第二句「本局有教士」会误导，只播第一句，另用屏幕文案说明
     if (id === 'T31' && dcDealSpec() && a.length > 1) a = a.slice(0, 1);
@@ -1841,14 +1841,14 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 
     if (ds0) {
       var d0 = S.deal || ensureDeal();
-      var asideTxt = (d0 && d0.revealed) ? '已由盲眼杀手私下查看' : '面朝下';
+      var asideTxt = (d0 && d0.revealed) ? '已由盲眼猎手私下查看' : '面朝下';
       html += '<div class="group"><div class="group-title">本局发牌 <i>官方规则 · 随机取 ' + ds0.take + ' 张 + 扣置 1 张</i></div>'
         + '<div class="req-list">'
         + '<span class="req"><span class="dot good"></span>正义方<span class="cnt">×' + ds0.take + '</span><span class="tag">随机取</span></span>'
         + '<span class="req"><span class="dot evil"></span>邪恶方<span class="cnt">×' + (S.count - ds0.take) + '</span><span class="tag">全部发</span></span>'
         + '<span class="req"><span class="dot pending"></span>扣置牌<span class="cnt">×1</span><span class="tag">' + asideTxt + '</span></span>'
         + '</div>'
-        + '<div class="footnote">3 张正义方角色牌（教士 / 公爵 / 侍从）随机取 2 张，与邪恶方角色牌洗匀后发给每位玩家；多余的那 1 张面朝下扣置。发牌张数 = ' + S.count + ' 人 + 1 张扣置 = ' + (S.count + 1) + ' 张。这里不需要任何选择，牌已经随机分好，直接进流程；扣置牌屏幕不公开，只在猎杀环节由盲眼杀手私下查看实体牌。</div>'
+        + '<div class="footnote">3 张正义方角色牌（教士 / 公爵 / 侍从）随机取 2 张，与邪恶方角色牌洗匀后发给每位玩家；多余的那 1 张面朝下扣置。发牌张数 = ' + S.count + ' 人 + 1 张扣置 = ' + (S.count + 1) + ' 张。这里不需要任何选择，牌已经随机分好，直接进流程；扣置牌屏幕不公开，只在猎杀环节由盲眼猎手私下查看实体牌。</div>'
         + '<div class="footnote">三张正义牌的能力：教士＝知道第一个队长的阵营；公爵＝最后指认阶段角色公开后，可让任意一名玩家放下一只手；侍从＝被放魔法指示物时反而必须出失败。</div>'
         + '<div class="st-ctrl"><button class="mini" id="selfSeatToggle" aria-pressed="' + !!S.selfSeatMode + '">无主持自助看牌：' + (S.selfSeatMode ? '开' : '关') + '</button></div>'
         + '<div class="footnote">无主持自助看牌默认关闭：有主持时屏幕不提供翻牌入口，只提示各自查看手中的身份牌；开启后按 P1→P2… 顺序逐人查看本人一张，看完立即盖回，不能连续翻看多人。</div>'
@@ -1929,7 +1929,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     return '<div class="ledger-head"><b>本局台账</b><span>第 ' + S.round + ' 轮 · 领袖 P' + S.leader + '</span>'
       + '<span class="sp">比分 ' + S.good + ' 好 / ' + S.bad + ' 坏（终局 ' + (S.count === 4 ? '2' : '3') + ' 负）</span></div>'
       + '<div class="seats">' + seats + '</div>'
-      + (dcDealSpec() ? '<div class="footnote">扣置牌：' + ((S.deal && S.deal.revealed) ? '已由盲眼杀手私下查看（屏幕不公开牌面）' : '面朝下 1 张（猎杀时由盲眼杀手私下查看实体牌）') + '</div>' : '');
+      + (dcDealSpec() ? '<div class="footnote">扣置牌：' + ((S.deal && S.deal.revealed) ? '已由盲眼猎手私下查看（屏幕不公开牌面）' : '面朝下 1 张（猎杀时由盲眼猎手私下查看实体牌）') + '</div>' : '');
   }
   function renderLedger() {
     var box = document.getElementById('ledger');
@@ -1957,13 +1957,13 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       + '<div class="pick-t">选一个阶段，从那一句开始播</div>'
       + '<div class="pick-grid">'
       + '<button class="pick-btn go" data-start="1"><b>从开场播</b><span>T00 → T01 自动衔接，之后一段一点</span></button>'
-      + '<button class="pick-btn" data-continue="1"><b>从揭露开始</b><span>' + (S.count >= 6 ? '6 人以上：爪牙与摩根互认' : (isDC() ? '4–5 人：盲眼杀手竖拇指' : '4–5 人：王储举拇指')) + '</span></button>'
+      + '<button class="pick-btn" data-continue="1"><b>从揭露开始</b><span>' + (S.count >= 6 ? '6 人以上：爪牙与摩根互认' : (isDC() ? '4–5 人：盲眼猎手竖拇指' : '4–5 人：王储举拇指')) + '</span></button>'
       + '<button class="pick-btn" data-jump="reveal"><b>揭露</b><span>闭眼 → 认人 → 睁眼</span></button>'
       + '<button class="pick-btn" data-jump="quest"><b>组队</b><span>编队 + 魔法指示物</span></button>'
       + '<button class="pick-btn" data-jump="judge"><b>任务结算</b><span>判定 + 记分</span></button>'
       + '<button class="pick-btn" data-jump="transition"><b>过渡与护身符</b><span>换领袖 + 发护身符</span></button>'
       + '<button class="pick-btn" data-jump="final"><b>终局</b><span>讨论 → 猎杀 / 最后机会</span></button>'
-      + '<button class="pick-btn" data-jump="hunt"><b>猎杀</b><span>盲眼杀手说两名正义方</span></button>'
+      + '<button class="pick-btn" data-jump="hunt"><b>猎杀</b><span>盲眼猎手说两名正义方</span></button>'
       + '</div></div>';
   }
 
@@ -2047,7 +2047,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     } else if (S.wait === 'judge') {
       html += '<div class="st-line"><b>任务结果由主持人口头报入</b>，请根据桌面实际结果点下面按钮记录：</div>';
     } else if (S.wait === 'hunt') {
-      html += '<div class="st-line"><b>盲眼杀手的选择由本人当众说明</b>，请点下面按钮记录：</div>';
+      html += '<div class="st-line"><b>盲眼猎手的选择由本人当众说明</b>，请点下面按钮记录：</div>';
     } else if (needWinner && S.doneSeg) {
       html += '<div class="st-line"><b>本局赢家由主持人口头报入</b>，请根据桌面实际结果点下面按钮记录：</div>';
     } else if (S.doneSeg) {
@@ -2067,8 +2067,8 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 
     if (seg.tip && teachNow() && !(isDC() && S.curId === 'T23')) html += '<div class="st-tip"><b>规则提醒</b>' + esc(seg.tip) + '</div>';
     if (dcDoubleNow()) html += '<div class="st-tip"><b>导演剪辑版</b>本次任务要 2 张失败牌才算失败；只有 1 张失败牌，任务仍然算成功。</div>';
-    if (asidePhase()) html += '<div class="st-tip"><b>扣置牌</b>' + ((S.deal && S.deal.revealed) ? '已由盲眼杀手私下查看（屏幕不公开牌面）' : '面朝下 1 张 · 猎杀时由盲眼杀手私下查看实体牌') + '</div>';
-    if (isDC() && dcDealSpec() && S.curId === 'T31') html += '<div class="st-tip"><b>4/5 人档</b>扣置牌里的角色不在场；盲眼杀手说两名在场正义方玩家的角色，教士如果在场就必须说中。</div>';
+    if (asidePhase()) html += '<div class="st-tip"><b>扣置牌</b>' + ((S.deal && S.deal.revealed) ? '已由盲眼猎手私下查看（屏幕不公开牌面）' : '面朝下 1 张 · 猎杀时由盲眼猎手私下查看实体牌') + '</div>';
+    if (isDC() && dcDealSpec() && S.curId === 'T31') html += '<div class="st-tip"><b>4/5 人档</b>扣置牌里的角色不在场；盲眼猎手说两名在场正义方玩家的角色，教士如果在场就必须说中。</div>';
     if (isDC() && dcDealSpec() && SG[S.curId] && SG[S.curId].phase === 'open') html += openSeatsHtml();
     if (S.curId === 'T33' && S.winner) html += '<div class="st-tip"><b>本局结果</b>' + (S.winner === 'good' ? '正义方获胜' : '邪恶方获胜') + '（' + esc(S.winHow || '') + '）</div>';
     var nxHint;
@@ -2096,7 +2096,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       html += '<button class="mini" id="prevBtn"><img class="ic" src="' + ico('rewind') + '" alt="">上一步</button>'
         + '<button class="mini" id="playBtn"><img class="ic" src="' + ico(S.playing ? 'pause' : 'play') + '" alt="">' + (S.err ? '重播' : (S.playing ? '暂停' : '播放')) + '</button>'
         + '<button class="play-btn" id="nextBtn"><img class="ic" src="' + ico('forward') + '" alt="">' + (S.gapCb ? '跳过停顿（' + gapText() + ' 秒）' : '下一步') + '</button>'
-        + (asidePhase() ? '<button class="mini" id="asideBtn"><img class="ic" src="' + ico('exclaim') + '" alt="">' + ((S.deal && S.deal.revealed) ? '扣置牌已私下查看' : '标记盲眼杀手已看扣置牌') + '</button>' : '')
+        + (asidePhase() ? '<button class="mini" id="asideBtn"><img class="ic" src="' + ico('exclaim') + '" alt="">' + ((S.deal && S.deal.revealed) ? '扣置牌已私下查看' : '标记盲眼猎手已看扣置牌') + '</button>' : '')
         + '<button class="mini" id="panelBtn">选阶段</button>';
     }
     html += '<button class="mini" id="ledgerBtn" aria-pressed="' + !!S.showLedger + '">' + (S.showLedger ? '收起工具' : '工具') + '</button>';

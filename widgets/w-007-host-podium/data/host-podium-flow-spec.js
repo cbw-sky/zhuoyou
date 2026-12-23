@@ -22,7 +22,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "screenRules": [
     "默认（有主持）：屏幕不提供任何翻牌入口，只显示文字提示「请各自查看手中的身份牌，不要给旁人看」",
     "无主持自助：单独入口、默认关闭、逐人单张、看完立即盖回、不能连续翻看多人",
-    "扣置牌：屏幕只记录「已由盲眼杀手私下查看」，不显示牌面角色",
+    "扣置牌：屏幕只记录「已由盲眼猎手私下查看」，不显示牌面角色",
     "角色/阵营提示台词只讲公开规则归类与颜色，不点名玩家、不要求亮牌"
    ]
   },
@@ -1183,9 +1183,9 @@ window.HOST_PODIUM_FLOW_SPEC = {
     },
     {
      "id": "L009",
-     "text": "莫德雷德与他的暗影同盟这边，藏着爪牙、摩根勒菲、幻形妖、盲眼杀手；他们的阵营牌与计分标志燃着暗红的火色。",
+     "text": "莫德雷德与他的暗影同盟这边，藏着爪牙、摩根勒菲、幻形妖、盲眼猎手；他们的阵营牌与计分标志燃着暗红的火色。",
      "file": "L009.mp3",
-     "duration": 12.696,
+     "duration": 12.72,
      "pauseAfter": 0
     },
     {
@@ -1223,16 +1223,16 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "lines": [
     {
      "id": "L013",
-     "text": "本局有盲眼杀手，正义方三次成功之后不直接结束，要先过猎杀。",
+     "text": "本局有盲眼猎手，正义方三次成功之后不直接结束，要先过猎杀。",
      "file": "L013.mp3",
-     "duration": 7.68,
+     "duration": 7.656,
      "pauseAfter": 0
     },
     {
      "id": "L014",
-     "text": "盲眼杀手公开身份，说中两名正义方的角色，邪恶方翻盘；说错一个，正义方获胜。",
+     "text": "盲眼猎手公开身份，说中两名正义方的角色，邪恶方翻盘；说错一个，正义方获胜。",
      "file": "L014.mp3",
-     "duration": 9.024,
+     "duration": 9.048,
      "pauseAfter": 0
     }
    ],
@@ -1249,7 +1249,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "lines": [
     {
      "id": "L015",
-     "text": "本局没有盲眼杀手，正义方三次成功就直接获胜，没有猎杀这一步。",
+     "text": "本局没有盲眼猎手，正义方三次成功就直接获胜，没有猎杀这一步。",
      "file": "L015.mp3",
      "duration": 7.44,
      "pauseAfter": 0
@@ -1325,7 +1325,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "lines": [
     {
      "id": "L019",
-     "text": "请盲眼杀手竖起大拇指，好让莫德雷德的爪牙知道你在这里。",
+     "text": "请盲眼猎手竖起大拇指，好让莫德雷德的爪牙知道你在这里。",
      "file": "L019.mp3",
      "duration": 6.288,
      "pauseAfter": 0
@@ -1333,9 +1333,9 @@ window.HOST_PODIUM_FLOW_SPEC = {
    ],
    "tip": {
     "id": "L020",
-    "text": "请注意，盲眼杀手只举拇指，不睁眼。",
+    "text": "请注意，盲眼猎手只举拇指，不睁眼。",
     "file": "L020.mp3",
-    "duration": 4.704,
+    "duration": 4.752,
     "playWhen": "教学口吻（teachNow()）且非导演剪辑版 T23"
    }
   },
@@ -1388,9 +1388,9 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "lines": [
     {
      "id": "L023",
-     "text": "盲眼杀手把大拇指收回，重新握好拳头。",
+     "text": "盲眼猎手把大拇指收回，重新握好拳头。",
      "file": "L023.mp3",
-     "duration": 4.896,
+     "duration": 4.848,
      "pauseAfter": 0
     }
    ],
@@ -1815,7 +1815,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    ],
    "tip": {
     "id": "L055",
-    "text": "请注意，没有盲眼杀手时，三次成功就是终局。",
+    "text": "请注意，没有盲眼猎手时，三次成功就是终局。",
     "file": "L055.mp3",
     "duration": 5.688,
     "playWhen": "教学口吻（teachNow()）且非导演剪辑版 T23"
@@ -1832,17 +1832,17 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "lines": [
     {
      "id": "L056",
-     "text": "正义方完成三个任务。本局有盲眼杀手，按官方勘误，直接进入猎杀，不讨论，也不进行最后机会。",
+     "text": "正义方完成三个任务。本局有盲眼猎手，按官方勘误，直接进入猎杀，不讨论，也不进行最后机会。",
      "file": "L056.mp3",
-     "duration": 10.608,
+     "duration": 10.536,
      "pauseAfter": 0
     }
    ],
    "tip": {
     "id": "L057",
-    "text": "请注意，使用盲眼杀手时，三次成功后先进行猎杀。",
+    "text": "请注意，使用盲眼猎手时，三次成功后先进行猎杀。",
     "file": "L057.mp3",
-    "duration": 6.12,
+    "duration": 6.168,
     "playWhen": "教学口吻（teachNow()）且非导演剪辑版 T23"
    }
   },
@@ -1889,7 +1889,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "lines": [
     {
      "id": "L061",
-     "text": "盲眼杀手，如果你想跳过正义方的最后机会并展开猎杀，现在就行动吧。",
+     "text": "盲眼猎手，如果你想跳过正义方的最后机会并展开猎杀，现在就行动吧。",
      "file": "L061.mp3",
      "duration": 7.68,
      "pauseAfter": 0
@@ -1897,7 +1897,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    ],
    "tip": {
     "id": "L062",
-    "text": "请注意，盲眼杀手不行动就视为放弃猎杀。",
+    "text": "请注意，盲眼猎手不行动就视为放弃猎杀。",
     "file": "L062.mp3",
     "duration": 5.112,
     "playWhen": "教学口吻（teachNow()）且非导演剪辑版 T23"
@@ -1986,16 +1986,16 @@ window.HOST_PODIUM_FLOW_SPEC = {
    "lines": [
     {
      "id": "L068",
-     "text": "盲眼杀手公开身份，现在说出两位正义方玩家的角色。",
+     "text": "盲眼猎手公开身份，现在说出两位正义方玩家的角色。",
      "file": "L068.mp3",
-     "duration": 5.832,
+     "duration": 5.856,
      "pauseAfter": 2
     },
     {
      "id": "L069",
-     "text": "本局有教士，教士必须是其中之一；公爵、大公、学徒都按忠臣算。",
+     "text": "本局有教士，教士必须是其中之一；公爵、学徒都按忠臣算。",
      "file": "L069.mp3",
-     "duration": 8.4,
+     "duration": 7.536,
      "pauseAfter": 0
     }
    ],
@@ -2027,7 +2027,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    ],
    "tip": {
     "id": "L072",
-    "text": "请注意，猎杀期间只有盲眼杀手可以说话。",
+    "text": "请注意，猎杀期间只有盲眼猎手可以说话。",
     "file": "L072.mp3",
     "duration": 4.968,
     "playWhen": "教学口吻（teachNow()）且非导演剪辑版 T23"
@@ -2078,7 +2078,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
   },
   {
    "item": "部分可选角色最低人数 / 名称冲突",
-   "detail": "角色配置对照表 C1/C3/C4/C10/C11：6 人局公爵、侍从/青年名称、盲眼杀手最低人数、捣乱者最低人数、兰斯洛特是否存在，三方来源不一致，未替任何一方填平",
+   "detail": "角色配置对照表 C1/C3/C4/C10/C11：6 人局公爵、侍从/青年名称、盲眼猎手最低人数、捣乱者最低人数、兰斯洛特是否存在，三方来源不一致，未替任何一方填平",
    "where": "角色配置对照表 第四节"
   },
   {
@@ -4335,7 +4335,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
      "evilReachMax": "T25（进入最终任务）",
      "notEnd": "T19（继续下一段过渡）",
      "doubleFail": "count>=8 && round===4（未记录规则依据，工具配置；屏幕在 8 人以上第 3/4 轮另提示双失败）",
-     "huntAfterWin": "false（DC 固定带盲眼杀手但三胜后不猎杀，直接 T23）",
+     "huntAfterWin": "false（DC 固定带盲眼猎手但三胜后不猎杀，直接 T23）",
      "victoryTail": "T02（未记录规则依据，工具配置）"
     }
    }

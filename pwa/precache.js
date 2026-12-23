@@ -1,10 +1,10 @@
-/* 自动生成（F:/ai/zhuoyou/.tmp/gen-precache.mjs），勿手改清单外的逻辑。
+﻿/* 自动生成（F:/ai/zhuoyou/.tmp/gen-precache.mjs），勿手改清单外的逻辑。
  * 离线预缓存清单：启动页 + 9 个入口页（W-005 走线上单文件版 index.html）+ 各页引用到的切图 / 字体 / 音频。
  * 不含 W-005 的 1.79GB 本地素材（assets/riichi-score，未入库），也不含 web-assets 模型（按需联网）。
  * 页面内容有改动、需要让 iPad 拉新时，把 ZHUOYOU_VERSION 改大（如 20261224-1），
  * Service Worker 激活时会清掉旧版本缓存。
  */
-self.ZHUOYOU_VERSION = '20261223-4';
+self.ZHUOYOU_VERSION = '20261223-5';
 self.ZHUOYOU_PRECACHE = [
   'assets/dice-roller/css-dice-roller.umd.js',
   'assets/dice-roller/style.css',
@@ -331,3 +331,4 @@ self.ZHUOYOU_PRECACHE = [
   'widgets/w-009-manual/data/manuals-data.js',
   'widgets/w-009-manual/design-manual.html',
 ];
+

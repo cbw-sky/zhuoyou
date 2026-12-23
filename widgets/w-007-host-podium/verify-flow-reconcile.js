@@ -317,7 +317,7 @@ async function main() {
   for (let i = 0; i < 80; i++) { if (await evalJS(`!!document.getElementById('huntYes')`)) { huntAuto = true; break; } await sleep(100); }
   const huntUi = JSON.parse(await evalJS(`JSON.stringify({text:(document.getElementById('stage')||{}).textContent||'', yes:!!document.getElementById('huntYes'), no:!!document.getElementById('huntNo'), nextBtn:!!document.getElementById('nextBtn')})`));
   check('玩家视角', 'T26 播完自动出「发动猎杀/放弃猎杀」并提示，不再多按一次下一步', { huntAuto: true, yes: true, no: true, prompt: true, idle: false },
-    { huntAuto: huntAuto, yes: huntUi.yes, no: huntUi.no, prompt: /盲眼杀手的选择由本人当众说明/.test(huntUi.text), idle: /本段播完，点「下一步」继续/.test(huntUi.text) });
+    { huntAuto: huntAuto, yes: huntUi.yes, no: huntUi.no, prompt: /盲眼猎手的选择由本人当众说明/.test(huntUi.text), idle: /本段播完，点「下一步」继续/.test(huntUi.text) });
   // T32 猎杀判定：按钮记录赢家 → T33 显示结果
   await evalJS(`(function(){var s=window.__w007,a=window.__w007Api; a.resetNewGame(); s.boardId='directors-cut'; s.count=5; s.picked={}; a.loadSeg('T32', true); return true;})()`);
   await evalJS(`(function(){var a=document.getElementById('au'); if(a) a.playbackRate=16; return true;})()`);
