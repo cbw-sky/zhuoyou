@@ -4,7 +4,7 @@
  * 页面内容有改动、需要让 iPad 拉新时，把 ZHUOYOU_VERSION 改大（如 20261224-1），
  * Service Worker 激活时会清掉旧版本缓存。
  */
-self.ZHUOYOU_VERSION = '20261223-1';
+self.ZHUOYOU_VERSION = '20261223-2';
 self.ZHUOYOU_PRECACHE = [
   'assets/dice-roller/css-dice-roller.umd.js',
   'assets/dice-roller/style.css',
@@ -31,8 +31,11 @@ self.ZHUOYOU_PRECACHE = [
   'ui/sliced/1ui/1ui_01_play_blue.png',
   'ui/sliced/1ui/1ui_03_check_green.png',
   'ui/sliced/1ui/1ui_04_gear_hazard.png',
+  'ui/sliced/1ui/1ui_05_menu_purple.png',
   'ui/sliced/1ui/1ui_08_fastforward_orange.png',
   'ui/sliced/1ui/1ui_09_chat_teal.png',
+  'ui/sliced/1ui/1ui_10_texture_shards_green.png',
+  'ui/sliced/1ui/1ui_11_texture_lightning_purple.png',
   'ui/sliced/1ui/1ui_12_frame_blue.png',
   'ui/sliced/1ui/1ui_13_frame_yellow.png',
   'ui/sliced/1ui/1ui_14_frame_purple.png',
@@ -42,6 +45,7 @@ self.ZHUOYOU_PRECACHE = [
   'ui/sliced/1ui/1ui_29_crown_purple.png',
   'ui/sliced/1ui/1ui_30_sign_warning.png',
   'ui/sliced/1ui/1ui_33_target_blue.png',
+  'ui/sliced/1ui/1ui_34_sparkle_pink.png',
   'ui/sliced/2ui/2ui_03_btn_pause_orange.png',
   'ui/sliced/2ui/2ui_05_btn_close_green.png',
   'ui/sliced/2ui/2ui_08_icon_gear_orange.png',
