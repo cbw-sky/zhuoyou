@@ -15,443 +15,154 @@
 <meta name="apple-mobile-web-app-title" content="桌游小工具" />
 <script src="../../pwa/register.js" defer></script>
 <!--
-  W-002 随机起始玩家 · 桌面浏览器 UI 设计稿 v2.5
-  默认 3 人（可在设置里改 2–8 人）。默认（2–5 人）：整屏就是按钮，不再是一个居中的方框；
-        按住区铺满全屏（100vw × 100dvh），点屏幕任意位置都能触发，玩家按压点落在哪就显示在哪，
-        不受居中约束。屏内上方小字「本轮目标 X 秒」、下方主行「已就位 k / N」；全部手指放好后
-        倒数 3 秒开始；开始后主行只写「心中默数到 X 秒松手」，不显示任何计时，
-        玩家心里默数；全部手指离开后统计并揭晓获胜玩家（只显示编号）。
-  人数 6–8 时改为一人一次，保留玩家顺序、目标与怎么玩说明。
-  并列：只让并列玩家加赛，加赛同样是同时按住。适配桌面、平板竖版与手机。
-  本页含可真实操作的多点触控计时与判定逻辑；调试窗口仅供调试，不属于玩法界面。
+  W-002 随机起始玩家 · 整屏按压版 v3.0
+  - 2–8 人：所有玩家同时把手指放到屏幕上。
+  - 没人放手指：中央显示「请把手指放到屏幕上」；有人放上就开始计数 1/N → N/N。
+  - 所有人放上：中央一行「请在心中默数到 X 秒，X 秒时松手」，下面小字「准备」→（停一小段）→「开始」。
+  - 「开始」之后：中央只留一行大字「本轮目标 X 秒」，玩家心里默数，全部松手后揭晓。
+  - 右上角人数按钮：点一下展开 2–8 选择，选完自动收起；其余设置全部去掉。
+  - 视觉继续复用 ui/sliced 切图（背景1、返回箭头、手指编号圆牌）。
 -->
 <style>
 :root{
-  --paper:#8f6e54;
-  --card:#a3866c;
-  --line:#6c5b4c;
-  --line-2:#766556;
-  --ink:#2c1c14;
-  --ink-2:#312018;
-  --ink-3:#33251c;
-  --accent:#ab7c5e;
-  --accent-deep:#9e765e;
-  --accent-soft:#9e806e;
-  --pc:#ab7c5e;
-  --pcd:#9e765e;
-  --pcs:#9e806e;
-  --r-xl:34px;
-  --r-lg:24px;
-  --r-md:18px;
-  --ease-pop:cubic-bezier(.22,1.16,.36,1);
   --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  --ease-pop:cubic-bezier(.22,1.16,.36,1);
+  --gold:#e8c25b;
+  --ink-light:#fff8ee;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{
   margin:0;
   font-family:var(--font);
-  color:var(--ink);
-  background:
-    radial-gradient(130% 80% at 50% -10%, #807871 0%, #8f6e54 42%, #8f6e54 78%, #a3866c 100%);
+  color:var(--ink-light);
+  background:#141821 url("../../ui/sliced/背景1.png") center/cover no-repeat fixed;
   overflow:hidden;
   user-select:none;
+  -webkit-user-select:none;
+  overscroll-behavior:none;
 }
 body::before{
   content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-  background:
-    repeating-linear-gradient(91deg, rgba(146,119,94,0.03) 0 1.5px, transparent 1.5px 9px),
-    repeating-linear-gradient(1deg, rgba(143,120,97,0.018) 0 1px, transparent 1px 34px);
-  mask-image:radial-gradient(125% 100% at 50% 42%, transparent 38%, #181818 100%);
-}
-.desk{
-  position:relative;z-index:1;height:100%;
-  display:flex;align-items:center;justify-content:center;
-  padding:22px;
+  background:rgba(14,17,22,.42);
 }
 
-/* ============ 主卡片 ============ */
-.st-card{
-  position:relative;min-width:0;
-  width:min(1320px,100%);
-  height:calc(100vh - 44px);
-  background:
-    radial-gradient(80% 62% at 50% 40%, #a3866c 0%, #807872 58%, #9d8167 100%);
-  border:1px solid rgba(112,103,94,0.18);
-  border-radius:var(--r-xl);
-  box-shadow:
-    0 34px 70px -20px rgba(141,120,99,0.136),
-    0 10px 24px -12px rgba(141,120,99,0.08),
-    inset 0 1px 0 #a88b71,
-    inset 0 0 0 1px rgba(117,107,99,0.16);
-  padding:22px 30px 16px;
-  display:flex;flex-direction:column;
-  overflow:hidden;
+/* ============ 左上返回 / 右上人数按钮 ============ */
+.focus-back{
+  position:fixed;top:16px;left:16px;z-index:9;display:grid;place-items:center;
+  width:46px;height:46px;border-radius:14px;text-decoration:none;border:0;
+  background:transparent url("../../ui/sliced/常用/btn_03_arrow_left_green.png") center/contain no-repeat;
+  transition:filter .16s ease,transform .14s ease;
 }
-.st-card::after{
-  content:"";position:absolute;inset:0;border-radius:var(--r-xl);pointer-events:none;
-  background:radial-gradient(64% 40% at 50% 46%, rgba(66,61,54,0.28), transparent 72%);
-}
+.focus-back:hover{filter:brightness(1.08)}
+.focus-back:active{transform:scale(.95)}
 
-/* ============ 顶栏 ============ */
-.topbar{
-  position:relative;z-index:3;flex:0 0 auto;
-  display:flex;align-items:center;justify-content:space-between;gap:16px;
-  padding-bottom:14px;border-bottom:1px solid var(--line-2);
+.count-ctl{position:fixed;top:16px;right:16px;z-index:9;font-family:var(--font)}
+.count-btn{
+  height:46px;min-width:84px;padding:0 16px;border-radius:14px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  background:rgba(16,19,24,.74);border:1px solid rgba(255,244,226,.30);
+  color:#fff6e8;font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.4px;
+  box-shadow:0 10px 20px -12px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,246,230,.14);
+  transition:background .16s ease,border-color .16s ease,transform .14s ease;
 }
-.tb-left{display:flex;align-items:center;gap:13px;min-width:0}
-.sun-mark{
-  width:46px;height:46px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;
-  background:linear-gradient(180deg,#999180,#998f7d);
-  box-shadow:0 6px 14px -6px rgba(210,190,164,0.55), inset 0 1px 0 #80786e;
+.count-btn:hover{background:rgba(28,32,38,.88);border-color:rgba(255,244,226,.55)}
+.count-btn:active{transform:scale(.96)}
+.count-btn span{font-variant-numeric:tabular-nums}
+.count-menu{
+  position:absolute;top:calc(100% + 10px);right:0;width:max-content;padding:10px;border-radius:16px;
+  background:rgba(13,16,20,.94);border:1px solid rgba(255,244,226,.24);
+  box-shadow:0 18px 36px -16px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,246,230,.10);
+  display:grid;grid-template-columns:repeat(4,44px);gap:8px;
 }
-.tpl{font-size:16px;font-weight:700;letter-spacing:.2px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.mode-chip{
-  display:inline-flex;align-items:center;gap:6px;height:25px;padding:0 11px;border-radius:999px;
-  font-size:11.5px;font-weight:600;letter-spacing:.2px;
-  color:#312018;background:#9d8167;border:1px solid #665d53;
+.count-menu[hidden]{display:none}
+.count-opt{
+  width:44px;height:44px;border-radius:12px;cursor:pointer;font-family:inherit;
+  background:rgba(255,250,240,.08);border:1px solid rgba(255,244,226,.20);
+  color:#f2ece1;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;
+  transition:background .15s ease,color .15s ease,border-color .15s ease,transform .12s ease;
 }
-.mode-chip svg{width:12px;height:12px}
-.mode-chip.seq{color:#232327;background:#777473;border-color:#605e5e}
-.mode-chip.tie{color:#2b2218;background:#7d7367;border-color:#665d53}
-/* 返回启动页：低调小按钮，单击一次直接返回 */
-.tb-back{
-  position:relative;flex:0 0 auto;width:38px;height:38px;border-radius:11px;
-  display:grid;place-items:center;cursor:pointer;text-decoration:none;
-  color:var(--ink-3);background:rgba(65,61,57,0.2);border:1px solid var(--line-2);
-  transition:color .16s ease,background .16s ease,border-color .16s ease,transform .14s ease;
-}
-.tb-back:hover{color:var(--ink-2);background:#a88b71;border-color:var(--line)}
-.tb-back:active{transform:scale(.95)}
-.tb-back svg{width:19px;height:19px}
-.tb-sub{font-size:12px;color:var(--ink-3);margin-top:5px;letter-spacing:.3px}
-.tb-right{display:flex;align-items:center;gap:10px;flex:0 0 auto}
-.awake{
-  display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;
-  border-radius:999px;background:#7a736d;border:1px solid #655d54;
-  font-size:12px;font-weight:600;color:#312018;
-}
-.awake i{width:7px;height:7px;border-radius:50%;background:#453c30;box-shadow:0 0 0 3px rgba(198,192,182,0.128)}
-.awake.is-open{background:#9d8167;border-color:#605e55;color:#23241a}
-.awake.is-open i{background:#83907f;box-shadow:0 0 0 3px rgba(217,191,170,0.22)}
-.icon-btn{
-  width:44px;height:44px;border-radius:14px;flex:0 0 auto;display:grid;place-items:center;cursor:pointer;
-  background:#a88b71;border:1.5px solid var(--line);color:var(--ink-2);
-  box-shadow:0 4px 10px -5px rgba(141,121,98,0.18), inset 0 1px 0 #a88b71;
-  transition:transform .14s ease,box-shadow .18s ease,color .18s ease;
-}
-.icon-btn:hover{color:var(--ink);transform:translateY(-1px);box-shadow:0 8px 16px -6px rgba(141,121,98,0.16)}
-.icon-btn:active{transform:scale(.96)}
-.icon-btn svg{width:21px;height:21px}
+.count-opt:hover{background:rgba(255,250,240,.16);border-color:rgba(255,244,226,.40)}
+.count-opt:active{transform:scale(.95)}
+.count-opt.on{background:var(--gold);border-color:var(--gold);color:#1a1712}
 
-/* ============ 主体三栏 ============ */
-.arena{
-  position:relative;z-index:2;flex:1 1 auto;min-height:0;
-  display:grid;
-  grid-template-columns:minmax(220px,272px) minmax(0,1fr) minmax(240px,300px);
-  gap:22px;
-  padding:18px 0 12px;
-}
-.panel{
-  min-width:0;min-height:0;
-  display:flex;flex-direction:column;
-  background:rgba(78,69,61,0.3);
-  border:1.5px solid #665d54;
-  border-radius:var(--r-lg);
-  padding:16px;
-}
-.p-head{
-  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
-  padding:2px 4px 12px;border-bottom:1px dashed var(--line-2);flex:0 0 auto;
-}
-.p-head span{font-size:12.5px;font-weight:700;letter-spacing:.3px}
-.p-head em{font-size:11px;font-style:normal;color:var(--ink-3)}
-
-/* 玩家队列 */
-.q-list{flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 2px 2px;scrollbar-width:thin}
-.q-row{
-  display:flex;align-items:center;gap:10px;
-  padding:9px 10px;border-radius:14px;
-  background:#a3866c;border:1.5px solid transparent;
-  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s var(--ease-pop);
-}
-.q-row + .q-row{margin-top:7px}
-.q-dot{
-  width:30px;height:30px;flex:0 0 auto;border-radius:50%;
-  display:grid;place-items:center;
-  font-size:13px;font-weight:800;line-height:1;color:#2c1c14;
-  background:var(--rcs,#9e806e);border:1.5px solid var(--rc,#80716c);
-}
-.q-name{
-  flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:700;letter-spacing:.2px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.q-meta{
-  flex:0 0 auto;margin-left:auto;font-size:11.5px;font-weight:700;color:var(--ink-3);
-  font-variant-numeric:tabular-nums;letter-spacing:.2px;white-space:nowrap;
-}
-.q-row.current{
-  background:var(--rcs);border-color:var(--rc);
-  box-shadow:0 8px 16px -14px rgba(158,136,115,0.9);
-  transform:translateX(2px);
-}
-.q-row.current .q-meta{color:var(--rcd)}
-.q-row.done .q-meta{color:var(--ink-2)}
-.q-row.winner{
-  border-color:var(--rc);
-  box-shadow:0 0 0 3px rgba(112,103,94,0.18), 0 10px 20px -14px rgba(141,120,99,0.32);
-  background:linear-gradient(180deg,#a3866c,var(--rcs));
-}
-.q-row.muted{opacity:.5}
-.q-crown{flex:0 0 auto;display:inline-grid;place-items:center;color:#2f261c}
-.q-crown svg{width:15px;height:15px}
-.q-note{
-  flex:0 0 auto;margin-top:10px;padding:8px 10px;border-radius:11px;
-  background:#807870;border:1px dashed #665d53;
-  font-size:11px;line-height:1.5;color:var(--ink-2);letter-spacing:.2px;
-}
-
-/* ============ 中央按住区域 / 圆 ============ */
-.pad-wrap{
-  min-width:0;min-height:0;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-}
-/* ============ 同时按住：沉浸式单方框 ============ */
-/* 整屏只保留一个方框 + 右上角一个设置入口，所有文字都在方框内 */
-.st-card.is-focus{padding:0}
-.st-card.is-focus .topbar{
-  position:absolute;top:16px;right:16px;z-index:9;
-  padding:0;border:0;justify-content:flex-end;
-}
-.st-card.is-focus .topbar .tb-left,
-.st-card.is-focus .topbar .awake,
-.st-card.is-focus .topbar #btnDebug{display:none!important}
-.st-card.is-focus .tb-right{gap:0}
-.st-card.is-focus #btnSetup{
-  width:46px;height:46px;border-radius:14px;
-  background:rgba(138,127,115,0.75);border-color:rgba(112,103,94,0.18);
-  box-shadow:0 8px 18px -10px rgba(141,120,101,0.24);
-}
-.st-card.is-focus .panel,
-.st-card.is-focus .foot,
-.st-card.is-focus .mode-chip,
-.st-card.is-focus .tb-sub,
-.st-card.is-focus .pad-caption,
-.st-card.is-focus .pad-note,
-.st-card.is-focus .again-btn{display:none!important}
-.st-card.is-focus .arena{display:flex;align-items:center;justify-content:center;padding:0}
-.st-card.is-focus .pad-wrap{
-  width:100%;height:100%;max-width:none;
-  display:flex;align-items:center;justify-content:center;gap:0;
-}
-/* 全屏按压区：整屏仍是命中区（点哪儿都能触发、整屏都能摆玩家点），
-   视觉上是一块留了呼吸位、四角圆角的按键盘 */
-.st-card.is-focus .hold-stage{
+/* ============ 整屏圆角按键盘 ============ */
+.hold-stage{
   position:fixed;inset:0;z-index:1;
-  width:100vw;height:100dvh;max-width:none;
-  aspect-ratio:auto;border-radius:0;overflow:hidden;
+  width:100vw;height:100dvh;overflow:hidden;touch-action:none;
   --pad-gap:clamp(10px,1.7vh,18px);
 }
-.st-card.is-focus .pad-inner{display:none}
-.st-card.is-focus .hold-stage.is-square .pad,
-.st-card.is-focus .hold-stage.is-square .pad.is-holding{
-  position:absolute;inset:var(--pad-gap);
-  width:auto;height:auto;aspect-ratio:auto;border-radius:clamp(26px,4.2vh,42px);
-}
-.st-card.is-focus .hold-stage.is-square .pad{
+.pad{
+  position:absolute;inset:var(--pad-gap);width:auto;height:auto;
+  border:0;padding:0;cursor:pointer;font-family:inherit;
+  border-radius:clamp(26px,4.2vh,42px);
+  background:radial-gradient(56% 42% at 50% 50%, rgba(6,8,11,.80) 0%, rgba(8,10,14,.56) 48%, rgba(12,14,18,.24) 100%);
   box-shadow:
-    inset 0 2px 0 rgba(112,103,94,0.15),
-    inset 0 -80px 140px -60px rgba(148,117,107,0.048);
+    inset 0 0 0 1px rgba(255,246,230,.10),
+    inset 0 0 0 14px rgba(232,194,91,.10),
+    inset 0 -80px 140px -60px rgba(0,0,0,.35);
+  display:grid;place-items:center;touch-action:none;
 }
-.st-card.is-focus .hold-stage.is-square .pad.is-holding{
-  box-shadow:
-    inset 0 2px 0 rgba(112,103,94,0.18),
-    inset 0 0 0 14px rgba(112,103,94,0.1),
-    inset 0 -80px 140px -60px rgba(148,117,107,0.056);
-}
-.st-card.is-focus .pad,
-.st-card.is-focus .pad:hover,
-.st-card.is-focus .pad:active,
-.st-card.is-focus .pad.is-holding{transform:none}
-/* 同时按住时的左上角返回：单击直接回启动页，不挡中央方框 */
-.focus-back{display:none}
-.st-card.is-focus .focus-back{
-  position:absolute;top:16px;left:16px;z-index:9;display:grid;
-  width:46px;height:46px;border-radius:14px;place-items:center;
-  color:var(--ink-3);text-decoration:none;
-  background:rgba(138,127,115,0.75);border:1px solid rgba(112,103,94,0.18);
-  box-shadow:0 8px 18px -10px rgba(141,120,101,0.24);
-  transition:color .16s ease,background .16s ease,transform .14s ease;
-}
-.st-card.is-focus .focus-back:hover{color:var(--ink-2);background:#a88b71}
-.st-card.is-focus .focus-back:active{transform:scale(.95)}
-.focus-back svg{width:20px;height:20px}
-/* 方框内排版 */
 .focus-inner{
-  position:relative;z-index:2;display:none;
-  flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
   width:100%;height:100%;padding:min(9%,52px);text-align:center;
-  color:#2c1c14;pointer-events:none;
-}
-.st-card.is-focus .focus-inner{display:flex}
-.fi-target{
-  font-size:clamp(14px,1.7vh,17px);font-weight:700;letter-spacing:1.5px;
-  color:rgba(44,33,27,0.86);
-}
-.fi-target b{
-  font-size:1.12em;font-weight:800;color:rgba(44,33,27,0.86);
-  font-variant-numeric:tabular-nums;
+  color:var(--ink-light);pointer-events:none;
 }
 .fi-main{
-  font-size:clamp(24px,3.6vh,34px);font-weight:800;letter-spacing:.4px;
-  line-height:1.35;color:#2c1c14;max-width:100%;
+  font-size:clamp(24px,3.6vh,34px);font-weight:800;letter-spacing:.4px;line-height:1.35;
+  color:var(--ink-light);max-width:100%;font-variant-numeric:tabular-nums;
+  text-shadow:0 3px 16px rgba(0,0,0,.72), 0 0 3px rgba(0,0,0,.55);
 }
+.fi-main.is-prompt{font-size:clamp(26px,3.8vh,38px);letter-spacing:.6px}
+.fi-main.is-count{font-size:clamp(44px,6.4vh,64px);letter-spacing:1px;line-height:1.1}
+.fi-main.is-single{font-size:clamp(32px,4.8vh,48px);letter-spacing:.6px}
 .fi-main b{
-  font-size:1.34em;letter-spacing:-1px;font-variant-numeric:tabular-nums;
+  font-size:1.34em;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;
   vertical-align:-.05em;
 }
 .fi-sub{
-  display:none;font-size:clamp(13px,1.8vh,16px);font-weight:700;
-  letter-spacing:.3px;line-height:1.55;color:rgba(44,33,27,0.86);
+  display:none;font-size:clamp(14px,2vh,18px);font-weight:700;letter-spacing:.3px;line-height:1.55;
+  color:rgba(255,248,238,.94);
+  text-shadow:0 2px 10px rgba(0,0,0,.82), 0 0 3px rgba(0,0,0,.55);
 }
 .fi-sub.show{display:block}
+.fi-sub.is-go{color:#ffd98a;font-size:clamp(17px,2.5vh,23px);font-weight:800;letter-spacing:3px}
 .fi-again{
   position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:7;
   height:46px;padding:0 28px;border-radius:14px;border:0;cursor:pointer;font-family:inherit;
-  font-size:14px;font-weight:700;letter-spacing:.4px;color:#2c1c14;
-  background:linear-gradient(180deg,#463c33,#463c33);
-  box-shadow:0 10px 20px -12px rgba(153,137,123,0.85);
-  animation:btnIn .3s var(--ease-pop) both;
+  font-size:14px;font-weight:700;letter-spacing:.4px;color:#1a1712;
+  background:linear-gradient(180deg,#e8c25b,#c99a34);
+  box-shadow:0 10px 20px -12px rgba(0,0,0,.85);
+  animation:fiBtnIn .3s var(--ease-pop) both;
 }
 .fi-again:active{transform:translateX(-50%) translateY(1px)}
-@media (max-width:640px){
-  .focus-inner{gap:12px;padding:18px}
-  .fi-target{font-size:13px;letter-spacing:1px}
-  .fi-main{font-size:clamp(20px,5.4vw,24px)}
-  .fi-sub{font-size:12.5px}
-}
-/* 同时按住时的正方形按压区：不再出现圆形，方形本身就是按钮 */
-.hold-stage{
-  position:relative;width:min(100%,clamp(400px,52vh,540px));aspect-ratio:1/1;
-  display:grid;place-items:center;touch-action:none;border-radius:28px;
-}
-.hold-stage.is-simul{cursor:pointer}
-.hold-stage.is-square .pad{
-  width:100%;height:100%;border-radius:30px;
-  box-shadow:
-    0 26px 46px -20px rgba(142,120,102,0.168),
-    inset 0 2px 0 rgba(112,103,94,0.16),
-    inset 0 -12px 26px rgba(148,117,107,0.04),
-    0 0 0 10px rgba(112,103,94,0.18),
-    0 0 0 11px rgba(117,107,99,0.16);
-}
-.hold-stage.is-square .pad.is-holding{
-  box-shadow:
-    0 30px 52px -22px rgba(142,120,102,0.208),
-    inset 0 2px 0 rgba(112,103,94,0.16),
-    inset 0 -12px 26px rgba(148,117,107,0.04),
-    0 0 0 10px rgba(112,103,94,0.18),
-    0 0 0 14px rgba(112,103,94,0.18),
-    0 0 0 20px rgba(112,103,94,0.1);
-}
-.hold-stage.is-square .ring{display:none}
-.pad{
-  position:relative;
-  width:clamp(288px,40vh,372px);
-  aspect-ratio:1/1;
-  border:0;padding:0;border-radius:50%;
-  cursor:pointer;font-family:inherit;
-  background:
-    radial-gradient(circle at 50% 18%, rgba(229,223,216,0.42), rgba(193,193,193,0) 58%),
-    linear-gradient(180deg, var(--pc) 0%, var(--pcd) 100%);
-  box-shadow:
-    0 24px 40px -20px rgba(142,120,102,0.18),
-    0 2px 0 rgba(112,103,94,0.16) inset,
-    0 -10px 22px rgba(148,117,107,0.04) inset,
-    0 0 0 12px rgba(112,103,94,0.18),
-    0 0 0 13px rgba(117,107,99,0.16);
-  display:grid;place-items:center;
-  touch-action:none;
-  transition:transform .18s var(--ease-pop), box-shadow .22s ease, background .28s ease;
-}
-.pad:hover{transform:scale(1.008)}
-.pad:active{transform:scale(.995)}
-.pad.is-holding{
-  transform:scale(.985);
-  box-shadow:
-    0 30px 50px -22px rgba(142,120,102,0.22),
-    0 2px 0 rgba(112,103,94,0.16) inset,
-    0 -10px 22px rgba(148,117,107,0.04) inset,
-    0 0 0 12px rgba(112,103,94,0.18),
-    0 0 0 16px rgba(112,103,94,0.18),
-    0 0 0 22px rgba(112,103,94,0.1);
-}
-.pad[disabled]{cursor:default}
-.pad.waiting{filter:saturate(.82) brightness(1.01)}
-.ring{position:absolute;inset:6px;width:auto;height:auto;pointer-events:none;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:7;stroke-linecap:round}
-.ring-bg{stroke:rgba(112,103,94,0.16)}
-.ring-fg{
-  stroke:#2c1c14;stroke-dasharray:578.05;stroke-dashoffset:578.05;
-  transition:stroke-dashoffset .4s ease;
-  filter:drop-shadow(0 1px 2px rgba(142,120,106,0.072));
-}
-.pad.is-holding .ring-fg{transition:none}
-.pad-inner{
-  position:relative;z-index:1;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  color:#2c1c14;text-align:center;padding:0 26px;pointer-events:none;
-}
-.pad-top{font-size:12.5px;font-weight:700;letter-spacing:1.2px;color:rgba(44,33,27,0.86)}
-.pad-main{
-  font-size:48px;font-weight:800;line-height:1;letter-spacing:-1px;
-  font-variant-numeric:tabular-nums;
-  text-shadow:0 1px 0 rgba(112,103,94,0.18);
-  transition:font-size .16s ease;
-}
-.pad-main.is-time{font-size:clamp(48px,7.4vh,68px);letter-spacing:-2px}
-.pad-main.is-small{font-size:38px;letter-spacing:-.5px}
-.pad-sub{font-size:12px;font-weight:600;color:rgba(44,33,27,0.86);letter-spacing:.4px}
-.pad-caption{
-  display:flex;align-items:center;gap:8px;
-  font-size:12px;color:var(--ink-3);letter-spacing:.3px;min-height:18px;
-}
-.cur-dot{
-  width:9px;height:9px;border-radius:50%;flex:0 0 auto;
-  background:var(--pc);box-shadow:0 0 0 3px rgba(112,103,94,0.18);
-  transition:background .25s ease;
-}
-.again-btn{
-  height:44px;padding:0 24px;border-radius:14px;cursor:pointer;font-family:inherit;
-  font-size:13.5px;font-weight:700;letter-spacing:.3px;color:#2c1c14;
-  background:linear-gradient(180deg,#463c33,#463c33);
-  border:0;box-shadow:0 10px 20px -12px rgba(153,137,123,0.85);
-  transition:transform .14s ease;
-  animation:btnIn .3s var(--ease-pop) both;
-}
-.again-btn:active{transform:translateY(1px)}
-@keyframes btnIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.pad-note{
-  height:15px;font-size:11px;font-weight:600;color:var(--ink-3);letter-spacing:.3px;
-}
-/* 多点触摸点：按下时显示玩家编号与配色，松开变淡，揭晓时获胜者高亮 */
+@keyframes fiBtnIn{from{opacity:0;transform:translateX(-50%) translateY(6px)}to{opacity:1;transform:translateX(-50%)}}
+
+/* ============ 手指编号圆牌 ============ */
 .finger-layer{position:absolute;inset:0;z-index:4;pointer-events:none}
 .finger-dot{
-  position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
+  position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;
   display:grid;place-items:center;
   font-size:15px;font-weight:800;line-height:1;color:#2c1c14;
-  background:var(--fc,#9e806e);border:3px solid var(--fk,#80716c);
+  border:3px solid var(--fk,#80716c);
+  background-color:var(--fc,#9e806e);
+  background-image:var(--plate,none);
+  background-size:82% 82%;
+  background-position:center;
+  background-repeat:no-repeat;
   box-shadow:
-    0 0 0 2px rgba(112,103,94,0.18),
-    0 6px 16px -6px rgba(142,120,106,0.248),
-    0 0 16px 3px var(--fg,rgba(215,187,182,0.4));
+    0 0 0 2px rgba(255,246,232,.18),
+    0 14px 24px -8px rgba(0,0,0,.72),
+    0 26px 42px -20px rgba(0,0,0,.58),
+    0 0 18px 4px var(--fg,rgba(215,187,182,.4));
   transition:opacity .2s ease,transform .2s var(--ease-pop),box-shadow .2s ease;
 }
+.finger-dot[style*="--plate"]{color:transparent}
 .finger-dot.done{opacity:.4}
 .finger-dot.is-dim{opacity:.14;transform:scale(.82);filter:saturate(.55)}
 .finger-dot.win{
   z-index:6;opacity:1;transform:scale(1.3);
-  box-shadow:0 0 0 4px rgba(112,103,94,0.18), 0 8px 18px -4px rgba(142,120,106,0.28);
+  box-shadow:0 0 0 4px rgba(255,246,232,.32), 0 14px 26px -8px rgba(0,0,0,.76), 0 30px 52px -22px rgba(0,0,0,.62);
   animation:dotWin .7s var(--ease-pop) both;
 }
 .finger-dot.win::before,
@@ -460,7 +171,7 @@ body::before{
   border:3px solid var(--fd,#80716c);
 }
 .finger-dot.win::after{animation:winHalo 1.6s ease-out .55s infinite}
-.finger-dot.win::before{border-color:rgba(112,103,94,0.18);animation:winHalo 1.6s ease-out .1s infinite}
+.finger-dot.win::before{border-color:rgba(255,246,232,.35);animation:winHalo 1.6s ease-out .1s infinite}
 @keyframes winHalo{
   0%{transform:scale(.86);opacity:.95}
   100%{transform:scale(2.7);opacity:0}
@@ -471,734 +182,131 @@ body::before{
   62%{transform:scale(1.16)}
   100%{transform:scale(1.3)}
 }
-.finger-dot .fcrown{position:absolute;top:-17px;left:50%;transform:translateX(-50%);color:#2f261c}
-.finger-dot .fcrown svg{width:16px;height:16px}
-/* 3 秒倒计时 */
-.pad.is-countdown{transform:scale(.99)}
-.pad.is-countdown .ring-fg{transition:stroke-dashoffset .18s linear}
-.pad.is-countdown .pad-main{animation:cdPulse 1s ease-in-out infinite}
-@keyframes cdPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.finger-dot .fcrown{position:absolute;top:-19px;left:50%;transform:translateX(-50%);color:#ffd98a}
+.finger-dot .fcrown svg{width:18px;height:18px}
 
-/* ============ 右侧卡 ============ */
-.side-plain{display:flex;flex-direction:column;gap:14px;min-height:0;flex:1 1 auto}
-.target-card{
-  position:relative;text-align:center;padding:18px 16px 16px;
-  flex:1 1 auto;min-height:180px;
-  display:flex;flex-direction:column;justify-content:space-between;
-  border-radius:var(--r-lg);border:1.5px solid var(--line-2);
-  background:linear-gradient(180deg,#a3866c,#9d8167);
-  box-shadow:0 8px 18px -16px rgba(141,120,99,0.32);
-  transition:background .28s ease,border-color .28s ease,box-shadow .28s ease;
-  overflow:hidden;
-}
-.target-card::before{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(60% 50% at 50% 0%, rgba(147,138,129,0.9), transparent 70%);
-}
-.tc-head{
-  position:relative;display:flex;align-items:center;justify-content:space-between;
-  font-size:11.5px;font-weight:700;color:var(--ink-2);letter-spacing:.4px;
-}
-.tc-head em{font-size:10.5px;font-style:normal;color:var(--ink-3);font-weight:600}
-.tc-main{
-  position:relative;display:flex;align-items:baseline;justify-content:center;gap:4px;
-  margin:10px 0 10px;color:var(--ink);line-height:1;
-  font-variant-numeric:tabular-nums;
-}
-.tc-main span{font-size:74px;font-weight:800;letter-spacing:-2px}
-.tc-main em{font-size:17px;font-style:normal;font-weight:700;color:var(--ink-2)}
-.target-card.is-hidden span{color:var(--ink-3);animation:qPulse 2.2s ease-in-out infinite}
-.target-card.is-hidden .tc-main em{display:none}
-@keyframes qPulse{0%,100%{opacity:.55}50%{opacity:.95}}
-.target-card.revealed{
-  background:linear-gradient(180deg,#9d8167,#9d8167);
-  border-color:#665d52;
-  box-shadow:0 14px 26px -18px rgba(144,120,85,0.32);
-}
-.target-card.revealed span{color:var(--ink)}
-.target-card.revealed .tc-main em{display:inline}
-.target-card.pop{animation:cardPop .42s var(--ease-pop) both}
-@keyframes cardPop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
-.tc-note{position:relative;font-size:11px;line-height:1.55;color:var(--ink-3);letter-spacing:.2px}
-.how-card{
-  padding:15px 16px 14px;border-radius:var(--r-lg);
-  border:1.5px dashed var(--line);background:rgba(78,69,61,0.3);
-}
-.hc-title{font-size:12px;font-weight:700;letter-spacing:.6px;margin-bottom:11px}
-.how-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
-.how-list li{display:flex;gap:9px;font-size:12px;line-height:1.5;color:var(--ink-2)}
-.how-list b{
-  width:21px;height:21px;flex:0 0 auto;border-radius:50%;
-  display:grid;place-items:center;
-  font-size:10.5px;font-weight:800;color:#2b2219;
-  background:#7c736a;border:1px solid #665d53;
-}
-.hc-note{
-  margin-top:12px;padding-top:10px;border-top:1px dashed var(--line-2);
-  font-size:10.5px;color:var(--ink-3);letter-spacing:.2px;
-}
-
-/* ============ 底栏 ============ */
-.foot{
-  position:relative;z-index:2;flex:0 0 auto;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding-top:12px;border-top:1px solid var(--line-2);
-  font-size:11.5px;color:var(--ink-3);letter-spacing:.3px;
-}
-.foot b{color:var(--ink-2);font-weight:700}
-.foot-right{display:flex;align-items:center;gap:14px}
-.link-btn{
-  background:none;border:0;padding:0;cursor:pointer;font-family:inherit;
-  font-size:11.5px;font-weight:700;color:var(--ink-2);
-  text-decoration:underline;text-underline-offset:3px;letter-spacing:.2px;
-}
-.link-btn:hover{color:var(--ink)}
-
-/* ============ 遮罩 / 设置抽屉 ============ */
-.scrim{
-  position:fixed;inset:0;z-index:20;background:rgba(70,60,49,0.104);backdrop-filter:blur(3px);
-  opacity:0;pointer-events:none;transition:opacity .26s ease;
-}
-.scrim.show{opacity:1;pointer-events:auto}
-.drawer{
-  position:fixed;z-index:21;top:0;right:0;height:100%;width:min(452px,92vw);
-  background:linear-gradient(180deg,#a3866c,#9d8167);
-  border-left:1px solid #665d53;border-radius:30px 0 0 30px;
-  transform:translateX(103%);transition:transform .32s cubic-bezier(.3,.9,.35,1);
-  display:flex;flex-direction:column;
-}
-/* 抽屉收起时不投影：否则影子会漏到全屏按压区的右边缘（实测右侧约 50px 暗带） */
-.drawer.show{transform:translateX(0);box-shadow:-30px 0 70px -30px rgba(140,121,102,0.2)}
-.dr-head{flex:0 0 auto;padding:20px 24px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line-2)}
-.dr-title{font-size:19px;font-weight:700;letter-spacing:.4px}
-.dr-sub{font-size:12px;color:var(--ink-3);margin-top:4px;letter-spacing:.3px}
-.dr-body{flex:1;overflow-y:auto;padding:8px 24px 24px;scrollbar-width:thin}
-.sec{padding:16px 0;border-bottom:1px dashed var(--line-2)}
-.sec:last-child{border-bottom:0}
-.sec-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
-.sec-label span{font-size:13px;font-weight:700;letter-spacing:.3px}
-.sec-label em{font-size:11.5px;font-style:normal;color:var(--ink-3)}
-.stepper{display:flex;align-items:center;gap:12px}
-.step-btn{width:44px;height:44px;border-radius:13px;cursor:pointer;display:grid;place-items:center;background:#a88b71;border:1.5px solid var(--line);color:var(--ink-2);box-shadow:0 3px 8px -5px rgba(141,120,101,0.2)}
-.step-btn:active{transform:scale(.95)}
-.step-btn[disabled]{opacity:.4;cursor:not-allowed}
-.step-val{flex:1;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:5px;background:#a3866c;border:1.5px solid var(--line-2);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
-.step-val em{font-size:12px;font-style:normal;color:var(--ink-3);font-weight:600}
-.ro-row{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  height:46px;padding:0 14px;border-radius:13px;
-  background:#807870;border:1.5px dashed #665d53;
-  font-size:12.5px;font-weight:600;color:var(--ink-2);
-}
-.ro-row .badge{font-size:10px;font-weight:800;letter-spacing:.4px;padding:3px 8px;border-radius:6px;background:#7d7367;color:#2b2218}
-.switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0}
-.switch-row .sw-meta b{display:block;font-size:13.5px;font-weight:700;letter-spacing:.2px}
-.switch-row .sw-meta small{display:block;font-size:11.5px;color:var(--ink-3);margin-top:3px}
-.sw{width:52px;height:30px;flex:0 0 auto;border-radius:999px;position:relative;cursor:pointer;background:#7d7368;border:0;transition:background .2s ease}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#a88b71;box-shadow:0 2px 5px rgba(141,120,101,0.16);transition:transform .2s ease}
-.sw.on{background:#7f9385}
-.sw.on::after{transform:translateX(22px)}
-.ghost-wide{
-  width:100%;height:44px;border-radius:13px;cursor:pointer;font-family:inherit;
-  font-size:13px;font-weight:700;color:var(--ink-2);
-  background:#a88b71;border:1.5px solid var(--line);
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  transition:all .16s ease;
-}
-.ghost-wide:hover{color:var(--ink);border-color:#82786e}
-.ghost-wide svg{width:17px;height:17px}
-.dr-foot{flex:0 0 auto;padding:14px 24px 20px;border-top:1px solid var(--line-2);display:flex;gap:10px}
-.btn-ghost,.btn-solid{height:46px;border-radius:14px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;transition:all .16s ease}
-.btn-ghost{flex:0 0 116px;background:#a88b71;border:1.5px solid var(--line);color:var(--ink-2)}
-.btn-solid{flex:1;border:0;color:#2c1c14;background:linear-gradient(180deg,#463c33,#463c33);box-shadow:0 8px 18px -10px rgba(135,122,110,0.32)}
-.btn-solid:active{transform:translateY(1px)}
-
-/* ============ 调试窗口（W-002 专属） ============ */
+/* ============ 调试窗口（仅开发查看，正常界面不出现入口） ============ */
 .dbg{
   position:fixed;z-index:22;top:0;right:0;height:100%;width:min(560px,94vw);
-  background:#433c37;color:#2d2720;
+  background:#131519;color:#e9e2d6;
   transform:translateX(103%);transition:transform .3s cubic-bezier(.3,.9,.35,1);
   display:flex;flex-direction:column;
   font-family:"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
 }
-/* 同上：调试台收起时不投影，避免右边缘暗带 */
-.dbg.show{transform:translateX(0);box-shadow:-30px 0 80px -30px rgba(20,16,12,0.42)}
-.dbg-head{flex:0 0 auto;padding:16px 20px;display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid #7c736c;background:#433c37}
-.dbg-eyebrow{font-size:10.5px;letter-spacing:2px;color:#29231b;text-transform:uppercase}
-.dbg-title{font-size:16px;font-weight:700;margin-top:6px;color:#2c2721;letter-spacing:.5px}
-.dbg-head .icon-btn{background:#433c36;border-color:#7b736c;color:#2d271f;width:38px;height:38px;border-radius:10px}
+.dbg.show{transform:translateX(0);box-shadow:-30px 0 80px -30px rgba(0,0,0,.75)}
+.dbg-head{flex:0 0 auto;padding:16px 20px;display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid rgba(255,244,226,.14);background:#131519}
+.dbg-eyebrow{font-size:10.5px;letter-spacing:2px;color:#8f897c;text-transform:uppercase}
+.dbg-title{font-size:16px;font-weight:700;margin-top:6px;color:#f2ece1;letter-spacing:.5px}
+.icon-btn{
+  width:38px;height:38px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;cursor:pointer;
+  background:rgba(255,250,240,.07);border:1px solid rgba(255,244,226,.20);color:#f2ece1;
+}
+.icon-btn svg{width:18px;height:18px}
 .dbg-body{flex:1;overflow-y:auto;padding:12px 16px 14px;display:flex;flex-direction:column;gap:9px}
-.dbg-card{background:#433c37;border:1px solid #7c736c;border-radius:14px;padding:11px}
-.dbg-card-title{font-size:11px;letter-spacing:1.4px;color:#29231b;margin-bottom:9px;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between}
-.dbg-card-title .live{color:#27291f;display:flex;align-items:center;gap:6px;font-size:10px}
-.dbg-card-title .live i{width:6px;height:6px;border-radius:50%;background:#809282;box-shadow:0 0 8px #809282}
+.dbg-card{background:rgba(255,250,240,.05);border:1px solid rgba(255,244,226,.14);border-radius:14px;padding:11px}
+.dbg-card-title{font-size:11px;letter-spacing:1.4px;color:#8f897c;margin-bottom:9px;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between}
+.dbg-card-title .live{color:#a8d8b6;display:flex;align-items:center;gap:6px;font-size:10px}
+.dbg-card-title .live i{width:6px;height:6px;border-radius:50%;background:#80b493;box-shadow:0 0 8px #80b493}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}
 .kv div{display:flex;flex-direction:column;gap:4px}
-.kv small{font-size:10px;color:#29231b;letter-spacing:.5px}
-.kv b{font-size:14px;font-weight:700;color:#2c2721;font-variant-numeric:tabular-nums}
-.kv b.accent{color:#31261d}
+.kv small{font-size:10px;color:#8f897c;letter-spacing:.5px}
+.kv b{font-size:14px;font-weight:700;color:#f2ece1;font-variant-numeric:tabular-nums}
+.kv b.accent{color:#e8c25b}
 table.dbg-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
-table.dbg-tbl th{text-align:left;color:#29231b;font-weight:600;padding:6px;border-bottom:1px solid #7c736c;font-size:10px;letter-spacing:.6px}
-table.dbg-tbl td{padding:6px;border-bottom:1px solid #7b736c;color:#2d2720;font-variant-numeric:tabular-nums}
+table.dbg-tbl th{text-align:left;color:#8f897c;font-weight:600;padding:6px;border-bottom:1px solid rgba(255,244,226,.18);font-size:10px;letter-spacing:.6px}
+table.dbg-tbl td{padding:6px;border-bottom:1px solid rgba(255,244,226,.10);color:#e9e2d6;font-variant-numeric:tabular-nums}
 table.dbg-tbl tr:last-child td{border-bottom:0}
-table.dbg-tbl tr.on td{color:#2c2721;background:#433c36}
+table.dbg-tbl tr.on td{background:rgba(232,194,91,.14);color:#fff6e8}
 table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
 .dbg-input{display:flex;gap:8px;align-items:center;margin-top:10px}
-.dbg-input input{flex:1;height:36px;border-radius:9px;background:#433c37;border:1px solid #7b736c;color:#2d2720;font-family:inherit;font-size:12px;padding:0 11px;outline:none}
-.dbg-input input:focus{border-color:#77756a}
-.dbg-input button{height:36px;padding:0 14px;border-radius:9px;cursor:pointer;font-family:inherit;background:#433c36;border:1px solid #7b736c;color:#2d2720;font-size:12px;font-weight:600}
-.dbg-input button:hover{background:#453c34}
-.dbg-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.dbg-actions button{height:38px;border-radius:9px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:600;background:#433c36;border:1px solid #7b736c;color:#2d271f}
-.dbg-actions button:hover{background:#2c1c14;color:#2d2720}
-.dbg-actions button.warn{color:#2f261c;border-color:#7d7369}
-.log{background:#433c37;border:1px solid #7b736c;border-radius:10px;padding:10px 12px;font-size:11px;line-height:1.8;color:#2d271f;max-height:78px;overflow-y:auto}
-.log .t{color:#29231b;margin-right:8px}
-.log .ev{color:#2d2720}
-.log .ev.ok{color:#27291f}
-.log .ev.warn{color:#2f261c}
-.dbg-states{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.dbg-states button{height:38px;border-radius:9px;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:600;background:#433c36;border:1px solid #7b736c;color:#2d271f;transition:all .15s ease}
-.dbg-states button.on{background:#453c34;border-color:#7d7369;color:#2d2720}
-.dbg-note{font-size:10.5px;color:#29231b;line-height:1.7;margin-top:9px}
-.dbg-note b{color:#2f261c}
-
-/* ============ 窄屏 / 矮屏兜底 ============ */
-@media (max-width:1120px){
-  .arena{
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    grid-template-areas:"pad pad" "queue side";
-    gap:14px;overflow-y:auto;scrollbar-width:thin;
-  }
-  .pad-wrap{grid-area:pad}
-  .panel.queue{grid-area:queue}
-  .panel.side{grid-area:side}
-  .hold-stage{width:min(100%,clamp(360px,46vh,480px))}
-  .pad{width:clamp(240px,32vh,300px)}
-  .q-list{max-height:220px}
-}
-/* 平板竖版：单列堆叠，避免两栏被压扁 */
-@media (min-width:641px) and (max-width:1120px) and (orientation:portrait){
-  .arena{
-    display:flex;flex-direction:column;gap:12px;
-    overflow-y:auto;padding:8px 0 8px;scrollbar-width:thin;
-  }
-  .arena > *{flex:0 0 auto}
-  .panel{padding:14px}
-  .pad-wrap{order:-1;gap:10px}
-  .hold-stage{width:min(100%,clamp(300px,40vh,432px))}
-  .pad{width:clamp(272px,36vh,400px)}
-  .q-list{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-height:none;overflow:visible}
-  .q-row{padding:8px 10px}
-  .q-row + .q-row{margin-top:0}
-  .side-plain{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-}
-/* 矮一点的平板竖版（如 iPad mini）：下方两块并排，避免整页滚动 */
-@media (min-width:641px) and (max-width:1120px) and (orientation:portrait) and (max-height:1080px){
-  .arena{
-    display:grid;grid-template-columns:1fr 1fr;
-    grid-template-areas:"pad pad" "queue side";gap:12px;
-  }
-  .pad-wrap{grid-area:pad}
-  .panel.queue{grid-area:queue}
-  .panel.side{grid-area:side}
-  .hold-stage{width:min(100%,clamp(300px,36vh,400px))}
-  .pad{width:clamp(272px,32vh,360px)}
-  .q-list{display:block;max-height:none;overflow:visible}
-  .side-plain{display:block}
-}
-@media (max-height:780px){
-  .hold-stage{width:min(100%,clamp(340px,50vh,440px))}
-  .pad{width:clamp(258px,36vh,320px)}
-  .q-row{padding:7px 10px}
-  .q-row + .q-row{margin-top:6px}
-  .tc-main span{font-size:62px}
-}
-@media (max-width:640px){
-  .desk{padding:10px}
-  .st-card{height:calc(100vh - 20px);padding:14px;border-radius:26px}
-  .tb-sub{display:none}
-  .awake{display:none}
-  .arena{display:flex;flex-direction:column;gap:14px;overflow-y:auto;padding:12px 0 8px}
-  .arena > *{flex:0 0 auto}
-  .pad-wrap{order:-1}
-  .q-list{max-height:none;overflow:visible}
-  .hold-stage{width:min(100%,340px)}
-  .pad{width:min(66vw,292px)}
-  .foot{font-size:10.5px}
-}
-
-/* ================= 皮肤层（只换视觉：底图 + 圆形切图 + 配色） ================= */
-body{
-  color:#f4eee4;
-  background:#141821 url("../../ui/sliced/背景1.png") center/cover no-repeat fixed;
-}
-body::before{
-  background:rgba(14,17,22,.42);
-  mask-image:none;-webkit-mask-image:none;
-}
-.st-card{
-  background:radial-gradient(92% 72% at 50% 42%, rgba(18,21,26,.26), rgba(10,12,15,.56) 78%);
-  border:1px solid rgba(255,245,228,.14);
-  box-shadow:0 34px 70px -26px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,246,230,.10);
-}
-/* 全屏按住形态：外层卡片不再叠暗层，避免把底图压成黑块 */
-.st-card.is-focus{background:transparent;border:0;box-shadow:none}
-.st-card::after{background:radial-gradient(64% 40% at 50% 46%, rgba(0,0,0,.28), transparent 72%)}
-.topbar{border-bottom:1px solid rgba(255,244,226,.16)}
-.sun-mark{
-  background:
-    radial-gradient(circle at 50% 30%, rgba(255,248,236,.20), rgba(8,9,12,.78) 76%),
-    url("../../ui/sliced/yuan/yuan_04_circle_brick_orange_green.png") center/cover no-repeat,
-    #12151a;
-  box-shadow:0 8px 16px -10px rgba(0,0,0,.85);
-}
-.sun-mark svg{stroke:#fff6e8}
-.tpl{color:#f2ece1}
-.tb-sub{color:#b9b1a3}
-.mode-chip,.mode-chip.seq,.mode-chip.tie{
-  color:#f7f1e6;background:rgba(255,250,240,.10);border:1px solid rgba(255,244,226,.24);
-}
-.mode-chip svg{color:#f7f1e6}
-.tb-back{
-  color:#fff6e8;background:rgba(16,19,24,.74);border:1px solid rgba(255,244,226,.30);
-}
-.tb-back:hover{color:#fff;background:rgba(28,32,38,.85);border-color:rgba(255,244,226,.55)}
-.awake{
-  background:rgba(16,19,24,.74);border:1px solid rgba(255,244,226,.28);color:#f7f1e6;
-}
-.awake i{background:#e8c25b;box-shadow:0 0 0 3px rgba(232,194,91,.22)}
-.awake.is-open{background:#e8c25b;border-color:#e8c25b;color:#1a1712}
-.awake.is-open i{background:#1a1712;box-shadow:0 0 0 3px rgba(26,23,18,.18)}
-.icon-btn{
-  background:rgba(16,19,24,.74);border:1.5px solid rgba(255,244,226,.30);color:#fff6e8;
-  box-shadow:0 10px 20px -12px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,246,230,.14);
-}
-.icon-btn:hover{color:#fff;border-color:rgba(255,244,226,.55)}
-.panel{background:rgba(15,18,22,.55);border:1.5px solid rgba(255,244,226,.16)}
-.p-head{border-bottom:1px dashed rgba(255,244,226,.18)}
-.p-head span{color:#f2ece1}
-.p-head em{color:#a9a294}
-.q-row{background:rgba(255,250,240,.06)}
-.q-name{color:#f7f1e6}
-.q-meta{color:#b9b1a3}
-.q-dot{
-  border-color:rgba(255,244,226,.40);color:#1a1712;
-  background:radial-gradient(circle at 50% 30%, rgba(255,248,236,.30), var(--rcs,#20242a) 80%), var(--rcs,#20242a);
-}
-.q-row.current{background:rgba(232,194,91,.18);border-color:#e8c25b;box-shadow:0 8px 16px -14px rgba(0,0,0,.9)}
-.q-row.current .q-meta{color:#ffd98a}
-.q-row.done .q-meta{color:#f2ece1}
-.q-row.winner{
-  background:linear-gradient(180deg, rgba(232,194,91,.30), rgba(232,194,91,.12));
-  border-color:#e8c25b;
-  box-shadow:0 0 0 3px rgba(232,194,91,.16), 0 10px 20px -14px rgba(0,0,0,.9);
-}
-.q-crown{color:#ffd98a}
-.q-note{background:rgba(255,250,240,.06);border-color:rgba(255,244,226,.20);color:#cfc7ba}
-/* 中央圆钮：圆形切图 + 深色压底（尺寸/位置/层级不动） */
-.pad{
-  background:
-    radial-gradient(circle at 50% 26%, rgba(12,16,22,.52), rgba(6,8,11,.91) 78%),
-    url("../../ui/sliced/yuan/yuan_03_circle_splat_blue_pink.png") center/cover no-repeat,
-    #101319;
-  box-shadow:
-    0 24px 40px -22px rgba(0,0,0,.88),
-    0 2px 0 rgba(255,246,230,.14) inset,
-    0 0 0 12px rgba(232,194,91,.16),
-    0 0 0 13px rgba(255,246,230,.10);
-}
-.pad.is-holding{
-  box-shadow:
-    0 30px 50px -22px rgba(0,0,0,.9),
-    0 2px 0 rgba(255,246,230,.18) inset,
-    0 0 0 12px rgba(232,194,91,.24),
-    0 0 0 16px rgba(232,194,91,.16),
-    0 0 0 22px rgba(232,194,91,.09);
-}
-.hold-stage.is-square .pad{
-  background:
-    radial-gradient(circle at 50% 28%, rgba(12,16,22,.54), rgba(6,8,11,.92) 78%),
-    url("../../ui/sliced/yuan/yuan_07_circle_lightning_orange.png") center/cover no-repeat,
-    #101319;
-  box-shadow:
-    0 26px 46px -22px rgba(0,0,0,.9),
-    inset 0 2px 0 rgba(255,246,230,.16),
-    0 0 0 10px rgba(232,194,91,.16),
-    0 0 0 11px rgba(255,246,230,.09);
-}
-.hold-stage.is-square .pad.is-holding{
-  box-shadow:
-    0 30px 52px -22px rgba(0,0,0,.92),
-    inset 0 2px 0 rgba(255,246,230,.20),
-    0 0 0 10px rgba(232,194,91,.26),
-    0 0 0 14px rgba(232,194,91,.18),
-    0 0 0 20px rgba(232,194,91,.09);
-}
-/* 全屏按住面（同一元素的全屏形态）：只在中段压一层暗罩，边缘留出底图与警戒圈 */
-.st-card.is-focus .hold-stage.is-square .pad,
-.st-card.is-focus .hold-stage.is-square .pad.is-holding{
-  background:radial-gradient(56% 42% at 50% 50%, rgba(6,8,11,.80) 0%, rgba(8,10,14,.56) 48%, rgba(12,14,18,.24) 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255,246,230,.10),
-    inset 0 0 0 14px rgba(232,194,91,.10),
-    inset 0 -80px 140px -60px rgba(0,0,0,.35);
-}
-.st-card.is-focus #btnSetup,
-.st-card.is-focus .focus-back{
-  background:rgba(16,19,24,.74);border:1px solid rgba(255,244,226,.30);color:#fff6e8;
-  box-shadow:0 10px 20px -12px rgba(0,0,0,.85);
-}
-.focus-inner{color:#fff8ee}
-.fi-target,.fi-sub{color:rgba(255,248,238,.90)}
-.fi-main{color:#fff8ee;text-shadow:0 3px 16px rgba(0,0,0,.72)}
-.pad-inner{color:#fff8ee}
-.pad-top,.pad-sub{color:rgba(255,248,238,.90)}
-.pad-main{color:#fff8ee;text-shadow:0 1px 0 rgba(0,0,0,.4), 0 3px 16px rgba(0,0,0,.72)}
-.ring-bg{stroke:rgba(255,244,226,.22)}
-.ring-fg{stroke:#e8c25b;filter:none}
-.finger-dot{
-  border-color:rgba(255,246,230,.55);color:#1a1712;
-  background:radial-gradient(circle at 50% 30%, rgba(255,250,240,.55), var(--fc,#9e806e) 82%), var(--fc,#9e806e);
-  box-shadow:0 0 0 2px rgba(255,246,232,.22), 0 6px 16px -6px rgba(0,0,0,.6), 0 0 16px 3px var(--fg,rgba(232,194,91,.35));
-}
-.finger-dot.win{box-shadow:0 0 0 4px rgba(255,246,232,.30), 0 8px 18px -4px rgba(0,0,0,.6)}
-.finger-dot.win::before{border-color:rgba(255,246,232,.35)}
-.finger-dot .fcrown{color:#ffd98a}
-.pad-caption,.pad-note{color:#b9b1a3}
-.cur-dot{background:var(--pc);box-shadow:0 0 0 3px rgba(255,246,232,.24)}
-.again-btn,.fi-again{
-  background:linear-gradient(180deg,#e8c25b,#c99a34);color:#1a1712;
-  box-shadow:0 10px 20px -12px rgba(0,0,0,.85);
-}
-/* 右侧卡 */
-.target-card{
-  background:linear-gradient(180deg, rgba(20,23,28,.74), rgba(11,13,16,.88));
-  border-color:rgba(255,244,226,.20);
-  box-shadow:0 8px 18px -16px rgba(0,0,0,.9);
-}
-.target-card::before{background:radial-gradient(60% 50% at 50% 0%, rgba(232,194,91,.18), transparent 70%)}
-.tc-head{color:#b9b1a3}
-.tc-head em{color:#a9a294}
-.tc-main{color:#fff6e8}
-.tc-main em{color:#ffd98a}
-.tc-note{color:#a9a294}
-.target-card.is-hidden span{color:rgba(255,246,232,.7)}
-.target-card.revealed{
-  background:linear-gradient(180deg, rgba(232,194,91,.26), rgba(16,19,24,.86));
-  border-color:#e8c25b;
-  box-shadow:0 14px 26px -18px rgba(0,0,0,.9);
-}
-.target-card.revealed span{color:#fff8ee}
-.how-card{background:rgba(15,18,22,.55);border-color:rgba(255,244,226,.20)}
-.hc-title{color:#f2ece1}
-.how-list li{color:#cfc7ba}
-.how-list b{background:#e8c25b;border-color:#e8c25b;color:#1a1712}
-.hc-note{color:#a9a294;border-top:1px dashed rgba(255,244,226,.16)}
-.foot{border-top:1px solid rgba(255,244,226,.16);color:#a9a294}
-.foot b{color:#f2ece1}
-.link-btn{color:#ffd98a}
-.link-btn:hover{color:#fff}
-.scrim{background:rgba(8,10,13,.55)}
-/* 设置抽屉 */
-.drawer{
-  background:linear-gradient(180deg, rgba(21,24,29,.97), rgba(13,15,18,.985));
-  border-left:1px solid rgba(255,244,226,.16);
-}
-.drawer.show{box-shadow:-30px 0 70px -30px rgba(0,0,0,.7)}
-.dr-head{border-bottom:1px solid rgba(255,244,226,.14)}
-.dr-title{color:#f7f1e6}
-.dr-sub,.sec-label em{color:#a9a294}
-.sec{border-bottom:1px dashed rgba(255,244,226,.16)}
-.sec-label span{color:#f2ece1}
-.step-btn,.step-val,.btn-ghost{
-  background:rgba(255,250,240,.07);border-color:rgba(255,244,226,.22);color:#f2ece1;
-}
-.step-val{color:#fff8ee}
-.ro-row{background:rgba(255,250,240,.06);border-color:rgba(255,244,226,.20);color:#cfc7ba}
-.ro-row .badge{background:rgba(232,194,91,.9);color:#1a1712}
-.switch-row .sw-meta b{color:#f2ece1}
-.switch-row .sw-meta small{color:#a9a294}
-.sw{background:rgba(255,250,240,.16)}
-.sw::after{background:#f7f1e6}
-.sw.on{background:#6f9a7c}
-.ghost-wide{background:rgba(255,250,240,.07);border-color:rgba(255,244,226,.22);color:#f2ece1}
-.ghost-wide:hover{color:#fff;border-color:rgba(255,244,226,.45)}
-.btn-ghost{color:#f2ece1}
-.btn-solid{background:linear-gradient(180deg,#e8c25b,#c99a34);color:#1a1712}
-/* 调试台 */
-.dbg{background:#131519;color:#e9e2d6}
-.dbg.show{box-shadow:-30px 0 80px -30px rgba(0,0,0,.75)}
-.dbg-head{background:#131519;border-bottom:1px solid rgba(255,244,226,.14)}
-.dbg-eyebrow{color:#8f897c}
-.dbg-title{color:#f2ece1}
-.dbg-head .icon-btn{background:rgba(255,250,240,.07);border-color:rgba(255,244,226,.20);color:#f2ece1}
-.dbg-card{background:rgba(255,250,240,.05);border:1px solid rgba(255,244,226,.14)}
-.dbg-card-title{color:#8f897c}
-.kv small{color:#8f897c}
-.kv b{color:#f2ece1}
-.kv b.accent{color:#e8c25b}
-table.dbg-tbl th{color:#8f897c;border-bottom:1px solid rgba(255,244,226,.18)}
-table.dbg-tbl td{color:#e9e2d6;border-bottom:1px solid rgba(255,244,226,.10)}
-table.dbg-tbl tr.on td{background:rgba(232,194,91,.14);color:#fff6e8}
-.dbg-input input{background:rgba(255,250,240,.06);border-color:rgba(255,244,226,.20);color:#f2ece1}
+.dbg-input input{flex:1;height:36px;border-radius:9px;background:rgba(255,250,240,.06);border:1px solid rgba(255,244,226,.20);color:#f2ece1;font-family:inherit;font-size:12px;padding:0 11px;outline:none}
+.dbg-input input:focus{border-color:rgba(255,244,226,.5)}
 .dbg-input button,.dbg-actions button,.dbg-states button{
-  background:rgba(255,250,240,.07);border-color:rgba(255,244,226,.20);color:#e9e2d6;
+  height:36px;padding:0 14px;border-radius:9px;cursor:pointer;font-family:inherit;
+  background:rgba(255,250,240,.07);border:1px solid rgba(255,244,226,.20);color:#e9e2d6;font-size:12px;font-weight:600;
 }
-.dbg-states button.on{background:#e8c25b;border-color:#e8c25b;color:#1a1712}
-.log{background:rgba(255,250,240,.04);border-color:rgba(255,244,226,.14);color:#cfc7ba}
-.log .t{color:#8f897c}
+.dbg-input button:hover,.dbg-actions button:hover{background:rgba(255,250,240,.14)}
+.dbg-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.dbg-actions button{height:38px}
+.dbg-actions button.warn{color:#ffd98a;border-color:rgba(232,194,91,.4)}
+.log{background:rgba(255,250,240,.04);border:1px solid rgba(255,244,226,.14);border-radius:10px;padding:10px 12px;font-size:11px;line-height:1.8;color:#cfc7ba;max-height:78px;overflow-y:auto}
+.log .t{color:#8f897c;margin-right:8px}
 .log .ev{color:#e9e2d6}
 .log .ev.ok{color:#a8d8b6}
 .log .ev.warn{color:#f0c089}
-.dbg-note{color:#8f897c}
+.dbg-states{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dbg-states button{height:38px;font-size:11.5px;padding:0}
+.dbg-states button.on{background:#e8c25b;border-color:#e8c25b;color:#1a1712}
+.dbg-note{font-size:10.5px;color:#8f897c;line-height:1.7;margin-top:9px}
 .dbg-note b{color:#ffd98a}
-/* ---- 手指弹出圆：编号换成背景数字切图（1 号起）+ 一层柔和投影，把圆从底图上托起来 ---- */
-.finger-dot{
-  background-image:var(--plate,none);
-  background-size:74% 74%;
-  background-position:center;
-  background-repeat:no-repeat;
-  box-shadow:
-    0 0 0 2px rgba(255,246,232,.18),
-    0 12px 22px -8px rgba(0,0,0,.70),
-    0 24px 40px -20px rgba(0,0,0,.58),
-    0 0 16px 3px var(--fg,rgba(215,187,182,.4));
-}
-.finger-dot[style*="--plate"]{color:transparent}
-.finger-dot.win{
-  box-shadow:0 0 0 4px rgba(255,246,232,.32), 0 14px 26px -8px rgba(0,0,0,.76), 0 30px 52px -22px rgba(0,0,0,.62);
-}
-.finger-dot .fcrown{color:#ffd98a}
 
-/* ---- 返回 / 设置：整颗按钮直接用切图，去掉自绘箭头与齿轮 ---- */
-.focus-back,.tb-back,#btnSetup{
-  background:#0000!important;border:0!important;box-shadow:none!important;
-  background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important;
-}
-.focus-back,.tb-back{background-image:url("../../ui/sliced/常用/btn_03_arrow_left_green.png")!important}
-#btnSetup{background-image:url("../../ui/sliced/2ui/2ui_08_icon_gear_orange.png")!important}
-.focus-back>svg,.tb-back>svg,#btnSetup>svg{opacity:0}
-
-/* ---- 手指弹出圆放大 + 中间号字加大（位置/交互不动） ---- */
-.finger-dot{
-  width:64px;height:64px;margin:-32px 0 0 -32px;
-  background-size:82% 82%;
-  box-shadow:
-    0 0 0 2px rgba(255,246,232,.18),
-    0 14px 24px -8px rgba(0,0,0,.72),
-    0 26px 42px -20px rgba(0,0,0,.58),
-    0 0 18px 4px var(--fg,rgba(215,187,182,.4));
-}
-.finger-dot .fcrown{top:-19px}
-.finger-dot .fcrown svg{width:18px;height:18px}
+/* ============ 窄屏兜底 ============ */
 @media (max-width:640px){
+  .focus-back{width:42px;height:42px;top:12px;left:12px}
+  .count-ctl{top:12px;right:12px}
+  .count-btn{height:42px;min-width:76px;font-size:14px;padding:0 12px}
+  .count-menu{grid-template-columns:repeat(4,40px);gap:6px;padding:8px}
+  .count-opt{width:40px;height:40px;font-size:15px}
+  .focus-inner{gap:12px;padding:18px}
+  .fi-main{font-size:clamp(20px,5.4vw,24px)}
+  .fi-main.is-prompt{font-size:clamp(22px,6vw,28px)}
+  .fi-main.is-count{font-size:48px}
+  .fi-main.is-single{font-size:clamp(26px,7vw,34px)}
+  .fi-sub{font-size:12.5px}
   .finger-dot{width:56px;height:56px;margin:-28px 0 0 -28px;background-size:82% 82%}
   .finger-dot .fcrown{top:-16px}
 }
-/* ---- 焦点态小字改浅色高对比（原来 <b> 里的秒数还是深色） ---- */
-.fi-target,.fi-target b,.fi-sub{color:#fff8ee!important}
-.fi-sub{color:rgba(255,248,238,.94)!important}
-.fi-target,.fi-target b,.fi-main,.fi-sub,.pad-top,.pad-sub{text-shadow:0 2px 10px rgba(0,0,0,.82), 0 0 3px rgba(0,0,0,.55)}
-
 </style>
 </head>
 <body>
 <div class="desk">
-  <div class="st-card" id="card" data-phase="idle">
+  <div class="st-card is-focus" id="card" data-phase="idle">
 
-    <!-- 同时按住：左上角返回，单击直接回启动页 -->
-    <a class="focus-back" id="focusBack" href="../../design/design-shell.html" title="返回启动页" aria-label="返回启动页">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M14.5 5.5 8 12l6.5 6.5"/>
-      </svg>
-    </a>
+    <!-- 左上角返回启动页（单击直接返回） -->
+    <a class="focus-back" id="focusBack" href="../../design/design-shell.html" title="返回启动页" aria-label="返回启动页"></a>
 
-    <!-- 顶栏 -->
-    <header class="topbar">
-      <div class="tb-left">
-        <a class="tb-back" id="btnBack" href="../../design/design-shell.html" title="返回启动页" aria-label="返回启动页">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14.5 5.5 8 12l6.5 6.5"/>
-          </svg>
-        </a>
-        <div class="sun-mark">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#988979" stroke-width="1.7" stroke-linecap="round">
-            <circle cx="12" cy="13" r="4.2"/>
-            <path d="M12 3.2v2M4.4 6.4l1.4 1.4M18.2 18.2l1.4 1.4M2.8 13h2M19.2 13h2M4.4 19.6l1.4-1.4M18.2 7.8l1.4-1.4"/>
-          </svg>
-        </div>
-        <div>
-          <div class="tpl">
-            随机起始玩家
-            <span class="mode-chip simul" id="modeChip">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 12V9.6a1.4 1.4 0 0 1 2.8 0V12"/>
-                <path d="M11.8 11.4V7.7a1.4 1.4 0 0 1 2.8 0v4.6"/>
-                <path d="M14.6 11.4V9a1.4 1.4 0 0 1 2.8 0v5.6a4.6 4.6 0 0 1-4.6 4.6h-1a4.4 4.4 0 0 1-3.3-1.5l-2.7-3.2a1.5 1.5 0 0 1 2.3-1.9l1.4 1.5"/>
-              </svg>
-              <span id="modeChipText">同时按住</span>
-            </span>
-          </div>
-          <div class="tb-sub" id="tbSub">看到目标秒数后按住相应时长</div>
-        </div>
+    <!-- 右上角人数控件：只显示当前人数，点一下展开 2–8，选完收起 -->
+    <div class="count-ctl" id="countCtl">
+      <button class="count-btn" id="countBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="玩家人数">
+        <span id="countNow">3</span> 人
+      </button>
+      <div class="count-menu" id="countMenu" role="listbox" aria-label="选择玩家人数" hidden>
+        <button class="count-opt" type="button" role="option" data-count="2">2</button>
+        <button class="count-opt" type="button" role="option" data-count="3">3</button>
+        <button class="count-opt" type="button" role="option" data-count="4">4</button>
+        <button class="count-opt" type="button" role="option" data-count="5">5</button>
+        <button class="count-opt" type="button" role="option" data-count="6">6</button>
+        <button class="count-opt" type="button" role="option" data-count="7">7</button>
+        <button class="count-opt" type="button" role="option" data-count="8">8</button>
       </div>
-      <div class="tb-right">
-        <div class="awake" id="awakeChip"><i></i><span id="awakeText">本轮目标</span></div>
-        <button class="icon-btn" id="btnSetup" title="设置" aria-label="设置">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3.2"/>
-            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.11a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.11A1.7 1.7 0 0 0 4.67 8.6a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.11a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.11a1.7 1.7 0 0 0-1.49 1z"/>
-          </svg>
-        </button>
-        <button class="icon-btn" id="btnDebug" title="调试台" aria-label="调试台">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="16" rx="3"/>
-            <path d="M7 9.5 10 12l-3 2.5M12.5 15h4.5"/>
-          </svg>
-        </button>
-      </div>
-    </header>
+    </div>
 
-    <!-- 主体 -->
+    <!-- 整屏按压区 -->
     <main class="arena">
-
-      <!-- 玩家顺序 -->
-      <section class="panel queue">
-        <div class="p-head"><span>玩家顺序</span><em id="qCount">3 位</em></div>
-        <div class="q-list" id="qList"></div>
-        <div class="q-note" id="qNote">全部玩家按在屏幕任意位置，放满后倒数 3 秒</div>
-      </section>
-
-      <!-- 中央按住区域：同时按住时整个方框可放手指，一人一次只认圆形 -->
       <section class="pad-wrap">
-        <div class="hold-stage" id="holdStage">
-          <button class="pad" id="pad" aria-label="按住计时">
-            <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
-              <circle class="ring-bg" cx="100" cy="100" r="92"></circle>
-              <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="92"></circle>
-            </svg>
-            <!-- 同时按住：所有文字都放在方框内 -->
+        <div class="hold-stage is-square is-simul" id="holdStage">
+          <button class="pad" id="pad" type="button" aria-label="按住区域">
             <span class="focus-inner" id="focusInner">
-              <span class="fi-target" id="fiTarget">本轮目标 <b>5</b> 秒</span>
-              <span class="fi-main" id="fiMain">已就位 0 / 3</span>
+              <span class="fi-main is-prompt" id="fiMain">请把手指放到屏幕上</span>
               <span class="fi-sub" id="fiSub"></span>
             </span>
-            <span class="pad-inner">
-              <span class="pad-top" id="padTop">准备好了吗</span>
-              <span class="pad-main" id="padMain">开始</span>
-              <span class="pad-sub" id="padSub">全部按住后倒数 3 秒</span>
-            </span>
           </button>
-          <button class="fi-again" id="fiAgain" hidden>再来一局</button>
+          <button class="fi-again" id="fiAgain" type="button" hidden>再来一局</button>
           <span class="finger-layer" id="fingerLayer" aria-hidden="true"></span>
-        </div>
-        <div class="pad-caption"><span class="cur-dot" id="curDot"></span><span id="padCaption">待开始 · 共 3 位玩家</span></div>
-        <button class="again-btn" id="againBtn" hidden>再来一局</button>
-        <div class="pad-note" id="padNote"></div>
-      </section>
-
-      <!-- 本轮目标 + 玩法（仅一人一次显示） -->
-      <section class="panel side">
-        <div class="side-plain">
-          <div class="target-card" id="targetCard">
-            <div class="tc-head"><span>本轮目标</span><em id="tcState">已抽取</em></div>
-            <div class="tc-main"><span id="targetNum">5</span><em id="targetUnit">秒</em></div>
-            <div class="tc-note" id="targetNote">看到数字后按住相应时长</div>
-          </div>
-          <div class="how-card">
-            <div class="hc-title">怎么玩</div>
-            <ol class="how-list">
-              <li><b>1</b><span>先看本轮目标秒数，记住它</span></li>
-              <li><b>2</b><span>依次按住中央圆，尽量贴近目标时长</span></li>
-              <li><b>3</b><span>差值最小的人先手，并列只让并列玩家加赛</span></li>
-            </ol>
-            <div class="hc-note">目标始终可见；同时按住模式只保留数字与方框</div>
-          </div>
         </div>
       </section>
     </main>
-
-    <!-- 底栏 -->
-    <footer class="foot">
-      <span id="footLeft">共 <b>3</b> 位玩家 · 目标范围 3–6 秒</span>
-      <span class="foot-right">
-        <button class="link-btn" id="btnRestart" hidden>重新开始</button>
-        <span id="footRight">点击屏幕任意位置开始</span>
-      </span>
-    </footer>
   </div>
 </div>
 
-<div class="scrim" id="scrim"></div>
-
-<!-- ============ 设置抽屉 ============ -->
-<aside class="drawer" id="drawer">
-  <div class="dr-head">
-    <div>
-      <div class="dr-title">设置</div>
-      <div class="dr-sub">改动立即生效</div>
-    </div>
-    <button class="icon-btn" data-close="drawer" title="关闭">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-    </button>
-  </div>
-
-  <div class="dr-body">
-    <div class="sec">
-      <div class="sec-label"><span>玩家数量</span><em>2 – 8 位 · 改动后重新开局</em></div>
-      <div class="stepper">
-        <button class="step-btn" id="countDown" title="减少">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
-        </button>
-        <div class="step-val"><span id="countVal">3</span><em>位</em></div>
-        <button class="step-btn" id="countUp" title="增加">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
-      </div>
-    </div>
-
-    <div class="sec">
-      <div class="sec-label"><span>按住方式</span><em>按人数自动选择</em></div>
-      <div class="ro-row"><span id="modeRo">2–5 人同时按住 · 6–8 人一人一次</span><span class="badge" id="modeRoBadge">同时按住</span></div>
-    </div>
-
-    <div class="sec">
-      <div class="sec-label"><span>目标秒数</span><em>系统随机</em></div>
-      <div class="ro-row"><span>每局随机抽取 3 – 6 秒（6 人以上 3 – 5 秒）</span><span class="badge">不可调</span></div>
-    </div>
-
-    <div class="sec">
-      <div class="sec-label"><span>辅助</span><em>与按住体验相关</em></div>
-      <div class="switch-row">
-        <div class="sw-meta"><b>揭晓提示音</b><small>公布起始玩家时播放一声轻提示</small></div>
-        <button class="sw on" id="swSound"></button>
-      </div>
-    </div>
-
-    <div class="sec">
-      <div class="sec-label"><span>调试</span><em>仅开发查看</em></div>
-      <button class="ghost-wide" id="openDbgFromSetup">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9.5 10 12l-3 2.5M12.5 15h4.5"/></svg>
-        打开调试台
-      </button>
-    </div>
-  </div>
-
-  <div class="dr-foot">
-    <button class="btn-ghost" data-close="drawer">取消</button>
-    <button class="btn-solid" data-close="drawer">完成</button>
-  </div>
-</aside>
-
-<!-- ============ 调试窗口（W-002 专属） ============ -->
+<!-- ============ 调试窗口（W-002 专属，仅 #view=debug 打开） ============ -->
 <aside class="dbg" id="dbg">
   <div class="dbg-head">
     <div>
       <div class="dbg-eyebrow">Debug · W-002 · start-player</div>
       <div class="dbg-title">随机起始玩家 调试台</div>
     </div>
-    <button class="icon-btn" data-close="dbg" title="关闭">
+    <button class="icon-btn" id="dbgClose" type="button" title="关闭" aria-label="关闭调试台">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
   </div>
@@ -1214,7 +322,6 @@ table.dbg-tbl tr.on td{background:rgba(232,194,91,.14);color:#fff6e8}
         <div><small>FINGERS</small><b id="dbgFingers">0 / 3</b></div>
         <div><small>HELD</small><b id="dbgHeld">0.00 s</b></div>
       </div>
-      <div class="dbg-note">目标秒数会直接展示在玩法界面，这里同步显示当前值。</div>
     </div>
 
     <div class="dbg-card">
@@ -1229,15 +336,16 @@ table.dbg-tbl tr.on td{background:rgba(232,194,91,.14);color:#fff6e8}
       <div class="dbg-card-title">控制</div>
       <div class="dbg-input">
         <input id="dbgTargetInput" type="number" min="3" max="6" step="1" value="5" aria-label="强制目标秒数" />
-        <button id="dbgApply">强制目标</button>
-        <button id="dbgDraw">重抽</button>
+        <button id="dbgApply" type="button">强制目标</button>
+        <button id="dbgDraw" type="button">重抽</button>
       </div>
       <div class="dbg-actions">
-        <button id="dbgSim">模拟完成一局</button>
-        <button id="dbgTie">模拟并列</button>
-        <button id="dbgReset" class="warn">重置到待开始</button>
+        <button id="dbgSim" type="button">模拟完成一局</button>
+        <button id="dbgTie" type="button">模拟并列</button>
+        <button id="dbgReset" type="button" class="warn">重置到待开始</button>
+        <button id="dbgClose2" type="button">关闭调试台</button>
       </div>
-      <div class="dbg-note">强制目标会重置本局从 1 号重新开始，便于核对判定。</div>
+      <div class="dbg-note">强制目标会重置本局并重新开始等待手指。</div>
     </div>
 
     <div class="dbg-card">
@@ -1248,26 +356,25 @@ table.dbg-tbl tr.on td{background:rgba(232,194,91,.14);color:#fff6e8}
     <div class="dbg-card">
       <div class="dbg-card-title">视觉状态</div>
       <div class="dbg-states">
-        <button data-dbg-state="idle">待开始</button>
-        <button data-dbg-state="waiting">等待手指</button>
-        <button data-dbg-state="countdown">倒计时</button>
-        <button data-dbg-state="holding">按住中</button>
-        <button data-dbg-state="reveal">揭晓</button>
-        <button data-dbg-state="sequential">一人一次</button>
+        <button type="button" data-dbg-state="idle">待开始</button>
+        <button type="button" data-dbg-state="waiting">等待手指</button>
+        <button type="button" data-dbg-state="prepare">准备</button>
+        <button type="button" data-dbg-state="go">开始</button>
+        <button type="button" data-dbg-state="holding">默数</button>
+        <button type="button" data-dbg-state="reveal">揭晓</button>
       </div>
-      <div class="dbg-note">切换会真实改变当前状态，用于核对配色与文案。</div>
+      <div class="dbg-note">切换为冻结演示态，便于核对文案。</div>
     </div>
   </div>
 </aside>
 
 <script>
 /* ============================================================
-   W-002 随机起始玩家 · 可操作设计稿 v2
-   - 2–5 人：全部按住 → 3 秒倒数 → 统一计时 → 同时松开
-   - 6–8 人：自动改为一人一次（依次按住）
-   - 目标：2–5 人（同时按住）落在 3–6 整数秒，6–8 人（一人一次）落在 3–5 整数秒；
-           抽到后只在内存保存，揭晓前不渲染
-   - 并列：只让并列玩家加赛，加赛仍为同时按住
+   W-002 随机起始玩家 · 整屏按压版 v3.0
+   - 2–8 人统一同时按住：手指人数实时计数 1/N…N/N
+   - 人数放满：中央「请在心中默数到 X 秒，X 秒时松手」+ 小字「准备」→「开始」
+   - 「开始」之后只留一行大字「本轮目标 X 秒」，玩家心里默数
+   - 全部松手后统计并揭晓；并列只让并列玩家加赛
    ============================================================ */
 
 const COLORS = [
@@ -1281,92 +388,55 @@ const COLORS = [
   {c:'#77908d', d:'#758f8a', s:'#808886'}
 ];
 const NAMES = ['小鹿','阿泽','楠楠','团子','老周','Yuki','大熊','Kiki'];
+const MIN_COUNT = 2;
+const MAX_COUNT = 8;
+const DEFAULT_COUNT = 3;
+const PREPARE_MS = 1200;      // 「准备」停留时长
+const GO_MS = 900;            // 「开始」喊出后到切单行大字的时长（计时从喊出「开始」算起）
+const TIE_EPS = 0.005;        // 与界面显示精度一致，避免“显示相同却判出胜负”
 const SAMPLE_OFFSET = [-1.1, 0.35, -2.2, 1.4, -0.55, 2.1, -1.7, 0.8];
-const RING_C = 2 * Math.PI * 92;
-const MIN_HOLD = 0.4;        // 一人一次：低于 0.4 秒视为误触，不计成绩
-const TIE_EPS = 0.005;       // 与界面显示精度一致，避免“显示相同却判出胜负”
-const SIMUL_MAX = 5;         // 2–5 人同时按住；6 人及以上改一人一次
-const COUNTDOWN_SEC = 3;     // 就位后的准备倒数
 const CROWN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17.5h16M4.6 8.4l3.7 2.4 3.7-5 3.7 5 3.7-2.4-1.7 7.6H6.3L4.6 8.4Z"/></svg>';
-const CROWN = `<span class="q-crown">${CROWN_SVG}</span>`;
-/* 演示用玩家点：默认铺到整屏，不再挤在正中央 */
+/* 背景数字切图：1 号 → num_02_digit_1，依此类推，绝不出现 0 号牌 */
+const NUM_PLATE = ['num_01_digit_0_yellow','num_02_digit_1_teal','num_03_digit_2_coral','num_04_digit_3_purple','num_05_digit_4_yellow','num_06_digit_5_blue','num_07_digit_6_green','num_08_digit_7_red','num_09_digit_8_lavender','num_10_digit_9_mint'];
 const DEMO_POS = [
   {x:12,y:14},{x:86,y:18},{x:16,y:84},{x:82,y:80},{x:50,y:8},
   {x:7,y:50},{x:93,y:52},{x:50,y:94}
 ];
-/* 方形四角位置：用于演示整块方形都能按 */
 const SPREAD_POS = [
   {x:10,y:11},{x:90,y:12},{x:11,y:90},{x:89,y:88},
   {x:50,y:6},{x:6,y:50},{x:94,y:50},{x:50,y:94}
 ];
 
-const card      = document.getElementById('card');
-const pad       = document.getElementById('pad');
-const holdStage = document.getElementById('holdStage');
-const ringFg    = document.getElementById('ringFg');
-const padTop    = document.getElementById('padTop');
-const padMain   = document.getElementById('padMain');
-const padSub    = document.getElementById('padSub');
-const padCaption= document.getElementById('padCaption');
-const padNote   = document.getElementById('padNote');
+const card        = document.getElementById('card');
+const holdStage   = document.getElementById('holdStage');
+const pad         = document.getElementById('pad');
+const focusInner  = document.getElementById('focusInner');
+const fiMain      = document.getElementById('fiMain');
+const fiSub       = document.getElementById('fiSub');
+const fiAgain     = document.getElementById('fiAgain');
 const fingerLayer = document.getElementById('fingerLayer');
-const curDot    = document.getElementById('curDot');
-const qList     = document.getElementById('qList');
-const qCount    = document.getElementById('qCount');
-const qNote     = document.getElementById('qNote');
-const targetCard= document.getElementById('targetCard');
-const targetNum = document.getElementById('targetNum');
-const targetUnit= document.getElementById('targetUnit');
-const targetNote= document.getElementById('targetNote');
-const tcState   = document.getElementById('tcState');
-const fiTarget  = document.getElementById('fiTarget');
-const fiMain    = document.getElementById('fiMain');
-const fiSub     = document.getElementById('fiSub');
-const fiAgain   = document.getElementById('fiAgain');
-const awakeChip = document.getElementById('awakeChip');
-const awakeText = document.getElementById('awakeText');
-const footLeft  = document.getElementById('footLeft');
-const footRight = document.getElementById('footRight');
-const btnRestart= document.getElementById('btnRestart');
-const againBtn  = document.getElementById('againBtn');
-const modeChip  = document.getElementById('modeChip');
-const modeChipText = document.getElementById('modeChipText');
-const tbSub     = document.getElementById('tbSub');
-const modeRo    = document.getElementById('modeRo');
-const modeRoBadge = document.getElementById('modeRoBadge');
+const countCtl    = document.getElementById('countCtl');
+const countBtn    = document.getElementById('countBtn');
+const countNow    = document.getElementById('countNow');
+const countMenu   = document.getElementById('countMenu');
 
-let count = 3;
+let count = DEFAULT_COUNT;
 let players = [];
-let phase = 'idle';        // idle | waiting | countdown | holding | sequential | reveal
-let mode = 'simul';        // simul 同时按住 | seq 一人一次
+let phase = 'idle';          // idle | waiting | prepare | go | holding | reveal
 let target = null;
-let round = null;          // null=全体；数组=并列加赛的玩家索引
-let cur = 0;               // 一人一次当前玩家
-let seqQueue = [];
-let seqStep = 0;
-let seqPause = false;      // 一人一次：记录成绩后的 0.7 秒停顿
-let seqHolding = false;
-let fingers = new Map();   // pointerId -> {idx,x,y,active,held}
-let countdownRemain = COUNTDOWN_SEC;
-let countdownEndAt = 0;
+let round = null;            // null=全体；数组=并列加赛的玩家索引
+let fingers = new Map();     // pointerId -> {idx,x,y,active,held}
+let prepareTimer = 0;
+let goTimer = 0;
 let holdStartAt = 0;
-let elapsed = 0;
-let raf = 0;
-let advanceTimer = 0;
-let warnUntil = 0;
-let warnTimer = 0;
-let hintUntil = 0;
-let hintTimer = 0;
-let abortTimer = 0;
-let soundOn = true;
 let winnerIdx = null;
 let winners = [];
-let demo = false;          // 演示态冻结：不接管真实指针、不跑计时
+let demo = false;            // 演示态冻结：不接管真实指针、不跑计时
 let startedAt = performance.now();
 
 /* ---------- 模型 ---------- */
 function buildPlayers(n){
-  players = NAMES.slice(0, n).map((nm, i)=>({name:nm, col:COLORS[i], held:null}));
+  players = Array.from({length: n}, (_, i)=>({name: NAMES[i] || `玩家${i+1}`, col: COLORS[i % COLORS.length], held: null}));
 }
 function fmt(s){ return s.toFixed(2); }
 function participants(){ return round ? round.slice() : players.map((_, i)=>i); }
@@ -1378,55 +448,41 @@ function results(){
     .sort((a, b)=>a.diff - b.diff);
 }
 function activeCount(){ let n = 0; fingers.forEach(f=>{ if(f.active) n++; }); return n; }
-function releasedCount(){ let n = 0; fingers.forEach(f=>{ if(!f.active) n++; }); return n; }
-/* 目标秒数：同时按住（2–5 人）落在 3–6 秒；一人一次（6–8 人）落在 3–5 秒 */
-function drawTarget(m){ return 3 + Math.floor(Math.random() * ((m || mode) === 'seq' ? 3 : 4)); }
-function modePreview(){ return count <= SIMUL_MAX ? 'simul' : 'seq'; }
-function winnerColor(){
-  if(phase === 'reveal' && winnerIdx != null) return players[winnerIdx].col;
-  if(phase === 'sequential') return players[cur].col;
-  return COLORS[0];
-}
+function drawTarget(){ return 3 + Math.floor(Math.random() * 4); }   // 3–6 秒整数
 
 /* ---------- 渲染 ---------- */
 function renderAll(){
   card.dataset.phase = phase;
-  card.classList.toggle('is-focus', mode === 'simul');
-  const col = winnerColor();
-  card.style.setProperty('--pc', col.c);
-  card.style.setProperty('--pcd', col.d);
-  card.style.setProperty('--pcs', col.s);
-  renderMode();
-  renderPad();
   renderFocus();
   renderFingers();
-  renderQueue();
-  renderSide();
-  renderFooter();
+  renderCount();
+  fiAgain.hidden = phase !== 'reveal';
+  fiAgain.textContent = winners.length > 1 ? '并列加赛' : '再来一局';
   syncDebug();
 }
 
 function renderFocus(){
-  if(!fiMain) return;
-  fiTarget.style.display = '';
-  fiSub.classList.remove('show');
+  fiSub.classList.remove('show', 'is-go');
   fiSub.textContent = '';
-  const t = target == null ? '—' : target;
-  if(phase === 'idle' || phase === 'waiting'){
-    fiTarget.innerHTML = `本轮目标 <b>${t}</b> 秒`;
-    fiMain.textContent = `已就位 ${fingers.size} / ${expected()}`;
-    if(phase === 'waiting' && performance.now() < hintUntil){
-      fiSub.textContent = '有手指离开，请全部重新按住';
-      fiSub.classList.add('show');
-    }
-  } else if(phase === 'countdown'){
-    fiTarget.innerHTML = `本轮目标 <b>${t}</b> 秒`;
-    fiMain.innerHTML = `准备开始 <b>${Math.max(1, Math.ceil(countdownRemain))}</b>`;
+  fiMain.className = 'fi-main';
+  if(phase === 'idle'){
+    fiMain.classList.add('is-prompt');
+    fiMain.textContent = '请把手指放到屏幕上';
+  } else if(phase === 'waiting'){
+    fiMain.classList.add('is-count');
+    fiMain.textContent = `${fingers.size}/${expected()}`;
+  } else if(phase === 'prepare'){
+    fiMain.textContent = `请在心中默数到 ${target} 秒，${target} 秒时松手`;
+    fiSub.textContent = '准备';
+    fiSub.classList.add('show');
+  } else if(phase === 'go'){
+    fiMain.textContent = `请在心中默数到 ${target} 秒，${target} 秒时松手`;
+    fiSub.textContent = '开始';
+    fiSub.classList.add('show', 'is-go');
   } else if(phase === 'holding'){
-    fiTarget.innerHTML = `本轮目标 <b>${t}</b> 秒`;
-    fiMain.textContent = `心中默数到 ${t} 秒松手`;
+    fiMain.classList.add('is-single');
+    fiMain.innerHTML = `本轮目标 <b>${target}</b> 秒`;
   } else if(phase === 'reveal'){
-    fiTarget.innerHTML = `本轮目标 <b>${t}</b> 秒`;
     if(winners.length > 1){
       fiMain.textContent = '平局';
       fiSub.textContent = winners.map(w=>`${w.i+1} 号`).join('、') + ' · 只让并列玩家加赛';
@@ -1437,136 +493,18 @@ function renderFocus(){
     }
     fiSub.classList.add('show');
   }
-  fiAgain.hidden = !(mode === 'simul' && phase === 'reveal');
-  fiAgain.textContent = winners.length > 1 ? '并列加赛' : '再来一局';
 }
 
-function renderMode(){
-  const tie = !!round;
-  const seq = mode === 'seq';
-  const label = seq
-    ? (tie ? '加赛 · 一人一次' : '一人一次')
-    : (tie ? '加赛 · 同时按住' : '同时按住');
-  modeChip.classList.toggle('seq', seq && !tie);
-  modeChip.classList.toggle('tie', tie);
-  modeChip.classList.toggle('simul', !seq && !tie);
-  modeChipText.textContent = label;
-  tbSub.textContent = seq ? '依次按住中央圆，松手停止计时' : `全部按在屏幕任意位置，倒数 ${COUNTDOWN_SEC} 秒后统一计时`;
-  if(modeRo) modeRoBadge.textContent = label;
+function renderCount(){
+  countNow.textContent = String(count);
+  countMenu.querySelectorAll('.count-opt').forEach(b=>{
+    const on = parseInt(b.dataset.count, 10) === count;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
 }
 
-function renderPad(){
-  const stageHot = (phase === 'idle' && modePreview() === 'simul') || phase === 'waiting';
-  holdStage.classList.toggle('is-simul', stageHot);
-  holdStage.classList.toggle('is-square', mode === 'simul');
-  pad.classList.toggle('is-holding', phase === 'holding' || (phase === 'sequential' && seqHolding));
-  pad.classList.toggle('is-countdown', phase === 'countdown');
-  pad.classList.toggle('waiting', phase === 'waiting');
-  padMain.className = 'pad-main';
-  padNote.textContent = '';
-
-  if(phase === 'idle'){
-    padTop.textContent = '准备好了吗';
-    padMain.textContent = '开始';
-    padSub.textContent = modePreview() === 'simul' ? '点击屏幕任意位置开始' : '6 人以上自动一人一次';
-    paintRing(0);
-  } else if(phase === 'waiting'){
-    const need = expected();
-    padTop.textContent = '全部就位';
-    padMain.classList.add('is-small');
-    padMain.textContent = `${fingers.size} / ${need}`;
-    padSub.textContent = '手指按在屏幕上，别松开';
-    paintRing(need ? fingers.size / need : 0);
-    if(performance.now() < hintUntil){
-      padSub.textContent = '有手指离开，请全部重新按住';
-      padNote.textContent = '倒计时中断，需重新就位';
-    }
-  } else if(phase === 'countdown'){
-    padTop.textContent = '准备开始';
-    padMain.classList.add('is-time');
-    padMain.textContent = String(Math.max(1, Math.ceil(countdownRemain)));
-    padSub.textContent = '手指保持按住，别松开';
-    paintRing(countdownRemain / COUNTDOWN_SEC);
-  } else if(phase === 'holding'){
-    padTop.textContent = '全部按住';
-    padMain.classList.add('is-time');
-    padMain.textContent = fmt(elapsed);
-    padSub.textContent = `松开即记录 · 已松 ${releasedCount()} / ${fingers.size}`;
-    paintRing(elapsed / 6);
-  } else if(phase === 'sequential'){
-    padTop.textContent = `第 ${cur+1} 位`;
-    if(seqHolding){
-      /* 进行中不显示任何计时：只提示默数 */
-      padMain.classList.remove('is-time');
-      padMain.textContent = '默数';
-      padSub.textContent = '心中默数，松开停止';
-      paintRing(0);
-    } else if(seqPause){
-      padMain.classList.add('is-small');
-      padMain.textContent = '准备';
-      padSub.textContent = '稍候，马上到下一位';
-      paintRing(0);
-    } else {
-      padMain.textContent = '按住';
-      padSub.textContent = '松开结束计时';
-      paintRing(0);
-    }
-    if(performance.now() < warnUntil){
-      padSub.textContent = '按得太短，请重新按住';
-      padNote.textContent = '少于 0.4 秒不计成绩';
-    } else if(performance.now() < hintUntil){
-      padSub.textContent = '检测到鼠标，已切换为一人一次';
-      padNote.textContent = '鼠标无法多指，本轮改为一人一次';
-    }
-  } else {
-    padTop.textContent = winners.length > 1 ? '并列' : '起始玩家';
-    padMain.textContent = winners.length > 1 ? '平局' : `${winnerIdx + 1} 号`;
-    padSub.textContent = winners.length > 1
-      ? winners.map(w=>`${w.i+1} 号`).join('、') + ' · 只让并列玩家加赛'
-      : `差 ${fmt(results().length ? results()[0].diff : 0)} 秒`;
-    paintRing(0);
-  }
-
-  if(phase === 'waiting'){
-    padCaption.textContent = `已就位 ${fingers.size} / ${expected()} · 放满后倒数 ${COUNTDOWN_SEC} 秒`;
-  } else if(phase === 'countdown'){
-    padCaption.textContent = `倒数 ${Math.max(1, Math.ceil(countdownRemain))} 秒 · 统一开始计时`;
-  } else if(phase === 'holding'){
-    padCaption.textContent = `同时计时中 · 已松开 ${releasedCount()} / ${fingers.size}`;
-  } else if(phase === 'sequential'){
-    padCaption.textContent = `当前第 ${cur+1} 位`;
-  } else if(phase === 'reveal'){
-    padCaption.textContent = winners.length > 1
-      ? '并列 · 只让并列玩家加赛'
-      : `第 ${winnerIdx+1} 位`;
-  } else {
-    padCaption.textContent = `待开始 · 共 ${count} 位玩家`;
-  }
-  curDot.style.background = winnerColor().c;
-  againBtn.hidden = (phase !== 'reveal');
-  againBtn.textContent = winners.length > 1 ? '并列加赛' : '再来一局';
-}
-
-/* 计时中的轻量刷新：只更新圆内数字与进度环 */
-function renderPadLive(){
-  if(phase === 'countdown'){
-    padMain.textContent = String(Math.max(1, Math.ceil(countdownRemain)));
-    paintRing(countdownRemain / COUNTDOWN_SEC);
-    padCaption.textContent = `倒数 ${Math.max(1, Math.ceil(countdownRemain))} 秒 · 统一开始计时`;
-  } else if(phase === 'holding'){
-    padMain.textContent = fmt(elapsed);
-    paintRing(elapsed / 6);
-    padSub.textContent = `松开即记录 · 已松 ${releasedCount()} / ${fingers.size}`;
-    padCaption.textContent = `同时计时中 · 已松开 ${releasedCount()} / ${fingers.size}`;
-  }
-  renderFocus();
-  syncDebugLive();
-}
-
-/* 背景数字切图：1 号 → num_02_digit_1，依此类推，绝不出现 0 号牌 */
-const NUM_PLATE = ['num_01_digit_0_yellow','num_02_digit_1_teal','num_03_digit_2_coral','num_04_digit_3_purple','num_05_digit_4_yellow','num_06_digit_5_blue','num_07_digit_6_green','num_08_digit_7_red','num_09_digit_8_lavender','num_10_digit_9_mint'];
-
-/* 多点触摸点：编号 + 玩家配色，位置按方框内百分比；揭晓时赢家放大、其他变暗 */
+/* 多点触摸点：编号 + 玩家配色，位置按按压区百分比；揭晓时赢家放大、其他变暗 */
 function renderFingers(){
   const isReveal = phase === 'reveal';
   const html = [];
@@ -1588,206 +526,69 @@ function renderFingers(){
   fingerLayer.innerHTML = html.join('');
 }
 
-function paintRing(p){
-  const v = Math.max(0, Math.min(1, p || 0));
-  ringFg.style.strokeDashoffset = String(RING_C * (1 - v));
-}
-
-function renderQueue(){
-  const inRoundList = participants();
-  const diffMap = {};
-  let order;
-  if(phase === 'reveal'){
-    const res = results();
-    res.forEach(r=>{ diffMap[r.i] = r.diff; });
-    order = res.map(r=>r.i);
-  } else {
-    order = inRoundList.slice();
-  }
-
-  qList.innerHTML = order.map(i=>{
-    const p = players[i];
-    const inRound = !round || round.includes(i);
-    const f = [...fingers.values()].find(x=>x.idx === i);
-    const isCur = (phase === 'sequential' && i === cur);
-    const isWinner = (phase === 'reveal' && winners.some(w=>w.i === i));
-    let meta;
-    if(!inRound){
-      meta = '未加赛';
-    } else if(phase === 'reveal'){
-      meta = `差 ${fmt(diffMap[i])}s`;
-      if(isWinner && winners.length === 1) meta = `起始 · 差 ${fmt(diffMap[i])}s`;
-      if(isWinner && winners.length > 1)   meta = `并列 · 差 ${fmt(diffMap[i])}s`;
-    } else if(phase === 'waiting'){
-      meta = f ? (f.active ? '已就位' : '等待') : '等待就位';
-    } else if(phase === 'countdown'){
-      meta = '已就位';
-    } else if(phase === 'holding'){
-      meta = p.held != null ? `${fmt(p.held)} 秒` : (f && f.active ? '按住中' : '等待');
-    } else if(phase === 'sequential'){
-      if(p.held != null) meta = '已完成';   // 全部按完才揭晓，进行中不显示时长
-      else if(isCur) meta = seqHolding ? '按住中' : (seqPause ? '已记录' : '轮到你');
-      else meta = '等待';
-    } else {
-      meta = p.held != null ? `${fmt(p.held)} 秒` : '等待';
-    }
-    const cls = ['q-row'];
-    if(isCur) cls.push('current');
-    if(p.held != null) cls.push('done');
-    if(isWinner) cls.push('winner');
-    if(!inRound) cls.push('muted');
-    return `<div class="${cls.join(' ')}" style="--rc:${p.col.c};--rcd:${p.col.d};--rcs:${p.col.s}">
-      <span class="q-dot">${i+1}</span>
-      ${isWinner ? CROWN : ''}
-      <span class="q-meta">${meta}</span>
-    </div>`;
-  }).join('');
-
-  qCount.textContent = `${round ? round.length : count} 位`;
-  if(phase === 'reveal'){
-    qNote.textContent = winners.length > 1
-      ? '并列 · 只让并列玩家加赛'
-      : '按与目标秒数的差值排序，差值最小者先手';
-  } else {
-    qNote.textContent = round
-      ? '并列加赛 · 仅并列玩家参与，全部同时按住'
-      : mode === 'simul'
-        ? `全部玩家按在屏幕任意位置，放满后倒数 ${COUNTDOWN_SEC} 秒`
-        : '按顺序轮流按住中央圆，松手停止';
-  }
-}
-
-function renderSide(){
-  const has = target != null;
-  targetCard.classList.toggle('revealed', phase === 'reveal');
-  targetNum.textContent = has ? String(target) : '—';
-  targetUnit.style.display = has ? '' : 'none';
-  tcState.textContent = has ? '直接显示' : '待抽取';
-  targetNote.textContent = phase === 'reveal'
-    ? `本局目标 ${target} 秒 · 最接近者先手`
-    : '看到数字后按住相应时长';
-  awakeChip.classList.toggle('is-open', has);
-  awakeText.textContent = has ? `目标 ${target} 秒` : '本轮目标';
-}
-
-function renderFooter(){
-  btnRestart.hidden = (phase !== 'sequential');
-  if(phase === 'idle'){
-    footLeft.innerHTML = `共 <b>${count}</b> 位玩家 · 本轮目标 <b>${target}</b> 秒`;
-    footRight.textContent = `点击开始 · ${modePreview() === 'simul' ? '同时按住' : '一人一次'}`;
-  } else if(phase === 'waiting'){
-    footLeft.innerHTML = `已就位 <b>${fingers.size}</b> / ${expected()} 位 · 每人一根手指`;
-    footRight.textContent = `全部按住后倒数 ${COUNTDOWN_SEC} 秒`;
-  } else if(phase === 'countdown'){
-    footLeft.innerHTML = `倒数 <b>${Math.max(1, Math.ceil(countdownRemain))}</b> 秒 · 统一开始计时`;
-    footRight.textContent = '手指保持按住';
-  } else if(phase === 'holding'){
-    footLeft.innerHTML = `已松开 <b>${releasedCount()}</b> / ${fingers.size} · 松开即记录`;
-    footRight.textContent = '全部松开后揭晓';
-  } else if(phase === 'sequential'){
-    footLeft.innerHTML = `第 <b>${cur+1}</b> / ${seqQueue.length || expected()} 位 · 轮流按住中央圆`;
-    footRight.textContent = '本局进行中';
-  } else {
-    footLeft.innerHTML = `本局目标 <b>${target}</b> 秒 · 结果已出`;
-    footRight.textContent = winners.length > 1 ? '并列 · 只让并列玩家加赛' : '再来一局或调整人数';
-  }
-}
-
 /* ---------- 流程 ---------- */
-function stopTimers(){
-  cancelAnimationFrame(raf);
-  clearTimeout(advanceTimer);
-  clearTimeout(warnTimer);
-  clearTimeout(abortTimer);
-  clearTimeout(hintTimer);
+function clearTimers(){
+  clearTimeout(prepareTimer);
+  clearTimeout(goTimer);
+  prepareTimer = 0;
+  goTimer = 0;
 }
 
-/* 开始一轮：participantIdxs 为 null 表示全员，否则为并列加赛名单 */
-function beginRound(participantIdxs, forced){
-  stopTimers();
+/* 开始新一轮：participantIdxs 为 null 表示全员，否则为并列加赛名单；forced 用于调试 */
+function startRound(participantIdxs, forced){
+  clearTimers();
   demo = false;
   round = participantIdxs ? participantIdxs.slice() : null;
-  const ps = participants();
   players.forEach(p=>{ p.held = null; });
-  mode = round ? 'simul' : (count <= SIMUL_MAX ? 'simul' : 'seq');
-  /* 数字从一开始就展示：已有目标沿用，否则按当前模式抽一个；forced 用于调试 */
   if(Number.isInteger(forced) && forced >= 3 && forced <= 6) target = forced;
-  else if(target == null) target = drawTarget(mode);
-  winnerIdx = null; winners = [];
-  elapsed = 0;
+  else target = drawTarget();
+  winnerIdx = null;
+  winners = [];
   fingers.clear();
-  seqQueue = []; seqStep = 0; seqPause = false; seqHolding = false;
-  warnUntil = 0; hintUntil = 0;
-  if(mode === 'simul'){
-    phase = 'waiting';
-  } else {
-    phase = 'sequential';
-    seqQueue = ps.slice();
-    seqStep = 0;
-    cur = seqQueue[0];
-  }
-  pad.classList.remove('is-holding', 'is-countdown');
-  paintRing(0);
+  holdStartAt = 0;
+  phase = 'idle';
   renderAll();
-  log(`ROUND_START mode=${mode} target=${target} players=${ps.map(i=>i+1).join(',')}`, 'ok');
+  log(`ROUND_START target=${target} players=${participants().map(i=>i+1).join(',')}`, 'ok');
 }
-function startGame(){ beginRound(null); }
-
-/* 手指放满：进入 3 秒倒数，目标数字已提前展示 */
-function startCountdown(){
-  if(phase !== 'waiting') return;
-  phase = 'countdown';
-  countdownRemain = COUNTDOWN_SEC;
-  countdownEndAt = performance.now() + COUNTDOWN_SEC * 1000;
-  log(`COUNTDOWN start target=${target} fingers=${fingers.size}`, 'warn');
-  renderAll();
-  cancelAnimationFrame(raf);
-  raf = requestAnimationFrame(countdownTick);
-}
-function countdownTick(){
-  if(phase !== 'countdown') return;
-  countdownRemain = Math.max(0, (countdownEndAt - performance.now()) / 1000);
-  if(countdownRemain <= 0){ beginHolding(); return; }
-  renderPadLive();
-  raf = requestAnimationFrame(countdownTick);
+function resetGame(){
+  startRound(null);
+  log('RESET', '');
 }
 
-/* 倒数结束：所有手指从同一时刻开始计时 */
-function beginHolding(){
-  cancelAnimationFrame(raf);
-  pad.classList.remove('is-countdown');
-  phase = 'holding';
+/* 所有手指放满：进入「准备」阶段 */
+function startPrepare(){
+  if(phase !== 'waiting' && phase !== 'idle') return;
+  if(target == null) target = drawTarget();
+  phase = 'prepare';
+  clearTimeout(prepareTimer);
+  clearTimeout(goTimer);
+  renderAll();
+  log(`PREPARE_START target=${target} fingers=${fingers.size}`, 'warn');
+  prepareTimer = setTimeout(enterGo, PREPARE_MS);
+}
+
+/* 「准备」停一小段后变「开始」，并从喊出「开始」的这一刻开始计时 */
+function enterGo(){
+  if(phase !== 'prepare') return;
+  phase = 'go';
   holdStartAt = performance.now();
-  elapsed = 0;
-  fingers.forEach(f=>{ if(f.active) f.held = null; });
-  log(`HOLD_START fingers=${fingers.size}`, 'ok');
+  fingers.forEach(f=>{ f.active = true; f.held = null; });
   renderAll();
-  raf = requestAnimationFrame(holdTick);
-}
-function holdTick(){
-  if(phase !== 'holding') return;
-  elapsed = (performance.now() - holdStartAt) / 1000;
-  renderPadLive();
-  raf = requestAnimationFrame(holdTick);
+  log(`GO_START target=${target} fingers=${fingers.size}`, 'ok');
+  clearTimeout(goTimer);
+  goTimer = setTimeout(enterHolding, GO_MS);
 }
 
-/* 倒数期间有手指离开：中止回等待，要求全部重新放好 */
-function abortCountdown(){
-  cancelAnimationFrame(raf);
-  phase = 'waiting';
-  countdownRemain = COUNTDOWN_SEC;
-  fingers.clear();
-  pad.classList.remove('is-countdown');
-  hintUntil = performance.now() + 2600;
-  clearTimeout(hintTimer);
-  hintTimer = setTimeout(()=>{ hintUntil = 0; renderAll(); }, 2700);
-  log('COUNTDOWN_ABORT finger left', 'warn');
+/* 喊出「开始」之后：中间只留一行大字 */
+function enterHolding(){
+  if(phase !== 'go') return;
+  phase = 'holding';
   renderAll();
+  log('HOLDING', '');
 }
 
 function reveal(){
-  stopTimers();
-  seqHolding = false;
+  clearTimers();
   phase = 'reveal';
   const res = results();
   if(!res.length){ resetGame(); return; }
@@ -1795,200 +596,110 @@ function reveal(){
   winners = res.filter(r=>Math.abs(r.diff - res[0].diff) <= TIE_EPS);
   fingers.forEach(f=>{ f.active = false; });
   renderAll();
-  targetCard.classList.remove('pop');
-  void targetCard.offsetWidth;
-  targetCard.classList.add('pop');
   log(`REVEAL target=${target} winner=${winners.map(w=>w.i+1).join(',')}${winners.length>1?' (tie)':''}`, 'ok');
   chime();
 }
 
-function resetGame(){
-  stopTimers();
-  demo = false;
-  phase = 'idle';
-  mode = modePreview();
-  target = drawTarget(mode);
-  round = null;
-  cur = 0; elapsed = 0;
-  seqQueue = []; seqStep = 0; seqPause = false; seqHolding = false;
-  fingers.clear();
-  winnerIdx = null; winners = [];
-  warnUntil = 0; hintUntil = 0;
-  players.forEach(p=>{ p.held = null; });
-  pad.classList.remove('is-holding', 'is-countdown');
-  paintRing(0);
-  renderAll();
-  log('RESET', '');
-}
-
-/* ---------- 按住计时 / 多点触控 ---------- */
-/* 一人一次只认中央的圆形；同时按住认整个方形区域 */
-function insideCircle(e){
-  const r = pad.getBoundingClientRect();
-  const cx = r.left + r.width / 2;
-  const cy = r.top + r.height / 2;
-  return Math.hypot(e.clientX - cx, e.clientY - cy) <= r.width / 2 + 2;
-}
-
-function onPadDown(e){
+/* ---------- 按住 / 多点触控 ---------- */
+function onPointerDown(e){
   if(demo) return;
-
-  if(phase === 'idle'){
-    /* 同时按住：方框内任意位置都能开始；一人一次只认圆 */
-    if(modePreview() === 'seq' && !insideCircle(e)) return;
-    e.preventDefault();
-    startGame();
-    return;
-  }
-
-  if(phase === 'waiting'){
-    e.preventDefault();
-    /* 鼠标无法多指：本轮自动退回一人一次 */
-    if(e.pointerType === 'mouse'){ mouseFallback(); return; }
-    if(fingers.size >= expected()) return;
-    const used = [...fingers.values()].map(f=>f.idx);
-    const idx = participants().find(i=>!used.includes(i));
-    if(idx == null) return;
-    const r = holdStage.getBoundingClientRect();
-    fingers.set(e.pointerId, {
-      idx,
-      x: Math.max(3, Math.min(97, (e.clientX - r.left) / r.width * 100)),
-      y: Math.max(3, Math.min(97, (e.clientY - r.top) / r.height * 100)),
-      active: true,
-      held: null
-    });
-    log(`FINGER_DOWN p=${idx+1} (${fingers.size}/${expected()})`, '');
-    if(fingers.size === expected()) startCountdown();
-    else renderAll();
-    return;
-  }
-
-  if(phase === 'sequential'){
-    if(!insideCircle(e)) return;
-    if(seqPause || seqHolding) return;
-    e.preventDefault();
-    seqHolding = true;
-    elapsed = 0;
-    warnUntil = 0;
-    holdStartAt = performance.now();
-    pad.classList.add('is-holding');
-    log(`HOLD_START player=${cur+1} (${players[cur].name})`);
-    renderAll();
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(seqTick);
-    return;
-  }
-}
-
-function seqTick(){
-  if(phase !== 'sequential' || !seqHolding) return;
-  elapsed = (performance.now() - holdStartAt) / 1000;
-  syncDebugLive();          // 内部记录供调试，界面不显示
-  raf = requestAnimationFrame(seqTick);
+  if(phase !== 'idle' && phase !== 'waiting') return;
+  if(fingers.has(e.pointerId)) return;
+  if(fingers.size >= expected()) return;
+  e.preventDefault();
+  const used = [...fingers.values()].map(f=>f.idx);
+  const idx = participants().find(i=>!used.includes(i));
+  if(idx == null) return;
+  const r = holdStage.getBoundingClientRect();
+  fingers.set(e.pointerId, {
+    idx,
+    x: Math.max(3, Math.min(97, (e.clientX - r.left) / r.width * 100)),
+    y: Math.max(3, Math.min(97, (e.clientY - r.top) / r.height * 100)),
+    active: true,
+    held: null
+  });
+  phase = 'waiting';
+  log(`FINGER_DOWN p=${idx+1} (${fingers.size}/${expected()})`, '');
+  if(fingers.size === expected()) startPrepare();
+  else renderAll();
 }
 
 function onPointerUp(e){
   if(demo) return;
 
-  if(phase === 'waiting'){
-    if(fingers.has(e.pointerId)){
-      const f = fingers.get(e.pointerId);
-      fingers.delete(e.pointerId);
-      log(`FINGER_UP p=${f.idx+1} (${fingers.size}/${expected()})`, '');
-      renderAll();
-    }
+  if(phase === 'idle' || phase === 'waiting'){
+    const f = fingers.get(e.pointerId);
+    if(!f) return;
+    fingers.delete(e.pointerId);
+    if(fingers.size === 0) phase = 'idle';
+    log(`FINGER_UP p=${f.idx+1} (${fingers.size}/${expected()})`, '');
+    renderAll();
     return;
   }
 
-  if(phase === 'countdown'){
-    if(fingers.has(e.pointerId)) abortCountdown();
+  if(phase === 'prepare'){
+    const f = fingers.get(e.pointerId);
+    if(!f) return;
+    clearTimeout(prepareTimer);
+    prepareTimer = 0;
+    fingers.delete(e.pointerId);
+    phase = fingers.size ? 'waiting' : 'idle';
+    log(`PREPARE_ABORT finger up p=${f.idx+1}`, 'warn');
+    renderAll();
     return;
   }
 
-  if(phase === 'holding'){
+  if(phase === 'go' || phase === 'holding'){
     const f = fingers.get(e.pointerId);
     if(!f || !f.active) return;
     f.active = false;
     f.held = (performance.now() - holdStartAt) / 1000;
     players[f.idx].held = f.held;
     log(`RELEASE p=${f.idx+1} held=${fmt(f.held)}s`, 'ok');
-    renderAll();
     if(activeCount() === 0) reveal();
+    else renderAll();
     return;
   }
-
-  if(phase === 'sequential'){
-    if(!seqHolding) return;
-    seqHolding = false;
-    cancelAnimationFrame(raf);
-    pad.classList.remove('is-holding');
-    const dur = (performance.now() - holdStartAt) / 1000;
-
-    if(dur < MIN_HOLD){
-      warnUntil = performance.now() + 1200;
-      clearTimeout(warnTimer);
-      warnTimer = setTimeout(()=>{ warnUntil = 0; renderPad(); }, 1250);
-      log(`HOLD_TOO_SHORT ${fmt(dur)}s < ${MIN_HOLD}s`, 'warn');
-      renderAll();
-      return;
-    }
-
-    players[cur].held = dur;
-    elapsed = dur;
-    seqPause = true;
-    log(`HOLD_END player=${cur+1} held=${fmt(dur)}s`, 'ok');
-    renderAll();
-
-    advanceTimer = setTimeout(()=>{
-      seqPause = false;
-      if(seqStep < seqQueue.length - 1){
-        seqStep += 1;
-        cur = seqQueue[seqStep];
-        elapsed = 0;
-        holdStartAt = 0;
-        paintRing(0);
-        renderAll();
-        log(`NEXT player=${cur+1} (${players[cur].name})`, '');
-      } else {
-        reveal();
-      }
-    }, 700);
-  }
 }
 
-/* waiting 期间检测到鼠标：本轮改一人一次 */
-function mouseFallback(){
-  if(phase !== 'waiting') return;
-  fingers.clear();
-  mode = 'seq';
-  phase = 'sequential';
-  if(target == null) target = drawTarget();
-  if(!seqQueue.length){
-    seqQueue = participants().slice();
-    seqStep = 0;
-  }
-  cur = seqQueue[0];
-  seqPause = false;
-  seqHolding = false;
-  elapsed = 0;
-  holdStartAt = 0;
-  hintUntil = performance.now() + 2600;
-  clearTimeout(hintTimer);
-  hintTimer = setTimeout(()=>{ hintUntil = 0; renderAll(); }, 2700);
-  log('MOUSE_FALLBACK switch seq', 'warn');
-  renderAll();
-}
-
-holdStage.addEventListener('pointerdown', onPadDown);
+holdStage.addEventListener('pointerdown', onPointerDown);
 window.addEventListener('pointerup', onPointerUp);
 window.addEventListener('pointercancel', onPointerUp);
 holdStage.addEventListener('contextmenu', e=>e.preventDefault());
 
+/* ---------- 人数控件 ---------- */
+function setMenuOpen(open){
+  countMenu.hidden = !open;
+  countBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function setCount(n){
+  n = Math.max(MIN_COUNT, Math.min(MAX_COUNT, n));
+  count = n;
+  buildPlayers(n);
+  setMenuOpen(false);
+  resetGame();
+  log(`SET_COUNT n=${n}`, 'ok');
+}
+countBtn.addEventListener('click', ()=>{
+  setMenuOpen(countMenu.hidden);
+});
+countMenu.addEventListener('click', (e)=>{
+  const b = e.target.closest('.count-opt');
+  if(!b) return;
+  const n = parseInt(b.dataset.count, 10);
+  if(n >= MIN_COUNT && n <= MAX_COUNT) setCount(n);
+});
+document.addEventListener('pointerdown', (e)=>{
+  if(!countMenu.hidden && !countCtl.contains(e.target)) setMenuOpen(false);
+});
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape'){ setMenuOpen(false); closeDbg(); }
+});
+
 /* ---------- 提示音 ---------- */
 let audioCtx = null;
-/* 揭晓音效：四音上行琶音，比一局内其他反馈更明显；可在设置里关闭 */
+/* 揭晓音效：四音上行琶音 */
 function chime(){
-  if(!soundOn) return;
   try{
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if(audioCtx.state === 'suspended') audioCtx.resume();
@@ -2008,6 +719,12 @@ function chime(){
 }
 
 /* ---------- 调试窗口 ---------- */
+const dbg = document.getElementById('dbg');
+function openDbg(){ dbg.classList.add('show'); }
+function closeDbg(){ dbg.classList.remove('show'); }
+document.getElementById('dbgClose').addEventListener('click', closeDbg);
+document.getElementById('dbgClose2').addEventListener('click', closeDbg);
+
 function log(msg, kind){
   const box = document.getElementById('dbgLog');
   if(!box) return;
@@ -2024,10 +741,10 @@ function dbgStatus(i){
   const f = [...fingers.values()].find(x=>x.idx === i);
   if(!inRound) return '未加赛';
   if(phase === 'reveal') return p.held == null ? '—' : (winners.some(w=>w.i === i) ? '起始' : '已记录');
+  if(phase === 'idle') return '等待';
   if(phase === 'waiting') return f ? '已就位' : '等待';
-  if(phase === 'countdown') return '已就位';
+  if(phase === 'prepare' || phase === 'go') return '已就位';
   if(phase === 'holding') return p.held != null ? '已松开' : (f && f.active ? '按住中' : '等待');
-  if(phase === 'sequential' && i === cur) return seqHolding ? '按住中' : (p.held == null ? '轮到你' : '已记录');
   return p.held == null ? '等待' : '已记录';
 }
 
@@ -2035,17 +752,19 @@ function syncDebug(){
   const el = document.getElementById('dbgState');
   if(!el) return;
   el.textContent = phase.toUpperCase();
-  document.getElementById('dbgMode').textContent = mode.toUpperCase();
+  document.getElementById('dbgMode').textContent = 'SIMUL';
   document.getElementById('dbgTarget').textContent = target == null ? '—' : `${target} 秒`;
   document.getElementById('dbgRound').textContent = round ? `${round.map(i=>i+1).join(' / ')} 号` : '全体';
   document.getElementById('dbgFingers').textContent = `${fingers.size} / ${expected()}`;
-  document.getElementById('dbgHeld').textContent = `${fmt(elapsed)} s`;
+  const held = phase === 'reveal'
+    ? players.reduce((m, p)=>Math.max(m, p.held || 0), 0)
+    : (holdStartAt && (phase === 'go' || phase === 'holding') ? (performance.now() - holdStartAt) / 1000 : 0);
+  document.getElementById('dbgHeld').textContent = `${fmt(held)} s`;
 
   document.getElementById('dbgRows').innerHTML = players.map((p, i)=>{
     let diff = '—';
     if(p.held != null && target != null) diff = fmt(Math.abs(p.held - target)) + ' s';
-    const on = (phase === 'sequential' && i === cur)
-      || (!!round && round.includes(i));
+    const on = (!!round && round.includes(i)) || [...fingers.values()].some(f=>f.idx === i && f.active);
     return `<tr class="${on ? 'on' : ''}">
       <td>${i+1}</td>
       <td><span class="pdot" style="background:${p.col.c}"></span>${p.name}</td>
@@ -2060,93 +779,38 @@ function syncDebug(){
   });
 }
 
-function syncDebugLive(){
-  const heldEl = document.getElementById('dbgHeld');
-  if(heldEl) heldEl.textContent = `${fmt(elapsed)} s`;
-}
-
 function simulateReveal(){
   demo = false;
-  if(phase === 'idle') beginRound(null, null);
-  stopTimers();
-  if(phase === 'reveal') phase = 'waiting';
+  clearTimers();
   const ps = participants();
-  if(target == null) target = 5;
+  if(target == null) target = drawTarget();
   players.forEach(p=>{ p.held = null; });
+  fingers.clear();
   ps.forEach((idx, k)=>{
     players[idx].held = Math.max(0.6, Math.round((target + SAMPLE_OFFSET[k % SAMPLE_OFFSET.length]) * 100) / 100);
+    fingers.set(`demo-${k}`, { idx, x: DEMO_POS[k % DEMO_POS.length].x, y: DEMO_POS[k % DEMO_POS.length].y, active: false, held: players[idx].held });
   });
   log('SIMULATE fill players', 'warn');
+  phase = 'go';
   reveal();
 }
 
 function simulateTie(){
   demo = false;
-  if(phase === 'idle') beginRound(null, null);
-  stopTimers();
-  if(phase === 'reveal') phase = 'waiting';
+  clearTimers();
   const ps = participants();
-  if(target == null) target = 5;
+  if(target == null) target = drawTarget();
   players.forEach(p=>{ p.held = null; });
+  fingers.clear();
   ps.forEach((idx, k)=>{
-    /* 前两位制造并列（差 0.80），其余明显更远 */
     const off = k < 2 ? 0.8 : 2.4;
     players[idx].held = Math.max(0.6, Math.round((target + off) * 100) / 100);
+    fingers.set(`demo-${k}`, { idx, x: DEMO_POS[k % DEMO_POS.length].x, y: DEMO_POS[k % DEMO_POS.length].y, active: false, held: players[idx].held });
   });
   log('SIMULATE tie', 'warn');
+  phase = 'go';
   reveal();
 }
-
-/* ---------- 设置 / 抽屉 ---------- */
-const scrim  = document.getElementById('scrim');
-const drawer = document.getElementById('drawer');
-const dbg    = document.getElementById('dbg');
-function openSetup(){ drawer.classList.add('show'); dbg.classList.remove('show'); scrim.classList.add('show'); }
-function openDbg(){ dbg.classList.add('show'); drawer.classList.remove('show'); scrim.classList.add('show'); }
-function closeAll(){ drawer.classList.remove('show'); dbg.classList.remove('show'); scrim.classList.remove('show'); }
-document.getElementById('btnSetup').addEventListener('click', openSetup);
-document.getElementById('btnDebug').addEventListener('click', openDbg);
-document.getElementById('openDbgFromSetup').addEventListener('click', openDbg);
-scrim.addEventListener('click', closeAll);
-document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', closeAll));
-document.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeAll(); });
-
-function setCount(n){
-  n = Math.max(2, Math.min(8, n));
-  count = n;
-  buildPlayers(n);
-  document.getElementById('countVal').textContent = n;
-  document.getElementById('countDown').disabled = (n <= 2);
-  document.getElementById('countUp').disabled = (n >= 8);
-  resetGame();
-  log(`SET_COUNT n=${n}`, 'ok');
-}
-document.getElementById('countDown').addEventListener('click', ()=>setCount(count - 1));
-document.getElementById('countUp').addEventListener('click', ()=>setCount(count + 1));
-
-const swSound = document.getElementById('swSound');
-swSound.addEventListener('click', ()=>{
-  soundOn = !soundOn;
-  swSound.classList.toggle('on', soundOn);
-});
-
-/* ---------- 返回启动页（单击直接返回） ---------- */
-
-/* ---------- 调试控制 ---------- */
-document.getElementById('dbgApply').addEventListener('click', ()=>{
-  const v = parseInt(document.getElementById('dbgTargetInput').value, 10);
-  if(!(v >= 3 && v <= 6)) return;
-  beginRound(round, v);
-  log(`TARGET_FORCE ${v}`, 'warn');
-});
-document.getElementById('dbgDraw').addEventListener('click', ()=>{
-  target = null;
-  beginRound(round, null);
-  document.getElementById('dbgTargetInput').value = String(target);
-});
-document.getElementById('dbgSim').addEventListener('click', simulateReveal);
-document.getElementById('dbgTie').addEventListener('click', simulateTie);
-document.getElementById('dbgReset').addEventListener('click', resetGame);
 
 /* 演示态：冻结计时，仅用于截图与状态核对 */
 function demoFingers(k, spread){
@@ -2155,177 +819,99 @@ function demoFingers(k, spread){
   const n = Math.max(0, Math.min(k, ps.length));
   const pos = spread ? SPREAD_POS : DEMO_POS;
   for(let i = 0; i < n; i++){
-    fingers.set(`demo-${i}`, {
-      idx: ps[i], x: pos[i].x, y: pos[i].y, active: true, held: null
-    });
+    fingers.set(`demo-${i}`, { idx: ps[i], x: pos[i % pos.length].x, y: pos[i % pos.length].y, active: true, held: null });
   }
 }
-function demoWaiting(){
-  beginRound(null, null);
-  if(phase !== 'waiting'){ round = null; mode = 'simul'; phase = 'waiting'; seqQueue = []; }
-  demoFingers(Math.min(2, expected()));
+function demoState(state, forced, fingersN, spread){
+  startRound(null, forced || null);
+  const t = target;
+  clearTimers();
+  if(state === 'waiting'){
+    phase = 'waiting';
+    demoFingers(Math.max(1, Math.min(expected(), fingersN || 2)), spread);
+  } else if(state === 'prepare'){
+    phase = 'prepare';
+    demoFingers(expected(), spread);
+  } else if(state === 'go'){
+    phase = 'go';
+    demoFingers(expected(), spread);
+  } else if(state === 'holding'){
+    phase = 'holding';
+    demoFingers(expected(), spread);
+  } else if(state === 'reveal' || state === 'tie'){
+    if(state === 'tie') simulateTie(); else simulateReveal();
+    demoFingers(expected(), spread);
+  } else if(state === 'tiebreak'){
+    simulateTie();
+    if(winners.length > 1){
+      round = winners.map(w=>w.i);
+      phase = 'idle';
+      demoFingers(Math.max(1, Math.min(expected(), fingersN || 1)), spread);
+    }
+  }
+  target = t;
   demo = true;
   renderAll();
-  log('DEMO waiting', 'warn');
+  log(`DEMO ${state}`, 'warn');
 }
-function demoCountdown(){
-  beginRound(null, 5);
-  if(phase === 'sequential'){ round = null; mode = 'simul'; }
-  phase = 'countdown';
-  target = 5;
-  countdownRemain = 3;
-  countdownEndAt = performance.now() + 3000;
-  demoFingers(expected());
-  demo = true;
-  renderAll();
-  log('DEMO countdown remain=3', 'warn');
-}
-function demoHolding(){
-  beginRound(null, 5);
-  if(phase === 'sequential'){ round = null; mode = 'simul'; }
-  phase = 'holding';
-  target = 5;
-  demoFingers(expected());
-  let first = true;
-  fingers.forEach(f=>{
-    if(first){ f.active = false; f.held = 4.28; players[f.idx].held = 4.28; first = false; }
-  });
-  elapsed = 4.28;
-  demo = true;
-  renderAll();
-  log('DEMO holding held=4.28 released=1', 'warn');
-}
-function demoSequential(){
-  beginRound(null, 4);
-  mode = 'seq';
-  phase = 'sequential';
-  target = 4;
-  if(!seqQueue.length){ seqQueue = participants().slice(); seqStep = 0; }
-  cur = seqQueue[0];
-  seqHolding = false; seqPause = false; elapsed = 0;
-  demo = true;
-  renderAll();
-  log('DEMO sequential', 'warn');
-}
+
+document.getElementById('dbgApply').addEventListener('click', ()=>{
+  const v = parseInt(document.getElementById('dbgTargetInput').value, 10);
+  if(!(v >= 3 && v <= 6)) return;
+  startRound(round, v);
+  log(`TARGET_FORCE ${v}`, 'warn');
+});
+document.getElementById('dbgDraw').addEventListener('click', ()=>{
+  startRound(round, null);
+  document.getElementById('dbgTargetInput').value = String(target);
+});
+document.getElementById('dbgSim').addEventListener('click', simulateReveal);
+document.getElementById('dbgTie').addEventListener('click', simulateTie);
+document.getElementById('dbgReset').addEventListener('click', resetGame);
 
 document.querySelectorAll('[data-dbg-state]').forEach(b=>{
   b.addEventListener('click', ()=>{
     const s = b.dataset.dbgState;
-    if(s === 'idle') resetGame();
-    else if(s === 'waiting') demoWaiting();
-    else if(s === 'countdown') demoCountdown();
-    else if(s === 'holding') demoHolding();
-    else if(s === 'sequential') demoSequential();
-    else simulateReveal();
+    if(s === 'idle'){ demo = true; startRound(null); demo = true; renderAll(); }
+    else demoState(s, 5, 2, false);
   });
 });
 
 /* ---------- 主界面按钮 ---------- */
 function againAction(){
   if(phase !== 'reveal') return;
-  target = null;                 // 新一局重新抽数字
-  if(winners.length > 1){
-    /* 并列：只让并列玩家加赛，加赛仍为同时按住 */
-    beginRound(winners.map(w=>w.i));
-  } else {
-    beginRound(null);
-  }
+  if(winners.length > 1) startRound(winners.map(w=>w.i));
+  else startRound(null);
 }
-againBtn.addEventListener('click', againAction);
 fiAgain.addEventListener('click', againAction);
-btnRestart.addEventListener('click', resetGame);
 
 /* ---------- 启动 ---------- */
 buildPlayers(count);
-target = drawTarget();
-renderAll();
-log('SESSION_START players=3 mode=simul', 'ok');
+startRound(null);
+log(`SESSION_START players=${count}`, 'ok');
 
-window.addEventListener('resize', ()=>{ /* 布局由 CSS 负责，无需重算坐标 */ });
-
-/* ---------- URL 参数（截图 / 直达） ---------- */
+/* ---------- URL 参数（截图 / 直达演示） ---------- */
 (function applyParams(){
   const raw = location.hash ? location.hash.slice(1) : (location.search ? location.search.slice(1) : '');
   if(!raw) return;
   const q = new URLSearchParams(raw);
   const pn = parseInt(q.get('players'), 10);
-  if(pn >= 2 && pn <= 8) setCount(pn);
+  if(pn >= MIN_COUNT && pn <= MAX_COUNT) setCount(pn);
 
-  let forced = null;
   const tn = parseInt(q.get('target'), 10);
-  if(tn >= 3 && tn <= 6){
-    forced = tn;
-    document.getElementById('dbgTargetInput').value = String(tn);
-  }
+  const forced = (tn >= 3 && tn <= 6) ? tn : null;
+  if(forced != null) document.getElementById('dbgTargetInput').value = String(forced);
 
   const s = q.get('state') || '';
   const spread = q.get('spread') === '1';
-  if(s === 'waiting'){
-    beginRound(null, forced);
-    const k = Math.max(1, Math.min(expected(), parseInt(q.get('fingers'), 10) || 2));
-    demoFingers(k, spread);
-    demo = true;
-    renderAll();
-  } else if(s === 'countdown'){
-    beginRound(null, forced || 4);
-    if(phase === 'sequential'){ round = null; mode = 'simul'; }
-    phase = 'countdown';
-    target = forced || 4;
-    countdownRemain = Math.max(1, Math.min(COUNTDOWN_SEC, parseFloat(q.get('remain')) || 3));
-    demoFingers(expected(), spread);
-    demo = true;
-    renderAll();
-  } else if(s === 'holding'){
-    beginRound(null, forced || 4);
-    if(phase === 'sequential'){ round = null; mode = 'simul'; }
-    phase = 'holding';
-    target = forced || 4;
-    demoFingers(expected(), spread);
-    elapsed = parseFloat(q.get('held')) || 4.28;
-    const rel = Math.max(0, Math.min(fingers.size, parseInt(q.get('released'), 10) || 0));
-    let n = 0;
-    fingers.forEach(f=>{
-      if(n < rel){ f.active = false; f.held = elapsed; players[f.idx].held = elapsed; }
-      n++;
-    });
-    demo = true;
-    renderAll();
-  } else if(s === 'reveal'){
-    if(phase === 'idle') beginRound(null, forced);
-    if(mode === 'simul') demoFingers(expected(), spread);
-    simulateReveal();
-    demo = true;
-    renderAll();
-  } else if(s === 'tie'){
-    if(phase === 'idle') beginRound(null, forced);
-    if(mode === 'simul') demoFingers(expected(), spread);
-    simulateTie();
-    demo = true;
-    renderAll();
-  } else if(s === 'tiebreak'){
-    if(phase === 'idle') beginRound(null, forced);
-    simulateTie();
-    beginRound(winners.map(w=>w.i), forced);
-    demoFingers(1, spread);
-    demo = true;
-    renderAll();
-  } else if(s === 'sequential' || s === 'seq'){
-    demoSequential();
-  } else if(s === 'seqholding'){
-    demoSequential();
-    seqHolding = true;
-    holdStartAt = performance.now();
-    elapsed = parseFloat(q.get('held')) || 4.28;
+  if(s && s !== 'idle'){
+    const k = parseInt(q.get('fingers'), 10) || 2;
+    demoState(s, forced, k, spread);
+  } else if(forced != null){
+    startRound(null, forced);
     demo = true;
     renderAll();
   }
-
-  if(q.get('sound') === 'off'){
-    soundOn = false;
-    const sw = document.getElementById('swSound');
-    if(sw) sw.classList.remove('on');
-  }
-  if(q.get('view') === 'setup') openSetup();
   if(q.get('view') === 'debug') openDbg();
 })();
 </script>
