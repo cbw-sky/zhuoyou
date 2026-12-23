@@ -4,7 +4,7 @@
  * 页面内容有改动、需要让 iPad 拉新时，把 ZHUOYOU_VERSION 改大（如 20261224-1），
  * Service Worker 激活时会清掉旧版本缓存。
  */
-self.ZHUOYOU_VERSION = '20261223-21';
+self.ZHUOYOU_VERSION = '20261223-22';
 self.ZHUOYOU_PRECACHE = [
   'assets/dice-roller/css-dice-roller.umd.js',
   'assets/dice-roller/style.css',
@@ -28,6 +28,7 @@ self.ZHUOYOU_PRECACHE = [
   'pwa/icons/icon-maskable-512.png',
   'pwa/precache.js',
   'pwa/register.js',
+  'ui/logo1.png',
   'ui/sliced/1ui/1ui_01_play_blue.png',
   'ui/sliced/1ui/1ui_03_check_green.png',
   'ui/sliced/1ui/1ui_04_gear_hazard.png',
