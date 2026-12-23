@@ -973,3 +973,12 @@
 - **以后怎么检查**：改完 grep 同名选择器出现次数与顺序；`getComputedStyle` 量按钮 rect、牌库 scrollHeight/clientHeight、旋转弹窗宽高；验收在 1440×900 与 844×390 都从建房点到终局。
 - **证据位置**：`F:\ai\zhuoyou\widgets\w-005-riichi-score\design-riichi-room.html`、`design-riichi-score.html`、`index.html`、`.tmp\w005\patch-r24-room.py`、`patch-r24-cssmove.py`、`.tmp\w005\probe-r24-interact.js`、`probe-r24-flow.js`、验收 ZY-096、项目 wiki W-005 R24。
 - **同类排查**：W-005 建房页 / 记分弹窗 / 手牌页（**已触发**，已改）；其它工具页换素材皮肤（**可能触发**：改前先看旧 CSS 是否同选择器残留、基础砖块与旋转规则顺序）；纯新增组件不动基础规则（**不适用**）。
+
+## PIT-0104 建房页选项直接浮在背景上无容器、绝对定位行内容易错位与压按钮（2026-12-23 W-005）
+
+- **现象**：建房页三行选项与标签直接叠在桌布背景上，视觉糊成一片；标签来自整张透明叠层图 + 选项用绝对百分比定位，改布局或换视口时行内容易错位、高级面板与创建键距离难控。
+- **根因**：只靠整张 `room_other` 叠层保留标签和创建键，选项用 cqw 绝对坐标硬贴在标签右边；没有真正的容器来约束标签列、选项列和创建键。
+- **改法**：把 `room_other` 裁成头部 / 规则键 / 三张行标签 / 创建键独立素材，三行放进 `.panel`（`width:max-content`、`padding:2.2cqw 2.8cqw`、`background:linear-gradient(rgba(13,22,46,.84),rgba(5,10,24,.88))`、金边 `rgba(233,194,106,.62)`、圆角、内高光 + 外阴影）；行内 label 固定宽 `12.9cqw`、gap `1.7cqw`、`.opts` 同一 gap、`.opt` 统一 `12.3cqw × 4.66cqw`；高级设置作为面板内 `.adv-box` 向下扩展；创建按钮居中放在面板下方 `.body` 内 `gap:2.4cqw`；全部用 cqw 随 16:9 舞台等比，不再靠绝对坐标硬贴。
+- **以后怎么检查**：用 `getBoundingClientRect()` 断言三行标签左缘与首颗选项左缘各自相等、按钮尺寸集合只有 1 种、面板中心与创建键中心偏差 ≤1.5px、面板与创建键不相交、高级展开后面板内元素全部在面板内且创建键仍在下方；两档视口各跑一遍并截图。
+- **证据位置**：`F:\ai\zhuoyou\widgets\w-005-riichi-score\design-riichi-room.html`、`.tmp\w005\patch-r25-room.py`、`.tmp\w005\probe-r24-room.js`、`F:\ai\zhuoyou\wiki_桌游\pitfalls.md` PIT-0104、验收 `F:\ai\zhuoyou\验收条件.md` ZY-099。
+- **同类排查**：W-005 建房页（**已触发**，已改）；其它用整张透明叠层 + 绝对坐标贴控件的页面（**可能触发**：改布局前改裁切素材 + 弹性容器）；纯 CSS 流式表单页（**不适用**）。
