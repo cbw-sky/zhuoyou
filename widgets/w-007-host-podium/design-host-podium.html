@@ -543,15 +543,22 @@ body[data-view="config"] .step[data-step="mode"]{grid-area:2/1/3/3}
   background:var(--req-bg);border:1.5px solid var(--req-border);color:var(--ink);
   touch-action:pan-y;-webkit-user-select:none;user-select:none;
 }
+/* 角色表里的卡位：由网格行高撑满，卡面内容（头像+名字）用容器查询单位按格子大小等比适配 */
+.pool-camp .slot,.camp-block .slot{
+  height:100%;min-height:0;justify-content:center;gap:clamp(2px,.45vh,4px);padding:clamp(2px,.45vh,4px) 1px;
+  container-type:size;
+}
 .slot.tdrag-ghost{pointer-events:none;border-color:var(--gold)}
 button.slot{cursor:pointer;background:var(--field);color:var(--ink-2);transition:transform .13s ease,border-color .18s ease,background .18s ease}
 button.slot:hover{transform:translateY(-1px);border-color:var(--gold-line)}
 button.slot:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .slot .tokwrap{width:clamp(32px,4.6vh,52px);height:clamp(32px,4.6vh,52px)}
+.pool-camp .slot .tokwrap,.camp-block .slot .tokwrap{width:min(76cqw,68cqh);height:auto;aspect-ratio:1}
 .slot .tokwrap img{width:82%;height:82%}
 .tokwrap.fix{background-image:var(--img-ring-big)}
 .tokwrap.swap{background-image:var(--img-ring-small)}
 .slot .nm{font-size:clamp(9.5px,1.08vh,11px);font-weight:700;line-height:1.2;letter-spacing:0;color:var(--ink);min-height:1.2em;display:flex;align-items:center;justify-content:center;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pool-camp .slot .nm,.camp-block .slot .nm{font-size:min(1.25vh,14cqw,13px)}
 /* 阵营靠框色分辨：正义＝青、邪恶＝赤（沿用 awalong 素材的配色） */
 .slot.good{border-color:rgba(79,154,142,.62);background:rgba(28,68,66,.34)}
 .slot.evil{border-color:rgba(192,90,63,.60);background:rgba(88,30,26,.34)}
@@ -560,11 +567,12 @@ button.slot:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @keyframes slotPop{0%{transform:scale(.35);opacity:0}62%{transform:scale(1.08)}100%{transform:none;opacity:1}}
 /* 三列网格：左右两栏等分、中列固定；上下两行等高，左右上下四块对齐 */
 .cfg-grid{
-  display:grid;grid-template-columns:minmax(0,.92fr) clamp(208px,15vw,250px) minmax(0,1.08fr);
+  display:grid;grid-template-columns:minmax(0,.92fr) clamp(280px,19.45vw,374px) minmax(0,1.08fr);
   grid-template-rows:minmax(0,1fr) minmax(0,1fr);
-  gap:clamp(6px,.9vh,10px) clamp(8px,1vw,12px);
+  gap:clamp(8px,1.2vh,13px) clamp(8px,1vw,12px);
+  flex:1 1 auto;min-width:0;min-height:0;
 }
-.zone-pool{grid-column:1;grid-row:1 / span 2;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:clamp(6px,.9vh,10px);min-width:0;min-height:0}
+.zone-pool{grid-column:1;grid-row:1 / span 2;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:clamp(8px,1.2vh,13px);min-width:0;min-height:0}
 .zone-preview{
   grid-column:2;grid-row:1 / span 2;min-width:0;min-height:0;position:relative;
   display:flex;flex-direction:column;padding:clamp(4px,.6vh,7px) clamp(5px,.5vw,8px) clamp(5px,.7vh,8px);
@@ -572,31 +580,41 @@ button.slot:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 }
 .zone-stage{
   grid-column:3;grid-row:1 / span 2;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);
-  gap:clamp(6px,.9vh,10px);min-width:0;min-height:0;border-radius:14px;transition:box-shadow .25s ease;
+  gap:clamp(8px,1.2vh,13px);min-width:0;min-height:0;border-radius:14px;
 }
-/* 上场区配对正确＝确认光；不正确＝错误光（错误提示文字仍在下面 cfg-bar 那一行） */
-.zone-stage.ok{box-shadow:0 0 0 2px rgba(79,154,142,.55),0 0 22px 3px rgba(79,154,142,.40);animation:stageGlowOk 1.8s ease-in-out infinite}
-.zone-stage.bad{box-shadow:0 0 0 2px rgba(192,90,63,.60),0 0 22px 3px rgba(192,90,63,.42);animation:stageGlowBad 1.8s ease-in-out infinite}
+/* 上场区配对正确＝确认光；不正确＝错误光（错误提示文字仍在下面 cfg-bar 那一行）
+ * 2026-12-23：正义方上场区与邪恶方上场区拆成两个可独立成框的 .camp-block，光效套在每个阵营框上，不把两框合成一个。 */
+.camp-block{transition:box-shadow .25s ease}
+.zone-stage.ok .camp-block{box-shadow:0 0 0 2px rgba(79,154,142,.55),0 0 22px 3px rgba(79,154,142,.40);animation:stageGlowOk 1.8s ease-in-out infinite}
+.zone-stage.bad .camp-block{box-shadow:0 0 0 2px rgba(192,90,63,.60),0 0 22px 3px rgba(192,90,63,.42);animation:stageGlowBad 1.8s ease-in-out infinite}
 @keyframes stageGlowOk{0%,100%{box-shadow:0 0 0 2px rgba(79,154,142,.45),0 0 16px 2px rgba(79,154,142,.28)}50%{box-shadow:0 0 0 2px rgba(79,154,142,.78),0 0 26px 5px rgba(79,154,142,.55)}}
 @keyframes stageGlowBad{0%,100%{box-shadow:0 0 0 2px rgba(192,90,63,.48),0 0 16px 2px rgba(192,90,63,.30)}50%{box-shadow:0 0 0 2px rgba(192,90,63,.85),0 0 26px 5px rgba(192,90,63,.58)}}
 .pool-camp,.camp-block{
   border-radius:12px;padding:clamp(4px,.6vh,6px) clamp(4px,.5vw,7px) clamp(5px,.7vh,7px);
-  border:1px dashed transparent;min-width:0;min-height:0;display:flex;flex-direction:column;
+  border:1.5px solid transparent;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;
 }
-.pool-camp.good,.camp-block.good{border-color:rgba(79,154,142,.45);background:rgba(28,68,66,.16)}
-.pool-camp.evil,.camp-block.evil{border-color:rgba(192,90,63,.45);background:rgba(88,30,26,.16)}
+.pool-camp{border-width:1px;border-style:dashed}
+.pool-camp.good{border-color:rgba(79,154,142,.45);background:rgba(28,68,66,.16)}
+.pool-camp.evil{border-color:rgba(192,90,63,.45);background:rgba(88,30,26,.16)}
+/* 上场区两个阵营各自独立边框：上框（正义）与下框（邪恶）之间有间距与各自上下边框，一眼看清满没满 */
+.camp-block.good{border-color:rgba(79,154,142,.88);background:linear-gradient(180deg,rgba(34,84,80,.34),rgba(20,48,47,.22))}
+.camp-block.evil{border-color:rgba(203,96,68,.88);background:linear-gradient(180deg,rgba(104,36,31,.34),rgba(64,23,20,.22))}
 .pool-t,.camp-t{display:flex;align-items:center;gap:6px;font-size:clamp(10px,1.35vh,12px);font-weight:700;color:var(--ink-2);margin-bottom:clamp(3px,.6vh,6px);letter-spacing:.3px;flex:0 0 auto}
 .pool-t b,.camp-t b{color:var(--gold);font-size:clamp(11px,1.5vh,13px);font-variant-numeric:tabular-nums}
 .pool-t .dot,.camp-t .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
 .pool-t .dot.good,.camp-t .dot.good{background:var(--good)}
 .pool-t .dot.evil,.camp-t .dot.evil{background:var(--evil)}
-.pool-camp .slot-grid,.camp-block .slot-grid{flex:1 1 auto;align-content:start;display:grid;gap:clamp(3px,.55vh,6px)}
-.pool-camp .slot-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(3px,.5vh,5px)}
-.camp-block .slot-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(2px,.4vh,4px)}
+.pool-camp .slot-grid,.camp-block .slot-grid{flex:1 1 0;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);align-content:stretch;gap:clamp(3px,.5vh,5px);grid-template-columns:repeat(auto-fit,minmax(clamp(58px,4.7vw,92px),1fr))}
 .camp-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-/* 固定配置版本（官方推荐包 / 导演剪辑版）：没有备选与展示，上场区占满并排 */
-.roles-main.no-pool .cfg-grid{flex:0 0 auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+/* 固定配置版本（官方推荐包 / 导演剪辑版）：没有备选与展示，上场区两个阵营框占满并排 */
+.roles-main.no-pool{flex:1 1 auto;min-height:0;padding-bottom:112px}
+.roles-main.no-pool:not(.has-extra){padding-bottom:0}
+.roles-main.no-pool .cfg-grid{flex:1 1 auto;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .roles-main.no-pool .zone-stage{grid-column:1;grid-row:1;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:none}
+.roles-main.no-pool > .group{position:absolute;left:0;right:0;bottom:0;height:112px;margin:0;overflow:hidden}
+.roles-main.no-pool .camp-block .slot-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.roles-main.no-pool .slot{max-height:20vh;align-self:center}
+.roles-main.no-pool .slot .nm{font-size:min(1.5vh,8cqw,16px)}
 .zone-t{display:flex;align-items:center;gap:6px;font-size:clamp(10px,1.35vh,12px);font-weight:700;color:var(--ink-2);letter-spacing:.3px;flex:0 0 auto;margin-bottom:clamp(3px,.6vh,5px)}
 body[data-theme="xbw"] .slot.good{border-color:#7cc189;background:#f2fbf4}
 body[data-theme="xbw"] .slot.evil{border-color:#e2574c;background:#fdf1ed}
@@ -604,20 +622,22 @@ body[data-theme="xbw"] .pool-camp.good,body[data-theme="xbw"] .camp-block.good{b
 body[data-theme="xbw"] .pool-camp.evil,body[data-theme="xbw"] .camp-block.evil{border-color:#e2574c;background:#fdeeea}
 /* ===== 卡牌展示区：点备选区先出牌，再点一下（或点牌）才确认上场 =====
  * 布局按玩家标注：中列卡牌展示区，确认时光效 → 向右飞进右列上场区 → 上场区里弹出这个角色。 */
-#rolesBody{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+#rolesBody{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden;padding-right:0}
 #rolesBody>.roles-main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-.zone-preview .pv-slot{position:relative;flex:1 1 auto;min-height:0}
+.zone-preview .pv-slot{position:relative;flex:1 1 auto;min-height:0;container-type:size}
 .zone-preview{z-index:2}
 .pv-empty{height:100%;display:grid;place-items:center}
-.pv-empty .ph-card{display:block;width:clamp(120px,15vh,168px);aspect-ratio:303 / 424;border:2px dashed var(--panel-line);border-radius:10px;opacity:.55}
+.pv-empty .ph-card{display:block;width:min(88cqw,calc(88cqh * 188 / 252.67));aspect-ratio:188 / 252.67;border:2px dashed var(--panel-line);border-radius:10px;opacity:.55}
 /* 预览位＝整张官方方形角色卡 + 外层方形金框（assets/ui/frame-square.png）：
  * 金框 188×252.7 固定尺寸；卡面放大到 1.10 倍居中压在框下，.pv-clip 按框内圈 10px 圆角裁掉黑角。 */
 .pvcard{
-  position:absolute;left:50%;top:50%;width:188px;height:252.67px;transform:translate(-50%,-50%);
+  --pvs:1;
+  position:absolute;left:50%;top:50%;width:calc(188px * var(--pvs));height:calc(252.67px * var(--pvs));transform:translate(-50%,-50%);
   border:0;background:transparent;cursor:pointer;border-radius:0;
   filter:drop-shadow(0 10px 20px rgba(0,0,0,.55));
   animation:pvIn .18s ease-out both;
 }
+.pvcard .pv-inner{position:absolute;left:50%;top:50%;width:188px;height:252.67px;transform:translate(-50%,-50%) scale(var(--pvs));pointer-events:none}
 .pvcard .pv-clip{position:absolute;left:50%;top:50%;z-index:1;width:calc((188px - 26px) * 1.10);aspect-ratio:303 / 424;transform:translate(-50%,-50%);border-radius:10px;overflow:hidden}
 .pvcard .pv-art{display:block;width:100%;height:100%;object-fit:cover;border-radius:0}
 .pvcard .pv-frame{position:absolute;inset:0;z-index:2;pointer-events:none;border:13px solid transparent;border-image:var(--img-frame) 30 fill / 13px stretch}
@@ -639,12 +659,11 @@ body[data-theme="xbw"] .pool-camp.evil,body[data-theme="xbw"] .camp-block.evil{b
 .ph-c{display:block;width:clamp(26px,3.6vh,42px);height:clamp(26px,3.6vh,42px);border-radius:50%;border:2px dashed var(--ink-3);opacity:.55}
 .ph-s{display:block;width:clamp(24px,3.2vh,38px);height:9px;border-radius:3px;border:2px dashed var(--ink-3);opacity:.45}
 /* 点上场区的可替换位 → 直接在左列备选区把「能上这个位的角色」点亮，其余压暗 */
-.slot.can-take{box-shadow:0 0 0 2px var(--gold) inset,0 0 14px rgba(217,178,106,.55);animation:takePulse 1.15s ease-in-out infinite}
+.slot.can-take{border-color:var(--gold);border-width:2px;box-shadow:0 0 0 2px var(--gold),0 0 14px rgba(217,178,106,.65);animation:takePulse 1.15s ease-in-out infinite}
 .slot.can-take .nm{color:var(--gold)}
-.slot.dim{opacity:.32;filter:saturate(.5)}
-@keyframes takePulse{0%,100%{box-shadow:0 0 0 2px var(--gold) inset,0 0 10px rgba(217,178,106,.35)}50%{box-shadow:0 0 0 2px var(--gold) inset,0 0 18px rgba(217,178,106,.7)}}
+@keyframes takePulse{0%,100%{box-shadow:0 0 0 2px var(--gold),0 0 10px rgba(217,178,106,.45)}50%{box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(217,178,106,.78)}}
 .pool-camp.editing{outline:2px dashed var(--gold);outline-offset:2px}
-.slot-msg{margin:0 0 6px;padding:5px 10px;border-radius:10px;border:1px solid var(--pend-border);background:var(--pend-bg);color:var(--pend-text);font-size:11px;font-weight:600;flex:0 0 auto}
+.slot-msg{position:absolute;left:50%;top:4px;transform:translateX(-50%);z-index:8;margin:0;padding:5px 10px;border-radius:10px;border:1px solid var(--pend-border);background:var(--pend-bg);color:var(--pend-text);font-size:11px;font-weight:600;flex:0 0 auto;white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .slot.dragging{opacity:.45}
 .camp-block.drop-hover{outline:2px dashed var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){
@@ -801,11 +820,11 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 .cfg-go{flex:0 0 auto;width:130px;height:40px;font-size:14px}
 
 /* 配置页（第一页）角色表：一整块 flex 撑满，三列网格见上方 .cfg-grid；不靠翻页 */
-.roles-main{display:flex;flex-direction:column;min-height:0}
+.roles-main{display:flex;flex-direction:column;min-height:0;position:relative}
 .roles-main.has-pool{flex:1 1 auto}
-.roles-main.no-pool{flex:0 0 auto}
+.roles-main.no-pool{flex:1 1 auto;min-height:0;position:relative}
 .slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:7px}
-.roles-main.no-pool .camp-block{min-height:96px}
+.roles-main.no-pool .camp-block{min-height:0}
 .roles-main .group{margin-bottom:8px;flex:0 0 auto}
 
 /* ===== 舞台视图：一屏一个动作（平板横放时字大、要点清楚） ===== */
@@ -952,7 +971,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     lines: null, lineIdx: 0, curLine: null, started: false,
     gapTimer: null, gapTickTimer: null, gapCb: null, gapLeft: 0, gapTotal: 0, gapUntil: 0, autoGap: false,
     err: null, lastPhase: null, showLedger: false,
-    bgmPaused: false, bgmMute: false, bgmCap: 0.7, bgmManualSlot: null,
+    bgmPaused: false, bgmMute: false, bgmCap: 0.7, bgmLastVol: 0.7, bgmManualSlot: null,
     clearedNote: '',
     modeSet: 'normal', xiaRound: 1, modeRound: null, hist: [], noHist: false,
     deal: null,           // 导演剪辑版 4/5 人随机发牌：{ boardId, count, seats:[], aside, revealed, showTable, seen:{}, openSeat:null }
@@ -1689,7 +1708,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
   }
   function prepWavSfx() { for (var k in SFX_WAV) { if (Object.prototype.hasOwnProperty.call(SFX_WAV, k)) sfxPool(k); } }
   function syncSfxVolume() {
-    var muted = !!(S && S.bgmMute);
+    var muted = !!(S && (S.bgmMute || (typeof S.bgmCap === 'number' && S.bgmCap <= 0)));
     for (var i = 0; i < window.__w007SfxEls.length; i++) window.__w007SfxEls[i].volume = muted ? 0 : 1;
   }
   function sfxPlayWav(kind) {
@@ -1697,7 +1716,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     var el = pool.els[pool.idx % pool.els.length];
     pool.idx += 1;
     try { el.pause(); el.currentTime = 0; } catch (e) {}
-    el.volume = (S && S.bgmMute) ? 0 : 1;   // 跟 BGM 静音开关联动：静音时音效也置零
+    el.volume = (S && (S.bgmMute || (typeof S.bgmCap === 'number' && S.bgmCap <= 0))) ? 0 : 1;   // 跟 BGM 静音开关联动：静音时音效也置零
     var pr = el.play();
     if (pr && pr.catch) pr.catch(function (err) { window.__w007Sfx.err = String((err && err.message) || err); });
     return el;
@@ -1773,6 +1792,18 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     } catch (e) { window.__w007Sfx.err = String((e && e.message) || e); }
   }
   try { prepWavSfx(); } catch (e) {}
+  /* 预览牌按展示区实际可用宽高等比缩放：框不动、内容适配，卡牌始终完整落在卡牌展示区框内 */
+  function fitPreviewCard() {
+    var card = document.querySelector('#rolesBody .zone-preview .pvcard');
+    var slot = document.querySelector('#rolesBody .zone-preview .pv-slot');
+    if (!card || !slot) return;
+    var r = slot.getBoundingClientRect();
+    if (r.width < 20 || r.height < 20) return;
+    var s = Math.min(r.width / 188, r.height / 252.67);
+    s = Math.max(.4, Math.min(3, s));
+    card.style.setProperty('--pvs', s.toFixed(4));
+  }
+  window.addEventListener('resize', function () { fitPreviewCard(); });
   function previewHtml(count) {
     if (!S.preview) {
       return '<div class="pv-empty"><span class="ph-card" aria-hidden="true"></span></div>';
@@ -1781,12 +1812,14 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     var cardSrc = ART_PVCARD[S.preview] ? ('assets/awcard/' + S.preview + '.jpg') : '';
     return '<div class="pvcard ' + pc + (S.pvAnim === 'swap' ? ' pv-swap' : '') + '" data-preview="' + S.preview + '" title="' + esc(pm.zh) + '：再点一下＝确认上场（点右上角叉＝取消）">'
       + '<button class="pv-x" data-pvclose="1" aria-label="取消预览">×</button>'
+      + '<span class="pv-inner">'
       + '<span class="pv-clip">'
       + (cardSrc
         ? '<img class="pv-art" src="' + cardSrc + '" alt="' + esc(pm.zh) + '">'
         : '<span class="pv-art">' + (ART_TOK[S.preview] ? '<img src="assets/token/' + S.preview + '.png" alt="">' : esc(pm.zh)) + '</span>')
       + '</span>'
       + '<span class="pv-frame" aria-hidden="true"></span>'
+      + '</span>'
       + '</div>';
   }
   function cancelPreview() {
@@ -1887,11 +1920,10 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     var poolCard = function (oid2, om2) {
       var on2 = S.preview === oid2;
       var c2 = om2.camp === 'good' ? 'good' : 'evil';
-      var hi = !!S.slotEdit && S.slotEdit === c2;   // 正在给这个阵营的可替换位挑人 → 备选区点亮能上这个位的角色
-      var dim = !!S.slotEdit && !hi;                // 另一端整体压暗，不再额外弹列表
+      var hi = !!S.slotEdit && S.slotEdit === c2;   // 正在给这个阵营的可替换位挑人 → 备选区给能上这个位的角色亮边框
       var tip = om2.zh + '（' + S.count + ' 人局：点一下先在中间出牌，再点一下才上场；也可以直接拖到右边的上场区）'
         + (hi ? '｜现在点它就是换到这个可替换位上' : '') + (om2.note ? '：' + om2.note : '') + (om2.source ? '｜来源：' + om2.source : '');
-      return '<button class="slot swap ' + c2 + (on2 ? ' on' : '') + (hi ? ' can-take' : '') + (dim ? ' dim' : '') + '" data-optional="' + oid2 + '" draggable="true" aria-pressed="' + on2 + '" title="' + esc(tip) + '">'
+      return '<button class="slot swap ' + c2 + (on2 ? ' on' : '') + (hi ? ' can-take' : '') + '" data-optional="' + oid2 + '" draggable="true" aria-pressed="' + on2 + '" title="' + esc(tip) + '">'
         + '<span class="tokwrap swap">' + (ART_TOK[oid2] ? '<img src="assets/token/' + oid2 + '.png" alt="">' : '') + '</span>'
         + '<span class="nm">' + esc(om2.zh) + '</span></button>';
     };
@@ -1989,13 +2021,16 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       main += '</div>' + (chose ? '<div class="zone-t">已选：' + esc(meta(chose).zh) + '</div>' : '') + '</div>';
     }
 
-    body.innerHTML = '<div class="roles-main' + (hasPool ? ' has-pool' : ' no-pool') + '">'
+    var hasExtra0 = !!(ds0 || (eg0 && eg0.length));
+    body.innerHTML = '<div class="roles-main' + (hasPool ? ' has-pool' : ' no-pool') + (hasExtra0 ? ' has-extra' : '') + '">'
       + (S.clearedNote ? '<div class="slot-msg">' + esc(S.clearedNote) + '</div>' : '')
       + (S.slotMsg ? '<div class="slot-msg">' + esc(S.slotMsg) + '</div>' : '')
       + main + '</div>';
     renderCfgBar();
     S.popIn = '';        // 弹出动画只做一次
     S.pvAnim = '';
+    fitPreviewCard();
+    requestAnimationFrame(fitPreviewCard);
   }
 
   function renderVerdict() {
@@ -2123,20 +2158,36 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       + '<div class="st-ctrl">'
       + '<button class="mini" id="cdReplay">重播 X02</button>'
       + '<button class="play-btn" id="cdSkip">提前结束 · 进发言</button>'
-      + '</div>' + bgmBarHtml() + '</div>';
+      + '</div>' + bgmBarHtml(true) + '</div>';
   }
 
-  function bgmBarHtml() {
+  function bgmShownVol() {
+    if (S.bgmMute) return 0;
+    var v = (typeof S.bgmCap === 'number') ? S.bgmCap : 0.7;
+    return Math.max(0, Math.min(1, v));
+  }
+  function bgmIsMuted() { return !!S.bgmMute || bgmShownVol() <= 0; }
+  function syncBgmUI() {
+    var v = bgmShownVol(), pct = Math.round(v * 100), m = bgmIsMuted();
+    var inp = document.getElementById('bgmVol');
+    if (inp) { inp.value = String(pct); inp.style.setProperty('--p', String(pct)); }
+    var num = document.getElementById('bgmVolNum');
+    if (num) num.textContent = pct + '%';
+    var mute = document.getElementById('bgmMute');
+    if (mute) {
+      mute.setAttribute('aria-pressed', m ? 'true' : 'false');
+      mute.title = m ? '已静音，点一下恢复' : '有声，点一下静音';
+    }
+  }
+  function bgmBarHtml(compact) {
     if (!BGC || !BGC.enabled) return '';
-    var d = bgmDesired();
-    var cap = (S.bgmCap !== null && S.bgmCap !== undefined) ? S.bgmCap : (d.base || 0);
-    var vol = '<label class="bgm-vol"><span>音量</span><input type="range" id="bgmVol" min="0" max="100" step="1" style="--p:' + Math.round(cap * 100) + '" value="' + Math.round(cap * 100) + '"><b id="bgmVolNum">' + Math.round(cap * 100) + '%</b></label>';
-    // 两套皮肤同一种做法（用户 2026-12-22 定为长期规则）：音量条 + 一个喇叭键 + 曲目名，不留任何按钮底板；
-    // 喇叭键默认亮＝有声，点一下转灰发淡＝静音（真实把 BGM 置零），再点恢复。
+    var v = bgmShownVol(), pct = Math.round(v * 100), m = bgmIsMuted();
+    var vol = '<label class="bgm-vol"><span>音量</span><input type="range" id="bgmVol" min="0" max="100" step="1" style="--p:' + pct + '" value="' + pct + '">' + (compact ? '' : '<b id="bgmVolNum">' + pct + '%</b>') + '</label>';
+    // 两套皮肤同一种做法（用户 2026-12-22 定为长期规则）：音量条 + 一个喇叭键，不留任何按钮底板；
+    // 喇叭键亮＝有声、灰＝静音（音量条到 0 与点喇叭同一个静音态），再点恢复上次音量。
     var sndIco = document.body.getAttribute('data-theme') === 'xbw' ? 'assets/xbw/sound.png' : 'assets/ui/btn-sound.png';
     return '<div class="st-bgmbar">' + vol
-      + '<button class="bgm-sound" id="bgmMute" aria-pressed="' + !!S.bgmMute + '" title="' + (S.bgmMute ? '已静音，点一下恢复' : '有声，点一下静音') + '"><img src="' + sndIco + '" alt=""></button>'
-      + '<span class="now" id="bgmNow"></span>'
+      + '<button class="bgm-sound" id="bgmMute" aria-pressed="' + m + '" title="' + (m ? '已静音，点一下恢复' : '有声，点一下静音') + '"><img src="' + sndIco + '" alt=""></button>'
       + '</div>';
   }
 
@@ -2219,7 +2270,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     }
     html += '<button class="mini" id="ledgerBtn" aria-pressed="' + !!S.showLedger + '">' + (S.showLedger ? '收起工具' : '工具') + '</button>';
     html += '</div>';
-    html += bgmBarHtml();
+    html += bgmBarHtml(true);
 
     html += '<div class="st-foot"><span>句 ' + lineNo + ' / ' + total + '</span>'
       + '<span>比分 ' + S.good + ' 好 · ' + S.bad + ' 坏</span>'
@@ -2258,6 +2309,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       box.innerHTML = panelHtml()
         + bgmBarHtml();   // 选曲 / 音乐暂停 / 自动 / 静音 只放在这里（建房页），游戏界面只有音量条
       bgmApply();
+      fitPreviewCard();
       return;
     }
 
@@ -2322,6 +2374,12 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     el.loop = true;
     el.preload = 'auto';
     el.volume = 0;
+    el.addEventListener('ended', function () {
+      // 曲目播完（即使将来关掉 loop）也先停住，绝不残留旧曲继续响；需要续播由 bgmApply 重新起
+      if (bgm.cur === slotId && !S.killed && !S.bgmMute && !S.bgmPaused && S.view !== 'pick' && bgmShownVol() > 0) {
+        try { el.currentTime = 0; el.play().catch(function () {}); } catch (x) {}
+      } else { try { el.pause(); } catch (x) {} }
+    });
     bgm.els[slotId] = el;
     return el;
   }
@@ -2335,20 +2393,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     el._t0 = Date.now();
   }
   function bgmChip() {
-    // #stBgm 只在播报/读秒页有；#bgmNow 在配置页也有。两处各自更新，别因为找不到 #stBgm 就提前返回，
-    // 否则配置页的曲目名一直是空的（用户看到 BGM 行只有音量条、没有曲名，以为没 BGM）。
-    var chip = document.getElementById('stBgm');
-    var now = document.getElementById('bgmNow');
-    if (!chip && !now) return;
-    var txt;
-    if (!bgm.cur) txt = 'BGM 待启动';
-    else {
-      var slot = bgmSlots()[bgm.cur] || {};
-      var el = bgm.els[bgm.cur];
-      txt = 'BGM ' + (slot.short || slot.label || bgm.cur) + ' · ' + Math.round(((el && el.volume) || 0) * 100) + '%';
-    }
-    if (chip) chip.textContent = txt;
-    if (now) now.textContent = txt;
+    // 用户硬要求：播报页不显示曲名/百分比小字，配置页只留音量条；旧的曲目名与实时百分比文案已清掉。
   }
   function rampTick() {
     var now = Date.now(), busy = false, k;
@@ -2374,36 +2419,39 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     var isXia = S.gameId === 'xiabaiwang';
     var phase = S.curId ? ((SG[S.curId] && SG[S.curId].phase) || 'open') : (isXia ? 'xia' : 'open');
     if (S.mode === 'cd') phase = 'count';
-    var base = bgmGain(phase), dk = (BGC && BGC.duck) || {}, v = base;
-    if (typeof S.bgmCap === 'number') base = Math.min(base, S.bgmCap);   // 手动音量是「上限」，阶段自动不会把它拉回去
-    v = base;
-    if (S.wait === 'judge' || S.wait === 'hunt') v = base * (dk.talkFactor || 0.6);
-    else if (S.gapCb && !S.autoGap) v = base * (dk.actionFactor || 0.85);   // 段内停顿 = 玩家在动手，压一档
-    else if (S.playing) v = base * (dk.factor || 0.25);
-    if (S.bgmMute || S.bgmPaused) v = 0;
+    // 用户 2026-12-23 硬标准：滑杆上的数值＝实际输出音量；0 就是真静音（人声在播的压低支路也归零），
+    // 拖到任何档位 el.volume 必须等于显示值，不再用阶段系数/duck 偷偷缩放用户设定的音量。
+    var v = bgmShownVol();
+    if (S.bgmMute || S.bgmPaused || S.view === 'pick') v = 0;
     var slot = S.bgmManualSlot || bgmSlotOf(phase);
-    return { slot: slot, vol: Math.round(v * 1000) / 1000, base: base, phase: phase };
+    return { slot: slot, vol: Math.round(v * 1000) / 1000, base: v, phase: phase };
   }
   function bgmApply() {
     if (S.killed) return;
     if (!BGC || !BGC.enabled) return;
     var d = bgmDesired(), k;
-    var changed = (bgm.cur !== d.slot);
+    var prev = bgm.cur;
     bgm.target = d.vol;
     bgm.cur = d.slot;
-    var el = bgmEl(d.slot);
-    if (el) {
-      if (S.bgmPaused) el.pause();
-      else if (d.vol > 0 && el.paused) {
-        // 首次 play 可能被浏览器自动播放策略挡掉：失败不吞掉，记下来等下一次手势（unlockAudio 里会再调 bgmApply）
-        var pr = el.play();
-        if (pr && pr.then) pr.then(function () { el._blocked = false; }).catch(function () { el._blocked = true; });
+    bgmEl(d.slot);   // 先确保当前槽位音轨已建立
+    // 直接落档：显示多少就输出多少（0＝立刻静音并暂停），旧曲轨立即归零停播，不残留继续响
+    for (k in bgm.els) {
+      var e = bgm.els[k];
+      var to = (k === d.slot) ? d.vol : 0;
+      e._to = null;
+      e.volume = Math.max(0, Math.min(1, to));
+      if (to <= 0) {
+        if (!e.paused) { try { e.pause(); } catch (x) {} }
+      } else if (e.paused) {
+        var pr = e.play();
+        if (pr && pr.then) pr.then(function () { e._blocked = false; }).catch(function () { e._blocked = true; });
       }
     }
-    var ms = changed ? (BGC.crossfadeMs || 2500) : (BGC.rampMs || 900);
-    for (k in bgm.els) rampSet(bgm.els[k], k === d.slot ? d.vol : 0, ms);
+    if (prev && prev !== d.slot && bgm.els[prev]) {
+      try { bgm.els[prev].pause(); bgm.els[prev].currentTime = 0; } catch (x) {}
+    }
     bgmChip();
-    rampKick();
+    if (bgm.timer) { clearInterval(bgm.timer); bgm.timer = null; }
   }
   window.__w007Bgm = bgm;
   window.__w007BgmCfg = BGC;
@@ -2558,6 +2606,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     }
     if (e.target.closest('[data-fixslot]')) {
       sfx('click'); sfxSkipClick = e;
+      S.slotEdit = '';   // 切到固定位（不可替换）时，撤掉上一个可替换位留下的高亮/可替换提示
       S.slotMsg = '这是固定位：规则里这个角色每局必上场、不能被备选区换掉。';
       renderRoles();
       setTimeout(function () { if (S.slotMsg) { S.slotMsg = ''; renderRoles(); } }, 2200);
@@ -2567,7 +2616,12 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (!t || t.disabled) return;
     var id = t.dataset.optional;
     if (t.classList.contains('taken')) { S.picked[id] = false; S.preview = null; S.slotEdit = ''; sfx('cancel'); sfxSkipClick = e; resetRun(); return; }  // 上场区里的可选角色：直接退回
-    if (S.slotEdit) { S.slotEdit = ''; sfx('confirm'); sfxSkipClick = e; applyPick(id); return; }                                                 // 高亮状态下点备选区的角色：直接换到这个位
+    if (S.slotEdit) {
+      var wasTarget = t.classList.contains('can-take');
+      S.slotEdit = ''; S.slotMsg = '';
+      if (wasTarget) { sfx('confirm'); sfxSkipClick = e; applyPick(id); return; }   // 点亮的可替换目标：直接换到这个位
+      // 点未点亮的卡：先撤掉旧替换态，再按普通角色点选走
+    }
     if (S.preview === id) { sfxSkipClick = e; confirmPreview(); return; }                                                // 同一张再点一下＝确认上场
     sfx('pick'); sfxSkipClick = e;
     S.pvAnim = S.preview ? 'swap' : '';
@@ -2772,10 +2826,22 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (t.id === 'cdReplay') { stopCd(); loadSeg(xiaId('X02'), true); return; }
     if (t.id === 'prevBtn') { goPrev(); return; }
     if (t.id === 'bgmPause') { S.bgmPaused = !S.bgmPaused; bgmApply(); renderPlayer(); return; }
-    if (t.id === 'bgmMute') { S.bgmMute = !S.bgmMute; bgmApply(); syncSfxVolume(); renderPlayer(); return; }
+    if (t.id === 'bgmMute') {
+      if (bgmIsMuted()) {
+        S.bgmMute = false;
+        var rv = (S.bgmLastVol > 0) ? S.bgmLastVol : 0.7;
+        S.bgmCap = rv; S.bgmLastVol = rv;
+      } else {
+        S.bgmLastVol = bgmShownVol() > 0 ? bgmShownVol() : S.bgmLastVol;
+        S.bgmMute = true;
+        S.bgmCap = 0;
+      }
+      bgmApply(); syncSfxVolume(); syncBgmUI();
+      return;
+    }
     if (t.id === 'bgmA') { S.bgmManualSlot = 'track1'; bgmApply(); renderPlayer(); return; }
     if (t.id === 'bgmB') { S.bgmManualSlot = 'track2'; bgmApply(); renderPlayer(); return; }
-    if (t.id === 'bgmAuto') { S.bgmManualSlot = null; S.bgmCap = 0.7; S.bgmMute = false; S.bgmPaused = false; bgmApply(); syncSfxVolume(); renderPlayer(); return; }
+    if (t.id === 'bgmAuto') { S.bgmManualSlot = null; S.bgmCap = 0.7; S.bgmLastVol = 0.7; S.bgmMute = false; S.bgmPaused = false; bgmApply(); syncSfxVolume(); renderPlayer(); return; }
     if (t.id === 'judgeOk') { afterJudge(true); return; }
     if (t.id === 'judgeBad') { afterJudge(false); return; }
     if (t.id === 'finalGood' || t.id === 'finalEvil') {
@@ -2801,14 +2867,19 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
    * 之前只绑了 #stage，配置页拖滑块只动滑块本身，填充、百分比、S.bgmCap 全不跟着走。 */
   function onBgmVolInput(e) {
     if (e.target.id !== 'bgmVol') return;
-    S.bgmCap = parseInt(e.target.value, 10) / 100;
-    e.target.style.setProperty('--p', e.target.value);
-    var n = document.getElementById('bgmVolNum');
-    if (n) n.textContent = e.target.value + '%';
+    var v = parseInt(e.target.value, 10);
+    if (isNaN(v)) v = 0;
+    v = Math.max(0, Math.min(100, v));
+    S.bgmCap = v / 100;
+    S.bgmMute = false;
+    if (v > 0) S.bgmLastVol = S.bgmCap;
+    syncBgmUI();
     bgmApply();
   }
   document.getElementById('stage').addEventListener('input', onBgmVolInput);
+  document.getElementById('stage').addEventListener('change', onBgmVolInput);
   document.getElementById('playbox').addEventListener('input', onBgmVolInput);
+  document.getElementById('playbox').addEventListener('change', onBgmVolInput);
   document.getElementById('ledger').addEventListener('click', onLedgerClick);
   document.getElementById('stage').addEventListener('click', onLedgerClick);
 
