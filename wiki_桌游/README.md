@@ -1076,3 +1076,10 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - **离线包**：`pwa\precache.js` 重新生成（版本 `20261223-17`，337 文件 / 53.04MB），把 20 枚新 logo 全部纳入预缓存；`.tmp\pwa-verify.mjs` 离线验收连续 5 遍 × 115 项 = 575/575（`.tmp\pwa-verify-5pass-w009.log`）。
 - **验收**：本地 `.tmp\w009r4-verify.mjs` 连续 5 遍 × 49 项 = 245/245（`.tmp\w009r4-verify-5pass.log`，含 file:// 直开）；线上 `.tmp\w009r4-online.mjs` 连续 5 遍 × 22 项 = 110/110（`.tmp\w009r4-online-5pass.log`）；两档 1440×900 / 1920×1080 各视图无溢出、切图全加载、pageerror 0；W-007 对账 588/588。截图 `.screenshots\w009r4_1440x900_pick.png`、`_brief.png`、`_full.png` 等。commit `1c9d8d8`；线上新 logo 与 precache SHA 回查一致。
 - 留痕：验收 ZY-105 / ZY-106、项目坑 PIT-0107、总坑 P-459、偏好 U-261、总 WIKI 2026-12-23 19:16 条。
+
+## W-002 随机起始玩家 v3.1 · 默数文案改「默数到第 X 秒时松手」+ 人数菜单 2–8 加固（2026-12-23 22:0x）
+
+- **文案**：`prepare` / `go` 主行由 `请在心中默数到 X 秒，X 秒时松手` 改为 `请在心中默数到第 X 秒时松手`（如「请在心中默数到第 5 秒时松手」），不再重复两次秒数；`holding` 仍单行「本轮目标 X 秒」。
+- **人数菜单排查**：本地/线上源码实际均为 2–8 七个选项；本机 4 档视口（1440×900 / 1920×1080 / 390×844 / 820×1180）实测菜单 222×118px、七项全部在视口内且 `elementFromPoint` 命中自身、触控逐个点选 2–8 均生效并收起，未复现「只剩 2、3」。为消除「选项写死在静态 HTML + 菜单宽度依赖 `width:max-content`，遇窄容器 / 样式覆盖 / 截断会少档」的隐患：选项改由 `MIN_COUNT–MAX_COUNT` 统一生成，菜单固定宽度 4 列网格（桌面 222px / 手机 196px，`grid-auto-rows` 固定，`overflow:visible`），验收新增逐项在视口内且命中自身断言。
+- **验证**：`.tmp\w002v3-audit.mjs` 两档（1440×900 / 1920×1080）× 2–8 人 × 连续 5 遍 = 70 流程 / 2899 项断言全过（含菜单七项在视口内且可命中），0 报错 0 404（`.tmp\w002v3-local-result.txt`）；`.tmp\w002v3-menu-probe.mjs` 4 档视口触控逐项点 2–8 全过；截图 `.screenshots\w002v3_local_*.png`、`w002-menu-probe-*.png`。
+- **留痕**：验收 `F:\ai\zhuoyou\验收条件.md` ZY-107、项目坑 `F:\ai\zhuoyou\wiki_桌游\pitfalls.md` PIT-0108、总坑 `F:\ai\rule\踩坑归档.md` P-460、偏好 `F:\ai\rule\偏好.md` U-262、总 WIKI 2026-12-23 22:0x 条；`design-start-player.md` / `widget-start-player.md` 同步 v3.1。

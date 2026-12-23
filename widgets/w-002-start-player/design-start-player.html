@@ -18,7 +18,7 @@
   W-002 随机起始玩家 · 整屏按压版 v3.0
   - 2–8 人：所有玩家同时把手指放到屏幕上。
   - 没人放手指：中央显示「请把手指放到屏幕上」；有人放上就开始计数 1/N → N/N。
-  - 所有人放上：中央一行「请在心中默数到 X 秒，X 秒时松手」，下面小字「准备」→（停一小段）→「开始」。
+  - 所有人放上：中央一行「请在心中默数到第 X 秒时松手」，下面小字「准备」→（停一小段）→「开始」。
   - 「开始」之后：中央只留一行大字「本轮目标 X 秒」，玩家心里默数，全部松手后揭晓。
   - 右上角人数按钮：点一下展开 2–8 选择，选完自动收起；其余设置全部去掉。
   - 视觉继续复用 ui/sliced 切图（背景1、返回箭头、手指编号圆牌）。
@@ -57,7 +57,7 @@ body::before{
 .focus-back:hover{filter:brightness(1.08)}
 .focus-back:active{transform:scale(.95)}
 
-.count-ctl{position:fixed;top:16px;right:16px;z-index:9;font-family:var(--font)}
+.count-ctl{position:fixed;top:16px;right:16px;z-index:9;display:flex;flex-direction:column;align-items:flex-end;font-family:var(--font)}
 .count-btn{
   height:46px;min-width:84px;padding:0 16px;border-radius:14px;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;gap:4px;
@@ -70,10 +70,11 @@ body::before{
 .count-btn:active{transform:scale(.96)}
 .count-btn span{font-variant-numeric:tabular-nums}
 .count-menu{
-  position:absolute;top:calc(100% + 10px);right:0;width:max-content;padding:10px;border-radius:16px;
+  position:absolute;top:calc(100% + 10px);right:0;width:222px;padding:10px;border-radius:16px;
   background:rgba(13,16,20,.94);border:1px solid rgba(255,244,226,.24);
   box-shadow:0 18px 36px -16px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,246,230,.10);
-  display:grid;grid-template-columns:repeat(4,44px);gap:8px;
+  display:grid;grid-template-columns:repeat(4,44px);grid-auto-rows:44px;gap:8px;
+  overflow:visible;
 }
 .count-menu[hidden]{display:none}
 .count-opt{
@@ -245,7 +246,7 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
   .focus-back{width:42px;height:42px;top:12px;left:12px}
   .count-ctl{top:12px;right:12px}
   .count-btn{height:42px;min-width:76px;font-size:14px;padding:0 12px}
-  .count-menu{grid-template-columns:repeat(4,40px);gap:6px;padding:8px}
+  .count-menu{width:196px;grid-template-columns:repeat(4,40px);grid-auto-rows:40px;gap:6px;padding:8px}
   .count-opt{width:40px;height:40px;font-size:15px}
   .focus-inner{gap:12px;padding:18px}
   .fi-main{font-size:clamp(20px,5.4vw,24px)}
@@ -270,15 +271,7 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
       <button class="count-btn" id="countBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="玩家人数">
         <span id="countNow">3</span> 人
       </button>
-      <div class="count-menu" id="countMenu" role="listbox" aria-label="选择玩家人数" hidden>
-        <button class="count-opt" type="button" role="option" data-count="2">2</button>
-        <button class="count-opt" type="button" role="option" data-count="3">3</button>
-        <button class="count-opt" type="button" role="option" data-count="4">4</button>
-        <button class="count-opt" type="button" role="option" data-count="5">5</button>
-        <button class="count-opt" type="button" role="option" data-count="6">6</button>
-        <button class="count-opt" type="button" role="option" data-count="7">7</button>
-        <button class="count-opt" type="button" role="option" data-count="8">8</button>
-      </div>
+      <div class="count-menu" id="countMenu" role="listbox" aria-label="选择玩家人数" hidden></div>
     </div>
 
     <!-- 整屏按压区 -->
@@ -372,7 +365,7 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
 /* ============================================================
    W-002 随机起始玩家 · 整屏按压版 v3.0
    - 2–8 人统一同时按住：手指人数实时计数 1/N…N/N
-   - 人数放满：中央「请在心中默数到 X 秒，X 秒时松手」+ 小字「准备」→「开始」
+   - 人数放满：中央「请在心中默数到第 X 秒时松手」+ 小字「准备」→「开始」
    - 「开始」之后只留一行大字「本轮目标 X 秒」，玩家心里默数
    - 全部松手后统计并揭晓；并列只让并列玩家加赛
    ============================================================ */
@@ -472,11 +465,11 @@ function renderFocus(){
     fiMain.classList.add('is-count');
     fiMain.textContent = `${fingers.size}/${expected()}`;
   } else if(phase === 'prepare'){
-    fiMain.textContent = `请在心中默数到 ${target} 秒，${target} 秒时松手`;
+    fiMain.textContent = `请在心中默数到第 ${target} 秒时松手`;
     fiSub.textContent = '准备';
     fiSub.classList.add('show');
   } else if(phase === 'go'){
-    fiMain.textContent = `请在心中默数到 ${target} 秒，${target} 秒时松手`;
+    fiMain.textContent = `请在心中默数到第 ${target} 秒时松手`;
     fiSub.textContent = '开始';
     fiSub.classList.add('show', 'is-go');
   } else if(phase === 'holding'){
@@ -668,6 +661,14 @@ window.addEventListener('pointercancel', onPointerUp);
 holdStage.addEventListener('contextmenu', e=>e.preventDefault());
 
 /* ---------- 人数控件 ---------- */
+/* 选项由 MIN_COUNT–MAX_COUNT 统一生成，避免静态表格漏项或被截断 */
+function buildCountOptions(){
+  const html = [];
+  for(let n = MIN_COUNT; n <= MAX_COUNT; n++){
+    html.push(`<button class="count-opt" type="button" role="option" data-count="${n}">${n}</button>`);
+  }
+  countMenu.innerHTML = html.join('');
+}
 function setMenuOpen(open){
   countMenu.hidden = !open;
   countBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -886,6 +887,7 @@ function againAction(){
 fiAgain.addEventListener('click', againAction);
 
 /* ---------- 启动 ---------- */
+buildCountOptions();
 buildPlayers(count);
 startRound(null);
 log(`SESSION_START players=${count}`, 'ok');
