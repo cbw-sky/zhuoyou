@@ -1036,3 +1036,4 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - **删多余小字**：顶栏副标题、选游戏/角色表说明、备选 / 上场 / 预览位教程句、卡片重复标签、配置页脚注说明、`.src-line`；舞台页顶部与底部 BGM 行重复的 `#stBgm` 药丸删掉，只留 BGM 行一处曲目名。
 - **验证**：`.tmp\w007r61-verify.mjs` 1440×900 / 1920×1080 连续 5 遍 × 52 项 = 260/260（日志 `.tmp\w007r61-verify-5pass.log`）；`verify-flow-reconcile.js` 588/588；截图 `.screenshots\w007r61_config_standard_{4..10}_{1440x900,1920x1080}.png`、`w007r61_pick_*`、`w007r61_prep_*`、`w007r61_run_*`；`pwa\precache.js` `20261223-12` → `20261223-13`。玩法逻辑、台词语义未动。
 - **留痕**：验收 ZY-100、PIT-0105、总坑 P-457、总验收 Z-049。
+- **上线回查**：commit `8c64a61` 已推 `main`；线上 `design-host-podium.html` 与本地内容一致（忽略 CRLF，154124 B）、`pwa/precache.js` 版本 `20261223-13`；线上两档视口复跑 52/52 全过（`.tmp\w007r61-online.log`）。
