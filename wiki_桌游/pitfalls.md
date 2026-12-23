@@ -955,3 +955,21 @@
 - **证据位置**：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`、`.tmp\w007r60-verify.mjs`（5 遍 200/200）、`.screenshots\w007r60_*`、验收 `F:\ai\zhuoyou\验收条件.md` ZY-094、总坑 `F:\ai\rule\踩坑归档.md` P-453。
 - **同类排查**：W-007 瞎掰王顶栏 / 阿瓦隆配置页（**已触发**，已改）；W-009 页签与卡片、W-006 大按钮（**已核对**：无 nowrap 压缩或已独立一行）；其他页面顶栏胶囊按钮 → 改版时按上条断言检查。
 
+
+## PIT-0102 模式档位只靠局数上限收口：连庄 / 流局 rotate=false 分支全部绕开（2026-12-23 W-005）
+
+- **现象**：玩家选「一局」却打了一整场；庄家和了记分后桌面直接摆出下一局骰子（东一场 本场 1），页面停在牌桌而不是终局结算。
+- **根因**：`maxKyoku()=1` 只写在 `advanceKyoku(true)` 轮庄分支里；`confirmScore()` 庄家和了走 `else resetNextDeal()` 连庄、`confirmDraw()` 里 `rotate=false`（庄家听牌荒牌 / 庄家流局满贯 / 途中流局）走 `advanceKyoku(false)`，都不经过 `kyoku > maxKyoku()` 判断。
+- **正确做法**：模式档位的收口在每条结果分支显式判断——`confirmScore()` / `confirmDraw()` 在记账与 `finishByBust()` 检查后加 `else if (S.rounds === 'single') finishRanking();`；终局页副标题一局档写「一局结束」；把庄家和、闲家和、荒牌流局、流局满贯、途中流局五条路径各跑一遍，断言终局页出现、停在第 1 局、无下一局骰子 / 开始键。
+- **以后怎么检查**：任何有档位（一局/东风/半庄/局数）的游戏，搜所有「推进下一局 / 连庄 / 终局」分支，逐个确认档位判断；验收用各结果类型 × 一局档全跑，不能只测轮庄那一条。
+- **证据位置**：`F:\ai\zhuoyou\widgets\w-005-riichi-score\design-riichi-score.html`、`index.html`、`.tmp\w005\patch-r23.py`、`.tmp\w005\probe-r23.js`、验收 ZY-095、项目 wiki W-005 R23。
+- **同类排查**：W-005 一局档（**已触发**，已改）；东风 / 半庄沿用 `advanceKyoku` 轮庄分支本来有上限判断（**已核对**）；其它带档位的工具页（**不适用**：无局数流程）。
+
+## PIT-0103 换素材装修必须整页替换旧 CSS；容器查询移动规则块别压过旋转 / 基础砖块（2026-12-23 W-005）
+
+- **现象**：① 首版建房页新样式接在内联字体后面时把旧 CSS 一起保留，旧 `.mid{width:820px;margin:0 auto}` 让按钮整体右移 310px、第三颗选项被裁掉，旧 `.sheet-head button` 压过 `.x-btn` 材料背景；② 手牌页新样式块插在基础 `.tile/.tiles/.meld-row` 规则之前，被后面的 min-height、tile 尺寸覆盖，牌库和手机横屏仍需要滚动；③ 把 `.sheet.sheet{width:min(940px…)}` 挪到样式表末尾后压过 `.score-sheet.face-right{width:100dvh;height:100dvw}`，手机横屏点侧家胡牌时计分弹窗旋转被撑坏、按钮点不到。
+- **根因**：整页重做只替换了新增段没清掉旧段；CSS 级联按同优先级后写者胜，新规则放错位置等于没写；容器宽度/高度与旋转尺寸同优先级，顺序错了就覆盖。
+- **正确做法**：重做页面用正则只保留原 `@font-face` 与要保留的结构，其余旧 CSS 整段丢弃；新组件规则放在基础砖块（`.tile/.tiles/.drop-zone/.meld-row`）之后、或在媒体查询里用更高特异性；旋转类规则（`.face-right/left/top`）的 width/height 必须晚于 `.sheet.sheet` 宽度规则；改完两档视口各让「侧家胡牌」真点一遍。
+- **以后怎么检查**：改完 grep 同名选择器出现次数与顺序；`getComputedStyle` 量按钮 rect、牌库 scrollHeight/clientHeight、旋转弹窗宽高；验收在 1440×900 与 844×390 都从建房点到终局。
+- **证据位置**：`F:\ai\zhuoyou\widgets\w-005-riichi-score\design-riichi-room.html`、`design-riichi-score.html`、`index.html`、`.tmp\w005\patch-r24-room.py`、`patch-r24-cssmove.py`、`.tmp\w005\probe-r24-interact.js`、`probe-r24-flow.js`、验收 ZY-096、项目 wiki W-005 R24。
+- **同类排查**：W-005 建房页 / 记分弹窗 / 手牌页（**已触发**，已改）；其它工具页换素材皮肤（**可能触发**：改前先看旧 CSS 是否同选择器残留、基础砖块与旋转规则顺序）；纯新增组件不动基础规则（**不适用**）。

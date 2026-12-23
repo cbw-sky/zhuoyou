@@ -988,3 +988,19 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - **验证**：`.tmp\w007r60-verify.mjs` 两档 1440×900 / 1920×1080 连续 5 遍 × 40 项 = 200/200（`.tmp\w007r60-verify-5pass.log`）；`verify-flow-reconcile.js` 588/588；截图 `.screenshots\w007r60_*_{1440x900,1920x1080}.png`（另有 1047×761 / 1024×768 窄屏测试确认瞎掰王原溢出与截断已消）；PWA 预缓存版本 `20261223-8`。commit `2bffb48` 已推 `main`；线上同一脚本复跑 40/40（`.tmp\w007r60-online.log`），线上 HTML / data / precache 均已是新版且「板子」0 命中。
 - **留痕**：验收 ZY-094、项目坑 PIT-0101、总坑 P-453、总验收 Z-048、总 WIKI 2026-12-23 17:41 条、`design-host-podium.md` / `widget-host-podium.md` 补充节。
 
+
+## W-005 日麻牌局助手 R23 · 「一局」档一手牌即终局结算（2026-12-23 17:08）
+
+- 现象：玩家实玩选「一局」却打了一整场，庄家和了后仍停在牌桌（东一场本场 1、分数已加），原话「这就是你给我说的只打一小局？」。根因：`maxKyoku()=1` 只在 `advanceKyoku(true)` 轮庄时拦；庄家和了走 `resetNextDeal()` 连庄、流局 `rotate=false` 走 `advanceKyoku(false)`，都绕开上限。
+- 改法：`confirmScore()` 与 `confirmDraw()` 记账 / 被飞判断后加 `else if (S.rounds === 'single') finishRanking();`；终局副标题一局档写「一局结束」；`design-riichi-score.html` 与 `index.html` 同步。
+- 验证：`.tmp\w005\probe-r23.js` 本地 + 线上 × 1440×900 / 844×390 连续 5 遍全过（覆盖庄家荣和 / 闲家自摸 / 荒牌流局庄家听牌 / 流局满贯庄家达成 / 途中流局），终局页出现、停在第 1 局、无下一局骰子、名次分数正确、0 报错 0 404；截图 `.screenshots\w005-r23-*.png`。commit `2796f87` 已推 `main`，线上 Content-Length 3,370,757 与 git blob 一致。
+- 留痕：验收 ZY-095、PIT-0102、总坑 P-454。
+
+## W-005 日麻牌局助手 R24 · 建房页素材重做 + 牌桌骰子间隙 + 记分手牌页交互 / 牌库 / 关闭叉（2026-12-23 17:54）
+
+- **建房页**：`design-riichi-room.html` 改用 `assets\riichi-score\ui\crop2` 素材：`room_bg` 背景、`room_other` 透明叠层（创建房间标题 / 返回 / 规则说明 / 三行标签 / 创建键）、`room_on` / `room_off` 选中未选中按钮、`bg` 高级设置与规则弹窗面板底、`麻将参考\ui\关闭键.png` 作关闭键，全部内联 webp；选项与高级面板按 2048×1152 参考坐标以 cqw 定位，不压创建键；视觉对齐 `麻将参考\建房.png`。
+- **牌桌**：`.dice-host` gap `6%`→`3%`，两颗骰子间隙实测 8.08px@1440 / 3.5px@844（占宿主宽 0.03，原为 0.06）。
+- **记分弹窗**：删掉 `tapZone` / `zoneBuf` / `dropTarget` 点选投放；吃 / 碰 / 杠只接受拖拽（牌库牌或手牌拖入，落格自动补齐上推）；点牌库牌直接加进上方手牌；点手牌直接选为和牌张（不弹改牌页）；手牌拖回牌库删除；右上角关闭叉改 `close.png` 素材；手牌页 37 张牌库一屏放全（桌面 23 列×2 行、手机横屏短屏两栏 12 列×4 行、`sheet-body` 无滚动），删掉轻点 / 长按 / 还没有副露 / 接收格 / 自动补齐等说明字；修回 `.sheet.sheet` 宽度规则盖掉计分页按座位旋转的问题。
+- **验证**：`.tmp\w005\probe-r24-room.js`（8/8）、`probe-r24-interact.js`（13/13，含牌库拖投放区、手牌拖回牌库删除、手牌拖投放区、点投放区无反应、空白落点无变化、37 张全可见、骰子间隙、关闭叉素材）、`probe-r24-flow.js` 玩家视角从建房到终局连续 5 遍全过；本地源页 / 线上单文件 × 1440×900 / 1920×1080 / 844×390 全过，0 报错 0 404；线上 `index.html` 3,379,363 B、`design-riichi-room.html` 768,390 B 与 git blob 一致；`pwa\precache.js` `20261223-8`→`20261223-9`。commit `e7264a6` 已推 `main`。
+- 截图：`.screenshots\w005-r24-room-*.png`、`w005-r24-hand2-1440x900.png`、`w005-r24-h8-844x390.png`、`w005-r24-interact-*.png`、`w005-r24-flow-*.png`。
+- 留痕：验收 ZY-096、PIT-0103、总坑 P-455。
