@@ -447,6 +447,7 @@ body[data-view="config"] .step[data-step="mode"]{grid-area:2/1/3/3}
 /* 顶部「默认口吻」：按钮不压缩，放不下就整颗换行，绝不把字挤出框外 */
 .step[data-step="mode"] .chips{flex-wrap:wrap;gap:5px}
 .step[data-step="mode"] .chip{padding:0 9px;font-size:12px;white-space:nowrap;flex:0 0 auto}
+.step[data-step="mode"] .chip small{font-size:9.5px;margin-left:4px}
 /* 版本三颗按钮固定一行：名字已收短（标准版 / 官方推荐可选角色包 / 导演剪辑版） */
 .step[data-step="board"] .chips{flex-wrap:nowrap;gap:6px}
 .step[data-step="board"] .chip{padding:0 12px;font-size:12.5px;white-space:nowrap;flex:0 0 auto}
@@ -582,10 +583,10 @@ button.slot:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   grid-column:3;grid-row:1 / span 2;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);
   gap:clamp(8px,1.2vh,13px);min-width:0;min-height:0;border-radius:14px;
 }
-/* 上场区配对正确＝确认光；不正确＝错误光（错误提示文字仍在下面 cfg-bar 那一行）
- * 2026-12-23：正义方上场区与邪恶方上场区拆成两个可独立成框的 .camp-block，光效套在每个阵营框上，不把两框合成一个。 */
+/* 上场区：配对不正确＝错误光（错误提示文字仍在下面 cfg-bar 那一行）。
+ * 2026-12-23：正义 / 邪恶上场区各自独立成框；绿色光只落在「真正可替换的那张上场卡」上（.slot.replace-target），
+ * 不再整块阵营框一起亮，固定位 / 名额已满的位置一律不发光。 */
 .camp-block{transition:box-shadow .25s ease}
-.zone-stage.ok .camp-block{box-shadow:0 0 0 2px rgba(79,154,142,.55),0 0 22px 3px rgba(79,154,142,.40);animation:stageGlowOk 1.8s ease-in-out infinite}
 .zone-stage.bad .camp-block{box-shadow:0 0 0 2px rgba(192,90,63,.60),0 0 22px 3px rgba(192,90,63,.42);animation:stageGlowBad 1.8s ease-in-out infinite}
 @keyframes stageGlowOk{0%,100%{box-shadow:0 0 0 2px rgba(79,154,142,.45),0 0 16px 2px rgba(79,154,142,.28)}50%{box-shadow:0 0 0 2px rgba(79,154,142,.78),0 0 26px 5px rgba(79,154,142,.55)}}
 @keyframes stageGlowBad{0%,100%{box-shadow:0 0 0 2px rgba(192,90,63,.48),0 0 16px 2px rgba(192,90,63,.30)}50%{box-shadow:0 0 0 2px rgba(192,90,63,.85),0 0 26px 5px rgba(192,90,63,.58)}}
@@ -662,6 +663,10 @@ body[data-theme="xbw"] .pool-camp.evil,body[data-theme="xbw"] .camp-block.evil{b
 .slot.can-take{border-color:var(--gold);border-width:2px;box-shadow:0 0 0 2px var(--gold),0 0 14px rgba(217,178,106,.65);animation:takePulse 1.15s ease-in-out infinite}
 .slot.can-take .nm{color:var(--gold)}
 @keyframes takePulse{0%,100%{box-shadow:0 0 0 2px var(--gold),0 0 10px rgba(217,178,106,.45)}50%{box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(217,178,106,.78)}}
+/* 可替换目标卡：与正义方边框同色绿光，逐张亮，不整块区域一起亮 */
+.slot.replace-target{border-color:rgba(79,154,142,1);border-width:2.5px;background:linear-gradient(180deg,rgba(52,128,119,.72),rgba(28,75,71,.62));box-shadow:0 0 0 3px rgba(79,154,142,1),0 0 30px 10px rgba(79,154,142,.85),inset 0 0 18px rgba(79,154,142,.45);animation:replaceGlow 1.35s ease-in-out infinite}
+.slot.replace-target .nm{color:#cbf5eb}
+@keyframes replaceGlow{0%,100%{box-shadow:0 0 0 2.5px rgba(79,154,142,.88),0 0 22px 7px rgba(79,154,142,.62),inset 0 0 14px rgba(79,154,142,.35)}50%{box-shadow:0 0 0 3.5px rgba(79,154,142,1),0 0 34px 12px rgba(79,154,142,.92),inset 0 0 22px rgba(79,154,142,.55)}}
 .pool-camp.editing{outline:2px dashed var(--gold);outline-offset:2px}
 .slot-msg{position:absolute;left:50%;top:4px;transform:translateX(-50%);z-index:8;margin:0;padding:5px 10px;border-radius:10px;border:1px solid var(--pend-border);background:var(--pend-bg);color:var(--pend-text);font-size:11px;font-weight:600;flex:0 0 auto;white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .slot.dragging{opacity:.45}
@@ -959,6 +964,9 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     pvAnim: '',           // 预览牌的出场动画：'' 默认弹出 / 'swap' 换人
     popIn: '',            // 刚确认上场的角色，上场区那张卡要做一次弹出动画
     slotEdit: '',         // 点上场区某个可替换位后展开的「能换上谁」面板：'' / 'good' / 'evil'
+    slotEditKey: '',      // 选中的具体可替换上场卡位置（逐张对应，只亮这一张绿光）
+    dragOverKey: '',      // 拖拽悬停到的具体可替换上场卡位置
+    slotPlace: {},        // 可选角色 -> 指定的可替换位 key（拖到 / 点到哪张就落到哪张）
     slotMsg: '',          // 点固定位时的一句提示
     mode: 'panel',        // 'panel' 选择面板 / 'run' 正在走某一段
     curId: null, playing: false,
@@ -1017,7 +1025,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     for (id in S.picked) {
       if (!S.picked[id]) continue;
       var m = meta(id);
-      if (m.min && n < m.min) { out.push(m.zh + '（要 ' + m.min + ' 人起）'); S.picked[id] = false; }
+      if (m.min && n < m.min) { out.push(m.zh + '（要 ' + m.min + ' 人起）'); S.picked[id] = false; delete S.slotPlace[id]; }
     }
     var req = (b && b.required && b.required[n]) || {};
     var slotGood = req['loyal-servant'] || 0, slotEvil = req['minion'] || 0;
@@ -1026,8 +1034,8 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       if (meta(list[i]).camp === 'good') goods.push(list[i]);
       else if (meta(list[i]).camp === 'evil') evils.push(list[i]);
     }
-    while (goods.length > slotGood) { var gid = goods.pop(); S.picked[gid] = false; out.push(meta(gid).zh + '（' + n + ' 人局好人替换位只有 ' + slotGood + ' 个）'); }
-    while (evils.length > slotEvil) { var eid = evils.pop(); S.picked[eid] = false; out.push(meta(eid).zh + '（' + n + ' 人局坏人替换位只有 ' + slotEvil + ' 个）'); }
+    while (goods.length > slotGood) { var gid = goods.pop(); S.picked[gid] = false; delete S.slotPlace[gid]; out.push(meta(gid).zh + '（' + n + ' 人局好人替换位只有 ' + slotGood + ' 个）'); }
+    while (evils.length > slotEvil) { var eid = evils.pop(); S.picked[eid] = false; delete S.slotPlace[eid]; out.push(meta(eid).zh + '（' + n + ' 人局坏人替换位只有 ' + slotEvil + ' 个）'); }
     S.clearedNote = out.length ? ('按上一个人数勾的这几个在新人数下用不了，已经自动取消：' + out.join('、') + '。重新勾选会在下面实时跟着变。') : '';
   }
 
@@ -1625,8 +1633,8 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     box.innerHTML = html;
   }
   function enterGame(id) {
-    S.gameId = id; S.picked = {}; S.preview = null; S.pvAnim = ''; S.popIn = '';
-    S.slotEdit = ''; S.slotMsg = ''; S.clearedNote = '';
+    S.gameId = id; S.picked = {}; S.slotPlace = {}; S.preview = null; S.pvAnim = ''; S.popIn = '';
+    S.slotEdit = ''; S.slotEditKey = ''; S.dragOverKey = ''; S.slotMsg = ''; S.clearedNote = '';
     var bs = boards();
     S.boardId = bs.length ? bs[0].id : null;
     var g = game();
@@ -1663,7 +1671,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     var xm = (A.xiaModes || []);
     html += '<div class="step" data-step="mode"><div class="step-label">默认口吻</div><div class="chips">';
     for (var m = 0; m < xm.length; m++) {
-      html += '<button class="chip" data-modeset="' + xm[m].id + '" aria-pressed="' + (xm[m].id === S.modeSet) + '" title="' + esc(xm[m].desc) + '">' + esc(xm[m].name) + '</button>';
+      html += '<button class="chip" data-modeset="' + xm[m].id + '" aria-pressed="' + (xm[m].id === S.modeSet) + '" title="' + esc(xm[m].desc) + '">' + esc(xm[m].name) + '<small>' + esc(xm[m].desc) + '</small></button>';
     }
     html += '</div></div>';
 
@@ -1828,9 +1836,11 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (pv) { pv.classList.add('pv-out'); setTimeout(function () { renderRoles(); }, 130); }
     else renderRoles();
   }
-  function applyPick(id) {
+  function applyPick(id, targetKey) {
     S.picked[id] = true;
+    if (targetKey) S.slotPlace[id] = targetKey;
     S.preview = null; S.pvAnim = ''; S.popIn = id;
+    S.slotEdit = ''; S.slotEditKey = ''; S.dragOverKey = '';
     resetRun();
   }
   function confirmPreview() {
@@ -1943,32 +1953,69 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     for (id in req) {
       m = meta(id);
       var camp0 = m.camp === 'good' ? 'good' : 'evil';
-      var swap0 = (id === 'loyal-servant' || id === 'minion');
-      for (var pi = 0; pi < req[id]; pi++) posList.push({ role: id, camp: camp0, swap: swap0, by: null, empty: false });
+      var swap0 = !b.fixed && (id === 'loyal-servant' || id === 'minion');   // 固定配置版本（官方推荐包 / 导演剪辑版）没有可替换位置
+      for (var pi = 0; pi < req[id]; pi++) posList.push({ key: (camp0 === 'good' ? 'g' : 'e') + posList.length, role: id, camp: camp0, swap: swap0, by: null, empty: false });
     }
     for (i = 0; i < picked.length; i++) {
       m = meta(picked[i]);
       var pc0 = m.camp === 'good' ? 'good' : 'evil';
+      var wantKey = S.slotPlace[picked[i]];
+      if (!wantKey) continue;
       for (var pj = 0; pj < posList.length; pj++) {
-        if (posList[pj].camp === pc0 && posList[pj].swap && !posList[pj].by) { posList[pj].by = picked[i]; break; }
+        if (posList[pj].key === wantKey && posList[pj].camp === pc0 && posList[pj].swap && !posList[pj].by) { posList[pj].by = picked[i]; break; }
+      }
+    }
+    for (i = 0; i < picked.length; i++) {
+      if (S.slotPlace[picked[i]]) {
+        var already = false;
+        for (var pk = 0; pk < posList.length; pk++) if (posList[pk].by === picked[i]) { already = true; break; }
+        if (already) continue;
+      }
+      m = meta(picked[i]);
+      var pc1 = m.camp === 'good' ? 'good' : 'evil';
+      for (var pj2 = 0; pj2 < posList.length; pj2++) {
+        if (posList[pj2].camp === pc1 && posList[pj2].swap && !posList[pj2].by && !posList[pj2].empty) { posList[pj2].by = picked[i]; break; }
       }
     }
     if (eg0 && eg0.length) {
       var chose0 = (S.either && eg0.indexOf(S.either) >= 0) ? S.either : null;
       posList.push(chose0
-        ? { role: chose0, camp: 'good', swap: false, by: null, empty: false }
-        : { role: null, camp: 'good', swap: true, by: null, empty: true, why: '二选一待定' });
+        ? { key: 'g' + posList.length, role: chose0, camp: 'good', swap: false, by: null, empty: false }
+        : { key: 'g' + posList.length, role: null, camp: 'good', swap: true, by: null, empty: true, why: '二选一待定' });
+    }
+    // 当前还空着、真正允许被替换的具体上场卡；名额用满（该阵营可选角色/替换位用完）时这里为空，所有绿光消失
+    var swapFree = { good: [], evil: [] };
+    for (i = 0; i < posList.length; i++) {
+      var PF = posList[i];
+      if (!PF.empty && PF.swap && !PF.by && (PF.role === 'loyal-servant' || PF.role === 'minion')) swapFree[PF.camp].push(PF.key);
+    }
+    var poolCount = { good: goodPool.length, evil: evilPool.length };
+    var targetSet = {};
+    if (S.slotEdit && S.slotEditKey) {
+      // 点中某张可替换上场卡：只亮这一张
+      if (poolCount[S.slotEdit] > 0 && swapFree[S.slotEdit].indexOf(S.slotEditKey) >= 0) targetSet[S.slotEditKey] = 1;
+    } else if (S.dragId) {
+      // 拖备选卡：拖到哪张可替换卡上就只亮哪张；还没进入卡片时把该阵营可替换卡逐张标明
+      var dragCamp = meta(S.dragId).camp;
+      if (poolCount[dragCamp] > 0) {
+        if (S.dragOverKey && swapFree[dragCamp].indexOf(S.dragOverKey) >= 0) targetSet[S.dragOverKey] = 1;
+        else swapFree[dragCamp].forEach(function (k) { targetSet[k] = 1; });
+      }
+    } else if (S.preview) {
+      // 选中备选角色出预览牌：只亮它将要替换的那一张上场卡（逐张对应）
+      var pvCamp = meta(S.preview).camp;
+      if (poolCount[pvCamp] > 0 && swapFree[pvCamp].length) targetSet[swapFree[pvCamp][0]] = 1;
     }
     var gFill = 0, eFill = 0, campCards = { good: '', evil: '' }, gSeats = 0, eSeats = 0;
     var emptySlot = function (why) {
       return '<span class="slot empty"><span class="ph-c"></span><span class="ph-s"></span></span>';
     };
-    var seatCard = function (cid, camp, swap, taken) {
+    var seatCard = function (cid, camp, swap, taken, pkey) {
       var wrap = '<span class="tokwrap ' + (swap ? 'swap' : 'fix') + '">' + (ART_TOK[cid] ? '<img src="assets/token/' + cid + '.png" alt="">' : '') + '</span>';
       var nm = '<span class="nm">' + esc(meta(cid).zh) + '</span>';
       var pop = (S.popIn === cid ? ' pop' : '');
       if (taken) return '<button class="slot swap ' + camp + ' taken' + pop + '" data-optional="' + cid + '" aria-pressed="true" title="点一下把这个角色退回备选区">' + wrap + nm + '</button>';
-      if (swap) return '<button class="slot swap ' + camp + pop + '" data-slotedit="' + camp + '" title="点一下：左列备选区会点亮能换到这个位上的角色">' + wrap + nm + '</button>';
+      if (swap) return '<button class="slot swap ' + camp + pop + (pkey && targetSet[pkey] ? ' replace-target' : '') + '" data-slotedit="' + camp + '" data-replace-key="' + (pkey || '') + '" title="点一下：左列备选区会点亮能换到这个位上的角色">' + wrap + nm + '</button>';
       return '<span class="slot ' + camp + ' fix" data-fixslot="1" title="固定位，规则里不能换">' + wrap + nm + '</span>';
     };
     for (i = 0; i < posList.length; i++) {
@@ -1976,7 +2023,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       if (P.camp === 'good') gSeats += 1; else eSeats += 1;
       if (P.empty) { campCards[P.camp] += emptySlot(P.why); continue; }
       if (P.camp === 'good') gFill += 1; else eFill += 1;
-      campCards[P.camp] += P.by ? seatCard(P.by, P.camp, true, true) : seatCard(P.role, P.camp, P.swap, false);
+      campCards[P.camp] += P.by ? seatCard(P.by, P.camp, true, true) : seatCard(P.role, P.camp, P.swap, false, P.key);
     }
     if (ds0) {
       campCards.good += '<span class="slot good"><span class="tokwrap fix"><img src="assets/crest/good-crest.jpg" alt=""></span>'
@@ -2541,7 +2588,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (!t) return;
     if (t.dataset.game) {
       if (S.gameId === t.dataset.game) return;
-      S.gameId = t.dataset.game; S.picked = {};
+      S.gameId = t.dataset.game; S.picked = {}; S.slotPlace = {}; S.slotEdit = ''; S.slotEditKey = '';
       if (t.dataset.game !== 'quest') { S.xiaRound = 1; S.xiaRoundMode = null; }
       var bs = boards();
       S.boardId = bs.length ? bs[0].id : null;
@@ -2552,12 +2599,12 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     }
     if (t.dataset.board) {
       if (S.boardId === t.dataset.board) return;
-      S.boardId = t.dataset.board; S.picked = {}; S.clearedNote = ''; resetRun(); return;
+      S.boardId = t.dataset.board; S.picked = {}; S.slotPlace = {}; S.slotEdit = ''; S.slotEditKey = ''; S.clearedNote = ''; resetRun(); return;
     }
     if (t.dataset.count) {
       var n = parseInt(t.dataset.count, 10);
       if (S.count === n) return;
-      S.count = n; prunePicked(n); resetRun(); return;
+      S.count = n; prunePicked(n); S.slotPlace = {}; S.slotEdit = ''; S.slotEditKey = ''; resetRun(); return;
     }
     if (t.dataset.modeset) {
       if (S.modeSet === t.dataset.modeset) return;
@@ -2595,9 +2642,12 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (pv) { sfxSkipClick = e; confirmPreview(); return; }
     if (e.target.closest('[data-slotclose]')) { sfx('cancel'); sfxSkipClick = e; S.slotEdit = ''; renderRoles(); return; }
     var se = e.target.closest('button[data-slotedit]');
-    if (se) {   // 点同一个可替换位＝取消高亮；点另一个位＝切到那个阵营
+    if (se) {   // 点同一个可替换位＝取消高亮；点另一个位＝把绿光切到新的那张卡
       var want = se.dataset.slotedit;
-      S.slotEdit = (S.slotEdit === want) ? '' : want;
+      var wkey = se.dataset.replaceKey || '';
+      var same = S.slotEdit === want && S.slotEditKey === wkey;
+      S.slotEdit = same ? '' : want;
+      S.slotEditKey = same ? '' : wkey;
       S.slotMsg = '';
       sfx(S.slotEdit ? 'pick' : 'cancel');
       sfxSkipClick = e;
@@ -2606,7 +2656,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     }
     if (e.target.closest('[data-fixslot]')) {
       sfx('click'); sfxSkipClick = e;
-      S.slotEdit = '';   // 切到固定位（不可替换）时，撤掉上一个可替换位留下的高亮/可替换提示
+      S.slotEdit = ''; S.slotEditKey = '';   // 固定位不可替换：撤掉上一个可替换位留下的绿光
       S.slotMsg = '这是固定位：规则里这个角色每局必上场、不能被备选区换掉。';
       renderRoles();
       setTimeout(function () { if (S.slotMsg) { S.slotMsg = ''; renderRoles(); } }, 2200);
@@ -2615,11 +2665,12 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     var t = e.target.closest('button.opt,button.slot[data-optional]');
     if (!t || t.disabled) return;
     var id = t.dataset.optional;
-    if (t.classList.contains('taken')) { S.picked[id] = false; S.preview = null; S.slotEdit = ''; sfx('cancel'); sfxSkipClick = e; resetRun(); return; }  // 上场区里的可选角色：直接退回
+    if (t.classList.contains('taken')) { S.picked[id] = false; delete S.slotPlace[id]; S.preview = null; S.slotEdit = ''; S.slotEditKey = ''; sfx('cancel'); sfxSkipClick = e; resetRun(); return; }  // 上场区里的可选角色：直接退回
     if (S.slotEdit) {
       var wasTarget = t.classList.contains('can-take');
-      S.slotEdit = ''; S.slotMsg = '';
-      if (wasTarget) { sfx('confirm'); sfxSkipClick = e; applyPick(id); return; }   // 点亮的可替换目标：直接换到这个位
+      var skey = S.slotEditKey;
+      S.slotEdit = ''; S.slotEditKey = ''; S.slotMsg = '';
+      if (wasTarget) { sfx('confirm'); sfxSkipClick = e; applyPick(id, skey); return; }   // 点亮的可替换目标：直接换到选中的那一张
       // 点未点亮的卡：先撤掉旧替换态，再按普通角色点选走
     }
     if (S.preview === id) { sfxSkipClick = e; confirmPreview(); return; }                                                // 同一张再点一下＝确认上场
@@ -2628,18 +2679,38 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     S.preview = id;
     renderRoles();
   });
-  // 拖拽：备选区的角色可以直接拖进上场区落位
+  // 拖拽：备选区的角色可以直接拖进上场区落位；可替换目标逐张亮绿光，固定位不发光
+  function clearReplaceGlow() {
+    var els = document.querySelectorAll('#rolesBody .slot.replace-target');
+    for (var i = 0; i < els.length; i++) els[i].classList.remove('replace-target');
+  }
+  function paintDragTargets(camp, hoverKey) {
+    var stage = document.querySelector('#rolesBody .zone-stage');
+    if (!stage) return;
+    clearReplaceGlow();
+    var keys = stage.querySelectorAll('[data-replace-key]');
+    for (var i = 0; i < keys.length; i++) {
+      var el = keys[i], zc = el.closest('[data-dropcamp]');
+      if (!zc || zc.dataset.dropcamp !== camp) continue;
+      if (hoverKey && el.dataset.replaceKey !== hoverKey) continue;
+      el.classList.add('replace-target');
+    }
+  }
   document.getElementById('rolesBody').addEventListener('dragstart', function (e) {
     var t = e.target.closest('button.slot[data-optional]');
     if (!t || t.classList.contains('taken')) return;
     S.dragId = t.dataset.optional;
+    S.dragOverKey = '';
+    S.slotEdit = ''; S.slotEditKey = '';
     try { e.dataTransfer.setData('text/plain', S.dragId); e.dataTransfer.effectAllowed = 'move'; } catch (x) {}
     t.classList.add('dragging');
+    paintDragTargets(meta(S.dragId).camp, '');
   });
   document.getElementById('rolesBody').addEventListener('dragend', function (e) {
     var t = e.target.closest('button.slot');
     if (t) t.classList.remove('dragging');
-    S.dragId = '';
+    S.dragId = ''; S.dragOverKey = '';
+    clearReplaceGlow();
     var hov = document.querySelectorAll('.drop-hover');
     for (var i = 0; i < hov.length; i++) hov[i].classList.remove('drop-hover');
   });
@@ -2647,26 +2718,37 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (!S.dragId) return;
     var zone = e.target.closest('[data-dropcamp]');
     if (!zone) return;
-    if (meta(S.dragId).camp !== zone.dataset.dropcamp) return;   // 只能落在同阵营
+    if (meta(S.dragId).camp !== zone.dataset.dropcamp) { clearReplaceGlow(); return; }   // 只能落在同阵营
     e.preventDefault();
     try { e.dataTransfer.dropEffect = 'move'; } catch (x) {}
-    zone.classList.add('drop-hover');
+    var keyEl = e.target.closest('[data-replace-key]');
+    var hk = keyEl && zone.contains(keyEl) ? keyEl.dataset.replaceKey : '';
+    if (hk !== S.dragOverKey) { S.dragOverKey = hk; paintDragTargets(zone.dataset.dropcamp, hk); }
   });
   document.getElementById('rolesBody').addEventListener('dragleave', function (e) {
     var zone = e.target.closest('[data-dropcamp]');
-    if (zone) zone.classList.remove('drop-hover');
+    if (zone && !(e.relatedTarget && zone.contains(e.relatedTarget))) {
+      S.dragOverKey = '';
+      if (S.dragId) paintDragTargets(meta(S.dragId).camp, '');
+    }
   });
   document.getElementById('rolesBody').addEventListener('drop', function (e) {
     var zone = e.target.closest('[data-dropcamp]');
-    if (zone) zone.classList.remove('drop-hover');
     var id = S.dragId || (e.dataTransfer && e.dataTransfer.getData('text/plain'));
-    if (!id || !zone) return;
-    if (meta(id).camp !== zone.dataset.dropcamp) return;
+    if (!id || !zone) { clearReplaceGlow(); return; }
+    if (meta(id).camp !== zone.dataset.dropcamp) { clearReplaceGlow(); return; }
     e.preventDefault();
-    S.dragId = '';
-    S.preview = null; S.slotEdit = '';
+    var keyEl = e.target.closest('[data-replace-key]');
+    var droppedOn = e.target.closest('.zone-stage .slot');
+    var targetKey = keyEl && zone.contains(keyEl) ? keyEl.dataset.replaceKey : '';
+    S.dragId = ''; S.dragOverKey = '';
+    clearReplaceGlow();
+    var hov = document.querySelectorAll('.drop-hover');
+    for (var i = 0; i < hov.length; i++) hov[i].classList.remove('drop-hover');
+    if (droppedOn && !targetKey) return;   // 落在固定位 / 已替换位 / 空位：不可替换，不发光也不落位
+    S.preview = null; S.slotEdit = ''; S.slotEditKey = '';
     sfx('confirm');
-    applyPick(id);
+    applyPick(id, targetKey || null);
   });
   /* ---------- 平板触摸：角色表区域内快速滑动＝滚动内容，按住短拖＝拖拽落位 ----------
    * 触摸拖动不靠 HTML5 DnD（移动端不触发）：按下先等 160ms，没动才进入拖拽；
@@ -2683,14 +2765,18 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (tdrag.card) tdrag.card.classList.remove('dragging');
     var hov = document.querySelectorAll('.drop-hover');
     for (var i = 0; i < hov.length; i++) hov[i].classList.remove('drop-hover');
-    if (tdrag.active) { suppressClickAt = Date.now() + 450; S.dragId = ''; }
+    clearReplaceGlow();
+    if (tdrag.active) { suppressClickAt = Date.now() + 450; S.dragId = ''; S.dragOverKey = ''; }
     tdrag = null;
   }
   function tdragBegin(card, pt) {
     if (!tdrag) return;
     tdrag.active = true;
     S.dragId = card.dataset.optional;
+    S.dragOverKey = '';
+    S.slotEdit = ''; S.slotEditKey = '';
     card.classList.add('dragging');
+    paintDragTargets(meta(S.dragId).camp, '');
     var r = card.getBoundingClientRect();
     var gh = card.cloneNode(true);
     gh.className = card.className + ' tdrag-ghost';
@@ -2722,9 +2808,14 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     var box = document.getElementById('rolesBody');
     var el = document.elementFromPoint(e.clientX, e.clientY);
     var zone = el ? el.closest('[data-dropcamp]') : null;
-    var hov = document.querySelectorAll('.drop-hover');
-    for (var i = 0; i < hov.length; i++) if (hov[i] !== zone) hov[i].classList.remove('drop-hover');
-    if (zone && S.dragId && meta(S.dragId).camp === zone.dataset.dropcamp) zone.classList.add('drop-hover');
+    if (zone && S.dragId && meta(S.dragId).camp === zone.dataset.dropcamp) {
+      var kEl = el.closest('[data-replace-key]');
+      var hk = kEl && zone.contains(kEl) ? kEl.dataset.replaceKey : '';
+      if (hk !== S.dragOverKey) { S.dragOverKey = hk; paintDragTargets(zone.dataset.dropcamp, hk); }
+    } else {
+      S.dragOverKey = '';
+      clearReplaceGlow();
+    }
     if (box) {
       var br = box.getBoundingClientRect();
       if (e.clientY > br.bottom - 46) box.scrollTop += 14;
@@ -2746,11 +2837,15 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     var el = document.elementFromPoint(e.clientX, e.clientY);
     var zone = el ? el.closest('[data-dropcamp]') : null;
     var id = st.id;
+    var keyEl = el ? el.closest('[data-replace-key]') : null;
+    var droppedOn = el ? el.closest('.zone-stage .slot') : null;
+    var targetKey = keyEl && zone && zone.contains(keyEl) ? keyEl.dataset.replaceKey : '';
     tdragCleanup();
     if (!zone || meta(id).camp !== zone.dataset.dropcamp) { renderRoles(); return; }
-    S.preview = null; S.slotEdit = '';
+    if (droppedOn && !targetKey) { renderRoles(); return; }   // 落在固定位 / 已替换位 / 空位：不可替换不落位
+    S.preview = null; S.slotEdit = ''; S.slotEditKey = '';
     sfx('confirm');
-    applyPick(id);
+    applyPick(id, targetKey || null);
   }
   document.addEventListener('pointerup', tdragEnd);
   document.addEventListener('pointercancel', tdragEnd);
