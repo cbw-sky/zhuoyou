@@ -1093,3 +1093,10 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - **改后实测**：滚动嗒声峰值 0.5978（-4.5 dBFS，6 次均值约 0.526 / -5.6 dBFS）、活跃 RMS 0.0570（-24.8 dBFS）、最大 50ms 0.0591（-24.6 dBFS）；落点声峰值 0.4339（-7.3 dBFS）、活跃 RMS 0.0837（-21.6 dBFS）、最大 50ms 0.1096（-19.2 dBFS）；削波样本 0。参照 W-007 已验收短音（0.45）同口径复算：峰值 0.4268（-7.4）、活跃 RMS 0.0814（-21.8）、最大 50ms 0.1131（-18.9）——落点声与参照三项均在 ±1 dB 内，滚动嗒声峰值略高、活跃 RMS 低约 3 dB，同档可闻且不刺耳。
 - **验证**：`.tmp\w003-audio-measure.mjs`（改前 `F:\ai\zhuoyou\.tmp\w003-audio-before.json`、改后 `F:\ai\zhuoyou\.tmp\w003-audio-after.json`）；`.tmp\w003-audio-verify.mjs` 18/18（1440×900 与 1920×1080：点击前 contexts=0，单击单颗 contexts=1 / buf=12 / osc=2 / maxGain=0.95，8 人双击全部重掷 buf=12 / osc=2 且 8 颗全出结果，0 报错 0 404）。
 - **PWA**：`pwa\precache.js` 版本 `20261223-19` → `20261223-20`。留痕：验收 ZY-108、项目坑 PIT-0109、总坑 P-461、总验收 Z-050、偏好 2026-12-23 22:17 条、`widget-dice-roller.md` / `design-dice-roller.md` 第十节。
+
+## W-007 主持台 · 口吻按钮去残留小字（2026-12-23 22:25）
+
+- **现象**：用户在平板上从主屏图标打开站点，阿瓦隆配置页「默认口吻」这一行三颗胶囊里还挂着 `全程教学模式 / 只有第 1 段教学 / 无教学全程播报模式` 三段说明小字，原话「平板打开了，这东西为什么还在这」。实查本地与线上源码相同，`renderSteps()` 仍拼 `<small>esc(xm[m].desc)</small>`，不是平板缓存旧版（截图里已是 8c64a61 的三栏配置页）。
+- **改法**：`widgets\w-007-host-podium\design-host-podium.html` 的 `renderSteps()` 口吻按钮只输出短名 `新手 / 普通 / 老手`，去掉 `<small>` 拼接与 `.step[data-step="mode"] .chip small` 样式；`title` 保留（仅桌面悬停可见）。整行「默认口吻」保留（ZY-030 要求口吻作为摆盘配置放配置页），三档逻辑 / 默认「普通」/ 切换交互 / 两游戏共用关系不动；瞎掰王倒计时三档的「老实人看答案」小字不动。
+- **验证**：`.tmp\w007r62-mode-verify.mjs` 5 遍 × 38 项 = 190/190（`.tmp\w007r62-mode-verify-5pass.log`）：1440×900 与 1920×1080 两档 × 在线态 + 安装态断网离线态（Service Worker 供页），口吻行只剩短名、无 `<small>`、页面可见文本无这三段文案、按钮都在视口内、三档仍可切换、默认仍普通、0 报错 0 404；离线启动页 9 入口与主持台都能打开。截图 `.screenshots\w007r62-mode\{online,offline}_config_{1440x900,1920x1080}.png`。
+- **留痕**：验收 ZY-109、项目坑 PIT-0110、总坑 P-462、偏好 U-263、`design-host-podium.md` / `widget-host-podium.md` 2026-12-23 22:25 节。
