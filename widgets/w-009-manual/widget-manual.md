@@ -1,6 +1,6 @@
 # W-009 说明书
 
-> 类型：小工具主文档 ┃ 状态：**可交互 v1.3（2026-12-23，骨架 + 模板 + 问答 + 阿瓦隆2 按新写法重写 + 讲解员朗读过滤 + 来源行不进页面可见区）** ┃ 归属项目：桌游 `F:\ai\zhuoyou`
+> 类型：小工具主文档 ┃ 状态：**可交互 v2.0（2026-12-23，选游戏/说明书/DeepSeek 问答三页分离 + 简要/详细两版规则 + 讲解员只念简要版 + 启动页通用切图 + 角色名统一「公爵」）** ┃ 归属项目：桌游 `F:\ai\zhuoyou`
 > 线上：`https://cbw-sky.github.io/zhuoyou/widgets/w-009-manual/design-manual.html`
 > 页面：`F:\ai\zhuoyou\widgets\w-009-manual\design-manual.html`
 > 数据：`F:\ai\zhuoyou\widgets\w-009-manual\data\manuals-data.js`
