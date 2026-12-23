@@ -588,3 +588,9 @@ window.HOST_PODIUM_DATA = {
 - 线上 DOM 逻辑复验（`https://cbw-sky.github.io/zhuoyou/widgets/w-007-host-podium/design-host-podium.html`）：12 个用例 `pageerror 0`、不溢出，回归同上全过。注意本机无头浏览器取不到 GitHub Pages 的图片资源（`responseStatus` 无 4xx 但图片常驻 pending），线上只验结构与逻辑，视觉以本机同版文件截图为准。
 - 截图：改前 `w007r24L_before_*_1440x900.png` / `_1920x1080.png`；改后 `w007r24_after_*_1440x900.png` / `_1920x1080.png`（都在 `F:\ai\zhuoyou\.screenshots`）。
 - 提交：`51602fd`（瞎掰王换 `ui\xbw` 漫画皮肤；阿瓦隆外观与全部流程零改动），已推 `main`。
+
+
+## 补充：T31 台词重录与旧角色名清零（2026-12-23 17:28）
+
+- `data/host-podium-data.js` 与页面文案、定档/流程表文档全部旧名清零：盲眼杀手→盲眼猎手、大公→公爵、蛮夫→野蛮人；T31 两句改为「盲眼猎手公开身份，现在说出两位正义方玩家的角色。」「本局有教士，教士必须是其中之一；公爵、学徒都按忠臣算。」
+- 用 `.tmp/w007-tts-gen.mjs` 同音色（晓颜）/同语速（0.9）重录 15 句；邻句响度 mean_volume 差 ≤0.8dB；对账 588/588 全过；线上音频与本地 SHA256 一致。

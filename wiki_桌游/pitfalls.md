@@ -918,3 +918,21 @@
 - **改法**：拆成三页视图（`pick` 选游戏 → `manual` 说明书 → `qa` 独立问答），返回键逐级回退；数据加 `brief`（给讲解员念）与 `fields`（详细规则），讲解员只读 `brief`；选游戏卡片改用启动页 `ui\sliced\1ui` 通用框/图标与 `常用\btn_03/04` 箭头；角色名以 `host-podium-data.js roleMeta` 为唯一基准（`archduke.zh` 统一为「公爵」，说明书「蛮夫→野蛮人」「盲眼杀手→盲眼猎手」），全文禁止 `大公|蛮夫|盲眼杀手`。
 - **预防**：以后做解说/朗读类工具，数据层先分「朗读版」与「详版」，讲解员只能读朗读版并断言不出现详版独有句子；多入口工具做独立页面/按钮，不把两件事挤同一屏；角色译名只认 `host-podium-data.js roleMeta`，改动后全仓 grep 第二套叫法清零。
 - **关联**：`F:\ai\zhuoyou\.tmp\w009r3-verify.mjs`、`F:\ai\zhuoyou\.tmp\w009r3-online.mjs`、验收 ZY-085~ZY-089、项目 wiki W-009 v2.0。
+
+## PIT-0098 W-006 选游戏时隐藏座位读到空吸附点抛异常，setGame 后半段不执行（2026-12-23）
+
+- **现象**：W-006 计分器选任意游戏时控制台抛 `Uncaught TypeError: Cannot read properties of undefined (reading 'x')`（`layoutCards`），且 `setGame` 里排在 `layoutCards()` 之后的 `refreshScore` / `refreshReached` 整段没执行；v1.4 给拉斯维加斯加「万」显示后表现为分数没刷新、输入框宽度不生效。
+- **根因**：游戏模式落座环只有 6 个点（`SEAT_SNAPS.length = 6`），但 `seatOfGame` 给 8 个玩家槽位补齐到索引 6 / 7；`layoutCards()` 只跳过 `dragging`，对 `el.hidden` 的隐藏座位仍执行 `SEAT_SNAPS[seats[index]].x` → 取到 undefined。
+- **正确做法**：`el.hidden = index >= playerCount;` 后紧跟 `if (el.hidden || el.classList.contains('dragging')) return;`，隐藏卡不读吸附点（重新显示时由 `layoutCards()` 统一落位）。验收必须同时收 `Runtime.exceptionThrown`，不能只看 DOM 结果。
+- **以后怎么检查**：任何「DOM 常驻 N 个、只隐藏未用」的环形落座 / 吸附逻辑，先确认席位数上限与环点数是否一致；验收脚本统计 `Runtime.exceptionThrown` 与 `window.onerror`，不要只看界面有没有变。
+- **证据位置**：`F:\ai\zhuoyou\widgets\w-006-score-counter\design-score-counter.html`（`layoutCards`）、`F:\ai\zhuoyou\.tmp\w006-r5-audit.mjs`、验收 `F:\ai\zhuoyou\验收条件.md` ZY-090、总坑 `F:\ai\rule\踩坑归档.md` P-450。
+- **同类排查**：W-006 `layoutCards`（**已触发**，已修）；W-004 同源座位卡逻辑（未动、无游戏模式 6 点环 → 不适用）；其它「常驻 DOM + hidden」列表（W-003 骰子、W-006 座位卡按 `el.hidden` 判断 → 已核对）。
+
+
+## PIT-0099 角色名统一只改界面/数据，漏了预录音频、生成器与页面 UI 文案（2026-12-23）
+
+- **现象**：W-007 主持台角色选择面板与 W-009 说明书统一成「公爵 / 野蛮人 / 盲眼猎手」后，主持台 T31 预录音频仍念「盲眼杀手…公爵、大公、学徒都按忠臣算」，另外 14 句音频与页面多处 UI 文案也仍写旧名「盲眼杀手」。
+- **根因**：名称统一只扫了 W-007 `roleMeta` 与 W-009 说明书，没有把依赖文案生成的资产（`audio/lines.js`、`audio/manifest.json`、预录 mp3、`host-podium-flow-spec.js/.md`、`flow-hosting-script.md`、页面 UI 文案、对账脚本正则）纳入同一次改名。
+- **改法**：全仓 grep `盲眼杀手|大公|蛮夫` 逐文件清零；用同一 TTS 脚本同音色同语速重录 15 句并核对相邻句响度；重跑定档与流程表生成器；清掉对账 Chrome 持久化缓存后复跑 588/588；线上逐文件比 SHA256。
+- **预防**：术语/角色名统一必须列「数据 + 页面文案 + 预录媒体 + 生成器 + 对账断言 + 文档」六处一起改；音频重录后必须量邻句响度（mean_volume 差 ≤1.5dB）与码率格式，并清理测试浏览器缓存再复跑对账，最后回查线上文件哈希。
+- **关联**：`F:\ai\zhuoyou\widgets\w-007-host-podium\data\host-podium-data.js`、`audio\L068.mp3` / `L069.mp3` / `lines.js` / `manifest.json`、`.tmp\w007-tts-gen.mjs`、`.tmp\w007-gen-flowspec.js`、`.tmp\w007-flowdoc.mjs`、验收 ZY-091。

@@ -1,6 +1,6 @@
 # W-009 说明书
 
-> 类型：小工具主文档 ┃ 状态：**可交互 v2.0（2026-12-23，选游戏/说明书/DeepSeek 问答三页分离 + 简要/详细两版规则 + 讲解员只念简要版 + 启动页通用切图 + 角色名统一「公爵」）** ┃ 归属项目：桌游 `F:\ai\zhuoyou`
+> 类型：小工具主文档 ┃ 状态：**可交互 v2.1（2026-12-23，三页分离 + 简要/详细两版 + 讲解员只念简要版/只留第二音色/无语速选项 + 清教程小字 + 角色名统一「公爵」）** ┃ 归属项目：桌游 `F:\ai\zhuoyou`
 > 线上：`https://cbw-sky.github.io/zhuoyou/widgets/w-009-manual/design-manual.html`
 > 页面：`F:\ai\zhuoyou\widgets\w-009-manual\design-manual.html`
 > 数据：`F:\ai\zhuoyou\widgets\w-009-manual\data\manuals-data.js`
@@ -149,3 +149,11 @@ widgets/w-009-manual/
 3. **通用切图 UI**：选游戏卡片用 `ui\sliced\1ui\1ui_13_frame_yellow.png` 外框 + `1ui` 图标 + `常用\btn_04_arrow_right_purple.png`，返回键 `常用\btn_03_arrow_left_green.png`，三页主面板 `1ui_12/13/14_frame_*`；删除旧列表样式。
 4. **角色名统一**：以 `widgets\w-007-host-podium\data\host-podium-data.js` `roleMeta` 为唯一基准；`archduke.zh` 改为「公爵」，说明书全文对齐（「蛮夫」→「野蛮人」，「盲眼杀手」→「盲眼猎手」），不再出现「大公」这类第二套叫法。
 5. **验收**：本地 `.tmp\w009r3-verify.mjs` 5 遍 × 61 项 = 305/305；线上 `.tmp\w009r3-online.mjs` 5 遍 × 26 项 = 130/130；1440×900 / 1920×1080 两档、各视图无溢出、切图全加载、pageerror 0、讲解词无路径；`file://` 直开通过。
+
+
+## 十二、v2.1：讲解员只留第二个音色 + 删语速 + 清教程小字（2026-12-23 17:28）
+
+1. 音色只保留第二个：`TTS.voiceIdx = 1`，优先取浏览器中文音色列表第 2 个（只有 1 个时用第 1 个并 `pitch 0.85`）；页面只留静态「音色 二」标签，无两项音色选项。
+2. 语速选项删掉，固定 `rate = 1` 标准语速。
+3. 清除教程式说明小字：选游戏/问答页说明段、页签副标题、讲解员状态尾巴、九段字段小字解释、问答 key-note / qa-hint / 输入框示例、聊天默认开场白、编辑浮层说明段与字段小字、顶栏副标题；只留页面名/游戏名、字段名、数据与操作按钮。
+4. 验收：本地 5 遍 × 65 = 325/325，线上 5 遍 × 28 = 140/140；两档无溢出、切图全加载、pageerror 0；commit `ff9715b`。
