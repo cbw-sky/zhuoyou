@@ -120,3 +120,10 @@
 - 数字组第一行为字号滑杆，范围 35–75%，默认 70%；拖动实时作用于所有球数字并写入 `localStorage`，刷新后保留。
 - 精灵球图片可调：模糊（0–6px）、描边宽度（0–3px）与颜色、对比度（50–200%）、不透明度（0–100%）、阴影颜色 / 强度（0–100%）/ 模糊半径（0–20px）、混合模式（normal / multiply / screen / overlay / soft-light / hard-light / luminosity / difference），实时作用到五颗球。
 - 所有参数写入 `localStorage`（键 `w004-ball-num-style`），刷新后恢复。
+
+## 十、v1.1 右上角控件闲置态与文案精简（2026-12-23）
+
+- `.corner-back{opacity:.55}` 作为基线；`.corner-top-right` 容器加 `transition:opacity .35s ease`，`.table.idle .corner-top-right{opacity:.55}`，`.table.idle .corner-top-right:hover{opacity:1}`。
+- JS：`wakeControls()` 监听 `pointerdown / pointermove / keydown / wheel / touchstart` 清掉 `idle` 并重排 4 秒定时器；`controlsBusy()` 在拖动、进化路线、规则弹窗、样式面板、调试台任一打开时不让进入闲置态。
+- 桌面中央只留标题 `h1`（`.table-center p` 元素删除），进化路线 / 规则标题右侧的说明 `span` 删除；其余面板内容、参数滑杆、拖拽、计分逻辑原样。
+

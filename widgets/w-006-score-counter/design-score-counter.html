@@ -261,17 +261,21 @@
     border:1px solid var(--line);
     box-shadow:0 12px 26px -16px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.08);
     cursor:pointer;
-    transition:background .18s ease,border-color .18s ease,color .18s ease,transform .14s ease;
+    transition:background .18s ease,border-color .18s ease,color .18s ease,transform .14s ease,opacity .35s ease;
   }
   .corner-btn:hover{background:rgba(30,38,80,.82);border-color:rgba(190,205,255,.36);transform:translateY(-1px)}
   .corner-btn:active{transform:scale(.96)}
   .corner-btn svg{width:20px;height:20px}
-  .corner-back{position:absolute;left:16px;top:16px;z-index:6}
+  .corner-back{position:absolute;left:16px;top:16px;z-index:6;opacity:.55}
 
   .corner-top-right{
     position:absolute;right:16px;top:16px;z-index:7;
     display:flex;align-items:center;gap:8px;
+    transition:opacity .35s ease;
   }
+  /* 闲置 4 秒后右上角控件淡到与返回键同一透明度；一有操作、悬停或面板打开即恢复 */
+  .table.idle .corner-top-right{opacity:.55}
+  .table.idle .corner-top-right:hover{opacity:1}
   .count-seg{display:flex;gap:2px}
   .count-seg button{
     width:30px;height:28px;padding:0;
@@ -370,7 +374,7 @@
     .setting{right:19px;top:70px;width:258px}
   }
 
-  /* ==================== 本局游戏积分项 ==================== */
+  /* ==================== 本局游戏：大加减键 / 万单位 / 花砖大按钮 ==================== */
   .table.game-on{
     --card-w:min(340px, 28vw);
   }
@@ -378,59 +382,56 @@
     height:auto;
     min-height:calc(var(--card-w) * .34);
   }
-  .item-grid{display:none}
-  .table.game-on .item-grid{
+  /* 选了游戏后加减键放大成好按的大按钮：最小 48×52，随卡宽继续放大 */
+  .table.game-on .score-step{
+    width:max(48px, calc(var(--card-w) * .128));
+    height:max(52px, calc(var(--card-w) * .145));
+    font-size:max(24px, calc(var(--card-w) * .0805));
+  }
+  /* 分数 + 单位（拉斯维加斯按「万」显示） */
+  .score-wrap{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center}
+  .score-unit{
+    display:none;position:absolute;right:0;top:50%;transform:translateY(-50%);
+    font-family:var(--font);font-weight:700;
+    font-size:max(12px, calc(var(--card-w) * .045));
+    color:var(--gold);pointer-events:none;
+  }
+  .table[data-game="lasvegas"] .score-unit{display:block;position:static;transform:none}
+  .table[data-game="lasvegas"] .score-wrap{gap:.12em}
+  .table[data-game="lasvegas"] .score{
+    flex:0 0 auto;width:auto;padding:0;
+    font-size:max(26px, calc(var(--card-w) * .135));
+  }
+  /* 花砖物语：三个大按钮，不放小字，只留 +N */
+  .quick-row{display:none}
+  .table[data-game="azul"] .quick-row{
     display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:clamp(2px, calc(var(--card-w) * .011), 5px);
-    margin-top:clamp(2px, calc(var(--card-w) * .014), 6px);
-    cursor:default;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:clamp(4px, calc(var(--card-w) * .016), 7px);
+    margin-top:clamp(4px, calc(var(--card-w) * .02), 8px);
   }
-  .gi{
-    display:flex;align-items:center;gap:2px;min-width:0;
-    height:clamp(15px, calc(var(--card-w) * .062), 24px);
-    padding:0 3px;
-    border-radius:clamp(4px, calc(var(--card-w) * .016), 7px);
-    background:rgba(255,255,255,.055);
-    box-shadow:inset 0 0 0 1px rgba(150,170,255,.12);
-  }
-  .gi.gi-wide{grid-column:1 / -1}
-  .gi-name{
-    flex:1 1 auto;min-width:0;
-    font-size:clamp(8.5px, calc(var(--card-w) * .034), 12px);
-    line-height:1;color:var(--muted);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  }
-  .gi-x{flex:0 0 auto;font-size:clamp(7px, calc(var(--card-w) * .026), 10px);color:var(--faint);font-style:normal}
-  .gi-btn{
-    flex:0 0 auto;
-    width:clamp(13px, calc(var(--card-w) * .045), 20px);
-    height:clamp(13px, calc(var(--card-w) * .052), 20px);
-    padding:0;display:grid;place-items:center;
-    border:0;border-radius:clamp(3px, calc(var(--card-w) * .012), 6px);
-    background:rgba(255,255,255,.1);color:#e6ebff;
-    font-family:var(--num-font);font-size:clamp(9px, calc(var(--card-w) * .034), 13px);line-height:1;
+  .quick-btn{
+    height:max(52px, calc(var(--card-w) * .155));
+    padding:0;
+    display:grid;place-items:center;
+    border-radius:calc(var(--card-w) * .04);
+    border:1px solid rgba(255,212,121,.46);
+    background:linear-gradient(180deg, rgba(255,212,121,.2), rgba(255,212,121,.07));
+    color:#ffe6a8;
+    font-family:var(--num-font);font-weight:800;line-height:1;
+    font-size:max(22px, calc(var(--card-w) * .09));
     cursor:pointer;
+    transition:background .16s ease,border-color .16s ease,transform .12s ease;
   }
-  .gi-btn:hover{background:rgba(255,255,255,.2)}
-  .gi-btn:active{transform:scale(.92)}
-  .gi-num{
-    flex:0 0 auto;
-    width:clamp(16px, calc(var(--card-w) * .055), 24px);
-    height:clamp(13px, calc(var(--card-w) * .052), 20px);
-    padding:0;border:0;background:transparent;
-    color:#f2f4fb;text-align:center;
-    font-family:var(--num-font);font-size:clamp(9.5px, calc(var(--card-w) * .038), 14px);font-weight:700;
-    outline:none;appearance:none;-moz-appearance:textfield;
-    font-variant-numeric:tabular-nums;
-  }
-  .gi-num::-webkit-outer-spin-button,
-  .gi-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-  .gi-pts{
-    flex:0 0 auto;min-width:clamp(14px, calc(var(--card-w) * .05), 20px);
-    text-align:right;
-    font-family:var(--num-font);font-size:clamp(8px, calc(var(--card-w) * .028), 11px);
-    color:var(--gold);
+  .quick-btn:hover{background:linear-gradient(180deg, rgba(255,212,121,.32), rgba(255,212,121,.14));border-color:rgba(255,212,121,.75)}
+  .quick-btn:active{transform:scale(.94)}
+  /* 窄卡（手机竖屏这类卡宽 < ~200px）：分数单独一行，加减键各占一半并排，花砖三键竖排 */
+  @media (max-width:700px){
+    .table.game-on .score-line{flex-wrap:wrap;gap:6px}
+    .table.game-on .score-wrap{order:-1;flex:0 0 100%;width:100%}
+    .table.game-on .score{height:auto;font-size:max(30px, calc(var(--card-w) * .2))}
+    .table.game-on .score-step{flex:1 1 0;width:auto;height:50px}
+    .table.game-on .quick-row{grid-template-columns:1fr}
   }
   /* 本局游戏：两列按钮，五字游戏名不折行 */
   #gameChips{display:grid;grid-template-columns:1fr 1fr;gap:5px}
@@ -463,19 +464,11 @@
     .corner-top-right{right:9px;top:9px;gap:5px}
     .count-seg button{width:26px;height:25px;font-size:11px}
   }
-  /* 矮屏（手机横屏 844×390 这类）：积分项整体再压一档，保证 6 人两排卡不互相压 */
+  /* 矮屏（手机横屏 844×390 这类）：卡内边距与玩家名压一档，加减键仍保持 48×52 大按钮 */
   @media (max-height:520px){
-    .table.game-on .item-grid{gap:2px;margin-top:1px}
-    .table.game-on .gi{height:clamp(13px, calc(var(--card-w) * .055), 17px);padding:0 2px;border-radius:4px}
-    .table.game-on .gi-name{font-size:clamp(8px, calc(var(--card-w) * .032), 9.5px)}
-    .table.game-on .gi-btn{width:12px;height:12px;font-size:9px;border-radius:3px}
-    .table.game-on .gi-num{width:15px;height:12px;font-size:10px}
-    .table.game-on .gi-pts{font-size:8px;min-width:12px}
     .table.game-on .seat-card{padding:calc(var(--card-w) * .026) calc(var(--card-w) * .026) calc(var(--card-w) * .02)}
     .table.game-on .card-top{margin-bottom:0}
     .table.game-on .p-name{font-size:calc(var(--card-w) * .044)}
-    .table.game-on .score-step{width:calc(var(--card-w) * .095);height:calc(var(--card-w) * .1)}
-    .table.game-on .score{height:calc(var(--card-w) * .108);font-size:calc(var(--card-w) * .108)}
   }
 </style>
 </head>
@@ -523,7 +516,6 @@
       <button type="button" data-n="8" aria-pressed="false">8</button>
     </div>
   </div>
-  <p class="setting-hint">只改座位数量，已经记下的分数不会丢。</p>
 
   <div class="setting-label">全场加分步长 <b id="stepNow">+1</b></div>
   <div class="step-chips" id="stepChips" role="group" aria-label="全场加分步长">
@@ -533,19 +525,17 @@
     <button type="button" data-step="100">100</button>
     <button type="button" data-step="1000">1000</button>
   </div>
-  <div class="setting-row">
+  <div class="setting-row" id="customRow">
     <span>自定义</span>
     <input type="text" id="customStep" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="自己填 1 – 9999">
     <button type="button" id="customApply">用这个</button>
   </div>
-  <p class="setting-hint">全场只有这一份步长，改一次所有人都按它加减；座位卡上没有单独的步长。</p>
 
   <div class="setting-label">高亮分数</div>
   <div class="setting-row">
     <span>到分高亮</span>
     <input type="text" id="thresholdInput" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="留空 = 不高亮">
   </div>
-  <p class="setting-hint">填了就谁到分谁高亮；留空则无论多少分都不高亮。</p>
 
   <div class="setting-label">本局游戏</div>
   <div class="step-chips" id="gameChips" role="group" aria-label="本局所选游戏">
@@ -554,7 +544,6 @@
     <button type="button" data-game="azul">花砖物语</button>
     <button type="button" data-game="lasvegas">拉斯维加斯</button>
   </div>
-  <p class="setting-hint" id="gameHint">不选游戏时座位卡保持原样，只按步长加减分，卡上不出现积分项。</p>
 
   <details class="rule-fold" id="ruleFold" hidden>
     <summary>分值怎么算（点开看）</summary>
@@ -603,69 +592,41 @@
   };
 
   var players = [];
-  for (var i = 0; i < MAX_PLAYERS; i++) players.push({ name:"玩家 " + (i + 1), score:0, base:0, picks:{} });
+  for (var i = 0; i < MAX_PLAYERS; i++) players.push({ name:"玩家 " + (i + 1), score:0 });
 
-  /* ==================== 本局游戏模板（每个游戏一块，后面加游戏只往这里加） ====================
-     item: { k 键, name 卡上短名, tip 这一项的算法, wide 是否独占整行, fields 输入口, calc 折算函数 }
-     calc 收到 { 字段键: 数量 }，返回这一项的整数分；全部整数结算，不四舍五入。 */
+  /* ==================== 本局游戏口径（每个游戏一块，后面加游戏只往这里加） ====================
+     stepCap: 本站只允许个位数加减（卡卡颂）
+     unit: 计分单位（拉斯维加斯 1 万 = 10000 分，卡上按「万」显示）
+     quick: 卡下方的大按钮（花砖物语），只留「+N」，点一次直接加 N 分 */
   var GAMES = {
     carcassonne: {
       id:"carcassonne",
       name:"卡卡颂",
+      stepCap:9,
       rules:[
-        "<b>完成道路</b>：每块 1 分（6 块 = 6 分）",
-        "<b>未完成道路</b>：每块 1 分",
-        "<b>完成城市</b>：每块 2 分，另每个盾徽 2 分（5 块 2 盾 = 10 + 4 = 14 分）",
-        "<b>未完成城市</b>：每块 1 分，另每个盾徽 1 分",
-        "<b>完成修道院</b>：每座 9 分",
-        "<b>未完成修道院</b>：每座 1 分 + 周边每张牌 1 分（座数、周边牌数各填一个）",
-        "<b>农田</b>：每个相邻的完成城市 3 分（2 个城市 = 6 分）",
-        "全部整数分，不做四舍五入；卡上 <span style=\"color:#ffd479\">+N</span> 就是这一项折算出来的分。"
-      ],
-      items:[
-        { k:"roadDone", name:"完成道路", tip:"每块 1 分", fields:[{ k:"n", tag:"块" }], calc:function(v){ return v.n * 1; } },
-        { k:"roadOpen", name:"未完成道路", tip:"每块 1 分", fields:[{ k:"n", tag:"块" }], calc:function(v){ return v.n * 1; } },
-        { k:"cityDone", name:"完成城市", tip:"每块 2 分", fields:[{ k:"n", tag:"块" }], calc:function(v){ return v.n * 2; } },
-        { k:"cityDoneShield", name:"完成城市盾徽", tip:"每个盾徽 2 分", fields:[{ k:"n", tag:"盾" }], calc:function(v){ return v.n * 2; } },
-        { k:"cityOpen", name:"未完成城市", tip:"每块 1 分", fields:[{ k:"n", tag:"块" }], calc:function(v){ return v.n * 1; } },
-        { k:"cityOpenShield", name:"未完成城市盾徽", tip:"每个盾徽 1 分", fields:[{ k:"n", tag:"盾" }], calc:function(v){ return v.n * 1; } },
-        { k:"monasteryDone", name:"完成修道院", tip:"每座 9 分", fields:[{ k:"n", tag:"座" }], calc:function(v){ return v.n * 9; } },
-        { k:"field", name:"农田·完成城市", tip:"每个完成城市 3 分", fields:[{ k:"n", tag:"城" }], calc:function(v){ return v.n * 3; } },
-        { k:"monasteryOpen", name:"未完成修道院", tip:"每座 1 分 + 周边每张牌 1 分", wide:true,
-          fields:[{ k:"n", tag:"座" }, { k:"t", tag:"牌" }], calc:function(v){ return v.n * 1 + v.t * 1; } }
+        "<b>个位数加减</b>：用上面的 + / − 键记分，步长最多按 9 算。"
       ]
     },
     azul: {
       id:"azul",
       name:"花砖物语",
-      rules:[
-        "<b>完成的行</b>：每行 2 分（终局记分口径）",
-        "<b>完成的列</b>：每列 7 分",
-        "<b>集齐 5 张的颜色</b>：每种 10 分",
-        "全部整数分，不做四舍五入；卡上 <span style=\"color:#ffd479\">+N</span> 就是这一项折算出来的分。"
+      quick:[
+        { pts:2, name:"完成的行" },
+        { pts:7, name:"完成的列" },
+        { pts:10, name:"齐 5 张的颜色" }
       ],
-      items:[
-        { k:"row", name:"完成的行", tip:"每行 2 分", fields:[{ k:"n", tag:"行" }], calc:function(v){ return v.n * 2; } },
-        { k:"col", name:"完成的列", tip:"每列 7 分", fields:[{ k:"n", tag:"列" }], calc:function(v){ return v.n * 7; } },
-        { k:"color", name:"齐 5 张的颜色", tip:"每种 10 分", fields:[{ k:"n", tag:"色" }], calc:function(v){ return v.n * 10; } }
+      rules:[
+        "<b>+2</b> 完成的行（每行 2 分）",
+        "<b>+7</b> 完成的列（每列 7 分）",
+        "<b>+10</b> 齐 5 张的颜色（每种 10 分）"
       ]
     },
     lasvegas: {
       id:"lasvegas",
       name:"拉斯维加斯",
+      unit:10000,
       rules:[
-        "<b>按赌场钞票结算</b>：每个赌场填「拿到的钞票张数」和「这张钞票的面值（千）」",
-        "这一项得分 = 张数 × 面值；6 个赌场分别填，合计加进总分",
-        "例：赌场 1 拿 3 张 2 万（面值填 20）= 60 分；赌场 3 拿 2 张 5 万（面值填 50）= 100 分",
-        "全部整数分，不做四舍五入；面值按「千」填，20 = 2 万。"
-      ],
-      items:[
-        { k:"c1", name:"赌场 1", tip:"张数 × 面值（千）", wide:true, fields:[{ k:"n", tag:"张" }, { k:"v", tag:"千" }], calc:function(v){ return v.n * v.v; } },
-        { k:"c2", name:"赌场 2", tip:"张数 × 面值（千）", wide:true, fields:[{ k:"n", tag:"张" }, { k:"v", tag:"千" }], calc:function(v){ return v.n * v.v; } },
-        { k:"c3", name:"赌场 3", tip:"张数 × 面值（千）", wide:true, fields:[{ k:"n", tag:"张" }, { k:"v", tag:"千" }], calc:function(v){ return v.n * v.v; } },
-        { k:"c4", name:"赌场 4", tip:"张数 × 面值（千）", wide:true, fields:[{ k:"n", tag:"张" }, { k:"v", tag:"千" }], calc:function(v){ return v.n * v.v; } },
-        { k:"c5", name:"赌场 5", tip:"张数 × 面值（千）", wide:true, fields:[{ k:"n", tag:"张" }, { k:"v", tag:"千" }], calc:function(v){ return v.n * v.v; } },
-        { k:"c6", name:"赌场 6", tip:"张数 × 面值（千）", wide:true, fields:[{ k:"n", tag:"张" }, { k:"v", tag:"千" }], calc:function(v){ return v.n * v.v; } }
+        "<b>按「万」计分</b>：每次 + / − 1 万（最低 1 万分）；直接填数与到分高亮也按「万」。"
       ]
     }
   };
@@ -716,12 +677,12 @@
   var settingPanel = document.getElementById("settingPanel");
   var settingClose = document.getElementById("settingClose");
   var stepChips = document.getElementById("stepChips");
+  var customRow = document.getElementById("customRow");
   var customStep = document.getElementById("customStep");
   var customApply = document.getElementById("customApply");
   var thresholdInput = document.getElementById("thresholdInput");
   var stepNow = document.getElementById("stepNow");
   var gameChips = document.getElementById("gameChips");
-  var gameHint = document.getElementById("gameHint");
   var ruleFold = document.getElementById("ruleFold");
   var ruleBody = document.getElementById("ruleBody");
 
@@ -785,6 +746,9 @@
       minus.textContent = "−";
       minus.setAttribute("aria-label", "玩家 " + (index + 1) + " 减分");
 
+      var scoreWrap = document.createElement("div");
+      scoreWrap.className = "score-wrap";
+
       var score = document.createElement("input");
       score.className = "score";
       score.type = "text";
@@ -794,6 +758,14 @@
       score.value = "0";
       score.setAttribute("aria-label", "玩家 " + (index + 1) + " 分数");
 
+      var unit = document.createElement("span");
+      unit.className = "score-unit";
+      unit.textContent = "万";
+      unit.setAttribute("aria-hidden", "true");
+
+      scoreWrap.appendChild(score);
+      scoreWrap.appendChild(unit);
+
       var plus = document.createElement("button");
       plus.className = "score-step";
       plus.type = "button";
@@ -801,36 +773,52 @@
       plus.setAttribute("aria-label", "玩家 " + (index + 1) + " 加分");
 
       scoreLine.appendChild(minus);
-      scoreLine.appendChild(score);
+      scoreLine.appendChild(scoreWrap);
       scoreLine.appendChild(plus);
 
-      var grid = document.createElement("div");
-      grid.className = "item-grid";
-      grid.dataset.pid = String(index);
+      /* 花砖物语三个大按钮：只留 +N，点一次直接加对应分 */
+      var quickRow = document.createElement("div");
+      quickRow.className = "quick-row";
+      var quickBtns = GAMES.azul.quick.map(function(entry){
+        var btn = document.createElement("button");
+        btn.className = "quick-btn";
+        btn.type = "button";
+        btn.dataset.pts = String(entry.pts);
+        btn.textContent = "+" + entry.pts;
+        btn.title = entry.name + " · 加 " + entry.pts + " 分";
+        btn.setAttribute("aria-label", "玩家 " + (index + 1) + " " + entry.name + " 加 " + entry.pts + " 分");
+        btn.addEventListener("click", function(){
+          playScoreSound(1);
+          setScore(index, players[index].score + entry.pts);
+        });
+        quickRow.appendChild(btn);
+        return btn;
+      });
 
       card.appendChild(top);
       card.appendChild(scoreLine);
-      card.appendChild(grid);
+      card.appendChild(quickRow);
 
       minus.addEventListener("click", function(){
         playScoreSound(-1);
-        setScore(index, players[index].score - step);
+        setScore(index, players[index].score - currentStep());
       });
       plus.addEventListener("click", function(){
         playScoreSound(1);
-        setScore(index, players[index].score + step);
+        setScore(index, players[index].score + currentStep());
       });
 
       score.addEventListener("input", function(){
         var digits = score.value.replace(/\D/g, "").slice(0, 4);
         if (digits !== score.value) score.value = digits;
+        fitScore(index);
         if (digits === "") {
-          players[index].base = 0;
-          refreshScore(index);
+          players[index].score = 0;
+          applyReached(index);
           return;
         }
-        players[index].base = clamp(parseInt(digits, 10) - bonusOf(index), 0, MAX_SCORE);
-        refreshScore(index);
+        players[index].score = clamp(textToScore(digits), 0, maxScore());
+        applyReached(index);
       });
       score.addEventListener("blur", function(){
         setScore(index, players[index].score);
@@ -839,33 +827,11 @@
         if (event.key === "Enter") score.blur();
       });
 
-      /* 积分项的 + / − 与直接填数：改完立刻重算这一张卡的总分 */
-      grid.addEventListener("click", function(event){
-        var button = event.target.closest(".gi-btn");
-        if (!button) return;
-        var cell = button.closest(".gi");
-        var fieldKey = button.dataset.f;
-        var delta = Number(button.dataset.d);
-        setItemValue(index, cell, fieldKey, pickValue(index, cell.dataset.item, fieldKey) + delta);
-        playScoreSound(delta);
-      });
-      grid.addEventListener("input", function(event){
-        var input = event.target.closest(".gi-num");
-        if (!input) return;
-        var digits = input.value.replace(/\D/g, "").slice(0, 2);
-        if (digits !== input.value) input.value = digits;
-        var cell = input.closest(".gi");
-        setItemValue(index, cell, input.dataset.f, digits === "" ? 0 : parseInt(digits, 10));
-      });
-      grid.addEventListener("keydown", function(event){
-        if (event.key === "Enter") event.target.blur();
-      });
-
       card.addEventListener("pointerdown", function(event){ onDown(event, index); });
 
       seatLayer.appendChild(card);
       seatEls.push(card);
-      cards.push({ card:card, name:name, score:score, plus:plus, minus:minus, grid:grid });
+      cards.push({ card:card, name:name, score:score, plus:plus, minus:minus, quickRow:quickRow, quickBtns:quickBtns });
     });
   }
 
@@ -912,73 +878,53 @@
   }
 
   /* ---------- 分数 ---------- */
-  /* 界面上的分数 = 手填底分 base + 本局游戏积分项合计；改项就整份重算，改小 / 清零一定回落 */
   function gameDef(){
     return game === "none" ? null : GAMES[game];
   }
-
-  function pickStore(index){
-    var player = players[index];
-    if (!player.picks) player.picks = {};
-    if (!player.picks[game]) player.picks[game] = {};
-    return player.picks[game];
-  }
-
-  function pickValue(index, itemKey, fieldKey){
-    var store = pickStore(index);
-    var item = store[itemKey];
-    return item && item[fieldKey] ? item[fieldKey] : 0;
-  }
-
-  function pickSet(index, itemKey, fieldKey, value){
-    var store = pickStore(index);
-    if (!store[itemKey]) store[itemKey] = {};
-    store[itemKey][fieldKey] = value;
-  }
-
-  function itemPoints(index, item){
-    var values = {};
-    item.fields.forEach(function(field){
-      values[field.k] = pickValue(index, item.k, field.k);
-    });
-    return Math.round(item.calc(values)) || 0;
-  }
-
-  function bonusOf(index){
+  /* 计分单位：拉斯维加斯 1 万（10000），其它游戏 1 分 */
+  function unitOf(){
     var def = gameDef();
-    if (!def) return 0;
-    var sum = 0;
-    def.items.forEach(function(item){ sum += itemPoints(index, item); });
-    return sum;
+    return def && def.unit ? def.unit : 1;
+  }
+  function maxScore(){
+    return game === "lasvegas" ? MAX_SCORE * 10000 : MAX_SCORE;
+  }
+  /* 加减键实际步长：拉斯维加斯固定 1 万；卡卡颂只允许个位数；其它按全场步长 */
+  function currentStep(){
+    if (game === "lasvegas") return 10000;
+    if (game === "carcassonne") return clamp(step, 1, GAMES.carcassonne.stepCap);
+    return step;
+  }
+  function scoreText(value){
+    return String(Math.round(value / unitOf()));
+  }
+  function textToScore(digits){
+    return parseInt(digits, 10) * unitOf();
+  }
+  function stepText(value){
+    return unitOf() > 1 ? (value / unitOf()) + " 万" : value + " 分";
+  }
+
+  function fitScore(index){
+    var input = cards[index].score;
+    input.style.width = game === "lasvegas" ? Math.max(1, input.value.length) + "ch" : "";
   }
 
   function refreshScore(index){
-    var next = clamp(players[index].base + bonusOf(index), 0, MAX_SCORE);
+    var next = clamp(Math.round(players[index].score), 0, maxScore());
     players[index].score = next;
-    cards[index].score.value = String(next);
+    cards[index].score.value = scoreText(next);
+    fitScore(index);
     applyReached(index);
   }
 
   function setScore(index, value){
-    var next = clamp(Math.round(value), 0, MAX_SCORE);
-    players[index].base = clamp(next - bonusOf(index), 0, MAX_SCORE);
+    players[index].score = clamp(Math.round(value), 0, maxScore());
     refreshScore(index);
   }
 
-  function refreshPts(index){
-    var def = gameDef();
-    if (!def || !cards[index] || !cards[index].grid) return;
-    Array.prototype.forEach.call(cards[index].grid.children, function(cell){
-      var item = null;
-      def.items.forEach(function(entry){ if (entry.k === cell.dataset.item) item = entry; });
-      if (!item) return;
-      var pts = cell.querySelector(".gi-pts");
-      if (pts) pts.textContent = (itemPoints(index, item) > 0 ? "+" : "") + itemPoints(index, item);
-    });
-  }
-
   function applyReached(index){
-    var reached = threshold > 0 && players[index].score >= threshold;
+    var reached = threshold > 0 && players[index].score >= threshold * unitOf();
     cards[index].card.classList.toggle("reached", reached);
     if (reached && !reachedPlayed[index]) {
       reachedPlayed[index] = true;
@@ -992,15 +938,19 @@
   }
 
   function updateStepUI(){
-    stepNow.textContent = "+" + step;
+    var eff = currentStep();
+    var lv = game === "lasvegas";
+    stepNow.textContent = lv ? "+1万" : "+" + eff;
     cards.forEach(function(card, index){
-      card.plus.setAttribute("aria-label", "玩家 " + (index + 1) + " 加 " + step + " 分");
-      card.minus.setAttribute("aria-label", "玩家 " + (index + 1) + " 减 " + step + " 分");
+      card.plus.setAttribute("aria-label", "玩家 " + (index + 1) + " 加 " + stepText(eff));
+      card.minus.setAttribute("aria-label", "玩家 " + (index + 1) + " 减 " + stepText(eff));
     });
-    settingBtn.title = "设定（全场加 " + step + "）";
-    settingBtn.setAttribute("aria-label", "打开设定，全场加分步长 " + step);
+    settingBtn.title = "设定（全场加 " + (lv ? "1万" : eff) + "）";
+    settingBtn.setAttribute("aria-label", "打开设定，全场加分步长 " + (lv ? "1万" : eff));
+    stepChips.hidden = lv;
+    customRow.hidden = lv;
     Array.prototype.forEach.call(stepChips.children, function(button){
-      var on = Number(button.dataset.step) === step;
+      var on = Number(button.dataset.step) === eff;
       button.classList.toggle("on", on);
       button.setAttribute("aria-pressed", on ? "true" : "false");
     });
@@ -1067,7 +1017,7 @@
       var el = seatEls[index];
       if (!el) return;
       el.hidden = index >= playerCount;
-      if (el.classList.contains("dragging")) return;
+      if (el.hidden || el.classList.contains("dragging")) return;
       var snap = SEAT_SNAPS[seats[index]];
       el.style.left = snap.x + "%";
       el.style.top = snap.y + "%";
@@ -1179,7 +1129,7 @@
 
   function onDown(event, pid){
     if (drag) return;
-    if (event.target.closest("input,button,a,.gi")) return;
+    if (event.target.closest("input,button,a")) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
     event.preventDefault();
 
@@ -1267,93 +1217,7 @@
     layoutCards();
   }
 
-  /* ---------- 本局游戏：卡上积分项 ---------- */
-  function itemOf(itemKey){
-    var def = gameDef();
-    if (!def) return null;
-    var found = null;
-    def.items.forEach(function(item){ if (item.k === itemKey) found = item; });
-    return found;
-  }
-
-  function buildItemGrid(){
-    var def = gameDef();
-    cards.forEach(function(card, index){
-      var grid = card.grid;
-      grid.innerHTML = "";
-      if (!def) return;
-      def.items.forEach(function(item){
-        var cell = document.createElement("div");
-        cell.className = "gi" + (item.wide ? " gi-wide" : "");
-        cell.dataset.item = item.k;
-        cell.title = item.name + "：" + item.tip;
-
-        var label = document.createElement("span");
-        label.className = "gi-name";
-        label.textContent = item.name;
-        cell.appendChild(label);
-
-        item.fields.forEach(function(field, fieldIndex){
-          if (fieldIndex > 0) {
-            var times = document.createElement("i");
-            times.className = "gi-x";
-            times.textContent = "×";
-            cell.appendChild(times);
-          }
-
-          var minus = document.createElement("button");
-          minus.className = "gi-btn";
-          minus.type = "button";
-          minus.dataset.f = field.k;
-          minus.dataset.d = "-1";
-          minus.textContent = "−";
-          minus.setAttribute("aria-label", "玩家 " + (index + 1) + " " + item.name + "（" + field.tag + "）减 1");
-
-          var num = document.createElement("input");
-          num.className = "gi-num";
-          num.type = "text";
-          num.inputMode = "numeric";
-          num.maxLength = 2;
-          num.autocomplete = "off";
-          num.dataset.f = field.k;
-          num.value = String(pickValue(index, item.k, field.k));
-          num.setAttribute("aria-label", "玩家 " + (index + 1) + " " + item.name + "（" + field.tag + "）");
-
-          var plus = document.createElement("button");
-          plus.className = "gi-btn";
-          plus.type = "button";
-          plus.dataset.f = field.k;
-          plus.dataset.d = "1";
-          plus.textContent = "+";
-          plus.setAttribute("aria-label", "玩家 " + (index + 1) + " " + item.name + "（" + field.tag + "）加 1");
-
-          cell.appendChild(minus);
-          cell.appendChild(num);
-          cell.appendChild(plus);
-        });
-
-        var pts = document.createElement("span");
-        pts.className = "gi-pts";
-        pts.textContent = "0";
-        cell.appendChild(pts);
-
-        grid.appendChild(cell);
-      });
-    });
-    players.forEach(function(player, index){ refreshPts(index); });
-  }
-
-  function setItemValue(index, cell, fieldKey, value){
-    var item = itemOf(cell.dataset.item);
-    if (!item) return;
-    var next = clamp(Math.round(value), 0, 99);
-    pickSet(index, item.k, fieldKey, next);
-    var input = cell.querySelector('.gi-num[data-f="' + fieldKey + '"]');
-    if (input) input.value = String(next);
-    refreshPts(index);
-    refreshScore(index);
-  }
-
+  /* ---------- 本局游戏：切游戏时的计分口径 ---------- */
   function updateGameUI(){
     Array.prototype.forEach.call(gameChips.children, function(button){
       var on = button.dataset.game === game;
@@ -1365,14 +1229,14 @@
       ruleFold.hidden = true;
       ruleFold.open = false;
       ruleBody.innerHTML = "";
-      gameHint.textContent = "不选游戏时座位卡保持原样，只按步长加减分，卡上不出现积分项。";
+      updateStepUI();
       return;
     }
     ruleFold.hidden = false;
-    gameHint.textContent = "已选「" + def.name + "」：每张座位卡多出「" + def.name + "」积分项，填数量按官方分值折算并加进总分；改小或清零，总分立刻回落。总分 = 手填分数 + 积分项合计（手填得比积分项小就按积分项算）。";
     var html = "";
     def.rules.forEach(function(text){ html += "<p>" + text + "</p>"; });
     ruleBody.innerHTML = html;
+    updateStepUI();
   }
 
   function setGame(id){
@@ -1380,7 +1244,13 @@
     if (next === game) { updateGameUI(); return; }
     game = next;
     table.classList.toggle("game-on", game !== "none");
-    buildItemGrid();
+    table.dataset.game = game;
+    /* 进拉斯维加斯按「万」取整：分数只保留整万 */
+    if (game === "lasvegas") {
+      players.forEach(function(player){
+        player.score = Math.round(player.score / 10000) * 10000;
+      });
+    }
     updateGameUI();
     normalizeSeats();
     buildSnaps();
@@ -1455,6 +1325,26 @@
     layoutCards();
   });
 
+  /* ---------- 右上角控件闲置变淡：降到与左上角返回键同一透明度 ---------- */
+  var idleTimer = null;
+  var IDLE_DELAY = 4000;
+  function controlsBusy(){
+    return !!drag || !settingPanel.hidden;
+  }
+  function wakeControls(){
+    table.classList.remove("idle");
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(function(){
+      if (controlsBusy()) { wakeControls(); return; }
+      table.classList.add("idle");
+    }, IDLE_DELAY);
+  }
+  ["pointerdown","pointermove","keydown","wheel","touchstart"].forEach(function(type){
+    document.addEventListener(type, wakeControls, { passive:true });
+  });
+  wakeControls();
+
+  table.dataset.game = game;
   buildSnaps();
   buildCards();
   setStep(1);

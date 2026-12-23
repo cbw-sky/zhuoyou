@@ -936,3 +936,13 @@
 - **改法**：全仓 grep `盲眼杀手|大公|蛮夫` 逐文件清零；用同一 TTS 脚本同音色同语速重录 15 句并核对相邻句响度；重跑定档与流程表生成器；清掉对账 Chrome 持久化缓存后复跑 588/588；线上逐文件比 SHA256。
 - **预防**：术语/角色名统一必须列「数据 + 页面文案 + 预录媒体 + 生成器 + 对账断言 + 文档」六处一起改；音频重录后必须量邻句响度（mean_volume 差 ≤1.5dB）与码率格式，并清理测试浏览器缓存再复跑对账，最后回查线上文件哈希。
 - **关联**：`F:\ai\zhuoyou\widgets\w-007-host-podium\data\host-podium-data.js`、`audio\L068.mp3` / `L069.mp3` / `lines.js` / `manifest.json`、`.tmp\w007-tts-gen.mjs`、`.tmp\w007-gen-flowspec.js`、`.tmp\w007-flowdoc.mjs`、验收 ZY-091。
+
+## PIT-0100 闲置变淡用 :focus-within 当恢复条件，鼠标点过按钮后焦点残留导致永不淡出（2026-12-23）
+
+- **现象**：W-006 计分器关闭设定面板后闲置 4 秒，`table` 已加 `idle` 但右上角设定键透明度仍是 1；W-004 同样写法在点过右上角按钮后也会失效。
+- **根因**：`setSettingPanel(false)` 会把焦点还给 `settingBtn`，鼠标点击也会让按钮保持 focus；CSS 里 `.table.idle .corner-top-right:focus-within{opacity:1}` 把 idle 态覆盖掉。
+- **正确做法**：闲置淡出只用 `:hover` 做鼠标临时提亮，外加 JS 监听 `pointerdown / pointermove / keydown / wheel / touchstart` 唤醒；面板 / 弹窗打开、拖动中通过 `controlsBusy()` 不进入 idle。验收直接读 `getComputedStyle` 的 opacity，断言闲置后与返回键数值相等。
+- **以后怎么检查**：任何「闲置降透明度 / 自动隐藏」交互，先模拟「点开再关闭浮层」后静置等待，量 computed opacity；恢复条件不要挂在会被残留的 `:focus` 上。
+- **证据位置**：`F:\ai\zhuoyou\widgets\w-006-score-counter\design-score-counter.html`、`F:\ai\zhuoyou\widgets\w-004-splendor-pokemon\design-splendor-pokemon.html`、`.tmp\w006-r5-audit.mjs`、`.tmp\w004-r5-audit.mjs`、验收 ZY-093、总坑 `F:\ai\rule\踩坑归档.md` P-452。
+- **同类排查**：所有「悬停 / 聚焦恢复」的 CSS 交互（**已触发**：W-006、W-004，已改用 hover + JS 唤醒）；其它页面无闲置淡出逻辑 → 不适用。
+

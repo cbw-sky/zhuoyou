@@ -299,17 +299,21 @@
     border:1px solid var(--line);
     box-shadow:0 12px 26px -16px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.08);
     cursor:pointer;
-    transition:background .18s ease,border-color .18s ease,color .18s ease,transform .14s ease;
+    transition:background .18s ease,border-color .18s ease,color .18s ease,transform .14s ease,opacity .35s ease;
   }
   .corner-btn:hover{background:rgba(30,38,80,.82);border-color:rgba(190,205,255,.36);transform:translateY(-1px)}
   .corner-btn:active{transform:scale(.96)}
   .corner-btn svg{width:20px;height:20px}
-  .corner-back{position:absolute;left:16px;top:16px;z-index:6}
+  .corner-back{position:absolute;left:16px;top:16px;z-index:6;opacity:.55}
 
   .corner-top-right{
     position:absolute;right:16px;top:16px;z-index:7;
     display:flex;align-items:center;gap:8px;
+    transition:opacity .35s ease;
   }
+  /* 闲置 4 秒后右上角控件淡到与返回键同一透明度；一有操作、悬停或面板打开即恢复 */
+  .table.idle .corner-top-right{opacity:.55}
+  .table.idle .corner-top-right:hover{opacity:1}
   .corner-count{
     display:flex;align-items:center;gap:8px;
     padding:5px 6px 5px 13px;
@@ -553,7 +557,6 @@
 
     <div class="table-center" aria-hidden="true">
       <h1>璀璨宝石 · 宝可梦</h1>
-      <p>积分与减免速记 · 达到 18 分高亮</p>
     </div>
 
     <div class="ghost" id="ghost"></div>
@@ -639,7 +642,6 @@
   <div class="evo-panel">
     <div class="evo-head">
       <h2 id="evoTitle">进化路线</h2>
-      <span>原图展示 · 可滚动查看</span>
       <button class="evo-close" id="evoClose" type="button" aria-label="关闭进化路线">×</button>
     </div>
     <div class="evo-body">
@@ -652,7 +654,6 @@
   <div class="rule-panel">
     <div class="rule-head">
       <h2 id="ruleTitle">游戏规则</h2>
-      <span class="rule-count">共 3 页 · 可翻看</span>
       <button class="rule-close" id="ruleClose" type="button" aria-label="关闭游戏规则">×</button>
     </div>
     <div class="rule-body">
@@ -1566,6 +1567,25 @@
 
     applyNumStyle();
   }
+
+  /* ---------- 右上角控件闲置变淡：降到与左上角返回键同一透明度 ---------- */
+  var idleTimer = null;
+  var IDLE_DELAY = 4000;
+  function controlsBusy(){
+    return !!drag || evoOpen || ruleOpen || !numStylePanel.hidden || !debugPanel.hidden;
+  }
+  function wakeControls(){
+    table.classList.remove("idle");
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(function(){
+      if (controlsBusy()) { wakeControls(); return; }
+      table.classList.add("idle");
+    }, IDLE_DELAY);
+  }
+  ["pointerdown","pointermove","keydown","wheel","touchstart"].forEach(function(type){
+    document.addEventListener(type, wakeControls, { passive:true });
+  });
+  wakeControls();
 
   buildSnaps();
   buildCards();
