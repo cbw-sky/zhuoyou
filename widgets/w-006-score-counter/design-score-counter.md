@@ -96,3 +96,10 @@
 - 单位 `unitOf()`：拉斯维加斯 10000，其余 1；上限 `maxScore()`：拉斯维加斯 9999 万，其余 9999。
 - 切进拉斯维加斯时把现有分数按整万取整（`Math.round(score/10000)*10000`）；切走时按 0～9999 夹取。
 - 隐藏座位卡不再读吸附点（`layoutCards` 对 `el.hidden` 直接跳过），修掉选游戏时旧版对 6 点环外的隐藏座位抛异常、导致 `setGame` 后半段不执行的问题。
+
+## 十一、v1.4b 拉斯维加斯显示与步长（2026-12-23）
+
+- 显示：`.score-wrap` 只包 `input.score`，不再有单位节点；`scoreText()` 在 `unitOf()>1` 时返回 `Math.round(value/unit*100)/100` 的数字串（整万正常显示 1、2…）。
+- 步长：`currentStep()` 仅保留卡卡颂 `clamp(step,1,9)`，其余直接用 `step`；`#stepChips` 增加 `data-step="10000"`，`MAX_STEP=99999`，`#customStep maxlength="5"`。
+- 切换：`setGame` 记录 `stepBeforeVegas`，进入拉斯维加斯 `setStep(10000)`，离开时 `setStep(stepBeforeVegas)`；`updateStepUI()` 恢复为纯数字显示（`stepNow=+10000`，不再出现「万」字）。
+

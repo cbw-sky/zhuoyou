@@ -388,20 +388,8 @@
     height:max(52px, calc(var(--card-w) * .145));
     font-size:max(24px, calc(var(--card-w) * .0805));
   }
-  /* 分数 + 单位（拉斯维加斯按「万」显示） */
+  /* 分数输入：屏幕上只显示数字，不挂任何单位 */
   .score-wrap{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center}
-  .score-unit{
-    display:none;position:absolute;right:0;top:50%;transform:translateY(-50%);
-    font-family:var(--font);font-weight:700;
-    font-size:max(12px, calc(var(--card-w) * .045));
-    color:var(--gold);pointer-events:none;
-  }
-  .table[data-game="lasvegas"] .score-unit{display:block;position:static;transform:none}
-  .table[data-game="lasvegas"] .score-wrap{gap:.12em}
-  .table[data-game="lasvegas"] .score{
-    flex:0 0 auto;width:auto;padding:0;
-    font-size:max(26px, calc(var(--card-w) * .135));
-  }
   /* 花砖物语：三个大按钮，不放小字，只留 +N */
   .quick-row{display:none}
   .table[data-game="azul"] .quick-row{
@@ -524,10 +512,11 @@
     <button type="button" data-step="50">50</button>
     <button type="button" data-step="100">100</button>
     <button type="button" data-step="1000">1000</button>
+    <button type="button" data-step="10000">10000</button>
   </div>
   <div class="setting-row" id="customRow">
     <span>自定义</span>
-    <input type="text" id="customStep" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="自己填 1 – 9999">
+    <input type="text" id="customStep" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="自己填 1 – 99999">
     <button type="button" id="customApply">用这个</button>
   </div>
 
@@ -567,7 +556,7 @@
   ];
   var MAX_PLAYERS = 8;
   var MAX_SCORE = 9999;
-  var MAX_STEP = 9999;
+  var MAX_STEP = 99999;
   var DEFAULT_COUNT = 4;
 
   /* 吸附点：四边各 3 个，共 12 个；索引顺序 下 → 右 → 上 → 左 */
@@ -626,7 +615,7 @@
       name:"拉斯维加斯",
       unit:10000,
       rules:[
-        "<b>按「万」计分</b>：每次 + / − 1 万（最低 1 万分）；直接填数与到分高亮也按「万」。"
+        "<b>按「万」计分</b>：步长默认 10000（点一次加 1 万），分数只显示数字；直接填数与到分高亮也按「万」。"
       ]
     }
   };
@@ -645,6 +634,7 @@
 
   var playerCount = DEFAULT_COUNT;
   var step = 1;
+  var stepBeforeVegas = 1;
   var threshold = 0;              // 0 = 不设高亮分数
   var game = "none";              // none / carcassonne / azul / lasvegas
   var cards = [];
@@ -758,13 +748,7 @@
       score.value = "0";
       score.setAttribute("aria-label", "玩家 " + (index + 1) + " 分数");
 
-      var unit = document.createElement("span");
-      unit.className = "score-unit";
-      unit.textContent = "万";
-      unit.setAttribute("aria-hidden", "true");
-
       scoreWrap.appendChild(score);
-      scoreWrap.appendChild(unit);
 
       var plus = document.createElement("button");
       plus.className = "score-step";
@@ -811,7 +795,6 @@
       score.addEventListener("input", function(){
         var digits = score.value.replace(/\D/g, "").slice(0, 4);
         if (digits !== score.value) score.value = digits;
-        fitScore(index);
         if (digits === "") {
           players[index].score = 0;
           applyReached(index);
@@ -889,32 +872,27 @@
   function maxScore(){
     return game === "lasvegas" ? MAX_SCORE * 10000 : MAX_SCORE;
   }
-  /* 加减键实际步长：拉斯维加斯固定 1 万；卡卡颂只允许个位数；其它按全场步长 */
+  /* 加减键实际步长：就用全场步长（拉斯维加斯切进来时默认设为 10000）；卡卡颂只允许个位数 */
   function currentStep(){
-    if (game === "lasvegas") return 10000;
     if (game === "carcassonne") return clamp(step, 1, GAMES.carcassonne.stepCap);
     return step;
   }
+  /* 屏幕上只显示数字：拉斯维加斯按「万」折算（10000 分显示 1），不挂任何单位文字 */
   function scoreText(value){
-    return String(Math.round(value / unitOf()));
+    if (unitOf() === 1) return String(value);
+    return String(Math.round(value / unitOf() * 100) / 100);
   }
   function textToScore(digits){
     return parseInt(digits, 10) * unitOf();
   }
   function stepText(value){
-    return unitOf() > 1 ? (value / unitOf()) + " 万" : value + " 分";
-  }
-
-  function fitScore(index){
-    var input = cards[index].score;
-    input.style.width = game === "lasvegas" ? Math.max(1, input.value.length) + "ch" : "";
+    return value + " 分";
   }
 
   function refreshScore(index){
     var next = clamp(Math.round(players[index].score), 0, maxScore());
     players[index].score = next;
     cards[index].score.value = scoreText(next);
-    fitScore(index);
     applyReached(index);
   }
 
@@ -939,16 +917,13 @@
 
   function updateStepUI(){
     var eff = currentStep();
-    var lv = game === "lasvegas";
-    stepNow.textContent = lv ? "+1万" : "+" + eff;
+    stepNow.textContent = "+" + eff;
     cards.forEach(function(card, index){
       card.plus.setAttribute("aria-label", "玩家 " + (index + 1) + " 加 " + stepText(eff));
       card.minus.setAttribute("aria-label", "玩家 " + (index + 1) + " 减 " + stepText(eff));
     });
-    settingBtn.title = "设定（全场加 " + (lv ? "1万" : eff) + "）";
-    settingBtn.setAttribute("aria-label", "打开设定，全场加分步长 " + (lv ? "1万" : eff));
-    stepChips.hidden = lv;
-    customRow.hidden = lv;
+    settingBtn.title = "设定（全场加 " + eff + "）";
+    settingBtn.setAttribute("aria-label", "打开设定，全场加分步长 " + eff);
     Array.prototype.forEach.call(stepChips.children, function(button){
       var on = Number(button.dataset.step) === eff;
       button.classList.toggle("on", on);
@@ -1242,9 +1217,17 @@
   function setGame(id){
     var next = GAMES[id] ? id : "none";
     if (next === game) { updateGameUI(); return; }
+    var wasVegas = game === "lasvegas";
     game = next;
     table.classList.toggle("game-on", game !== "none");
     table.dataset.game = game;
+    /* 拉斯维加斯沿用全场步长：切进来默认 10000，切走恢复原来的步长 */
+    if (!wasVegas && game === "lasvegas") {
+      stepBeforeVegas = step;
+      setStep(10000);
+    } else if (wasVegas && game !== "lasvegas") {
+      setStep(stepBeforeVegas);
+    }
     /* 进拉斯维加斯按「万」取整：分数只保留整万 */
     if (game === "lasvegas") {
       players.forEach(function(player){
