@@ -1054,6 +1054,7 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - **视觉**：继续复用 `ui/sliced/背景1.png`、`常用/btn_03_arrow_left_green.png`、`背景数字/num_02…num_09` 编号圆牌；返回键与人数控件固定在左上 / 右上 16px；揭晓动画、皇冠、四音提示音保留。
 - **验证**：`.tmp\w002v3-audit.mjs` 两档视口（1440×900 / 1920×1080）× 2–8 人逐档 × 连续 5 遍 = 70 条完整流程、2829 项断言全过（`.tmp\w002v3-local-result.txt`），0 控制台错误 / 0 资源 404；另用 CDP 真多点触控验证 1→2→3 根手指进入准备；390×844 与 820×1180 两档响应式无溢出（`.tmp\w002v3-mobile.mjs`）；截图 `.screenshots\w002v3_local_*.png`、`w002v3_mobile_*.png`。
 - **留痕**：验收 `F:\ai\zhuoyou\验收条件.md` ZY-104、项目坑 `F:\ai\zhuoyou\wiki_桌游\pitfalls.md` PIT-0106、总坑 `F:\ai\rule\踩坑归档.md` P-458、偏好 `F:\ai\rule\偏好.md` U-260、总 WIKI 对应条；文档 `design-start-player.md` / `widget-start-player.md` 同步为 v3.0。
+- **上线回查（2026-12-23 19:13）**：commit `cd7ef3f` 已推 `main`；线上 `https://cbw-sky.github.io/zhuoyou/widgets/w-002-start-player/design-start-player.html` RawContentLength `38890` 与 git blob 大小 `38890` 一致；线上复跑两档视口（1440×900 / 1920×1080）× 2–8 人逐档 × 连续 5 遍 = 70 条流程 / 2829 项断言全过、0 报错 0 404（`.tmp\w002v3-online-result.txt`、截图 `.screenshots\w002v3_online_*.png`）；PWA 预缓存版本 `20261223-17`（同批 1c9d8d8 一并升）。
 
 
 ## W-004 宝可梦页 · 音频收口 + 默认 4 人 + 开关改名（2026-12-23 18:52）
