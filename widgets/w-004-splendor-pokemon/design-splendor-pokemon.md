@@ -133,3 +133,12 @@
 
 - `.table.idle .corner-top-right` 透明度 0.55 → **0.3**；`.corner-back` 0.55 不变；恢复逻辑不变。
 
+
+
+## 十二、v1.3 设定面板与民间扩展（2026-12-23）
+
+- 右上角 `.corner-top-right` 只剩 `#numStyleBtn`（title「设定」、aria-label「打开设定」）。
+- 面板 `#numStylePanel` 标题「设定」，内容为四个 `.set-row`（高 36px、圆角 10px、深底细边）：人数行（复用 `.count-seg`，按钮 32×26）、规则书 `#rulesBtn`、进化路线 `#evoBtn`（`.set-entry` 悬停金边、右侧 `.set-chevron` 15px 金箭头）、民间扩展行（`.set-toggle-row`，`.set-switch` 自绘 42×24 开关，选中金渐变轨道 + 深色圆点右移 18px）。
+- 规则 / 进化弹窗本身未改；打开弹窗时面板保留在背后，关闭后回面板。
+- `extUnlimited` 由 `#extToggle` 控制，只在 `applyReached()` 前拦截 18 分高亮与提示音；样式参数 `applyNumStyle()` 只保留写 CSS 变量部分，读取历史 `localStorage` 设置后照常应用。
+

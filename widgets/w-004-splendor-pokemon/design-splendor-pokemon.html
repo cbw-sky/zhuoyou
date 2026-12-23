@@ -468,25 +468,38 @@
     background:rgba(255,255,255,.08);color:#dfe6ff;cursor:pointer;
   }
   .num-style-head button:hover{background:rgba(255,255,255,.16)}
-  .ns-row{display:flex;align-items:center;gap:8px;margin-top:7px}
-  .ns-row>span{flex:0 0 48px;color:#a9b4d8}
-  .ns-row input[type="range"]{flex:1;min-width:0;height:14px;accent-color:var(--gold);cursor:pointer}
-  .ns-row output{flex:0 0 38px;text-align:right;color:#fff0c8;font-variant-numeric:tabular-nums}
-  .ns-row input[type="color"]{
-    flex:0 0 36px;width:36px;height:24px;padding:0;
-    border:1px solid rgba(255,212,121,.32);border-radius:6px;
-    background:transparent;cursor:pointer;
+  /* 面板内统一行：人数 / 规则书 / 进化路线 / 民间扩展 */
+  .set-row{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    width:100%;min-height:36px;margin-top:6px;padding:0 9px 0 11px;
+    border:1px solid rgba(150,170,255,.14);border-radius:10px;
+    background:rgba(255,255,255,.045);
+    color:#dfe6ff;font-family:var(--font);font-size:11px;text-align:left;
   }
-  .ns-row input[type="color"]:disabled{opacity:.35;cursor:default}
-  .ns-row select{
-    flex:1;min-width:0;height:24px;padding:0 6px;
-    border:1px solid rgba(255,212,121,.32);border-radius:6px;
-    background:rgba(20,24,44,.9);color:#dfe6ff;
-    font-family:var(--font);font-size:11px;cursor:pointer;
+  .set-label{flex:1;color:#a9b4d8;letter-spacing:.06em;white-space:nowrap}
+  .set-row .count-seg{gap:3px}
+  .set-row .count-seg button{width:32px;height:26px;font-size:12px}
+  .set-toggle-row{cursor:pointer}
+  .set-entry{cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .12s ease}
+  .set-entry:hover{background:rgba(255,255,255,.1);border-color:rgba(255,212,121,.45)}
+  .set-entry:active{transform:scale(.98)}
+  .set-chevron{flex:0 0 auto;width:15px;height:15px;color:var(--gold)}
+  .set-switch{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+  .set-switch input{position:absolute;opacity:0;width:0;height:0}
+  .set-switch-track{
+    width:42px;height:24px;border-radius:999px;position:relative;
+    background:rgba(255,255,255,.12);border:1px solid rgba(150,170,255,.25);
+    transition:background .18s ease,border-color .18s ease;
   }
-  .ns-follow{display:flex;align-items:center;gap:4px;color:#a9b4d8;font-size:10px;white-space:nowrap;cursor:pointer}
-  .ns-follow input{accent-color:var(--gold);cursor:pointer}
-  .ns-sub{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,212,121,.16);color:var(--gold);font-size:10px;letter-spacing:.12em}
+  .set-switch-track::after{
+    content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;
+    background:#a9b4d8;transition:transform .18s ease,background .18s ease;
+  }
+  .set-switch input:checked + .set-switch-track{
+    background:linear-gradient(180deg,#ffe6ae,var(--gold-deep));border-color:#ffe9bd;
+  }
+  .set-switch input:checked + .set-switch-track::after{transform:translateX(18px);background:#2b2618}
+  .set-switch input:focus-visible + .set-switch-track{box-shadow:0 0 0 2px rgba(255,212,121,.55)}
   @media (max-width:900px){
     .num-style{right:22px;top:78px}
   }
@@ -569,30 +582,7 @@
     </a>
 
     <div class="corner-top-right">
-      <div class="corner-count">
-        <span>人数</span>
-        <div class="count-seg" id="countSeg" role="group" aria-label="玩家人数">
-          <button type="button" data-n="2" class="on" aria-pressed="true">2</button>
-          <button type="button" data-n="3" aria-pressed="false">3</button>
-          <button type="button" data-n="4" aria-pressed="false">4</button>
-        </div>
-      </div>
-      <button class="corner-btn tool-btn" id="rulesBtn" type="button" title="游戏规则" aria-label="打开游戏规则" aria-expanded="false" aria-controls="ruleLayer">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 6.2C9.8 4.5 6.7 4.2 4 5.1v13.2c2.7-.9 5.8-.6 8 1.1 2.2-1.7 5.3-2 8-1.1V5.1c-2.7-.9-5.8-.6-8 1.1z"/>
-          <path d="M12 6.2v13.2"/>
-        </svg>
-      </button>
-      <button class="corner-btn tool-btn" id="evoBtn" type="button" title="进化路线" aria-label="打开进化路线" aria-expanded="false" aria-controls="evoLayer">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="6" cy="5.6" r="1.9"/>
-          <circle cx="18" cy="5.6" r="1.9"/>
-          <circle cx="12" cy="18.4" r="1.9"/>
-          <path d="M7.5 7.1 11 16.4"/>
-          <path d="M16.5 7.1 13 16.4"/>
-        </svg>
-      </button>
-      <button class="corner-btn tool-btn" id="numStyleBtn" type="button" title="精灵球样式" aria-label="打开精灵球样式面板" aria-expanded="false" aria-controls="numStylePanel">
+      <button class="corner-btn tool-btn" id="numStyleBtn" type="button" title="设定" aria-label="打开设定" aria-expanded="false" aria-controls="numStylePanel">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7h9"/><circle cx="16.5" cy="7" r="2.2"/><path d="M18.7 7H20"/>
           <path d="M4 17h2.5"/><circle cx="9.5" cy="17" r="2.2"/><path d="M11.7 17H20"/>
@@ -602,39 +592,33 @@
   </main>
 </div>
 
-<div class="num-style" id="numStylePanel" role="dialog" aria-label="精灵球样式" hidden>
+<div class="num-style" id="numStylePanel" role="dialog" aria-label="设定" hidden>
   <div class="num-style-head">
-    <b>精灵球数字</b>
-    <button id="numStyleClose" type="button" aria-label="收起面板">×</button>
+    <b>设定</b>
+    <button id="numStyleClose" type="button" aria-label="收起设定">×</button>
   </div>
-  <label class="ns-row"><span>字号</span><input type="range" id="nsSize" min="35" max="75" step="1" value="70"><output id="nsSizeVal">70%</output></label>
-  <label class="ns-row"><span>描边粗细</span><input type="range" id="nsStroke" min="0" max="5" step="0.5" value="2.5"><output id="nsStrokeVal">2.5px</output></label>
-  <label class="ns-row"><span>文字描边色</span><input type="color" id="nsStrokeColor" value="#1a2130" disabled><span class="ns-follow"><input type="checkbox" id="nsFollow" checked>跟随球色</span></label>
-  <label class="ns-row"><span>阴影模糊</span><input type="range" id="nsBlur" min="0" max="12" step="1" value="2"><output id="nsBlurVal">2px</output></label>
-  <label class="ns-row"><span>阴影强度</span><input type="range" id="nsShadow" min="0" max="100" step="1" value="35"><output id="nsShadowVal">35%</output></label>
-  <label class="ns-row"><span>阴影颜色</span><input type="color" id="nsShadowColor" value="#000000"></label>
-  <label class="ns-row"><span>水平偏移</span><input type="range" id="nsOffsetX" min="-30" max="30" step="1" value="0"><output id="nsOffsetXVal">0%</output></label>
-  <label class="ns-row"><span>垂直偏移</span><input type="range" id="nsOffsetY" min="-30" max="30" step="1" value="0"><output id="nsOffsetYVal">0%</output></label>
-  <div class="ns-sub">球图片</div>
-  <label class="ns-row"><span>模糊</span><input type="range" id="nsImgBlur" min="0" max="6" step="0.5" value="0"><output id="nsImgBlurVal">0px</output></label>
-  <label class="ns-row"><span>描边宽度</span><input type="range" id="nsImgEdge" min="0" max="3" step="0.5" value="0"><output id="nsImgEdgeVal">0px</output></label>
-  <label class="ns-row"><span>描边颜色</span><input type="color" id="nsImgEdgeColor" value="#ffffff"></label>
-  <label class="ns-row"><span>对比度</span><input type="range" id="nsImgContrast" min="50" max="200" step="5" value="100"><output id="nsImgContrastVal">100%</output></label>
-  <label class="ns-row"><span>不透明度</span><input type="range" id="nsImgOpacity" min="0" max="100" step="1" value="100"><output id="nsImgOpacityVal">100%</output></label>
-  <label class="ns-row"><span>阴影颜色</span><input type="color" id="nsImgShadowColor" value="#000000"></label>
-  <label class="ns-row"><span>阴影强度</span><input type="range" id="nsImgShadowStrength" min="0" max="100" step="1" value="60"><output id="nsImgShadowStrengthVal">60%</output></label>
-  <label class="ns-row"><span>阴影模糊</span><input type="range" id="nsImgShadowBlur" min="0" max="20" step="1" value="7"><output id="nsImgShadowBlurVal">7px</output></label>
-  <label class="ns-row"><span>混合模式</span>
-    <select id="nsImgBlend">
-      <option value="normal">normal</option>
-      <option value="multiply">multiply</option>
-      <option value="screen">screen</option>
-      <option value="overlay">overlay</option>
-      <option value="soft-light">soft-light</option>
-      <option value="hard-light">hard-light</option>
-      <option value="luminosity">luminosity</option>
-      <option value="difference">difference</option>
-    </select>
+  <div class="set-row">
+    <span class="set-label">人数</span>
+    <div class="count-seg" id="countSeg" role="group" aria-label="玩家人数">
+      <button type="button" data-n="2" class="on" aria-pressed="true">2</button>
+      <button type="button" data-n="3" aria-pressed="false">3</button>
+      <button type="button" data-n="4" aria-pressed="false">4</button>
+    </div>
+  </div>
+  <button class="set-row set-entry" id="rulesBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="ruleLayer">
+    <span class="set-label">规则书</span>
+    <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+  <button class="set-row set-entry" id="evoBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="evoLayer">
+    <span class="set-label">进化路线</span>
+    <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+  <label class="set-row set-toggle-row">
+    <span class="set-label">民间扩展</span>
+    <span class="set-switch">
+      <input type="checkbox" id="extToggle" aria-label="民间扩展">
+      <span class="set-switch-track"></span>
+    </span>
   </label>
 </div>
 
@@ -741,36 +725,8 @@
   var numStyleBtn = document.getElementById("numStyleBtn");
   var numStylePanel = document.getElementById("numStylePanel");
   var numStyleClose = document.getElementById("numStyleClose");
-  var nsSize = document.getElementById("nsSize");
-  var nsSizeVal = document.getElementById("nsSizeVal");
-  var nsStroke = document.getElementById("nsStroke");
-  var nsStrokeVal = document.getElementById("nsStrokeVal");
-  var nsStrokeColor = document.getElementById("nsStrokeColor");
-  var nsFollow = document.getElementById("nsFollow");
-  var nsBlur = document.getElementById("nsBlur");
-  var nsBlurVal = document.getElementById("nsBlurVal");
-  var nsShadow = document.getElementById("nsShadow");
-  var nsShadowVal = document.getElementById("nsShadowVal");
-  var nsShadowColor = document.getElementById("nsShadowColor");
-  var nsOffsetX = document.getElementById("nsOffsetX");
-  var nsOffsetXVal = document.getElementById("nsOffsetXVal");
-  var nsOffsetY = document.getElementById("nsOffsetY");
-  var nsOffsetYVal = document.getElementById("nsOffsetYVal");
-  var nsImgBlur = document.getElementById("nsImgBlur");
-  var nsImgBlurVal = document.getElementById("nsImgBlurVal");
-  var nsImgEdge = document.getElementById("nsImgEdge");
-  var nsImgEdgeVal = document.getElementById("nsImgEdgeVal");
-  var nsImgEdgeColor = document.getElementById("nsImgEdgeColor");
-  var nsImgContrast = document.getElementById("nsImgContrast");
-  var nsImgContrastVal = document.getElementById("nsImgContrastVal");
-  var nsImgOpacity = document.getElementById("nsImgOpacity");
-  var nsImgOpacityVal = document.getElementById("nsImgOpacityVal");
-  var nsImgShadowColor = document.getElementById("nsImgShadowColor");
-  var nsImgShadowStrength = document.getElementById("nsImgShadowStrength");
-  var nsImgShadowStrengthVal = document.getElementById("nsImgShadowStrengthVal");
-  var nsImgShadowBlur = document.getElementById("nsImgShadowBlur");
-  var nsImgShadowBlurVal = document.getElementById("nsImgShadowBlurVal");
-  var nsImgBlend = document.getElementById("nsImgBlend");
+  var extToggle = document.getElementById("extToggle");
+  var extUnlimited = false;
   var numStyle = {
     size:70, sizeTouched:false, stroke:2.5, follow:true, strokeColor:"#1a2130",
     blur:7, strength:63, shadowColor:"#000000",
@@ -1020,7 +976,7 @@
   }
 
   function applyReached(index){
-    var reached = players[index].score >= REACHED_SCORE;
+    var reached = !extUnlimited && players[index].score >= REACHED_SCORE;
     cards[index].card.classList.toggle("reached", reached);
     if (reached && !reached18Played[index]) {
       reached18Played[index] = true;
@@ -1399,41 +1355,6 @@
     table.style.setProperty("--ball-img-blend", numStyle.imgBlend);
     table.style.setProperty("--ball-img-opacity", numStyle.imgOpacity / 100);
 
-    nsSize.value = String(numStyle.size);
-    nsSizeVal.textContent = numStyle.size + "%";
-    nsStroke.value = String(numStyle.stroke);
-    nsStrokeVal.textContent = numStyle.stroke + "px";
-    nsStrokeColor.value = numStyle.strokeColor;
-    nsStrokeColor.disabled = numStyle.follow;
-    nsFollow.checked = numStyle.follow;
-    nsBlur.value = String(numStyle.blur);
-    nsBlurVal.textContent = numStyle.blur + "px";
-    nsShadow.value = String(numStyle.strength);
-    nsShadowVal.textContent = numStyle.strength + "%";
-    nsShadowColor.value = numStyle.shadowColor;
-    nsOffsetX.value = String(numStyle.offsetX);
-    nsOffsetXVal.textContent = numStyle.offsetX + "%";
-    nsOffsetY.value = String(numStyle.offsetY);
-    nsOffsetYVal.textContent = numStyle.offsetY + "%";
-    nsImgBlur.value = String(numStyle.imgBlur);
-    nsImgBlurVal.textContent = numStyle.imgBlur + "px";
-    nsImgEdge.value = String(numStyle.imgEdge);
-    nsImgEdgeVal.textContent = numStyle.imgEdge + "px";
-    nsImgEdgeColor.value = numStyle.imgEdgeColor;
-    nsImgContrast.value = String(numStyle.imgContrast);
-    nsImgContrastVal.textContent = numStyle.imgContrast + "%";
-    nsImgOpacity.value = String(numStyle.imgOpacity);
-    nsImgOpacityVal.textContent = numStyle.imgOpacity + "%";
-    nsImgShadowColor.value = numStyle.imgShadowColor;
-    nsImgShadowStrength.value = String(numStyle.imgShadowStrength);
-    nsImgShadowStrengthVal.textContent = numStyle.imgShadowStrength + "%";
-    nsImgShadowBlur.value = String(numStyle.imgShadowBlur);
-    nsImgShadowBlurVal.textContent = numStyle.imgShadowBlur + "px";
-    nsImgBlend.value = numStyle.imgBlend;
-  }
-
-  function saveNumStyle(){
-    try { localStorage.setItem(NUM_STYLE_KEY, JSON.stringify(numStyle)); } catch (error) {}
   }
 
   function initNumStyle(){
@@ -1463,98 +1384,6 @@
       }
     } catch (error) {}
 
-    nsSize.addEventListener("input", function(){
-      numStyle.size = Number(nsSize.value);
-      numStyle.sizeTouched = true;
-      applyNumStyle();
-      saveNumStyle();
-    });
-    nsStroke.addEventListener("input", function(){
-      numStyle.stroke = Number(nsStroke.value);
-      applyNumStyle();
-      saveNumStyle();
-    });
-    nsFollow.addEventListener("change", function(){
-      numStyle.follow = nsFollow.checked;
-      applyNumStyle();
-      saveNumStyle();
-    });
-    nsStrokeColor.addEventListener("input", function(){
-      numStyle.strokeColor = nsStrokeColor.value;
-      applyNumStyle();
-      saveNumStyle();
-    });
-    nsBlur.addEventListener("input", function(){
-      numStyle.blur = Number(nsBlur.value);
-      applyNumStyle();
-      saveNumStyle();
-    });
-    nsShadow.addEventListener("input", function(){
-      numStyle.strength = Number(nsShadow.value);
-      applyNumStyle();
-      saveNumStyle();
-    });
-    nsShadowColor.addEventListener("input", function(){
-      numStyle.shadowColor = nsShadowColor.value;
-      applyNumStyle();
-      saveNumStyle();
-    });
-    nsOffsetX.addEventListener("input", function(){
-      numStyle.offsetX = Number(nsOffsetX.value);
-      applyNumStyle();
-      saveNumStyle();
-    });
-    nsOffsetY.addEventListener("input", function(){
-      numStyle.offsetY = Number(nsOffsetY.value);
-      applyNumStyle();
-      saveNumStyle();
-    });
-    nsImgBlur.addEventListener("input", function(){
-      numStyle.imgBlur = Number(nsImgBlur.value);
-      applyNumStyle();
-      saveNumStyle();
-    });
-    nsImgEdge.addEventListener("input", function(){
-      numStyle.imgEdge = Number(nsImgEdge.value);
-      applyNumStyle();
-      saveNumStyle();
-    });
-    nsImgEdgeColor.addEventListener("input", function(){
-      numStyle.imgEdgeColor = nsImgEdgeColor.value;
-      applyNumStyle();
-      saveNumStyle();
-    });
-    nsImgContrast.addEventListener("input", function(){
-      numStyle.imgContrast = Number(nsImgContrast.value);
-      applyNumStyle();
-      saveNumStyle();
-    });
-    nsImgOpacity.addEventListener("input", function(){
-      numStyle.imgOpacity = Number(nsImgOpacity.value);
-      applyNumStyle();
-      saveNumStyle();
-    });
-    nsImgShadowColor.addEventListener("input", function(){
-      numStyle.imgShadowColor = nsImgShadowColor.value;
-      applyNumStyle();
-      saveNumStyle();
-    });
-    nsImgShadowStrength.addEventListener("input", function(){
-      numStyle.imgShadowStrength = Number(nsImgShadowStrength.value);
-      applyNumStyle();
-      saveNumStyle();
-    });
-    nsImgShadowBlur.addEventListener("input", function(){
-      numStyle.imgShadowBlur = Number(nsImgShadowBlur.value);
-      applyNumStyle();
-      saveNumStyle();
-    });
-    nsImgBlend.addEventListener("change", function(){
-      numStyle.imgBlend = nsImgBlend.value;
-      applyNumStyle();
-      saveNumStyle();
-    });
-
     numStyleBtn.addEventListener("click", function(){
       var willOpen = numStylePanel.hidden;
       numStylePanel.hidden = !willOpen;
@@ -1563,6 +1392,11 @@
     numStyleClose.addEventListener("click", function(){
       numStylePanel.hidden = true;
       numStyleBtn.setAttribute("aria-expanded", "false");
+    });
+    extToggle.addEventListener("change", function(){
+      extUnlimited = extToggle.checked;
+      players.forEach(function(player, index){ applyReached(index); });
+      syncDebug();
     });
 
     applyNumStyle();
