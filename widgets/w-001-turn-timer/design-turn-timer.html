@@ -4,7 +4,16 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" href="data:," />
+<meta name="theme-color" content="#997f6c" />
 <title>回合倒计时 · 桌游小工具</title>
+<!-- PWA 离线层：清单 / iOS 主屏图标 / Service Worker 注册（不改页面功能与视觉） -->
+<link rel="manifest" href="../../manifest.json" />
+<link rel="apple-touch-icon" sizes="180x180" href="../../pwa/icons/apple-touch-icon-180.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="桌游小工具" />
+<script src="../../pwa/register.js" defer></script>
 <!--
   W-001 回合倒计时 · 桌面浏览器 UI 设计稿（v2：桌面座位制）
   只做界面与拖动交互演示，不含任何计时逻辑（无 setInterval / 无真实倒计时）。
@@ -141,8 +150,10 @@ body::before{
 }
 .seat.active .no{color:#291d17}
 .seat.active::after{
-  content:"";position:absolute;inset:-9px;border-radius:50%;
-  border:2px solid var(--c);opacity:.5;
+  content:"";position:absolute;inset:-18px;border-radius:50%;
+  border:3px solid #f2d57c;
+  box-shadow:0 0 18px 5px rgba(232,194,91,.55), 0 0 40px 12px rgba(232,194,91,.26);
+  pointer-events:none;
 }
 .seat.dragging{
   transition:transform .16s ease, box-shadow .16s ease;
@@ -494,13 +505,22 @@ body::before{
 .seat:not(.dragging):hover{
   box-shadow:0 18px 30px -16px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,246,230,.24);
 }
-.seat.active{
-  border-color:#e8c25b;
+.seat.active,
+.seat.active:not(.dragging):hover{
+  border-color:#f2d57c;
   background:
-    radial-gradient(circle at 50% 36%, rgba(232,194,91,.42), rgba(8,10,13,.88) 80%),
+    radial-gradient(circle at 50% 36%, rgba(232,194,91,.52), rgba(8,10,13,.86) 80%),
     url("../../ui/sliced/1ui/1ui_33_target_blue.png") center/cover no-repeat,
     var(--c,#b28f78);
-  box-shadow:0 0 0 4px rgba(232,194,91,.34), 0 18px 32px -16px rgba(0,0,0,.85);
+  box-shadow:
+    0 0 0 5px rgba(232,194,91,.95),
+    0 0 0 7px rgba(14,17,22,.86),
+    0 0 0 10px rgba(232,194,91,.42),
+    0 0 28px 9px rgba(232,194,91,.55),
+    0 0 62px 24px rgba(232,194,91,.26),
+    inset 0 0 0 3px rgba(232,194,91,.38),
+    inset 0 0 20px rgba(232,194,91,.30),
+    0 18px 32px -16px rgba(0,0,0,.85);
 }
 .seat.active .no{color:#fff8ee}
 .seat.dragging{box-shadow:0 28px 44px -18px rgba(0,0,0,.9), 0 0 0 8px rgba(232,194,91,.28)}

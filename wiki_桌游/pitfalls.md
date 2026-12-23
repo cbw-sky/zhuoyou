@@ -46,6 +46,7 @@
 | PIT-0058 | 「整站压暗一档」只改 CSS 变量不够：颜色大多是硬编码字面量；匀速压暗会压低大面积中灰底上的深字对比度，深色要按比例收 | 启动页 / W-001 / W-002 / W-003 配色基线 | 2026-12-20 |
 | PIT-0072 | 响应式新页面只验用户点名的两档尺寸：手机横屏时表盘被上下排布的控件挤到 163.8px；结果区提示文字在 390 宽折行掉字 | W-008 转指针 | 2026-12-21 |
 | PIT-0073 | 有现成背景图不用，页面又自造米褐渐变底（用户「背景图给你都不用是吧」） | W-008 转指针 | 2026-12-21 |
+| PIT-0092 | 当前玩家金色光效被 hover 规则按特异性覆盖丢失，放大光效前先把悬停态并入同一套高亮 | W-001 回合倒计时 | 2026-12-23 |
 
 ## 条目模板
 
@@ -867,3 +868,11 @@
 - 处理：`--card-w` 改 `min(440px, 30vw, calc(50vh - 22px))`；测试改数「可见卡」（宽高 >2 且非 display:none / visibility:hidden / opacity≈0）。
 - 预防：算卡片列高按「桌面内高 ÷ 2 − 间隙」留余量；统计可见元素别直接数 DOM 节点。
 - 关联：`widgets\w-006-score-counter\design-score-counter.html`、`.tmp\audit-w006.mjs`、验收 ZY-076。
+
+## PIT-0092 W-001 当前玩家光效被 hover 规则覆盖（2026-12-23）
+
+- 现象：W-001 皮肤层 `.seat:not(.dragging):hover`（特异性 3 个类）排在 `.seat.active`（2 个类）之前但特异性更高，鼠标移到当前玩家座位牌时金色外环与光晕被普通 hover 阴影覆盖，光效消失。
+- 根因：高亮态与悬停态各自写 `box-shadow`，靠源码顺序无法压过更高特异性的 hover 选择器。
+- 处理：把高亮光效选择器写成 `.seat.active, .seat.active:not(.dragging):hover`，悬停只保留放大 1.04 与高亮阴影；同时放大外环与光晕（5px 金环 + 深色分隔 + 外扩光晕 + `::after` -18px 3px 金环）。
+- 预防：改任何「高亮 / 选中 / 当前」态样式前，先用 `getComputedStyle` 在悬停与非悬停两种情况下断言关键属性一致；与 hover 共存的状态要把悬停态并进同一选择器组。
+- 关联：`F:\ai\zhuoyou\widgets\w-001-turn-timer\design-turn-timer.html` L143-148、L499-516；`.tmp\w001-glow-verify.mjs`；`.screenshots\w001-glow-after_1440x900.png`、`.screenshots\w001-glow-after_1920x1080.png`；验收 ZY-079。
