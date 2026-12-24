@@ -219,6 +219,35 @@ body::after{
 .vol span{font-size:11px;font-weight:800;color:#5E5548;letter-spacing:.2px}
 .vol input[type=range]{width:130px;accent-color:var(--accent);cursor:pointer;margin:0}
 
+/* ============ 官方说明书 + 教学视频 ============ */
+.refs{
+  flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:9px 0 0;min-width:0;
+}
+.refbtn{
+  height:32px;padding:0 12px;border-radius:10px;cursor:pointer;flex:0 0 auto;
+  border:1.5px solid #D8CBB6;background:#FFFDF8;color:#2A2118;
+  font-family:var(--font);font-size:12px;font-weight:800;letter-spacing:.1px;
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:background .16s ease,border-color .16s ease,transform .12s ease;
+}
+.refbtn:hover:not(:disabled){background:#F4ECDD;border-color:#C6B8A0}
+.refbtn:active:not(:disabled){transform:translateY(0) scale(.985)}
+.refbtn:disabled{opacity:.55;cursor:default;border-style:dashed}
+.refbtn-ico{width:17px;height:17px;flex:0 0 auto;background:center/contain no-repeat}
+.refs-label{font-size:11px;font-weight:800;color:#5E5548;letter-spacing:.2px;flex:0 0 auto}
+.video-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.vidlink{
+  max-width:280px;display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  height:30px;line-height:28px;padding:0 10px;border-radius:9px;
+  border:1.5px solid #E0D3BE;background:#FBF6EC;color:#3F3025;
+  font-size:11.5px;font-weight:700;text-decoration:none;letter-spacing:.1px;
+  transition:background .16s ease,border-color .16s ease;
+}
+.vidlink:hover{background:#F2E6D1;border-color:var(--accent);color:#231E18}
+.vid-sep{color:#948672;font-size:11px;flex:0 0 auto}
+.refs-none{font-size:11.5px;font-weight:600;color:var(--muted)}
+
 .manual-scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:12px 8px 6px 2px}
 .manual-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
 .manual-head h1{margin:0;font-size:20px;font-weight:800;letter-spacing:.2px;color:#231E18}
@@ -306,6 +335,26 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
   background:#C6B8A0;border-radius:4px;
 }
 .pick-scroll::-webkit-scrollbar-thumb:hover,.manual-scroll::-webkit-scrollbar-thumb:hover,.sheet-body::-webkit-scrollbar-thumb:hover{background:#A99A86}
+
+/* ============ 官方说明书图片查看 ============ */
+.viewer-sheet{
+  width:min(1240px,calc(100vw - 48px));height:calc(100vh - 56px);max-height:calc(100vh - 56px);
+  padding:16px 20px 14px;
+}
+.viewer-body{
+  flex:1 1 auto;min-height:0;display:flex;align-items:center;gap:12px;padding:12px 2px 10px;
+}
+.viewer-stage{
+  flex:1 1 auto;min-width:0;height:100%;overflow:auto;
+  display:flex;align-items:flex-start;justify-content:center;
+  background:#F4EEE3;border:1px solid var(--paper-line);border-radius:14px;padding:10px;
+  scrollbar-width:thin;scrollbar-color:#C6B8A0 transparent;
+}
+.viewer-stage::-webkit-scrollbar{width:7px;height:7px}
+.viewer-stage::-webkit-scrollbar-track{background:transparent}
+.viewer-stage::-webkit-scrollbar-thumb{background:#C6B8A0;border-radius:4px}
+.viewer-stage img{display:block;width:auto;max-width:100%;height:auto;-webkit-user-drag:none}
+.viewer-count{font-size:12px;font-weight:800;color:#5E5548;letter-spacing:.3px}
 
 /* ============ 新增游戏浮层 ============ */
 .overlay{position:fixed;inset:0;z-index:60;display:none}
@@ -435,6 +484,15 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
           </label>
         </div>
 
+        <div class="refs" id="refsRow">
+          <button class="refbtn" id="btnOfficial" type="button">
+            <span class="refbtn-ico" style="background-image:url('../../ui/sliced/1ui/1ui_05_menu_purple.png')"></span>
+            <span id="btnOfficialTxt">官方说明书</span>
+          </button>
+          <span class="refs-label">教学视频</span>
+          <span class="video-links" id="videoLinks"></span>
+        </div>
+
         <div class="narrator" id="narrator" aria-label="讲解员">
           <div class="narr-row">
             <button class="nbtn primary" id="btnNarrate" type="button" title="按简要版九段顺序朗读">
@@ -487,6 +545,9 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
         </div>
       </div>
 
+      <div class="form-sep">简要说明</div>
+      <div id="briefFields"></div>
+
       <div class="form-sep">介绍这款桌游（五段）</div>
       <div id="introFields"></div>
 
@@ -503,6 +564,29 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
   </section>
 </div>
 
+<!-- ============ 官方说明书图片查看 ============ -->
+<div class="overlay" id="viewer" aria-hidden="true">
+  <div class="overlay-mask" id="viewerMask"></div>
+  <section class="sheet viewer-sheet" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
+    <header class="sheet-head">
+      <div>
+        <h3 id="viewerTitle">官方说明书</h3>
+      </div>
+      <button class="x-btn" id="viewerClose" type="button" aria-label="关闭">×</button>
+    </header>
+    <div class="viewer-body">
+      <button class="btn small" id="viewerPrev" type="button">上一页</button>
+      <div class="viewer-stage" id="viewerStage"><img id="viewerImg" alt="" draggable="false" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" /></div>
+      <button class="btn small" id="viewerNext" type="button">下一页</button>
+    </div>
+    <footer class="sheet-foot">
+      <span class="viewer-count" id="viewerCount"></span>
+      <span class="spacer"></span>
+      <button class="btn" id="viewerCloseBtn" type="button">关闭</button>
+    </footer>
+  </section>
+</div>
+
 <script src="data/manuals-data.js"></script>
 <script>
 (function(){
@@ -511,8 +595,9 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
   var BASE = window.MANUALS_DATA || { template:{intro:[],flow:[]}, goalTypes:[], games:[] };
   var STORE_GAMES = 'zhuoyou.manual.games.v1';
 
-  /* 九段字段图标：全部用 ui/sliced/1ui 现成切图，不自绘 */
+  /* 字段图标：全部用 ui/sliced/1ui 现成切图，不自绘 */
   var ICONS = {
+    intro: '../../ui/sliced/1ui/1ui_05_menu_purple.png',
     background: '../../ui/sliced/1ui/1ui_22_cloud_teal.png',
     role: '../../ui/sliced/1ui/1ui_29_crown_purple.png',
     goal: '../../ui/sliced/1ui/1ui_33_target_blue.png',
@@ -554,7 +639,8 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     currentId: '',
     view: 'pick',      /* pick 选游戏 | manual 说明书 */
     tab: 'brief',      /* brief 简要说明 | full 详细规则 */
-    editingId: null
+    editingId: null,
+    viewer: { images: [], index: 0, open: false }
   };
 
   /* ---------- 工具 ---------- */
@@ -580,11 +666,39 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
       return true;
     }).join('\n').trim();
   }
-  function templateAll(){ return (BASE.template.intro || []).concat(BASE.template.flow || []); }
+  function briefTemplateAll(){
+    var b = BASE.template.brief || { intro: { key: 'intro', title: '' }, flow: [] };
+    return [b.intro || { key: 'intro', title: '' }].concat(b.flow || []);
+  }
+  function fieldTemplateAll(){ return (BASE.template.intro || []).concat(BASE.template.flow || []); }
+  function emptyBrief(){
+    var b = {};
+    briefTemplateAll().forEach(function(it){ b[it.key] = ''; });
+    return b;
+  }
   function emptyFields(){
     var f = {};
-    templateAll().forEach(function(it){ f[it.key] = ''; });
+    fieldTemplateAll().forEach(function(it){ f[it.key] = ''; });
     return f;
+  }
+  function migrateBrief(src){
+    var out = emptyBrief();
+    var old = src || {};
+    if (typeof old.intro === 'string' || typeof old.setup === 'string') {
+      briefTemplateAll().forEach(function(it){
+        out[it.key] = typeof old[it.key] === 'string' ? stripSourceLines(old[it.key]) : '';
+      });
+      return out;
+    }
+    var introParts = [old.background, old.role, old.goal, old.method, old.details].filter(function(x){
+      return typeof x === 'string' && x.trim();
+    });
+    out.intro = stripSourceLines(introParts.join(''));
+    var setupParts = [old.setup, old.start].filter(function(x){ return typeof x === 'string' && x.trim(); });
+    out.setup = stripSourceLines(setupParts.join(''));
+    out.play = typeof old.play === 'string' ? stripSourceLines(old.play) : '';
+    out.end = typeof old.end === 'string' ? stripSourceLines(old.end) : '';
+    return out;
   }
   function normalizeGame(g, fallbackId){
     var out = {
@@ -592,15 +706,23 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
       name: (g && g.name) || '未命名游戏',
       sub: (g && g.sub) || '',
       goalType: (g && g.goalType) || '',
-      brief: emptyFields(),
-      fields: emptyFields()
+      brief: migrateBrief(g && g.brief),
+      fields: emptyFields(),
+      official: { images: [] },
+      videos: []
     };
-    var srcBrief = (g && g.brief) || {};
     var srcFull = (g && g.fields) || {};
-    Object.keys(out.brief).forEach(function(k){
-      out.brief[k] = typeof srcBrief[k] === 'string' ? stripSourceLines(srcBrief[k]) : '';
-      out.fields[k] = typeof srcFull[k] === 'string' ? stripSourceLines(srcFull[k]) : '';
+    fieldTemplateAll().forEach(function(it){
+      out.fields[it.key] = typeof srcFull[it.key] === 'string' ? stripSourceLines(srcFull[it.key]) : '';
     });
+    if (g && g.official && Array.isArray(g.official.images)) {
+      out.official.images = g.official.images.filter(function(u){ return typeof u === 'string' && u; });
+    }
+    if (g && Array.isArray(g.videos)) {
+      out.videos = g.videos.filter(function(v){ return v && typeof v.title === 'string' && typeof v.url === 'string'; }).map(function(v){
+        return { title: v.title, url: v.url, author: v.author || '', duration: v.duration || '' };
+      });
+    }
     return out;
   }
 
@@ -624,8 +746,10 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
       var sg = normalizeGame(savedMap[b.id], b.id);
       /* 默认数据已填满：存档里空的字段回退默认，非空以用户修改为准 */
       var out = normalizeGame(b, b.id);
-      templateAll().forEach(function(it){
+      briefTemplateAll().forEach(function(it){
         if (sg.brief[it.key] && sg.brief[it.key].trim()) out.brief[it.key] = sg.brief[it.key];
+      });
+      fieldTemplateAll().forEach(function(it){
         if (sg.fields[it.key] && sg.fields[it.key].trim()) out.fields[it.key] = sg.fields[it.key];
       });
       out.name = sg.name || out.name;
@@ -688,6 +812,7 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
         '<span class="pick-arrow" aria-hidden="true"></span>';
       btn.addEventListener('click', function(){
         narratorStop();
+        closeViewer();
         state.currentId = g.id;
         state.tab = 'brief';
         state.view = 'manual';
@@ -703,14 +828,57 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     var empty = !val.trim();
     var clickable = version === 'brief';
     var body = empty ? '未记录' : (version === 'full' ? richText(val) : esc(val));
-    return '<div class="sec' + (clickable ? ' is-clickable' : '') + '" data-sec="' + esc(item.key) + '" data-version="' + version + '"' +
-      (clickable ? ' role="button" tabindex="0"' : '') + '>' +
-      '<div class="sec-head">' +
+    var hasTitle = !!(item.title && String(item.title).trim());
+    var head = hasTitle ? ('<div class="sec-head">' +
         '<span class="sec-ico" style="background-image:url(\'' + ICONS[item.key] + '\')"></span>' +
         '<b>' + esc(item.title) + '</b>' +
-      '</div>' +
+      '</div>') : '';
+    return '<div class="sec' + (clickable ? ' is-clickable' : '') + (!hasTitle ? ' is-intro' : '') + '" data-sec="' + esc(item.key) + '" data-version="' + version + '"' +
+      (clickable ? ' role="button" tabindex="0"' : '') + '>' +
+      head +
       '<div class="sec-body' + (empty ? ' is-empty' : '') + '">' + body + '</div>' +
     '</div>';
+  }
+  function officialPath(u){ return String(u || '').replace(/^\.\.\//, ''); }
+  function renderRefs(g){
+    var btn = $('btnOfficial');
+    var txt = $('btnOfficialTxt');
+    var box = $('videoLinks');
+    var imgs = (g && g.official && g.official.images) || [];
+    if (imgs.length){
+      btn.disabled = false;
+      txt.textContent = '官方说明书';
+      btn.title = '共 ' + imgs.length + ' 页';
+    } else {
+      btn.disabled = true;
+      txt.textContent = '官方说明书：未记录';
+      btn.title = '官方说明书图片：未记录';
+    }
+    box.innerHTML = '';
+    var vids = (g && g.videos) || [];
+    if (!vids.length){
+      var none = document.createElement('span');
+      none.className = 'refs-none';
+      none.textContent = '未记录';
+      box.appendChild(none);
+      return;
+    }
+    vids.forEach(function(v, idx){
+      if (idx > 0){
+        var sep = document.createElement('span');
+        sep.className = 'vid-sep';
+        sep.textContent = '·';
+        box.appendChild(sep);
+      }
+      var a = document.createElement('a');
+      a.className = 'vidlink';
+      a.href = v.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = v.title;
+      a.title = v.title + (v.author ? ' · ' + v.author : '') + (v.duration ? ' · ' + v.duration : '');
+      box.appendChild(a);
+    });
   }
   function renderManualView(){
     var g = currentGame();
@@ -724,22 +892,76 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     $('tabBrief').setAttribute('aria-selected', isBrief ? 'true' : 'false');
     $('tabFull').setAttribute('aria-selected', isBrief ? 'false' : 'true');
     $('narrator').style.display = isBrief ? '' : 'none';
+    renderRefs(g);
     if (!g){
       box.innerHTML = '<div class="sec-body is-empty">还没有选中的游戏。</div>';
       return;
     }
     var dataObj = isBrief ? g.brief : g.fields;
     var html = '';
-    html += '<div class="group-title">介绍这款桌游</div>';
-    (BASE.template.intro || []).forEach(function(it){
-      html += sectionHtml(it, dataObj, state.tab);
-    });
-    html += '<div class="group-title" style="margin-top:14px">基础流程</div>';
-    (BASE.template.flow || []).forEach(function(it){
-      html += sectionHtml(it, dataObj, state.tab);
-    });
+    if (isBrief){
+      var bt = BASE.template.brief || { intro: { key: 'intro', title: '' }, flow: [] };
+      html += sectionHtml(bt.intro || { key: 'intro', title: '' }, dataObj, 'brief');
+      html += '<div class="group-title" style="margin-top:14px">基础流程</div>';
+      (bt.flow || []).forEach(function(it){
+        html += sectionHtml(it, dataObj, 'brief');
+      });
+    } else {
+      html += '<div class="group-title">介绍这款桌游</div>';
+      (BASE.template.intro || []).forEach(function(it){
+        html += sectionHtml(it, dataObj, 'full');
+      });
+      html += '<div class="group-title" style="margin-top:14px">基础流程</div>';
+      (BASE.template.flow || []).forEach(function(it){
+        html += sectionHtml(it, dataObj, 'full');
+      });
+    }
     box.innerHTML = html;
     box.scrollTop = 0;
+  }
+
+  /* ---------- 官方说明书图片查看 ---------- */
+  function renderViewer(){
+    var imgs = state.viewer.images;
+    var img = $('viewerImg');
+    var stage = $('viewerStage');
+    if (!imgs.length){
+      img.removeAttribute('src');
+      $('viewerCount').textContent = '未记录';
+      $('viewerPrev').disabled = true;
+      $('viewerNext').disabled = true;
+      return;
+    }
+    var i = Math.max(0, Math.min(state.viewer.index, imgs.length - 1));
+    state.viewer.index = i;
+    var g = currentGame();
+    img.src = officialPath(imgs[i]);
+    img.alt = (g ? g.name : '') + ' 官方说明书 第 ' + (i + 1) + ' 页';
+    $('viewerCount').textContent = (i + 1) + ' / ' + imgs.length;
+    $('viewerPrev').disabled = i <= 0;
+    $('viewerNext').disabled = i >= imgs.length - 1;
+    if (stage) stage.scrollTop = 0;
+  }
+  function openViewer(){
+    var g = currentGame();
+    var imgs = (g && g.official && g.official.images) || [];
+    if (!imgs.length) return;
+    narratorStop();
+    state.viewer.images = imgs.slice();
+    state.viewer.index = 0;
+    state.viewer.open = true;
+    $('viewerTitle').textContent = (g ? g.name : '') + ' · 官方说明书';
+    $('viewer').classList.add('is-open');
+    $('viewer').setAttribute('aria-hidden', 'false');
+    renderViewer();
+  }
+  function closeViewer(){
+    state.viewer.open = false;
+    state.viewer.images = [];
+    state.viewer.index = 0;
+    $('viewerImg').src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    $('viewer').classList.remove('is-open');
+    $('viewer').setAttribute('aria-hidden', 'true');
   }
   function renderAll(){
     var g = currentGame();
@@ -811,16 +1033,17 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
   /* 只从 game.brief（简要说明）取文本，绝不念 game.fields（详细规则） */
   function buildNarrateChunks(game){
     var list = [];
-    templateAll().forEach(function(it, idx){
+    briefTemplateAll().forEach(function(it, idx){
       var raw = (game && game.brief && game.brief[it.key]) || '';
       var text = sanitizeSpeechText(raw).trim();
       if (!text) return;
+      var title = it.title ? String(it.title) : '';
       splitChunks(text).forEach(function(c, i){
         list.push({
           secKey: it.key,
-          secTitle: it.title,
+          secTitle: title,
           order: idx + 1,
-          text: (i === 0 ? it.title + '：' : '') + c
+          text: (i === 0 && title ? title + '：' : '') + c
         });
       });
     });
@@ -857,10 +1080,11 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
       status.textContent = '当前浏览器不支持语音合成';
     } else if (TTS.status === 'speaking'){
       var ch = TTS.chunks[TTS.qIndex];
-      status.textContent = ch ? ('正在讲 ' + ch.order + '/9 · ' + ch.secTitle) : '正在讲';
+      var totalSecs = briefTemplateAll().length;
+      status.textContent = ch ? ('正在讲 ' + ch.order + '/' + totalSecs + (ch.secTitle ? ' · ' + ch.secTitle : '')) : '正在讲';
     } else if (TTS.status === 'paused'){
       var ch2 = TTS.chunks[TTS.qIndex];
-      status.textContent = ch2 ? ('已暂停 · ' + ch2.secTitle) : '已暂停';
+      status.textContent = ch2 ? ('已暂停' + (ch2.secTitle ? ' · ' + ch2.secTitle : '')) : '已暂停';
     } else if (TTS.done){
       status.textContent = '已念完';
     } else {
@@ -971,29 +1195,34 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
 
   /* ---------- 新增游戏浮层 ---------- */
   function buildEditorFields(){
+    var briefBox = $('briefFields');
     var introBox = $('introFields');
     var flowBox = $('flowFields');
+    briefBox.innerHTML = '';
     introBox.innerHTML = '';
     flowBox.innerHTML = '';
-    function makeField(item){
+    briefTemplateAll().forEach(function(item){
+      var wrap = document.createElement('div');
+      wrap.className = 'edit-sec';
+      wrap.innerHTML =
+        '<label>' + esc(item.title || '简要说明') + '</label>' +
+        '<div class="edit-field brief">' +
+          '<textarea class="inp" id="eb_' + item.key + '" data-kind="brief" data-key="' + esc(item.key) + '"' + (item.key === 'intro' ? ' style="min-height:88px"' : '') + '></textarea>' +
+        '</div>';
+      briefBox.appendChild(wrap);
+    });
+    function makeFullField(item){
       var wrap = document.createElement('div');
       wrap.className = 'edit-sec';
       wrap.innerHTML =
         '<label>' + esc(item.title) + '</label>' +
-        '<div class="edit-pair">' +
-          '<div class="edit-field brief">' +
-            '<span>简要说明</span>' +
-            '<textarea class="inp" id="eb_' + item.key + '" data-kind="brief" data-key="' + esc(item.key) + '"></textarea>' +
-          '</div>' +
-          '<div class="edit-field full">' +
-            '<span>详细规则</span>' +
-            '<textarea class="inp" id="ef_' + item.key + '" data-kind="full" data-key="' + esc(item.key) + '"></textarea>' +
-          '</div>' +
+        '<div class="edit-field full">' +
+          '<textarea class="inp" id="ef_' + item.key + '" data-kind="full" data-key="' + esc(item.key) + '"></textarea>' +
         '</div>';
       return wrap;
     }
-    (BASE.template.intro || []).forEach(function(it){ introBox.appendChild(makeField(it)); });
-    (BASE.template.flow || []).forEach(function(it){ flowBox.appendChild(makeField(it)); });
+    (BASE.template.intro || []).forEach(function(it){ introBox.appendChild(makeFullField(it)); });
+    (BASE.template.flow || []).forEach(function(it){ flowBox.appendChild(makeFullField(it)); });
   }
   function buildGoalTypes(){
     var sel = $('fGoalType');
@@ -1008,14 +1237,16 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     state.editingId = null;
     $('editorTitle').textContent = '新增游戏';
     $('btnClearFields').style.display = 'none';
-    var g = normalizeGame({ id: '', name: '', sub: '', goalType: '', brief: emptyFields(), fields: emptyFields() }, '');
+    var g = normalizeGame({ id: '', name: '', sub: '', goalType: '', brief: emptyBrief(), fields: emptyFields() }, '');
     $('fName').value = '';
     $('fSub').value = '';
     $('fGoalType').value = '';
-    templateAll().forEach(function(it){
+    briefTemplateAll().forEach(function(it){
       var eb = $('eb_' + it.key);
-      var ef = $('ef_' + it.key);
       if (eb) eb.value = '';
+    });
+    fieldTemplateAll().forEach(function(it){
+      var ef = $('ef_' + it.key);
       if (ef) ef.value = '';
     });
     $('editor').classList.add('is-open');
@@ -1035,10 +1266,12 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
       return;
     }
     var brief = {}, fields = {};
-    templateAll().forEach(function(it){
+    briefTemplateAll().forEach(function(it){
       var eb = $('eb_' + it.key);
-      var ef = $('ef_' + it.key);
       brief[it.key] = eb ? eb.value.trim() : '';
+    });
+    fieldTemplateAll().forEach(function(it){
+      var ef = $('ef_' + it.key);
       fields[it.key] = ef ? ef.value.trim() : '';
     });
     var payload = {
@@ -1110,6 +1343,17 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     $('btnCancelEdit').addEventListener('click', closeEditor);
     $('btnSaveEdit').addEventListener('click', saveEditor);
 
+    $('btnOfficial').addEventListener('click', openViewer);
+    $('viewerClose').addEventListener('click', closeViewer);
+    $('viewerCloseBtn').addEventListener('click', closeViewer);
+    $('viewerMask').addEventListener('click', closeViewer);
+    $('viewerPrev').addEventListener('click', function(){
+      if (state.viewer.index > 0){ state.viewer.index--; renderViewer(); }
+    });
+    $('viewerNext').addEventListener('click', function(){
+      if (state.viewer.index < state.viewer.images.length - 1){ state.viewer.index++; renderViewer(); }
+    });
+
     $('btnNarrate').addEventListener('click', function(){ narratorStart(0); });
     $('btnNarratePause').addEventListener('click', narratorTogglePause);
     $('btnNarrateStop').addEventListener('click', function(){ narratorStop(); });
@@ -1121,7 +1365,10 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
       }
     }
     document.addEventListener('keydown', function(e){
-      if (e.key === 'Escape' && $('editor').classList.contains('is-open')) closeEditor();
+      if (e.key === 'Escape'){
+        if ($('viewer').classList.contains('is-open')) closeViewer();
+        else if ($('editor').classList.contains('is-open')) closeEditor();
+      }
     });
   }
 
@@ -1160,6 +1407,10 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
         currentName: g ? g.name : '',
         brief: brief,
         fields: fields,
+        official: { images: g && g.official ? (g.official.images || []).slice() : [] },
+        videos: g && g.videos ? g.videos.map(function(v){ return { title: v.title, url: v.url, author: v.author || '', duration: v.duration || '' }; }) : [],
+        briefTemplate: briefTemplateAll().map(function(it){ return { key: it.key, title: it.title || '' }; }),
+        viewer: { open: !!state.viewer.open, index: state.viewer.index, total: state.viewer.images.length },
         editorOpen: $('editor').classList.contains('is-open'),
         narrator: {
           supported: TTS.supported,
