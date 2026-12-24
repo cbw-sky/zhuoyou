@@ -168,6 +168,28 @@
     box-shadow:0 0 14px var(--pc),0 0 4px var(--pc);
     pointer-events:none;
   }
+  /* 玩家卡边框：与设定面板同一套图集1 面板九宫格 8 片；按卡内边距等比缩到角块 15px（可见带宽 11.25px ≤ 下内边距 12.1px），
+     画在卡内边距带里，不压内容、不改卡片尺寸/内边距 */
+  .seat-card::before{
+    content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
+    background-repeat:no-repeat;
+    background-image:
+      url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/23_面板_左上角.png"),
+      url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/25_面板_右上角.png"),
+      url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/29_面板_左下角.png"),
+      url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/31_面板_右下角.png"),
+      url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/24_面板_上边.png"),
+      url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/30_面板_下边.png"),
+      url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/26_面板_左边.png"),
+      url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/28_面板_右边.png");
+    background-position:
+      0 0,100% 0,0 100%,100% 100%,
+      15px 0,15px 100%,0 15px,100% 15px;
+    background-size:
+      15px 15px,15px 15px,15px 15px,15px 15px,
+      calc(100% - 30px) 15px,calc(100% - 30px) 15px,
+      15px calc(100% - 30px),15px calc(100% - 30px);
+  }
   .seat-card:hover:not(.dragging):not(.reached){
     border-color:rgba(195,210,255,.36);
   }
@@ -206,20 +228,27 @@
   }
 
   /* 积分：+ / − 按钮与直接输入 */
-  .score-line{display:flex;align-items:center;gap:calc(var(--card-w) * .0215);margin-bottom:calc(var(--card-w) * .010)}
+  .score-line{position:relative;display:flex;align-items:center;gap:calc(var(--card-w) * .0215);margin-bottom:calc(var(--card-w) * .010)}
   .score-step{
     width:calc(var(--card-w) * .128);height:calc(var(--card-w) * .145);flex:0 0 auto;
     display:grid;place-items:center;padding:0;
     border-radius:calc(var(--card-w) * .0399);
     border:0;
-    background:center/contain no-repeat;
+    background:
+      var(--step-sym) center/42% auto no-repeat,
+      var(--step-circle) center/contain no-repeat;
     color:transparent;
     font-family:var(--num-font);font-size:calc(var(--card-w) * .0805);line-height:1;
     cursor:pointer;
     transition:filter .16s ease,transform .12s ease;
   }
-  .score-line .score-step:first-child{background-image:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集3_image2/10_红色圆形减号.png")}
-  .score-line .score-step:last-child{background-image:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集3_image2/11_绿色圆形加号.png")}
+  /* 加减键：纯色圆形切图当底 + 单独米白符号叠加；同一玩家的 − / + 共用同一种颜色（不红减绿加） */
+  .score-line .score-step:first-of-type{--step-sym:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集4_image3/10_米白减号.png")}
+  .score-line .score-step:last-of-type{--step-sym:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集4_image3/09_米白加号.png")}
+  .seat-card[data-pid="0"] .score-step{--step-circle:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集4_image3/05_红色圆形.png")}
+  .seat-card[data-pid="1"] .score-step{--step-circle:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集4_image3/06_蓝色圆形.png")}
+  .seat-card[data-pid="2"] .score-step{--step-circle:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集4_image3/08_绿色圆形.png")}
+  .seat-card[data-pid="3"] .score-step{--step-circle:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集4_image3/07_黄色圆形.png")}
   .score-step:hover{filter:brightness(1.08)}
   .score-step:active{transform:scale(.93)}
   .score{
@@ -227,17 +256,39 @@
     height:calc(var(--card-w) * .158);
     padding:0;
     border:0;background:transparent;
-    color:#f2f4fb;
+    color:transparent;
     font-family:var(--num-font);
     font-size:calc(var(--card-w) * .158);font-weight:800;
     line-height:1;letter-spacing:-.01em;text-align:center;
     font-variant-numeric:tabular-nums;
     outline:none;-moz-appearance:textfield;appearance:none;
-    text-shadow:0 2px 10px rgba(0,0,0,.45);
+    text-shadow:none;
   }
   .score::-webkit-outer-spin-button,
   .score::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-  .score:focus{text-shadow:0 0 18px rgba(170,195,255,.45)}
+  .score:focus{text-shadow:none}
+  /* 无背景数字切图（图集1 36~45 数字 0~9）：分数 / 减免 / 人数 / 页码数字统一用切图，原文字仍保留在 DOM 中
+     （输入框可继续输入、无障碍文本不变），仅把文字设为透明后把切图叠在原有位置 */
+  .d0{--dg:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/36_数字0.png");--dg-ar:82/104}
+  .d1{--dg:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/37_数字1.png");--dg-ar:63/104}
+  .d2{--dg:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/38_数字2.png");--dg-ar:77/104}
+  .d3{--dg:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/39_数字3.png");--dg-ar:77/104}
+  .d4{--dg:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/40_数字4.png");--dg-ar:81/104}
+  .d5{--dg:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/41_数字5.png");--dg-ar:78/104}
+  .d6{--dg:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/42_数字6.png");--dg-ar:78/104}
+  .d7{--dg:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/43_数字7.png");--dg-ar:80/104}
+  .d8{--dg:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/44_数字8.png");--dg-ar:79/104}
+  .d9{--dg:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/45_数字9.png");--dg-ar:78/104}
+  .score-digits{
+    position:absolute;left:calc(var(--card-w) * .1495);right:calc(var(--card-w) * .1495);top:0;bottom:0;
+    display:flex;align-items:center;justify-content:center;gap:calc(var(--card-w) * .006);
+    pointer-events:none;z-index:1;
+  }
+  .score-digit{
+    flex:0 0 auto;height:calc(var(--card-w) * .116);
+    aspect-ratio:var(--dg-ar);
+    background:var(--dg) center/contain no-repeat;
+  }
 
   /* 五色减免：数字居中压在球面；单击球 +1，双击 −1 */
   .bonus-strip{display:flex;gap:calc(var(--card-w) * .026)}
@@ -260,9 +311,10 @@
     font-weight:700;line-height:1;
     letter-spacing:-.02em;
     font-variant-numeric:tabular-nums;
-    color:var(--num,#fff);
-    -webkit-text-stroke:var(--num-stroke-w,2px) var(--num-stroke, var(--stroke, rgba(0,0,0,.6)));
-    text-shadow:0 1px var(--num-shadow-blur,2px) var(--num-shadow-color,rgba(0,0,0,.35));
+    color:transparent;
+    -webkit-text-stroke:0;
+    text-shadow:none;
+    background:var(--dg) center/auto 45% no-repeat;
     transform:translate(var(--num-x,0), var(--num-y,0));
     pointer-events:none;
   }
@@ -283,7 +335,8 @@
   }
   .seat-card.reached .p-dot{background:#fff3cd;box-shadow:0 0 0 3px rgba(255,212,121,.18),0 0 18px rgba(255,212,121,.9)}
   .seat-card.reached .p-name{color:#ffe6a8}
-  .seat-card.reached .score{color:#fff0c4;text-shadow:0 0 22px rgba(255,196,80,.7),0 2px 6px rgba(0,0,0,.6)}
+  .seat-card.reached .score{color:transparent;text-shadow:none}
+  .seat-card.reached .score-digits{filter:drop-shadow(0 0 10px rgba(255,196,80,.65))}
   .seat-card.reached::after{background:#ffe6a8;box-shadow:0 0 18px #ffd479,0 0 6px #ffd479}
   @keyframes reachedGlow{
     0%,100%{box-shadow:0 0 0 3px rgba(255,212,121,.55),0 0 0 9px rgba(255,196,80,.14),0 0 38px rgba(255,190,70,.4),0 24px 44px -18px rgba(0,0,0,.95),inset 0 0 34px rgba(255,212,121,.14)}
@@ -328,19 +381,28 @@
   .corner-count>span{font-size:10px;letter-spacing:.14em;color:var(--faint);white-space:nowrap}
   .count-seg{display:flex;gap:2px}
   .count-seg button{
+    position:relative;
     width:30px;height:28px;padding:0;
     border:0;border-radius:999px;
-    background:transparent;color:var(--muted);
+    background:transparent;color:transparent;
     font-family:var(--font);font-size:12px;font-weight:700;
     cursor:pointer;
     transition:background .16s ease,color .16s ease;
   }
-  .count-seg button:hover{color:#fff;background:rgba(255,255,255,.09)}
+  .count-seg button::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:var(--dg) center/auto 52% no-repeat;
+  }
+  .count-seg button[data-n="2"]{--dg:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/38_数字2.png")}
+  .count-seg button[data-n="3"]{--dg:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/39_数字3.png")}
+  .count-seg button[data-n="4"]{--dg:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/40_数字4.png")}
+  .count-seg button:hover{color:transparent;background:rgba(255,255,255,.09)}
   .count-seg button.on{
     color:#2b2618;
     background:linear-gradient(180deg,#ffe6ae,var(--gold-deep));
     box-shadow:0 4px 12px -4px rgba(231,173,66,.7);
   }
+  .count-seg button:hover,.count-seg button.on{color:transparent}
 
   /* 右上角设定键：与全站工具页右上角按钮统一为圆形（深色半透明 + 暖白描边 + 暖白图标） */
   .tool-btn{
@@ -448,10 +510,25 @@
   .rule-nav:disabled{opacity:.28;cursor:default}
   .rule-nav svg{width:18px;height:18px}
   .rule-page{
+    position:relative;
     min-width:54px;text-align:center;
-    font-size:12px;font-weight:700;letter-spacing:.08em;color:#e4e9ff;
+    font-size:12px;font-weight:700;letter-spacing:.08em;color:transparent;
     font-variant-numeric:tabular-nums;
   }
+  .rule-page::before{
+    content:"/";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    color:#e4e9ff;font-size:12px;font-weight:700;letter-spacing:0;
+  }
+  .rule-page::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:var(--dg-page),url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/39_数字3.png");
+    background-position:calc(50% - 15px) 50%,calc(50% + 15px) 50%;
+    background-size:auto 15px,auto 15px;
+    background-repeat:no-repeat,no-repeat;
+  }
+  .rule-page[data-page="1"]{--dg-page:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/37_数字1.png")}
+  .rule-page[data-page="2"]{--dg-page:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/38_数字2.png")}
+  .rule-page[data-page="3"]{--dg-page:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/39_数字3.png")}
   body.evo-open,body.rule-open{overflow:hidden}
 
   /* ==================== 球样式浮层 ==================== */
@@ -682,7 +759,7 @@
       <button class="rule-nav" id="rulePrev" type="button" aria-label="上一页">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
       </button>
-      <span class="rule-page" id="rulePage">1 / 3</span>
+      <span class="rule-page" id="rulePage" data-page="1">1 / 3</span>
       <button class="rule-nav" id="ruleNext" type="button" aria-label="下一页">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
       </button>
@@ -860,6 +937,11 @@
       scoreLine.appendChild(score);
       scoreLine.appendChild(plus);
 
+      var scoreDigits = document.createElement("span");
+      scoreDigits.className = "score-digits";
+      scoreDigits.setAttribute("aria-hidden", "true");
+      scoreLine.appendChild(scoreDigits);
+
       var strip = document.createElement("div");
       strip.className = "bonus-strip";
       var ballRefs = {};
@@ -937,11 +1019,13 @@
         if (digits !== score.value) score.value = digits;
         if (digits === "") {
           players[index].score = 0;
+          renderScoreDigits(index);
           applyReached(index);
           return;
         }
         var next = parseInt(digits, 10);
         players[index].score = clamp(next, 0, MAX_SCORE);
+        renderScoreDigits(index);
         applyReached(index);
       });
       score.addEventListener("blur", function(){
@@ -955,7 +1039,8 @@
 
       seatLayer.appendChild(card);
       seatEls.push(card);
-      cards.push({ card:card, name:name, score:score, balls:ballRefs });
+      cards.push({ card:card, name:name, score:score, scoreDigits:scoreDigits, balls:ballRefs });
+      renderScoreDigits(index);
 
       BALLS.forEach(function(ball){ setBonus(index, ball.key, 0); });
     });
@@ -1023,10 +1108,24 @@
     playSfx(delta > 0 ? "plus" : "minus");
   }
 
+  /* ---------- 数字切图 ---------- */
+  function renderScoreDigits(index){
+    var box = cards[index].scoreDigits;
+    var value = cards[index].score.value.replace(/\D/g, "");
+    box.innerHTML = "";
+    if (!value) return;
+    value.split("").forEach(function(ch){
+      var digit = document.createElement("span");
+      digit.className = "score-digit d" + ch;
+      box.appendChild(digit);
+    });
+  }
+
   function setScore(index, value){
     var next = clamp(Math.round(value), 0, MAX_SCORE);
     players[index].score = next;
     cards[index].score.value = String(next);
+    renderScoreDigits(index);
     applyReached(index);
   }
 
@@ -1045,6 +1144,7 @@
     var next = clamp(Math.round(value), 0, MAX_BONUS);
     players[index].bonus[key] = next;
     cards[index].balls[key].num.textContent = String(next);
+    cards[index].balls[key].num.className = "ball-num d" + next;
     syncDebug();
   }
 
@@ -1298,6 +1398,7 @@
     ruleImage.src = "../../assets/splendor-pokemon/" + RULE_IMAGES[ruleIndex];
     ruleImage.alt = "游戏规则第 " + (ruleIndex + 1) + " 页";
     rulePage.textContent = (ruleIndex + 1) + " / " + RULE_IMAGES.length;
+    rulePage.dataset.page = String(ruleIndex + 1);
     rulePrev.disabled = ruleIndex <= 0;
     ruleNext.disabled = ruleIndex >= RULE_IMAGES.length - 1;
   }
@@ -1495,6 +1596,7 @@
       players.forEach(function(player, index){
         player.score = 0;
         cards[index].score.value = "0";
+        renderScoreDigits(index);
         applyReached(index);
       });
     });
