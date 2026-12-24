@@ -1475,3 +1475,11 @@
 - **以后怎么检查**：新规则书先跑默认并统计每页 CJK/残留英文；0 译文或表格/图注页改 blocks/relabel 对比联系表；检查白字/深底颜色、标题正文同行、跨页/手风琴、页码；压图后抽查 100% 与放大可读性，线上全量校验每张图字节 = 本地。
 - **证据位置**：`F:\ai\boardgame-translator\_probe\manual_cn\translate_manual.py`、`build_final.py`、`contact_sheet.py`、`final_stats.json`、`sheets\`、`F:\ai\boardgame-translator\screenshots\`、commit `dd3385a` / `9fe6971`、`验收条件.md` ZY-147。
 - **同类排查**：所有用 pdf2zh/DocLayout 翻译带表格、彩色标题、手风琴或长条页的说明书（**必查**：`official/*` 后续新增说明书、`boardgame-translator` 批量翻译）；所有把 CropBox 当拆页手段的脚本。
+
+## PIT-0155 升 precache 前新素材未入库会被 gen-precache 判 untracked；验收脚本「textLen>5 才算非空白」会误判纯视觉页（2026-12-25 PWA 20261225-01）
+
+- 场景：`F:\ai\zhuoyou\.tmp\gen-precache.mjs` 用 `git ls-files` 判断清单内文件是否已入库，未入库（untracked）直接 exit 1；本轮 122 张宝可梦图集切图 + 12 张 `shuoming` 实拍图在清单里但尚未 `git add`。
+- 现象：直接跑生成器报 untracked 退出；`.tmp\pwa-online-20261225.mjs` 沿用旧断言 `textLen > 5` 判非空白，把 `w003-dice`（无文字无 `<img>`、15 个可见块）与 `w008-spinner` 误报 4 项 FAIL，截图实际正常渲染。
+- 处理：先只 `git add` 要入清单的切图与实拍图（排除 `对照图_*` / 切图说明 / PSD 源图），再跑生成器；验收断言改为 `textLen > 5 || (imgCount > 0 && badImgs.length === 0) || visibleBlocks > 3` 并纳入联网态检查。
+- 以后怎么检查：升 `ZHUOYOU_VERSION` 前先确认清单新增项都已入库；纯视觉页（掷骰子 / 转指针）用可见块数或截图判非空白，不只看 innerText。
+- 关联：`F:\ai\zhuoyou\.tmp\gen-precache.mjs`、`F:\ai\zhuoyou\pwa\precache.js`、`.tmp\pwa-online-20261225.mjs`、commit `f86a9c4`、验收 ZY-148。
