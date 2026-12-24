@@ -53,6 +53,13 @@
     position:relative;
     width:min(1440px,100%);
     flex:1 1 auto;min-width:0;min-height:0;
+    /* 桌面半透明底：取自桌布底图中央区主色 #374e5c（OKLCH 0.411 / 0.037 / 235.6°），同色相压深一档成 #132936；单色直角、无毛玻璃，描边与阴影走 box-shadow 不占布局 */
+    border-radius:0;
+    background:rgba(19,41,54,.6);
+    box-shadow:
+      0 34px 80px -32px rgba(3,15,22,.9),
+      inset 0 0 0 1px rgba(169,186,197,.22),
+      inset 0 1px 0 rgba(169,186,197,.08);
     overflow:hidden;
     user-select:none;
   }
