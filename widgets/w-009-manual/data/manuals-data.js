@@ -1149,7 +1149,17 @@ window.MANUALS_DATA = {
       "official": {
         "images": [
           "../official/flip7/p01.jpg",
-          "../official/flip7/p02.jpg"
+          "../official/flip7/p02.jpg",
+          "../official/flip7/p03.jpg",
+          "../official/flip7/p04.jpg",
+          "../official/flip7/p05.jpg",
+          "../official/flip7/p06.jpg",
+          "../official/flip7/p07.jpg",
+          "../official/flip7/p08.jpg",
+          "../official/flip7/p09.jpg",
+          "../official/flip7/p10.jpg",
+          "../official/flip7/p11.jpg",
+          "../official/flip7/p12.jpg"
         ]
       },
       "videos": [
