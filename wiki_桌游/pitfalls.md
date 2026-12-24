@@ -1465,3 +1465,13 @@
 - **以后怎么检查**：给已有容器补底 / 补框先跑容器与子元素 rect 与基线 0 偏差；底色采样点做 rect 碰撞过滤；对比度断言只算实心字形像素。
 - **证据位置**：`F:\ai\zhuoyou\widgets\w-004-splendor-pokemon\design-splendor-pokemon.html`（`.table`）、`.tmp\w004-r10-verify.mjs` + `.tmp\w004-r10-pixels.py`（本地 105/105、线上 81/81）、`F:\ai\zhuoyou\验收条件.md` ZY-146、`F:\ai\rule\踩坑归档.md` P-523、`F:\ai\rule\总验收条件.md` Z-093、commit `274b9d1`。
 - **同类排查**：所有「给已有容器补半透明底 / 描边 / 投影」的页面（**必查**：W-004 `.table`、W-006 `.table`、启动页卡片、W-009 面板）；所有按坐标取截图像素做底色 / 对比度断言的脚本（**必查**：`.tmp\w004-r10-pixels.py` 已改按 DOM rect 选点、标题改 coverage≥0.9）。
+
+
+## PIT-0154 pdf2zh 规则书翻译五类坑（DocLayout 误判 / 白字不可见 / 下标规则 / 长条 PDF / 页码撑大段落）（2026-12-25）
+
+- **现象**：13 款外文官方说明书里多页整块正文留英文（atonement p3/p11、riichi p41-43、carcassonne p4、quest p2、niutou p3、loveletter p2）；riichi 表格译文变白字在浅底不可见；atonement p11 标题与正文同行的正文被当角标跳过；flip7 2 页 5.25:1 长条默认 0 译文；flip7 p2 重标模式卡牌数量挤成一行重叠；页码与正文同 class 合并把段落 x1 撑到 207pt 导致中文溢出；carcassonne p4 默认半页英文。
+- **根因**：pdf2zh DocLayout 把正文框/表格/图注判成 figure/table/abandon（cls=0 当公式保留）；跳过公式字符回填颜色状态不可靠；`converter.py` 下标规则 `child.size < pstk[-1].size*0.79` 在同一 class 内把大标题后的小正文当角标；flip7 1512×288 缩到 1024 后字太小检测不到；手风琴长条正文跨面板、只裁 CropBox 会保留面板外文本对象。
+- **正确做法**：`F:\ai\boardgame-translator\_probe\manual_cn\translate_manual.py` 的 `relabel`（保留模型框、跳过类改名成正文类）与 `blocks`（PyMuPDF 文本行按字号/列分组当框，面积大到小画、x1 内收 2.2pt、skip_map 保留装饰图）逐页混用；flip7 用 `insert_pdf` + redaction 删面板外内容 + `set_cropbox` 真拆面板并 redact 页码；先跑默认并逐页审计 CJK/残留英文，再出联系表目检。
+- **以后怎么检查**：新规则书先跑默认并统计每页 CJK/残留英文；0 译文或表格/图注页改 blocks/relabel 对比联系表；检查白字/深底颜色、标题正文同行、跨页/手风琴、页码；压图后抽查 100% 与放大可读性，线上全量校验每张图字节 = 本地。
+- **证据位置**：`F:\ai\boardgame-translator\_probe\manual_cn\translate_manual.py`、`build_final.py`、`contact_sheet.py`、`final_stats.json`、`sheets\`、`F:\ai\boardgame-translator\screenshots\`、commit `dd3385a` / `9fe6971`、`验收条件.md` ZY-147。
+- **同类排查**：所有用 pdf2zh/DocLayout 翻译带表格、彩色标题、手风琴或长条页的说明书（**必查**：`official/*` 后续新增说明书、`boardgame-translator` 批量翻译）；所有把 CropBox 当拆页手段的脚本。
