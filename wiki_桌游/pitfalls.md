@@ -1200,3 +1200,25 @@
 - 处理：测音效峰值 / 最大 50ms RMS 改从池里取 `readyState>=3 && !error` 的元素直接 `currentTime=0; play()` 重复采样取最大；按钮点击只用来验触发（`__w007Sfx.count` +1、`mode=wav`）。
 - 以后怎么检查：音效实测先看元素 `readyState / error` 与 `__w007Sfx.err`；轮转池出现 0 峰先换已加载元素复测，别判成「音量坏了」；前后对比用同一测法。
 - 关联：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`、`.tmp\w007r69-sfx-fixed-verify.mjs`（18/18）、`.tmp\w007r69-sfx-fixed-before.log` / `-after.log`、`F:\ai\zhuoyou\验收条件.md` ZY-121、`F:\ai\rule\踩坑归档.md` P-489、`F:\ai\rule\总验收条件.md` Z-066。
+
+
+## PIT-0128 计时数字用 CSS 多层 background-image 换数：新切图解码晚一帧造成缺字帧（2026-12-24 W-001）
+
+- 日期：2026-12-24
+- 场景：W-001 回合倒计时中央大圆数字（4 位数字 + 冒号 5 层切图背景）
+- 现象：换秒瞬间某一位数字偶发空一帧 / 整块闪一下再补齐；上轮只把 `textContent` 改成按秒写入减轻了重绘，换背景图本身仍会缺帧。
+- 原因：`.clock` 用 5 层 `background-image` 拼数字，`paintClockDigits()` 每次换数整体替换 `background-image` 字符串；浏览器对新换上的切图要先解码，解码完成前的那一帧该层没有可绘制像素，整串替换也会让整块重绘。
+- 处理：改固定图层——4 位数字各 10 张 + `sym_17_colon.png` 共 11 张预加载并 `img.decode()`；每位一个 `.dg-slot` 内叠放所有候选 `.dg-layer`，位置 / 尺寸沿用旧版五层公式、`zIndex` 按旧叠放顺序；换数只 `classList.toggle('on', …)`，`dgKey` 同值直接返回；只写 `clockTextNode.nodeValue` 不写 `textContent`；同时删掉会改 font-size 的「大字号」开关，避免缩放抖动。
+- 以后怎么检查：数字 / 计时换字验收必须逐帧看——同秒连拍两帧一致、跨秒连续抓帧确认每一位始终有且仅有一层可见、数字块 `getBoundingClientRect()` 跨秒不变；禁止运行时换 `background-image` 或用 font-size / scale 换数。
+- 关联：`F:\ai\zhuoyou\widgets\w-001-turn-timer\design-turn-timer.html`（`DG_SLOTS` / `buildClockDigits` / `paintClockDigits`）、`F:\ai\zhuoyou\widgets\w-001-turn-timer\design-turn-timer.md` 第四节、`F:\ai\zhuoyou\widgets\w-001-turn-timer\widget-turn-timer.md`、`F:\ai\zhuoyou\验收条件.md` ZY-122、`F:\ai\rule\踩坑归档.md` P-490、`F:\ai\rule\总验收条件.md` Z-067、commit `c2cf848`。
+
+
+## PIT-0129 多会话并行改同一仓库：另一次发版把版本号 / precache 清单与提交抢在手里（2026-12-24 桌游统一发版）
+
+- 日期：2026-12-24
+- 场景：W-001 / W-002 / W-003 / W-004·005·006·008 音效 / W-007 / W-009 多会话同时改 `F:\ai\zhuoyou`，约定「不 commit / 不 push / 不改 precache，等统一发版」
+- 现象：W-009 会话因要上线自行把 `pwa\precache.js` 升到 `20261224-03`（529 文件 / 84.04 MB）并提交 `aa20273` + `a1c2420`，且 `gen-precache` 扫到并发会话的未跟踪素材报 untracked，只能到干净 worktree 生成后回填；收口会话最后再升 `20261224-04`（535 文件）一次提交 `c2cf848`。并行期间任何会话再写 precache.js / 提交，就可能版本同号、清单互相回退、把别人半成品或未跟踪素材带进提交。
+- 原因：`ZHUOYOU_VERSION`、整份预缓存清单、git 提交都是仓库级单点资源，没有「同一时刻只允许一个会话写 / 提交」的约定；各会话各自按本地视角生成整份清单，看不到别会话的工作区与暂存区。
+- 处理：并行会话只改点名文件，交付注明「未 commit / 未 push / 未改 `pwa\precache.js`」；收口由一个会话独占：汇总核对 → 只升一次版本号 → 重生成清单 → 按点名文件清单逐个 `git add`（不用 `git add -A`）→ 单次提交推 `main` 并线上回查；中途必须自推的会话先确认版本号，遇 untracked 用干净 worktree 或显式排除，不把并发产物扫进清单。
+- 以后怎么检查：写 precache 前记录当前 `ZHUOYOU_VERSION` 与文件哈希，写完复测是否被覆盖；提交前 `git status --short` 与 `git diff --cached --stat` 逐项核对，出现非本会话文件立即拆出；推后核对线上 `pwa/precache.js` 版本；清单条目增减要能逐条解释（本次 529 → 535：+`ui/logo3.png`、+`ui/dice_roll_card_game.wav`、+`ui/骰子/1～6.png` 6 张，−`ui/logo1.png`、−`ui/sliced/2ui/2ui_08_icon_gear_orange.png`）。
+- 关联：`F:\ai\zhuoyou\pwa\precache.js`（`20261224-04`，535 条，SHA256 前 16 位 `7D26138E231ACEE9`）、commit `c2cf848`、`F:\ai\zhuoyou\wiki_桌游\README.md` W-009 v4.0 条「并发边界」与统一发版条、`F:\ai\rule\踩坑归档.md` P-491。
