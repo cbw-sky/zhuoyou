@@ -1,6 +1,6 @@
 # W-009 说明书
 
-> 类型：小工具主文档 ┃ 状态：**可交互 v4.0（2026-12-24，简要说明改一整段+设置开始/游戏中/结算流程；详细规则按官方原文核对；14 款官方说明书 191 页逐页图与查看器；21 款 B 站教学视频；保留星杯传说/忍者之夜/超级兔女郎公司改名）** ┃ 归属项目：桌游 `F:\ai\zhuoyou`
+> 类型：小工具主文档 ┃ 状态：**可交互 v4.0（2026-12-24，简要说明改一整段+设置开始/游戏中/结算流程；详细规则按官方原文核对；15 款官方说明书 199 页逐页图与查看器（含印加宝藏 8 页用户实拍图）；21 款 B 站教学视频；保留星杯传说/忍者之夜/超级兔女郎公司改名）** ┃ 归属项目：桌游 `F:\ai\zhuoyou`
 > 线上：`https://cbw-sky.github.io/zhuoyou/widgets/w-009-manual/design-manual.html`
 > 页面：`F:\ai\zhuoyou\widgets\w-009-manual\design-manual.html`
 > 数据：`F:\ai\zhuoyou\widgets\w-009-manual\data\manuals-data.js`
@@ -56,7 +56,7 @@
 ## 五、界面与素材
 
 - 整页沿用启动页通用 UI：`ui\sliced\背景1.png`（单独层 `blur(15px)`）+ `rgba(26,23,19,.30)` 压暗、`ui\sliced\边框1.png` 九宫格外框（`96 / 30px / 0 round`）、`ui\sliced\1ui\` 的 `1ui_12/13/14_frame_*` 三块面板框与 9 个字段图标、`ui\sliced\常用\btn_03_arrow_left_green.png` 返回键、`ui\sliced\icon\说明书.png` logo。
-- 不自创配色，不用其他工具页皮肤；圆角、间距、字号按启动页口径（`.app` 内边距 24/30/20、顶栏底线 `#E9E1D3`、主文字 `#231E18` / `#2A2118`、次文字 `#5E5548` / `#6B5E4D`、弱文字 `#948672`）。
+- 不自创配色，不用其他工具页皮肤；圆角、间距、字号按启动页口径（`.app` 内边距 24/30/20、顶栏底线 `#E9E1D3`、主文字 `#231E18` / `#2A2118`、次文字 `#5E5548` / `#6B5E4D`、弱文字 `#948672`）。（2026-12-24 用户点名例外：顶栏右侧「新增游戏」与官方说明书查看器的上一页 / 下一页 / 关闭 / 叉改用整站深褐 + 金色按钮皮肤，见 14.7；其余按钮未点名仍为原样。）
 - 滚动条全部自绘 7px 细轨道（`::-webkit-scrollbar` + `scrollbar-width/scrollbar-color` 两套都写）。
 - 启动页 `design\design-shell.html` 增加第 9 张入口「说明书」，用 `ui\sliced\icon\说明书.png`，既有 8 张入口不动。
 - 约定：以后所有小工具的 logo 统一放 `F:\ai\zhuoyou\ui\sliced\icon\`。
@@ -193,9 +193,9 @@ widgets/w-009-manual/
 - 口径：16 款可查全的游戏正文 **0 处「未记录」**；5 款无完整官方原文的游戏（瞎掰王 / 星杯传说 / 超级兔女郎公司 / 恶魔轮盘 / 骗子酒馆）保留的缺口照实标「未记录」。
 - 保留本机未提交重写里的三款官方改名：星杯 → 星杯传说、忍者刺杀之夜 → 忍者之夜、兔女郎公司 → 超级兔女郎公司。
 
-### 14.3 官方说明书图片（14 款 191 页）
+### 14.3 官方说明书图片（15 款 199 页）
 
-- 目录：`F:\ai\zhuoyou\widgets\w-009-manual\official\<游戏id>\pNN.jpg`；全部已入库并进 PWA 预缓存（191 条）。
+- 目录：`F:\ai\zhuoyou\widgets\w-009-manual\official\<游戏id>\pNN.jpg`；v4.0 时 14 款 191 页已入库并进 PWA 预缓存（191 条）；2026-12-24 补印加宝藏 8 页后共 15 款 199 页，本次未改预缓存（`pwa\precache.js` 仍 `20261224-04`，新增 8 张未进清单）。
 - 逐页转图来源（官方 PDF 用 PyMuPDF 逐页转 JPEG）：
   - quest（阿瓦隆2）：Devir 官方西语规则书 12 页
   - carcassonne：Z-Man / Hans im Glück 官方英文规则书 6 页
@@ -211,7 +211,8 @@ widgets/w-009-manual/
   - crown：Japanime Games 官方规则书 32 页
   - flip7：The Op 官方规则书 2 页
   - splendor-pokemon：项目内 3 张中文官方规则书照片（`F:\ai\zhuoyou\baokemengguize1/2/3.jpeg` 压缩入库）
-- 无官方说明书图片的 7 款（瞎掰王、星杯传说、印加宝藏、德州扑克、超级兔女郎公司、恶魔轮盘、骗子酒馆）页面按钮显示「官方说明书：未记录」（禁用），不编造图片；骗子酒馆官方快速参考图本次网络取不到也标未记录。
+  - inca（印加宝藏）：用户提供的实拍图 8 页（`F:\ai\zhuoyou\widgets\w-009-manual\shuoming\yinjiabaozang\1.jpg～8.jpg`，非官方 PDF 转图）；按 `official\davinci\` 基准（长边 1080 px、JPEG 73–136 KB）压缩存 `official\inca\p01.jpg～p08.jpg`（520–543×1080、90,117–133,549 B，JPEG 质量 88，2026-12-24 补齐）
+- 无官方说明书图片的 6 款（瞎掰王、星杯传说、德州扑克、超级兔女郎公司、恶魔轮盘、骗子酒馆）页面按钮显示「官方说明书：未记录」（禁用），不编造图片；骗子酒馆官方快速参考图本次网络取不到也标未记录。
 - 查看器：说明书页「官方说明书」按钮可点开浮层，显示页图、上一页/下一页、页码 N / M、关闭；支持鼠标、键盘 Esc、遮罩关闭；`file://` 直开可看图。
 
 ### 14.4 教学视频（21 款共 41 条 B 站链接）
@@ -232,4 +233,21 @@ widgets/w-009-manual/
 - 截图：`F:\ai\zhuoyou\.screenshots\w009r5_online_1440x900_pick.png`、`_brief.png`、`_viewer.png`、`_full.png` 及 1920×1080 同四张。
 - 提交：`aa20273`（主体）+ `a1c2420`（查看器上下页按钮不折行 + 预缓存 03）。
 - 边界：只动 W-009 数据 / 页面 / 官方图 / 预缓存与对应文档；未动并发会话的 W-001 / W-002 / W-003 / design-shell / ui/logo3.png / ui/dice_roll_card_game.wav。
+
+### 14.6 印加宝藏官方说明书补录（2026-12-24）
+
+- 来源：用户提供的实拍图 8 页 `F:\ai\zhuoyou\widgets\w-009-manual\shuoming\yinjiabaozang\1.jpg～8.jpg`（1,442,094–2,186,131 B/张，竖拍 1387×2760～1802×3616，页序 1～8 与页脚页码一致）；`shuoming\niutouwang\` 4 张源图与 `official\niutou\` 28 页未动。
+- 压缩基准：`official\davinci\`（达芬奇密码）6 张 1080×1080、73,137–136,292 B（中位 101,862 B）；按长边 1080 px 等比缩放 + JPEG 质量 88 + optimize 压到 `F:\ai\zhuoyou\widgets\w-009-manual\official\inca\p01.jpg～p08.jpg`：538×1080 / 520×1080 / 527×1080 / 531×1080 / 528×1080 / 532×1080 / 543×1080 / 527×1080，字节依次 133,549 / 103,232 / 120,247 / 90,117 / 111,305 / 96,283 / 112,244 / 90,317 B（合计 857,294 B）。
+- 数据改动：`data\manuals-data.js` 文件头注释第 15 条写明来源为用户提供实拍图与压缩基准；`inca.official.images` 由 `[]` 改为 `../official/inca/p01.jpg`～`p08.jpg` 8 条；查看器 HTML / JS / CSS 未改。
+- 验证：`.tmp\w009-inca-verify.mjs` 1440×900 / 1920×1080 / 390×844 三档共 90/90 PASS（`.tmp\w009-inca-verify.log`）；逐页翻 1→8 页码 / 路径 / 真实像素 / 上下页禁用态正确，第 8 页回翻再翻回、Esc 关闭、0 报错 0 404；三档无溢出（390×844 浮层 342×780，页图 100×205 px 在框内，但三栏排版下偏小，是否改手机查看器待用户点名）。
+- 边界：未 commit、未 push、未改 `pwa\precache.js`；截图 `.screenshots\w009_inca_{1440x900,1920x1080,390x844}_viewer_p01/p04/p08.png`。
+
+### 14.7 顶栏与官方说明书查看器按钮换整站皮肤（2026-12-24）
+
+- 触发：用户原话「还有那个官方说明书的界面，里面那些按钮怎么又他妈用的是原本的那个 UI，丑的要死那个 UI，上面那个叉什么上页下页关闭都用的那个」。
+- 范围（只改点名 5 个按钮）：顶栏右侧「新增游戏」`#btnNewGame`；官方说明书查看器 `#viewer` 里右上角关闭叉 `#viewerClose`、上一页 `#viewerPrev`、下一页 `#viewerNext`、底部关闭 `#viewerCloseBtn`。文案、位置、尺寸、功能与查看器翻页 JS 未动；未点名的页签 / 官方说明书入口 / 教学视频链接 / 讲解员按钮 / 新增游戏浮层按钮与叉保持原样。
+- 改动（只改 `design-manual.html` 的 `<style>`，新增 L411–L454）：深褐渐变底 `linear-gradient(180deg,#3a2a1e 0%,#291d17 100%)` + 金色细边 `rgba(242,213,124,.52)` + 金色字 `#f2d57c` + 内高光 / 内暗边 / 落影；悬停金边提亮 `rgba(242,213,124,.88)` + 金色柔光 + 上移 1px；按下 `scale(.97)`；`:focus-visible` 2px 金色焦点环；禁用态 `opacity .42` + 虚线边、无阴影；关闭叉 32×32 不变改圆形（`border-radius:50%`），对齐其它工具右上角圆键。
+- 实测：`.tmp\w009-inca-verify.mjs` 三档 90/90 PASS（`.tmp\w009-inca-verify-afterbtn.log`）；`.tmp\w009btn-shot.mjs` 两档采集改后计算样式（`.tmp\w009btn-shot.out.txt`）：`#btnNewGame` 86.8×38、`#viewerClose` 32×32 / 半径 50%、`#viewerPrev` 64×32 禁用 `opacity .42`、`#viewerCloseBtn` 68.4×40，`#editorClose` 仍为旧样式 `rgb(244,236,221)`，`#btnNewGame` 在说明书页仍 `display:none`；`.tmp\w009r4-verify.mjs` 59/63（4 条失败全为脚本写死「14 款官方图 / inca 无图」的过期数据断言，inca 20:23 已补 8 页，与按钮外观无关）。
+- 边界：未 commit / 未 push / 未改 `pwa\precache.js`；未动图片与 `data\manuals-data.js`；截图 `.screenshots\w009btn_{1440x900,1920x1080}_{pick,pick_hover,brief,viewer_p01,viewer_p02_hover_next,viewer_p02_hover_close,viewer_p02_hover_x}.png` 及 `w009btn_*_crop_{x,prev,next,close,newgame,newgame_hover}.png`。
+- 留痕：`F:\ai\zhuoyou\验收条件.md` ZY-127、项目坑 PIT-0134、总坑 P-496、总验收 Z-072。
 

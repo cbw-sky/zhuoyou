@@ -398,9 +398,15 @@ body::before{
      滚动总时长 = wav 时长 = 骰子转动 speed + 落定过渡 0.6 s（css-dice-roller .dice-result transition）。
      音效播完的同时骰面落定并出结果，不会音效先停或骰子先停。 */
   var ROLL_SOUND_URL = '../../ui/dice_roll_card_game.wav';
-  /* 音量对齐全站音效基准 U-271（W-007 阿瓦隆 click.wav：最大 50ms RMS 0.0957 / 峰值 0.4532）：
-     本 wav 原电平最大 50ms RMS 0.3858（-8.3 dBFS），×0.25 后 0.0965（-20.3 dBFS，与基准差 +0.1 dB）、峰值 0.2415、削波 0；不改音频文件本身。 */
-  var ROLL_SOUND_VOLUME = 0.25;
+  /* 音量按感知响度对齐主持台 click.wav（2026-12-24 用户令「还是太小，往上推」，取代旧 0.25 的 U-271 单看 50ms RMS 口径）：
+     本 wav 66.6% 能量在 150Hz 以下低频轰鸣，同 50ms RMS 听感偏低：×0.25 时 A 计权最大 50ms RMS -28.0 dBFS（比 click.wav 低 4.1 dB）、
+     EBU R128 积分响度 -32.8 LUFS（比 click.wav -25.4 LUFS 低 7.4 LU）。
+     改 GainNode 0.6（+7.6 dB）后：峰值 0.5797（-4.7 dBFS，余量 4.7 dB 不削波）、最大 50ms RMS 0.2315（-12.7 dBFS）、
+     A 计权最大 50ms RMS -20.4 dBFS（比 click.wav 高 3.5 dB，滚动更突出）、R128 积分 -25.2 LUFS（比 click.wav 高 0.2 LU）；不改音频文件本身。 */
+  var ROLL_SOUND_VOLUME = 0.6;
+  /* 限幅保护：后级 DynamicsCompressor 设 -1 dBFS 硬拐点（20:1），只在信号逼近满幅时压住，正常峰值 -4.7 dBFS 不触发、不改音色 */
+  var ROLL_LIMIT_THRESHOLD_DB = -1;
+  var ROLL_LIMIT_RATIO = 20;
   var ROLL_SOUND_FALLBACK_DUR = 1.7965;
   var ROLL_SETTLE_TRANSITION = 0.6;
   var rollSoundDur = ROLL_SOUND_FALLBACK_DUR;
@@ -589,9 +595,9 @@ body::before{
   var rollAudio = new Audio(ROLL_SOUND_URL);
   rollAudio.preload = 'auto';
   rollAudio.volume = 1;   /* 输出增益走 Web Audio GainNode；仅无 WebAudio 时才用 el.volume 兜底 */
-  var rollCtx = null, rollGain = null;
+  var rollCtx = null, rollGain = null, rollLimiter = null;
 
-  /* iPad/Safari 会忽略 HTMLAudioElement.volume（Z-062）：首次手势里建 AudioContext + MediaElementSource → GainNode(0.25) */
+  /* iPad/Safari 会忽略 HTMLAudioElement.volume（Z-062）：首次手势里建 AudioContext + MediaElementSource → GainNode(0.6) → 限幅器 */
   function ensureRollAudio(){
     if (rollGain && rollCtx){
       if (rollCtx.state === 'suspended') rollCtx.resume();
@@ -604,11 +610,18 @@ body::before{
       var src = rollCtx.createMediaElementSource(rollAudio);
       rollGain = rollCtx.createGain();
       rollGain.gain.value = ROLL_SOUND_VOLUME;
+      rollLimiter = rollCtx.createDynamicsCompressor();
+      rollLimiter.threshold.value = ROLL_LIMIT_THRESHOLD_DB;
+      rollLimiter.knee.value = 0;
+      rollLimiter.ratio.value = ROLL_LIMIT_RATIO;
+      rollLimiter.attack.value = 0.003;
+      rollLimiter.release.value = 0.1;
       src.connect(rollGain);
-      rollGain.connect(rollCtx.destination);
+      rollGain.connect(rollLimiter);
+      rollLimiter.connect(rollCtx.destination);
       if (rollCtx.state === 'suspended') rollCtx.resume();
     } catch (e) {
-      rollCtx = null; rollGain = null;
+      rollCtx = null; rollGain = null; rollLimiter = null;
       rollAudio.volume = ROLL_SOUND_VOLUME;
     }
   }
@@ -822,6 +835,11 @@ body::before{
           volume: rollAudio.volume,
           gain: rollGain ? rollGain.gain.value : null,
           outputGain: rollGain ? rollGain.gain.value : rollAudio.volume,
+          limiter: rollLimiter ? {
+            thresholdDb: rollLimiter.threshold.value,
+            ratio: rollLimiter.ratio.value,
+            reductionDb: rollLimiter.reduction
+          } : null,
           paused: rollAudio.paused,
           ended: rollAudio.ended,
           currentTime: rollAudio.currentTime

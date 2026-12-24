@@ -24,6 +24,13 @@
 :root{
   --box:min(100vw, 100dvh);
   --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  /* 桌游站皮肤（U-232）：暖纸 / 深褐墨线 / 金色点缀 */
+  --ink:#291d17;
+  --line:#776b60;
+  --gold:#f2d57c;
+  --gold-glow:rgba(232,194,91,.42);
+  /* 指针描边随视口档位微调：390 档 1.2px、900 档约 1.6px、1080 档 1.9px 封顶 */
+  --needle-edge:clamp(1.2px, calc(var(--box) * .0018), 1.9px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -37,17 +44,28 @@ body{
   display:grid;
   place-items:center;
 }
-/* 背景单独一层：外扩 30px 后模糊 15px，四周不会露白边 */
+/* 背景单独一层：外扩 30px 后模糊 15px，四周不会露白边；降饱和 + 暖偏色把涂鸦底压成桌垫质感 */
 .bg{
   position:fixed;inset:-30px;z-index:0;
   background:#20201d url("../../ui/sliced/背景2.png") center center / cover no-repeat fixed;
-  filter:blur(15px);
+  filter:blur(15px) saturate(.78) sepia(.24) brightness(.98);
   pointer-events:none;
 }
-/* 与启动页一致的压暗遮罩：只压背景图，不压表盘与指针 */
+/* 纸纹颗粒层：只压在背景上，不压表盘与指针（用 SVG 噪点，不用 CSS 渐变） */
+body::before{
+  content:"";position:fixed;inset:0;z-index:1;
+  background-color:rgba(146,102,60,.14);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px 180px;
+  opacity:.20;
+  mix-blend-mode:soft-light;
+  pointer-events:none;
+}
+/* 与启动页一致的压暗遮罩 + 四周暗角：只压背景图，不压表盘与指针 */
 body::after{
   content:"";position:fixed;inset:0;z-index:1;
   background:rgba(26,23,19,.30);
+  box-shadow:inset 0 0 150px 34px rgba(14,10,7,.50), inset 0 0 46px 6px rgba(14,10,7,.18);
   pointer-events:none;
 }
 
@@ -77,12 +95,43 @@ body::after{
 .dial{
   position:absolute;inset:13.9%; /* 76% → 72.2%，比上一版小 5% */
   border-radius:50%;
+  isolation:isolate; /* 让 ::before 托底只落在盘下，不压表盘与指针 */
+  transition:transform .18s cubic-bezier(.22,1.16,.36,1);
+}
+/* 深褐托底圆座 + 金色细圈：把贴着背景的生硬贴图变成压在桌垫上的实体转盘 */
+.dial::before{
+  content:"";position:absolute;inset:-4.4%;
+  border-radius:50%;z-index:-1;
+  background:#3a2a1e;
+  border:1px solid rgba(242,213,124,.48);
+  box-shadow:
+    0 28px 54px -18px rgba(8,6,4,.82),
+    0 10px 22px -8px rgba(8,6,4,.58),
+    0 0 0 1px rgba(18,12,8,.92),
+    0 0 0 5px rgba(242,213,124,.14),
+    0 0 92px 26px rgba(232,194,91,.12),
+    inset 0 1px 0 rgba(255,236,198,.34),
+    inset 0 -4px 8px rgba(12,8,5,.72),
+    inset 0 0 0 4px rgba(18,12,8,.55);
+  pointer-events:none;
+  transition:box-shadow .28s ease, border-color .28s ease;
 }
 .plate{
   position:absolute;inset:0;
   width:100%;height:100%;
   display:block;border-radius:50%;
   -webkit-user-drag:none;
+  pointer-events:none;
+  /* 盘体贴着托底落下的接触影 + 环境影，去掉「贴纸悬空」感 */
+  filter:drop-shadow(0 18px 20px rgba(8,6,4,.56)) drop-shadow(0 4px 6px rgba(8,6,4,.46));
+}
+/* 盘面内沿：上缘微亮、下缘压暗，做出实体圆盘的厚度 */
+.dial::after{
+  content:"";position:absolute;inset:0;border-radius:50%;z-index:1;
+  box-shadow:
+    inset 0 2px 3px rgba(255,244,220,.20),
+    inset 0 -12px 22px rgba(12,8,6,.36),
+    inset 0 0 0 1px rgba(20,14,10,.32);
   pointer-events:none;
 }
 .needle{
@@ -100,11 +149,42 @@ body::after{
   transform:translate(-3%,-50%);
   display:block;
   -webkit-user-drag:none;
-  /* 跟着指针外形走的一圈细描边（四向 1.5px 投影叠出轮廓），米白，涂鸦底上分得开且不糊黑边 */
-  filter:drop-shadow(1.5px 0 0 #f4efe6) drop-shadow(-1.5px 0 0 #f4efe6) drop-shadow(0 1.5px 0 #f4efe6) drop-shadow(0 -1.5px 0 #f4efe6);
+  /* 跟着指针外形走的暖米白细描边（四向叠出轮廓），再叠两层接触影，让指针浮在盘面之上 */
+  filter:
+    drop-shadow(var(--needle-edge) 0 0 #f7f0e2)
+    drop-shadow(calc(var(--needle-edge) * -1) 0 0 #f7f0e2)
+    drop-shadow(0 var(--needle-edge) 0 #f7f0e2)
+    drop-shadow(0 calc(var(--needle-edge) * -1) 0 #f7f0e2)
+    drop-shadow(0 calc(var(--box) * .011) calc(var(--box) * .014) rgba(8,6,4,.55))
+    drop-shadow(0 calc(var(--box) * .003) calc(var(--box) * .004) rgba(8,6,4,.48));
 }
 .needle.is-spinning{
   transition:transform 4.4s cubic-bezier(.13,.72,.04,1);
+}
+/* 悬停：托底金圈与柔光提亮；按下：盘体轻压；键盘聚焦：金色可见焦点环 */
+.stage:hover .dial::before{
+  border-color:rgba(242,213,124,.66);
+  box-shadow:
+    0 28px 54px -18px rgba(8,6,4,.82),
+    0 10px 22px -8px rgba(8,6,4,.58),
+    0 0 0 1px rgba(18,12,8,.92),
+    0 0 0 5px rgba(242,213,124,.22),
+    0 0 104px 30px rgba(232,194,91,.20),
+    inset 0 1px 0 rgba(255,236,198,.36),
+    inset 0 -4px 8px rgba(12,8,5,.72),
+    inset 0 0 0 4px rgba(18,12,8,.55);
+}
+.stage:active .dial{transform:scale(.992)}
+.stage:focus-visible .dial::before{
+  border-color:var(--gold);
+  box-shadow:
+    0 28px 54px -18px rgba(8,6,4,.82),
+    0 10px 22px -8px rgba(8,6,4,.58),
+    0 0 0 3px rgba(242,213,124,.62),
+    0 0 26px 8px var(--gold-glow),
+    inset 0 1px 0 rgba(255,236,198,.36),
+    inset 0 -4px 8px rgba(12,8,5,.72),
+    inset 0 0 0 4px rgba(18,12,8,.55);
 }
 @media (max-width:640px){
   .corner{top:14px;left:14px;width:44px;height:44px}

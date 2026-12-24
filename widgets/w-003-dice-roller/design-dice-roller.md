@@ -160,3 +160,32 @@
 - **截图**（`F:\ai\zhuoyou\.screenshots\w003-wav-face\`）：`01-default-1440x900.png`（贴图 1 点）、`02-rolling-mid-1440x900.png`（滚动中）、`03-settled-1440x900.png`（落定）、`04-closeup-die-1440x900.png`（单颗特写）、`05-default-1920x1080.png`、`06-settled-1920x1080.png`、`07-8p-settled-1440x900.png`（8 人全掷）、`08-d20-default-1440x900.png`、`09-fallback-missing-3-1440x900.png`、`10-fallback-all-missing-1440x900.png`。
 - **边界 / 待整合**：只改 `design-dice-roller.html` 功能代码与本文档；同一 HTML 内另有并发会话的「右上设置按钮圆形样式」改动（未覆盖，原样保留随统一发版）；未 commit、未 push、未改 `pwa\precache.js`；统一发版前需把 `ui\dice_roll_card_game.wav` 与 `ui\骰子\1～6.png` 加入 PWA 预缓存清单并按 U-257 升版本号（当前清单未收录，离线时新音频/贴图不会命中预缓存）。
 - **留痕**（2026-12-24 17:55）：`F:\ai\zhuoyou\验收条件.md` ZY-118、`F:\ai\zhuoyou\wiki_桌游\README.md` W-003 v2.4 条、`F:\ai\zhuoyou\wiki_桌游\pitfalls.md` PIT-0123 / PIT-0124、`F:\ai\rule\踩坑归档.md` P-485 / P-486、`F:\ai\rule\偏好.md` U-273、`F:\ai\rule\WIKI.md` 2026-12-24 17:57 条、`F:\ai\rule\总验收条件.md` Z-063。
+
+## 十二、2026-12-24 v2.5 掷骰音效按感知响度上调（0.25 → 0.6 + -1 dBFS 安全限幅）
+
+- **触发（用户原话）**：「把掷骰子的音效再往上推，用户说还是太小」「我不是说了按那个音量标准来吗，你是认为他音量到了 1 就不能再往上加了是吧」。要求先确认基准与实际听感差异，再按 EBU R128 / A 计权感知响度重定增益（不能只单看未加权 50ms RMS），给改前改后峰值 / 最大 50ms RMS / 短时 LUFS 与定档依据；不改 wav、不动其它工具音效、不改动画时长与骰面，不 commit / 不 push / 不改 `pwa\precache.js`。
+- **改前基准差异实测**（`F:\ai\zhuoyou\ui\dice_roll_card_game.wav` 对 `F:\ai\zhuoyou\widgets\w-007-host-podium\assets\sfx\click.wav`，click 实际播放增益 1.0）：
+  - click.wav：峰值 0.4532（-6.87 dBFS）/ 最大 50ms RMS 0.0957（-20.38 dBFS）/ A 计权最大 50ms RMS -23.89 dBFS / A 计权活跃 RMS -29.87 dBA / K 计权最大 50ms -18.00 / ffmpeg `ebur128` 积分 **-25.4 LUFS**（M 最大 -25.48）。
+  - 骰子 wav 原文件：峰值 0.9711（-0.25 dBFS）/ 最大 50ms RMS 0.3901（-8.18 dBFS）/ A 计权最大 50ms RMS -15.98 dBFS / A 计权活跃 RMS -24.33 dBA / K 计权最大 50ms -7.91 / R128 积分 -20.8 LUFS（M 最大 -14.73）。
+  - ×0.25（旧档）：峰值 0.2415 / 最大 50ms RMS 0.0965（-20.31 dBFS，与 click +0.1 dB）/ A 计权最大 50ms **-27.96 dBFS（比 click 低 4.07 dB）** / A 计权活跃 **-36.37 dBA（低 6.50 dB）** / K 计权最大 50ms -19.95（低 1.95 dB）/ R128 积分 **-32.8 LUFS（低 7.4 LU）**。
+  - **原因**：骰子 wav 66.6% 能量在 150Hz 以下低频轰鸣（click.wav 仅 2.5%，150–500Hz 占 54.9%）、且是 1.8s 持续滚动声；A 计权与手机 / iPad 小喇叭都会大幅衰减低频，同宽带 50ms RMS 并不等响。旧 U-271 单看未加权 50ms RMS 的口径把低鼓噪声判成与点击音等响，是用户「还是太小」的直接原因。
+- **改动**（只改 `F:\ai\zhuoyou\widgets\w-003-dice-roller\design-dice-roller.html`）：
+  - `ROLL_SOUND_VOLUME` 0.25 → **0.6**（+7.6 dB，振幅 ×2.4）。
+  - `ensureRollAudio()` 链路：MediaElementSource → GainNode(0.6) → **DynamicsCompressorNode 安全限幅**（threshold -1 dBFS、knee 0、ratio 20:1、attack 0.003 s、release 0.1 s）→ destination；正常峰值 -4.74 dBFS 低于门限 3.74 dB，实测 reduction 0 dB、不压缩不改音色，只在信号逼近满幅时兜底防削波。无 WebAudio 时仍退回 `rollAudio.volume = 0.6`。
+  - `window.__diceDebug.snapshot().sound` 增 `limiter: { thresholdDb, ratio, reductionDb }` 供核对。
+  - 未改 wav 文件、未改 `speed = 1.1965 s` / 总时长 1796.5 ms、未改骰面贴图与兜底、未动其它工具音效、未改 `pwa\precache.js`。
+- **改前 / 改后实测**（Chrome `decodeAudioData` 48k 单声道混音口径 + Python/ffmpeg 复算；限幅器当前峰值下透明，故改后响度按 ×0.6 线性换算实测一致）：
+
+| 指标 | click.wav（基准） | 改前 0.25 | 改后 0.6 | 改后相对 click |
+| --- | --- | --- | --- | --- |
+| 峰值 | 0.4532（-6.87 dBFS） | 0.2415（-12.34 dBFS） | **0.5797（-4.74 dBFS）** | +2.1 dB |
+| 最大 50ms RMS | 0.0957（-20.38 dBFS） | 0.0965（-20.31 dBFS） | **0.2315（-12.71 dBFS）** | +7.7 dB |
+| A 计权最大 50ms RMS | -23.89 dBFS | -27.96 dBFS | **-20.42 dBFS** | **+3.5 dB** |
+| A 计权活跃 RMS | -29.87 dBA | -36.37 dBA | **-28.77 dBA** | **+1.1 dB** |
+| EBU R128 积分 | -25.4 LUFS | -32.8 LUFS | **-25.2 LUFS** | **+0.2 LU** |
+| 削波（≥0.999 采样） | 0 | 0 | **0** | — |
+| 限幅器 reduction | — | — | **0 dB** | — |
+
+- **为什么定 0.6**：① EBU R128 积分对齐 click.wav 且略高 0.2 LU（-25.2 vs -25.4），满足「听感相当或略高」；② A 计权活跃响度 -28.77 dBA 比 click 高 1.1 dB、A 计权最大 50ms 高 3.5 dB，骰子滚动更突出；③ 峰值 0.5797（-4.74 dBFS）比 click 峰值高约 2.1 dB，留 4.74 dB 满幅余量不削波，正常下不触发限幅；④ 相比旧档 +7.6 dB 明显解决「还是太小」。取整选择 0.6（对齐需要约 0.589，0.6 干净且略高）。
+- **验证**：`.tmp\w003-vol-boost-verify.mjs`（`.tmp\w003-vol-boost-verify.json`）：decodeAudioData 数值如上；页面实测 snapshot `gain=0.6`、`outputGain=0.6`、`volume=1`、`limiter={thresholdDb:-1, ratio:20, reductionDb:0}`、`speed=1.1965`、`total=1.7965`、`duration=1.7965`。`.tmp\w003-wav-face-verify.mjs`（增益断言更新为 0.6）**71/71 PASS**（`.tmp\w003-vol-boost-face-verify.log`）：贴图映射、点数、布局 16 组、落定时序、兜底、0 报错 0 404 均未退化。
+- **留痕**（2026-12-24 20:16）：`F:\ai\zhuoyou\验收条件.md` ZY-124、`F:\ai\zhuoyou\wiki_桌游\README.md` W-003 v2.5 条、`F:\ai\zhuoyou\wiki_桌游\pitfalls.md` PIT-0131、`F:\ai\rule\踩坑归档.md` P-493、`F:\ai\rule\偏好.md` U-279、`F:\ai\rule\WIKI.md` 2026-12-24 20:16 条、`F:\ai\rule\总验收条件.md` Z-069。

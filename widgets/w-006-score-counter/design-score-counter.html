@@ -394,14 +394,16 @@
   }
   /* 分数输入：屏幕上只显示数字，不挂任何单位 */
   .score-wrap{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center}
-  /* 花砖物语：三个大按钮，不放小字，只留 +N */
+  /* 花砖物语 / 卡卡颂：卡下方大按钮，不放小字，只留 +N（花砖 3 键、卡卡颂 4 键） */
   .quick-row{display:none}
-  .table[data-game="azul"] .quick-row{
+  .table[data-game="azul"] .quick-row,
+  .table[data-game="carcassonne"] .quick-row{
     display:grid;
     grid-template-columns:repeat(3,minmax(0,1fr));
     gap:clamp(4px, calc(var(--card-w) * .016), 7px);
     margin-top:clamp(4px, calc(var(--card-w) * .02), 8px);
   }
+  .table[data-game="carcassonne"] .quick-row{grid-template-columns:repeat(4,minmax(0,1fr))}
   .quick-btn{
     height:max(52px, calc(var(--card-w) * .155));
     padding:0;
@@ -527,7 +529,7 @@
   <div class="setting-label">高亮分数</div>
   <div class="setting-row">
     <span>到分高亮</span>
-    <input type="text" id="thresholdInput" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="留空 = 不高亮">
+    <input type="text" id="thresholdInput" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="留空 = 不高亮">
   </div>
 
   <div class="setting-label">本局游戏</div>
@@ -559,7 +561,7 @@
     { c:"#d8a06e", line:"rgba(216,160,110,.55)", soft:"rgba(216,160,110,.2)" }
   ];
   var MAX_PLAYERS = 8;
-  var MAX_SCORE = 9999;
+  var MAX_SCORE = 999999;
   var MAX_STEP = 99999;
   var DEFAULT_COUNT = 4;
 
@@ -589,15 +591,25 @@
 
   /* ==================== 本局游戏口径（每个游戏一块，后面加游戏只往这里加） ====================
      stepCap: 本站只允许个位数加减（卡卡颂）
-     unit: 计分单位（拉斯维加斯 1 万 = 10000 分，卡上按「万」显示）
-     quick: 卡下方的大按钮（花砖物语），只留「+N」，点一次直接加 N 分 */
+     unit: 计分单位（默认 1 分 = 1；不写则按实际分数显示与输入）
+     quick: 卡下方的大按钮（花砖物语 / 卡卡颂），只留「+N」，点一次直接加 N 分 */
   var GAMES = {
     carcassonne: {
       id:"carcassonne",
       name:"卡卡颂",
       stepCap:9,
+      quick:[
+        { pts:1, name:"完成道路·每块板块" },
+        { pts:2, name:"完成城市·每块板块或每个盾徽" },
+        { pts:3, name:"农田·每个完成城市" },
+        { pts:9, name:"完成修道院" }
+      ],
       rules:[
-        "<b>个位数加减</b>：用上面的 + / − 键记分，步长最多按 9 算。"
+        "<b>个位数加减</b>：用上面的 + / − 键记分，步长最多按 9 算。",
+        "<b>+1</b> 完成道路：每块板块 1 分",
+        "<b>+2</b> 完成城市：每块板块 2 分；每个盾徽再 2 分",
+        "<b>+3</b> 农田：每个相邻的完成城市 3 分",
+        "<b>+9</b> 完成修道院：1 座 9 分"
       ]
     },
     azul: {
@@ -617,9 +629,8 @@
     lasvegas: {
       id:"lasvegas",
       name:"拉斯维加斯",
-      unit:10000,
       rules:[
-        "<b>按「万」计分</b>：步长默认 10000（点一次加 1 万），分数只显示数字；直接填数与到分高亮也按「万」。"
+        "<b>按实际分数计分</b>：步长默认 10000（点一次加 1 万），分数按实际数值显示（1 万显示 10000）；直接填数与到分高亮同样按实际数值。"
       ]
     }
   };
@@ -747,7 +758,7 @@
       score.className = "score";
       score.type = "text";
       score.inputMode = "numeric";
-      score.maxLength = 4;
+      score.maxLength = maxDigits();
       score.autocomplete = "off";
       score.value = "0";
       score.setAttribute("aria-label", "玩家 " + (index + 1) + " 分数");
@@ -764,24 +775,10 @@
       scoreLine.appendChild(scoreWrap);
       scoreLine.appendChild(plus);
 
-      /* 花砖物语三个大按钮：只留 +N，点一次直接加对应分 */
+      /* 卡下方快捷加分大按钮：按当前游戏的口径在 renderQuickRow 里重建（花砖 / 卡卡颂） */
       var quickRow = document.createElement("div");
       quickRow.className = "quick-row";
-      var quickBtns = GAMES.azul.quick.map(function(entry){
-        var btn = document.createElement("button");
-        btn.className = "quick-btn";
-        btn.type = "button";
-        btn.dataset.pts = String(entry.pts);
-        btn.textContent = "+" + entry.pts;
-        btn.title = entry.name + " · 加 " + entry.pts + " 分";
-        btn.setAttribute("aria-label", "玩家 " + (index + 1) + " " + entry.name + " 加 " + entry.pts + " 分");
-        btn.addEventListener("click", function(){
-          playScoreSound(1);
-          setScore(index, players[index].score + entry.pts);
-        });
-        quickRow.appendChild(btn);
-        return btn;
-      });
+      var quickBtns = [];
 
       card.appendChild(top);
       card.appendChild(scoreLine);
@@ -797,7 +794,7 @@
       });
 
       score.addEventListener("input", function(){
-        var digits = score.value.replace(/\D/g, "").slice(0, 4);
+        var digits = score.value.replace(/\D/g, "").slice(0, maxDigits());
         if (digits !== score.value) score.value = digits;
         if (digits === "") {
           players[index].score = 0;
@@ -819,6 +816,29 @@
       seatLayer.appendChild(card);
       seatEls.push(card);
       cards.push({ card:card, name:name, score:score, plus:plus, minus:minus, quickRow:quickRow, quickBtns:quickBtns });
+    });
+  }
+
+  /* ---------- 卡下方快捷加分按钮：按当前游戏 quick 口径重建（花砖 3 键 / 卡卡颂 4 键） ---------- */
+  function renderQuickRow(index){
+    var def = gameDef();
+    var list = def && def.quick ? def.quick : [];
+    var row = cards[index].quickRow;
+    row.innerHTML = "";
+    cards[index].quickBtns = list.map(function(entry){
+      var btn = document.createElement("button");
+      btn.className = "quick-btn";
+      btn.type = "button";
+      btn.dataset.pts = String(entry.pts);
+      btn.textContent = "+" + entry.pts;
+      btn.title = entry.name + " · 加 " + entry.pts + " 分";
+      btn.setAttribute("aria-label", "玩家 " + (index + 1) + " " + entry.name + " 加 " + entry.pts + " 分");
+      btn.addEventListener("click", function(){
+        playScoreSound(1);
+        setScore(index, players[index].score + entry.pts);
+      });
+      row.appendChild(btn);
+      return btn;
     });
   }
 
@@ -869,20 +889,24 @@
   function gameDef(){
     return game === "none" ? null : GAMES[game];
   }
-  /* 计分单位：拉斯维加斯 1 万（10000），其它游戏 1 分 */
+  /* 计分单位：默认 1 分 = 1（拉斯维加斯同样按实际分数显示，1 万显示 10000） */
   function unitOf(){
     var def = gameDef();
     return def && def.unit ? def.unit : 1;
   }
   function maxScore(){
-    return game === "lasvegas" ? MAX_SCORE * 10000 : MAX_SCORE;
+    return MAX_SCORE;
+  }
+  /* 输入框可填位数：三款游戏统一上限 999999 用 6 位 */
+  function maxDigits(){
+    return String(MAX_SCORE).length;
   }
   /* 加减键实际步长：就用全场步长（拉斯维加斯切进来时默认设为 10000）；卡卡颂只允许个位数 */
   function currentStep(){
     if (game === "carcassonne") return clamp(step, 1, GAMES.carcassonne.stepCap);
     return step;
   }
-  /* 屏幕上只显示数字：拉斯维加斯按「万」折算（10000 分显示 1），不挂任何单位文字 */
+  /* 屏幕上只显示数字：按计分单位折算（单位 1 时原样显示，不挂任何单位文字） */
   function scoreText(value){
     if (unitOf() === 1) return String(value);
     return String(Math.round(value / unitOf() * 100) / 100);
@@ -1226,18 +1250,23 @@
     game = next;
     table.classList.toggle("game-on", game !== "none");
     table.dataset.game = game;
+    /* 输入位数按统一上限 999999 同步（6 位） */
+    cards.forEach(function(card){
+      card.score.maxLength = maxDigits();
+    });
+    thresholdInput.maxLength = maxDigits();
+    if (threshold > maxScore()) {
+      threshold = maxScore();
+      thresholdInput.value = String(threshold);
+    }
+    /* 先按新游戏重建卡下方快捷按钮，再量卡高算落座环 */
+    cards.forEach(function(_, index){ renderQuickRow(index); });
     /* 拉斯维加斯沿用全场步长：切进来默认 10000，切走恢复原来的步长 */
     if (!wasVegas && game === "lasvegas") {
       stepBeforeVegas = step;
       setStep(10000);
     } else if (wasVegas && game !== "lasvegas") {
       setStep(stepBeforeVegas);
-    }
-    /* 进拉斯维加斯按「万」取整：分数只保留整万 */
-    if (game === "lasvegas") {
-      players.forEach(function(player){
-        player.score = Math.round(player.score / 10000) * 10000;
-      });
     }
     updateGameUI();
     normalizeSeats();
@@ -1256,7 +1285,7 @@
   }
 
   function setThreshold(value){
-    var next = clamp(Math.round(Number(value) || 0), 0, MAX_SCORE);
+    var next = clamp(Math.round(Number(value) || 0), 0, maxScore());
     threshold = next;
     refreshReached();
   }
@@ -1295,7 +1324,7 @@
   });
 
   thresholdInput.addEventListener("input", function(){
-    var digits = thresholdInput.value.replace(/\D/g, "").slice(0, 4);
+    var digits = thresholdInput.value.replace(/\D/g, "").slice(0, maxDigits());
     if (digits !== thresholdInput.value) thresholdInput.value = digits;
     setThreshold(digits);
   });

@@ -30,7 +30,7 @@
 | --- | --- | --- | --- | --- | --- |
 | W-001 | 回合倒计时 | 线下桌游每位玩家的回合倒计时，支持“每轮倒计时”与“玩家总剩余时间”两种模式 | 设计稿确认中 | [widget-turn-timer.md](../widgets/w-001-turn-timer/widget-turn-timer.md) | W-001 回合倒计时 |
 | W-002 | 随机起始玩家 | 整屏按压版 v3.0：不再有设置抽屉，只留左上返回 + 右上人数按钮（显示当前人数，点开 2–8 选择、选完收起）；2–8 人统一同时按住；中央按「请把手指放到屏幕上 → k/N → 请在心中默数到 X 秒，X 秒时松手 + 小字 准备→开始 → 只留一行大字本轮目标 X 秒 → 揭晓」切换；进行中不显示任何计时；全部松手后按差值揭晓，只显示编号，并列只让并列玩家加赛；视觉继续用 `背景1` 与 `背景数字` 切图 | 可交互整屏按压版 v3.0 | [widget-start-player.md](../widgets/w-002-start-player/widget-start-player.md) | W-002 随机起始玩家 |
-| W-003 | 掷骰子 | 全屏掷骰：默认 1 人，右上设置调人数 1～8 与面数 D4～D20；单击一颗只重掷该颗、双击全部重掷，多人按 W-001 八色上色；v2.4 起音效播 `ui\dice_roll_card_game.wav` 并与落定对齐 1796.5ms、D6 骰面接用户 1～6 贴图（缺图回退默认样式） | 可交互 v2.4 | [widget-dice-roller.md](../widgets/w-003-dice-roller/widget-dice-roller.md) | W-003 掷骰子 |
+| W-003 | 掷骰子 | 全屏掷骰：默认 1 人，右上设置调人数 1～8 与面数 D4～D20；单击一颗只重掷该颗、双击全部重掷，多人按 W-001 八色上色；v2.4 起音效播 `ui\dice_roll_card_game.wav` 并与落定对齐 1796.5ms、D6 骰面接用户 1～6 贴图（缺图回退默认样式）；v2.5 音效按感知响度对齐主持台 click.wav（GainNode 0.25→0.6 + -1 dBFS 安全限幅） | 可交互 v2.5 | [widget-dice-roller.md](../widgets/w-003-dice-roller/widget-dice-roller.md) | W-003 掷骰子 |
 | W-004 | 璀璨宝石宝可梦 | 2–4 人积分与 18 分高亮、五色精灵球永久图标减免速记、12 点桌边座位拖动/交换/连编、规则图与进化路线原图查看 | 可交互 v1.0 | [widget-splendor-pokemon.md](../widgets/w-004-splendor-pokemon/widget-splendor-pokemon.md) | W-004 璀璨宝石宝可梦 |
 | W-005 | 日麻牌局助手 | 手机可用的日麻线下牌局记录：三麻/四麻、d20 定庄、掷骰与王牌引导、拍照识别手牌、日麻算分、立直/流局与结算动画 | 开发中 | [widget-riichi-score.md](../widgets/w-005-riichi-score/widget-riichi-score.md) | W-005 日麻牌局助手 |
 | W-006 | 计分器 | 2–6 人通用计分：每人从 0 开始，点一下按**全场唯一一份**步长加分（默认 +1，可选 10/50/100/1000 或自定义，改一次全场生效、座位不单独设），可选「到分高亮」（默认留空，留空则任何分数都不亮），桌边 12 点座位拖动换座 | 可交互 v1.1 | [widget-score-counter.md](../widgets/w-006-score-counter/widget-score-counter.md) | W-006 计分器 |
@@ -1263,3 +1263,104 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - **W-007 主持台**：音量条只留一条 BGM 拉杆 `#bgmVol`（默认 60%，`bgmCap` / `bgmGain=0.6`），删 `#sfxVol` 等音效音量入口、音效回固定基准直连（改前/改后峰值与最大 50ms RMS 一致）；BGM 与（此前的）音效实际增益走 Web Audio GainNode（修 iPad 忽略 `el.volume`）；版本第二颗显示名「官方推荐」（`data\host-podium-data.js` recommended `name`，绑定与配比不动）；默认口吻行三行基线对齐、主字与说明小字差 0px、文案未改；可替换卡常亮弱光（3.4s / 1.5px）与选中强光区分、用尽清零。`verify-flow-reconcile.js` 659/659；截图 `.screenshots\w007r66_*` / `w007r68_*` / `w007r69_*`。
 - **圆形人数与设置按钮**：W-002 右上角人数键（46×46）、W-001 / W-003 / W-004 / W-006 右上角设置键统一圆形（深色半透明 `rgba(16,19,24,.74)` + 1.5px 暖白描边 `rgba(255,244,226,.30)` + 暖白图标）。
 - **留痕**：`F:\ai\zhuoyou\验收条件.md` ZY-122、`F:\ai\zhuoyou\wiki_桌游\pitfalls.md` PIT-0128 / PIT-0129、`F:\ai\rule\踩坑归档.md` P-490 / P-491、`F:\ai\rule\总验收条件.md` Z-067、`F:\ai\rule\偏好.md` U-277 / U-278、`F:\ai\rule\WIKI.md` 2026-12-24 18:38 条。
+
+
+## 2026-12-24 20:09 W-006 计分器：卡卡颂加一排快捷加分按钮（+1 / +2 / +3 / +9）
+
+- **触发**：用户令只改计分器（W-006）里的卡卡颂，照花砖物语（W-004 那套）在计分区下方加一排常用快捷加分按钮，点了直接给对应玩家加总分；按钮 3～5 个；拉斯维加斯先别动；不 commit、不 push、不改 `pwa\precache.js`。
+- **分档依据**：卡卡颂基础版官方计分（与 `widget-score-counter.md` 第七节 v1.2 旧积分项表同源）——完成道路每块板块 1 分 → `+1`；完成城市每块板块 2 分、每个盾徽再 2 分 → `+2`；农田每个相邻完成城市 3 分 → `+3`；完成修道院 1 座 9 分 → `+9`。
+- **改动**（只改 `widgets\w-006-score-counter\design-score-counter.html`）：`GAMES.carcassonne` 增 `quick` 4 档与 `rules` 4 行分档说明；`renderQuickRow(index)` 按当前游戏 `quick` 重建每张卡的快捷行（原写死 `GAMES.azul.quick`），`setGame()` 在量卡高前先重建；CSS 加 `.table[data-game="carcassonne"] .quick-row` 复用花砖 `.quick-row` / `.quick-btn` 同套样式（4 列网格、`≤700px` 仍竖排）；点击 `playScoreSound(1)` + `setScore(index, players[index].score + pts)`。
+- **实测**：`.tmp\w006-carc-quick-audit.mjs` 1440×900 与 1920×1080 各 71/71（合计 142/142，`.tmp\w006-carc-quick-audit.log`），另 844×390 / 390×844 各 71/71（`.tmp\w006-carc-quick-audit-narrow.log`）。按钮 72.8×52.69（两档桌面一致），圆角 / 描边 / 渐变底 / 文字色 / 字号 / 字重与花砖逐项相等；单击 0→1→3→6→15，连点 `+2`×10→35、`+9`×5→80，换人后玩家 2=3、玩家 4=10、玩家 1 仍 80；清空后 `+9`=9、9995+9 封顶 9999、阈值 15 快捷 +3 触发高亮、步长 100 时快捷 +1 仍加 1；切拉斯维加斯快捷行隐藏且步长 +10000 点 + 显示 1、切不选游戏隐藏、切回卡卡颂恢复 4 键；6 人卡卡颂无重叠无出桌；控制台 0 报错。
+- **截图**：`.screenshots\w006-carcassonne-quick\{1440,1920}-carcassonne-{scored,6p,settings}.png`、`{1440,1920}-azul-compare.png`、`{1440,1920}-{lasvegas,none}-regress.png`、`{844,390}-*.png`。
+- **留痕**：验收 ZY-123、项目坑 PIT-0130、总坑 P-492、总验收 Z-068、`design-score-counter.md` 十三、`widget-score-counter.md` 十四；未 commit / 未 push / 未改 `pwa\precache.js`。
+
+
+## 2026-12-24 20:16 W-003 掷骰子：音效按感知响度 0.25 → 0.6 + -1 dBFS 安全限幅（未提交、未改 precache）
+
+- **触发**：用户令「把掷骰子的音效再往上推，用户说还是太小」「我不是说了按那个音量标准来吗，你是认为他音量到了 1 就不能再往上加了是吧」；按 EBU R128 / A 计权对比主持台 click.wav 重定增益，给改前改后峰值 / 最大 50ms RMS / 短时 LUFS。
+- **实测差异**：click.wav（gain 1）峰值 0.4532 / 最大 50ms RMS 0.0957 / A 计权最大 50ms -23.89 dBFS / A 计权活跃 -29.87 dBA / R128 积分 -25.4 LUFS；骰子 wav ×0.25 时最大 50ms RMS 0.0965（+0.1 dB）但 A 计权最大 50ms -27.96 dBFS（-4.07 dB）、A 计权活跃 -36.37 dBA（-6.50 dB）、R128 积分 -32.8 LUFS（-7.4 LU）；骰子 66.6% 能量 <150Hz，click 仅 2.5%。
+- **改动**：只改 `F:\ai\zhuoyou\widgets\w-003-dice-roller\design-dice-roller.html`：`ROLL_SOUND_VOLUME` 0.25 → 0.6；`ensureRollAudio()` 链路 GainNode(0.6) → DynamicsCompressor（threshold -1 dBFS / knee 0 / ratio 20 / attack 0.003 / release 0.1）→ destination；snapshot 增 `limiter`；未改 wav / 动画时长 / 骰面。
+- **实测**：`.tmp\w003-vol-boost-verify.mjs`（`.tmp\w003-vol-boost-verify.json`）：改后峰值 0.5797（-4.74 dBFS）、最大 50ms RMS 0.2315（-12.71 dBFS）、削波 0；A 计权最大 50ms -20.42 dBFS（比 click 高 3.5 dB）、A 计权活跃 -28.77 dBA（高 1.1 dB）、R128 积分 -25.2 LUFS（高 0.2 LU）；snapshot gain 0.6 / limiter threshold -1 / ratio 20 / reduction 0 / speed 1.1965 / total 1.7965。`.tmp\w003-wav-face-verify.mjs`（增益断言改 0.6）71/71 PASS（`.tmp\w003-vol-boost-face-verify.log`）。
+- **留痕**：`F:\ai\zhuoyou\验收条件.md` ZY-124、`F:\ai\zhuoyou\wiki_桌游\pitfalls.md` PIT-0131、`F:\ai\rule\踩坑归档.md` P-493、`F:\ai\rule\总验收条件.md` Z-069、`F:\ai\rule\偏好.md` U-279、`F:\ai\rule\WIKI.md` 2026-12-24 20:16 条；未 commit / 未 push / 未改 `pwa\precache.js`。
+
+
+## W-009 说明书：印加宝藏官方说明书补 8 页用户实拍图（2026-12-24 20:23）
+
+- **来源**：`F:\ai\zhuoyou\widgets\w-009-manual\shuoming\yinjiabaozang\1.jpg～8.jpg`（8 张实拍，1.44–2.19 MB/张，竖拍 1387×2760～1802×3616，页序 1～8 与页脚页码一致，用户提供）。
+- **压缩基准**：`official\davinci\`（1080×1080，73,137–136,292 B，中位 101,862 B）；按长边 1080 px 等比缩放 + JPEG 质量 88 + optimize → `official\inca\p01.jpg～p08.jpg`，尺寸 538×1080 / 520×1080 / 527×1080 / 531×1080 / 528×1080 / 532×1080 / 543×1080 / 527×1080，字节 133,549 / 103,232 / 120,247 / 90,117 / 111,305 / 96,283 / 112,244 / 90,317 B（合计 857,294 B），落在基准同档。
+- **改动**：`data\manuals-data.js` 头注释第 15 条写明来源为用户提供实拍图与压缩基准；`inca.official.images` `[]` → 8 条 `../official/inca/p01.jpg～p08.jpg`；查看器 HTML / JS / CSS 未改；`official\niutou\` 与 `shuoming\niutouwang\` 未动；未 commit、未 push、未改 `pwa\precache.js`。
+- **实测**：`.tmp\w009-inca-verify.mjs` 1440×900 / 1920×1080 / 390×844 三档各 30 项，共 **90/90 PASS**（`.tmp\w009-inca-verify.log`）：按钮「官方说明书 · 共 8 页」可点；逐页翻 1→8 页码 `N / 8`、图片路径、真实像素、alt、上下页禁用态正确；第 8 页回翻 7 / 8 再翻回 8 / 8；Esc 可关；0 页面异常 0 控制台错误 0 资源失败；三档页面 / 浮层 / 图片均不溢出（390×844 浮层 342×780、页图 100×205 px 在框内，三栏排版下偏小，未改布局）。
+- **截图**：`F:\ai\zhuoyou\.screenshots\w009_inca_1440x900_viewer_p{01,04,08}.png`、`w009_inca_1920x1080_viewer_p{01,04,08}.png`、`w009_inca_390x844_viewer_p{01,04,08}.png`。
+- **留痕**：`F:\ai\zhuoyou\widgets\w-009-manual\widget-manual.md` 十四（14.3 / 14.6）、`F:\ai\zhuoyou\验收条件.md` ZY-125、`F:\ai\zhuoyou\wiki_桌游\pitfalls.md` PIT-0132、`F:\ai\rule\踩坑归档.md` P-494、`F:\ai\rule\总验收条件.md` Z-070、`F:\ai\rule\偏好.md` 2026-12-24 20:23 条、`F:\ai\rule\WIKI.md` 2026-12-24 20:23 条。
+
+
+## 2026-12-24 20:23 W-008 转指针 v3.2：视觉质感返工（去塑料感，未提交未推送）
+
+- **触发**：用户原话「现在看着太塑料了，中间两个主要元素不要改，可以改它的大小，改它的阴影、描边乱七八糟可以改，但是贴图素材不要改」；并点名用 S-009 UI-UX Pro Max（S-010 辅助）。
+- **边界**：表盘 `ui\sliced\yuan\yuan_05_circle_refresh_mint.png` 与指针 `ui\sliced\指针.png` 素材未换未重绘；显示尺寸未动（盘径 72.2%、指针 / 盘径 69.6%）；玩法逻辑、指针结果计算、音效、`pwa\precache.js` 未动；不 commit、不 push；只改 `widgets\w-008-pointer-spinner\design-pointer-spinner.html` 的 `<style>`（+85 / −5 行）与两份 W-008 文档。
+- **改动**：① 背景保留 `背景2.png` + `blur(15px)` + 30% 压暗，追加 `saturate(.78) sepia(.24) brightness(.98)` + SVG 噪点纸纹层（`body::before`）+ `inset` 暗角（`body::after`），`radial-gradient` / `repeating-linear-gradient` 0 处、`<svg>` 标签 0 个；② `.dial::before` 深褐托底圆座（`inset:-4.4%`、`#3a2a1e`、1px 金圈 `rgba(242,213,124,.48)`、8 层 `box-shadow`）+ `.plate` 双层 `drop-shadow` + `.dial::after` 盘面内沿；③ 指针描边改随档位 `--needle-edge:clamp(1.2px,calc(var(--box)*.0018),1.9px)`（390 档 1.2 / 1440 档 1.62 / 1920 档 1.9px）、色 `#f7f0e2`，描边后叠 2 层落影，过渡仍是 `4.4s cubic-bezier(.13,.72,.04,1)`；④ `.stage:hover` 金圈提亮、`:active .dial` 轻缩 `.992`、`:focus-visible` 金色焦点环；⑤ `.corner` 返回键按 ZY-045 保持整颗切图无滤镜无阴影无底板。
+- **实测**：`.tmp\w008f-verify.mjs`（无头 Chrome + CDP，全 `file://`）**40/40 PASS**：两档桌面表盘 / 指针 649.8 / 452.3、779.8 / 542.7 与改前一致；390×844 / 844×390 为 281.6 / 196.0；托底圆座 707.0 / 848.4 / 306.4px 全部在视口内；可见元素 8 个不变、文字空、按钮 0、`scrollW/H` = 视口、`pageerror` 0；顺时针 240ms 采样 7 区间全为正增量；`ticks` 31 / 35、`chime=1`、峰值 0.4117 / 0.4124；悬停金边 `rgba(242,213,124,0.66)`、Tab 聚焦有金色焦点环；整图平均 L* 37.85→34.84 / 37.63→35.22，亮部（L*≥90）1.202%→1.197% / 1.049%→1.044%。
+- **截图**：`.screenshots\w008f_before_{1440x900,1920x1080}_idle.png`、`w008f_{1440x900,1920x1080}_{idle,hover,focus,mid,done}.png`、`w008f_{390x844,844x390}_idle.png`、并排对比 `w008f_compare_1440x900.png` / `w008f_compare_1920x1080.png`。
+- **留痕**：`F:\ai\zhuoyou\widgets\w-008-pointer-spinner\design-pointer-spinner.md`（v3.2）、`widget-pointer-spinner.md` 六、`F:\ai\rule\WIKI.md` 2026-12-24 20:23 条、`F:\ai\rule\偏好.md` 2026-12-24 20:23 条、`F:\ai\rule\踩坑归档.md` 2026-12-24 20:23 条（本轮无新增坑、无新增验收条目）；未 commit / 未 push / 未改 `pwa\precache.js`。
+
+## W-007 主持台 · 瞎掰王改纯主持流程（2026-12-24 20:32，未提交未推送）
+
+- **触发**：用户原话「瞎掰王这个主持台完全大错特错，他现在直接把身份让我在网页上看，可我是线下桌游，我不可能在网页上看完再去线下对身份；我只需要他像阿瓦隆那样，给我个流程，当个主持人就行了。」只改瞎掰王、阿瓦隆一点不碰、不 commit / 不 push / 不改 `pwa\precache.js`。
+- **改动**（`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html` + `data\host-podium-data.js`）：删瞎掰王逐个点开身份/盖回、倒计时页正确答案、本局结算身份/答案列表与随机角色/题卡状态；身份确认/看答案/翻回题卡改 `hostAct` 主持提示（「请把身份牌发下，各自私下查看后扣好」「请把答案给老实人看一眼，看完收回」「请让老实人把题卡翻回正面放回桌上，确认答案已盖住」）；X02 播完点下一步才计时、X02E 改手动；指认/质疑牌改主持核对实体身份牌后点选报入（猜中老实人 大聪明+老实人各 +N；指到瞎掰人 该人 +N；质疑牌给瞎掰人 大聪明+1/该人-1；给老实人 大聪明-3；不用 0）；保留总局数（3→9/4→12/5→10/6→12/7→14/8→8/9→9）、10 人提示、难度 1/2/3、计时 10/20/30（剩 5 秒读秒）、轮流解释与追问、换人换题、最终结算与重开清态。
+- **改前→改后步骤对照**：改前 身份逐个点开查看→盖回并全部确认后才解锁 / 看题（数字题面+提示）→ X02 播完自动倒计时且倒计时页显示唯一正确答案 / 本局结算公开全员身份与答案；改后 身份只出提示「请把身份牌发下，各自私下查看后扣好」→ 点按钮选难度 → 题卡提示换新题卡并按难度给类别提示（不显示题面/答案）→ X02 出「请把答案给老实人看一眼，看完收回」→ 点下一步计时（只显示秒与提示）→ X02E 提醒翻回题卡（手动）→ X03 发言顺序+追问 → 指认/质疑牌主持核对实体身份牌报入 → 本局结算只出分数与「主持口头公布答案」提示 → 换人换题 → 最终结算。
+- **定档/对账同步**：`.tmp\w007-gen-flowspec.js` 加瞎掰王定档 → `host-podium-flow-spec.md` / `data\host-podium-flow-spec.js`（v2026-12-24-v2 第八节）；`.tmp\w007-flowdoc.mjs` 重生成 `flow-hosting-script.md`；`verify-flow-reconcile.js` 增 56 条瞎掰王对账 → `host-podium-flow-reconcile.md` **715/715**（原 659 + 56，未记录 5 条不变）。
+- **实测**：`.tmp\w007r70-xbw-host-verify.mjs` 两档 1440×900 / 1920×1080 **56/56 PASS**（`.tmp\w007r70-xbw-host-verify.log`；5 人 10 轮逐轮计分/换人/提示/无答案上屏/一屏不滚动/0 报错）；截图 28 张 `F:\ai\zhuoyou\.screenshots\w007r70_xbw_host_*_{1440x900,1920x1080}.png`；阿瓦隆流程/页面区块未改。
+- **留痕**：`F:\ai\zhuoyou\验收条件.md` ZY-126、项目坑 PIT-0133、总坑 P-495、总验收 Z-071、偏好 U-280、`design-host-podium.md` / `widget-host-podium.md` 同步；未 commit / 未 push / 未改 `pwa\precache.js`。
+
+## W-009 说明书 · 顶栏与官方说明书查看器按钮换整站皮肤（2026-12-24 20:37，未提交未推送）
+
+- **触发**：用户原话「还有那个官方说明书的界面，里面那些按钮怎么又他妈用的是原本的那个 UI，丑的要死那个 UI，上面那个叉什么上页下页关闭都用的那个」。
+- **范围**：只改点名 5 个按钮——顶栏右侧「新增游戏」`#btnNewGame`；查看器右上角关闭叉 `#viewerClose`、上一页 `#viewerPrev`、下一页 `#viewerNext`、底部关闭 `#viewerCloseBtn`。不改文案 / 图片 / 数据文件 / 查看器翻页逻辑；未点名的页签、资料按钮、讲解员按钮、新增游戏浮层按钮与叉保持旧浅色（同类排查已记入 PIT-0134，待用户点名）。
+- **改动**（`F:\ai\zhuoyou\widgets\w-009-manual\design-manual.html` 只改 `<style>`，新增 L411–L454）：深褐渐变底 `linear-gradient(180deg,#3a2a1e 0%,#291d17 100%)` + 金色细边 `rgba(242,213,124,.52)` + 金色字 `#f2d57c` + 内高光 / 内暗边 / 落影；悬停金边提亮 `rgba(242,213,124,.88)` + 金色柔光 + 上移 1px；按下 `scale(.97)`；`:focus-visible` 2px 金色焦点环；`:disabled` `opacity .42` 虚线边、无阴影；关闭叉 32×32 不变改圆形（参照其它工具右上角圆键）。
+- **实测**：`.tmp\w009-inca-verify.mjs` 1440×900 / 1920×1080 / 390×844 三档 **90/90 PASS**（`.tmp\w009-inca-verify-afterbtn.log`）；`.tmp\w009btn-shot.mjs` 两档采集改后计算样式与悬停态（`.tmp\w009btn-shot.out.txt`）：`#btnNewGame` 86.8×38、`#viewerClose` 32×32 / 半径 50%、`#viewerPrev` 64×32 禁用 `opacity .42`、`#viewerCloseBtn` 68.4×40，`#editorClose` 仍为旧样式 `rgb(244,236,221)`（未越界），`#btnNewGame` 在说明书页仍 `display:none`，翻到第 2 页 `2 / 12` 上下页均可用。`.tmp\w009r4-verify.mjs` 59/63：4 条 FAIL 全为脚本写死「官方图 14 款 / inca 未记录」的过期数据断言（inca 20:23 已补 8 页），与按钮外观无关；其余 59 项（含查看器打开 / 翻页 / 关闭、切图加载、0 报错、`file://`）全过。
+- **截图**：`.screenshots\w009btn_{1440x900,1920x1080}_pick.png`、`_pick_hover.png`、`_brief.png`、`_viewer_p01.png`、`_viewer_p02_hover_{next,close,x}.png` 与局部裁切 `w009btn_{1440x900,1920x1080}_crop_{x,prev,next,close,newgame,newgame_hover}.png`。
+- **留痕**：`F:\ai\zhuoyou\验收条件.md` ZY-127、项目坑 PIT-0134、总坑 P-496、总验收 Z-072、`widget-manual.md` 14.7、`F:\ai\rule\偏好.md` 2026-12-24 20:37 条、`F:\ai\rule\WIKI.md` 2026-12-24 20:37 条；未 commit / 未 push / 未改 `pwa\precache.js`。
+
+## 2026-12-24 20:47 W-006 计分器：拉斯维加斯按实际分数显示 + 上限 99999（未提交未推送）
+
+- **触发**：用户原话「现在的积分方式很他妈蠢，我当时给他说的是把步长改成1万，他现在认为是一分就是1万，后面没有个0，上面积分就是1，很他妈蠢；然后现在这个计分器，我发现他的上限是9999，记不了1万分」。只改拉斯维加斯显示口径与上限；卡卡颂 / 花砖物语分档、快捷按钮、上限都不动；只改本地，不 commit / 不 push / 不改 `pwa\precache.js`。
+- **改前→改后数字**（`.tmp\w006-vegas-score-audit.mjs`，1440×900 与 1920×1080 各 52/52、合计 104/104）：步长 `+10000`（10000 胶囊选中）两档一致；点一次 `+` 改前显示 `1` → 改后显示 `10000`；直接填 `99999` 改前只收成 `9999` → 改后完整显示 `99999`；`99999` 再点 `+` 封顶仍 `99999`，点 `−` 得 `89999`；输入框 / 阈值 `maxLength` 改前 4 → 拉斯维加斯改后 5；阈值 `10000` 点 `+` 到 `10000` 触发到分高亮。
+- **改动**（只改 `F:\ai\zhuoyou\widgets\w-006-score-counter\design-score-counter.html`）：`GAMES.lasvegas` 去掉 `unit:10000`，`unitOf()` 恒为 1，`scoreText()` / `textToScore()` 不再 ×/÷10000；新增 `VEGAS_MAX_SCORE = 99999`，`maxScore()` 拉斯维加斯返回 99999、其它仍 `MAX_SCORE = 9999`；新增 `maxDigits()`（拉斯维加斯 5 位、其它 4 位），`setGame()` 同步切 `score.maxLength` / `#thresholdInput.maxLength` 并在超限时钳回 9999，进入拉斯维加斯不再按整万取整；`setThreshold()` 上限改 `maxScore()`；规则折叠文案同步改成「按实际分数计分…1 万显示 10000」。
+- **回归**：花砖 `+2 / +7 / +10` 点三键得 19、`−` 回 18、填 `99999` 只收 `9999` 且 `+2` 封顶 `9999`、离开拉斯维加斯步长恢复 `+1`；卡卡颂 `+1 / +2 / +3 / +9` 四键各点一次得 15、填 `99999` 只收 `9999`、步长选 `100` 仍显示 `+9` 且点 `+` 只加 9；两档 4 人布局无溢出 / 无重叠 / 不压控件 / 卡内元素不出卡，五位分数 `scrollWidth == clientWidth`（197px），控制台 0 报错。
+- **截图**：`.screenshots\w006-vegas-score-fix\{1440,1920}-vegas-10000-and-99999.png`（分数 `10000 / 20000 / 99999 / 0`）、`{1440,1920}-vegas-threshold-10000.png`、`{1440,1920}-azul-regress.png`、`{1440,1920}-carcassonne-regress.png`。
+- **留痕**：`F:\ai\zhuoyou\验收条件.md` ZY-128、`F:\ai\zhuoyou\wiki_桌游\pitfalls.md` PIT-0135、`F:\ai\rule\踩坑归档.md` P-498、`F:\ai\rule\总验收条件.md` Z-074、`F:\ai\rule\偏好.md` U-281、`design-score-counter.md` 十四、`widget-score-counter.md` 十五、`F:\ai\rule\WIKI.md` 2026-12-24 20:47 条；未 commit / 未 push / 未改 `pwa\precache.js`。
+
+
+## 2026-12-24 20:56 W-005 日麻牌局助手：三个偏轻音效加 WebAudio 增益链（未提交未推送）
+
+- **触发**：用户令「在 F:\ai\zhuoyou 项目里补日麻牌局助手（W-005）三个偏轻的音效」，要求不替换、不重制音频文件，给 click（btn_click.mp3）/ pai（click_pai.mp3）/ wheelStop（2408qyzz_win_small.mp3）加 WebAudio 增益链（GainNode，可超过体积 1，后级带限幅防削波），补到与主持台 click.wav 基准 ±3 dB 内；其它音效不动；`design-riichi-score.html` 与 `index.html` 两处同步改；只改本地不 commit / 不 push / 不动 `pwa\precache.js`；回报改前改后峰值与最大 50ms RMS 并截图核对。
+- **基准复测**：`F:\ai\zhuoyou\widgets\w-007-host-podium\assets\sfx\click.wav` 峰值 0.4532（-6.87 dBFS）/ 最大 50ms RMS 0.0957（-20.38 dBFS），与上一轮一致。
+- **改动**（`F:\ai\zhuoyou\widgets\w-005-riichi-score\design-riichi-score.html` L1379–L1444、`F:\ai\zhuoyou\widgets\w-005-riichi-score\index.html` L1399–L1464 两处同步）：新增 `SFX_BOOST = { click: 4.23, pai: 2.71, wheelStop: 6.79 }` 与 `getSfxChain(url)`；仅这三个音效走 `Audio → MediaElementSource → GainNode(boost×volume) → WaveShaper 软限幅 → destination`，限幅曲线 |x|≤0.95 完全直通、超过后 tanh 压向 0.9881（峰值不越 1、不削波），播完断开 source / gain；无 WebAudio 或 `file://` 下非 `data:` 音频（MediaElementSource 会被同源策略污染成静音）退回原 `element.volume`（上限 1）；其它音效仍按原路径播放。
+- **改前 → 改后实测**（Chrome 48kHz 同口径，真实页面 ScriptProcessor 采样级抓最终输出，两页一致）：click 峰值 0.1744 → 0.7362、最大 50ms RMS 0.0226 → 0.0956（-0.01 dB）；pai 峰值 0.3604 → 0.8469（分声道峰值 0.9881 由限幅压住）、最大 50ms RMS 0.0353 → 0.0945（-0.11 dB，分声道 0.0999 / 0.1031）；wheelStop 峰值 0.0573 → 0.3889、最大 50ms RMS 0.0141 → 0.0957（-0.01 dB）；全部削波样本 0，与基准差均在 ±3 dB 内；离线热测试（增益 ×4）峰值封顶 0.9881、0 削波。
+- **其它音效不动**：`playSfx('wheelTick')` / `playSfx('rank234', 0.5)` 前后 `createMediaElementSource` 与 `createGain` 计数不变（均 3），元素 volume 分别为 1 / 0.5，未走增益链。
+- **file:// 复核**：`index.html`（data: URI）三个音效 `file://` 下同样实测 0.7362 / 0.8469 / 0.3889；`design-riichi-score.html` `file://` 退回原生 Audio，click 正常播完（ended true、currentTime 0.18 = duration、无报错、不建 AudioContext）。
+- **验证 / 截图**：`.tmp\w005-audio-gain-verify.mjs`（`.tmp\w005-audio-gain-verify.json`）、`.tmp\w005-audio-file-mode.mjs`、`.tmp\w005-audio-file-play-probe.mjs`、`.tmp\w005-audio-verify-impl.mjs`；两页真实截图 `.tmp\w005-audio-design.png`、`.tmp\w005-audio-index.png`；运行期 0 报错。
+- **留痕**：`F:\ai\zhuoyou\验收条件.md` ZY-129、`F:\ai\zhuoyou\wiki_桌游\pitfalls.md` PIT-0136、`F:\ai\rule\踩坑归档.md` P-499、`F:\ai\rule\总验收条件.md` Z-075、`F:\ai\rule\偏好.md` U-282、`F:\ai\rule\WIKI.md` 2026-12-24 20:56 条、`F:\ai\zhuoyou\widgets\w-005-riichi-score\widget-riichi-score.md`；未 commit / 未 push / 未改 `pwa\precache.js`。
+
+
+## 2026-12-24 21:01 W-006 计分器：三款游戏上限统一 999999（未提交未推送）
+
+- **触发**：用户要求把计分器三款游戏（拉斯维加斯 / 花砖物语 / 卡卡颂）上限统一改成 999999，输入框位数、maxLength、阈值高亮等相关逻辑一并放宽；步长、快捷加分按钮分档、布局不动；只改本地，不 commit / 不 push / 不改 `pwa\precache.js`。
+- **改动**（`F:\ai\zhuoyou\widgets\w-006-score-counter\design-score-counter.html`）：`MAX_SCORE` 9999 → 999999（L564），删除 `VEGAS_MAX_SCORE = 99999`，`maxScore()`（L897–L898）三游戏统一返回 `MAX_SCORE`；`maxDigits()`（L900–L902）= `String(MAX_SCORE).length` = 6；`score.maxLength`（L761）、`#thresholdInput maxlength="6"`（L532）、`setGame()` 同步（L1253–L1258）、输入 / 阈值过滤（L797 / L1327）、`setThreshold()` 上限（L1288）统一放开到 999999 / 6 位；步长（`MAX_STEP = 99999`、`customStep maxlength="5"`）未动。
+- **改前→改后实测**（`.tmp\w006-score-unify-audit.mjs`，两档各 41/41、合计 82/82，`.tmp\w006-score-unify-{before,after}.json`）：花砖 / 卡卡颂 maxLength 4 → 6，填 999999 改前只收 9999 → 改后完整收 999999，再点 + 改前 9999 → 改后封顶 999999，点 − 改前 9998 → 改后 999998；拉斯维加斯 maxLength 5 → 6，填 999999 改前只收 99999 → 改后完整收 999999，再点 + 封顶 999999，点 − 改前 89999 → 改后 989999（步长 10000）；阈值填 999999 改前截成 9999 / 99999 → 改后完整 999999，座位卡 999999 触发到分高亮。
+- **回归**：步长口径（花砖 / 卡卡颂 +1、拉斯维加斯 +10000 且 10000 胶囊选中、卡卡颂个位数封顶 9）、快捷按钮分档（花砖 +2/+7/+10、卡卡颂 +1/+2/+3/+9、拉斯维加斯无快捷行）、两档 4 人布局无溢出 / 无重叠 / 不压角落按钮 / 卡内元素不出卡、六位分数 `scrollWidth == clientWidth`（197/197）、清空回 0、控制台 0 报错全过。
+- **截图**：`F:\ai\zhuoyou\.screenshots\w006-score-unify\{before,after}\{1440,1920}-{azul,carcassonne,lasvegas}-{1-filled,2-after-plus,3-after-minus,4-all-max,5-threshold-max}.png`。
+- **留痕**：`F:\ai\zhuoyou\验收条件.md` ZY-130、项目坑 PIT-0137、总坑 P-500、总验收 Z-076、偏好 U-283、`F:\ai\zhuoyou\widgets\w-006-score-counter\design-score-counter.md` 十五、`F:\ai\zhuoyou\widgets\w-006-score-counter\widget-score-counter.md` 十六、`F:\ai\rule\WIKI.md` 2026-12-24 21:01 条；未 commit / 未 push / 未改 `pwa\precache.js`。
+
+
+
+
+## 2026-12-24 22:38 瞎掰王改纯主持流程单独上线（commit 9eaec3b · 线上 56/56 实测）
+
+- **触发**：用户令只把「瞎掰王改纯主持人流程」这一项单独 commit 到 main 并 push，其余 9 项本地改动一律不许动；严禁 `git add -A` / `git add .`（同仓另一路在 `ui\baokemeng` 产出新文件，一律不进本次提交）；线上只认 https://cbw-sky.github.io/zhuoyou/ 。
+- **拆分与提交**：只 stage 瞎掰王项 9 个文件（`widgets\w-007-host-podium\` 的 `design-host-podium.html`、`data\host-podium-data.js`、`data\host-podium-flow-spec.js`、`verify-flow-reconcile.js` 与 5 份 md）；`design-host-podium.html` 的 16 个 hunk 中第 1 项「iPad 竖屏口吻对齐」那个（`@@ -953,8 +939,10 @@`，`.step{align-items:baseline}`）已剔除，用 `git apply --cached` 只进索引。`F:\ai\zhuoyou\wiki_桌游\README.md`、`pitfalls.md`、`验收条件.md` 混写 10 项记录，不进提交。commit `9eaec3b8d5bba34e9f55956eb0b51103bde37738`（2026-12-24 22:38:28 +0800），9 files changed, 903 insertions(+), 193 deletions(-)，已 push `115641f..9eaec3b`。
+- **残余核对**：提交后 `git status --porcelain` 仍余 18 个已跟踪文件改动 = 另外 9 项 + `design-host-podium.html` 仅剩 iPad 窄屏 CSS（+4/−2）；未跟踪素材与 `.tmp` 未 add；`pwa\precache.js` 未动（仍 `20261224-04` / 26,824 B，依据偏好 U-277）。
+- **对账**：`node F:\ai\zhuoyou\widgets\w-007-host-podium\verify-flow-reconcile.js` 715/715（未记录 5）。
+- **线上回查**：Pages 22:39:37 更新；线上 `widgets/w-007-host-podium/design-host-podium.html` 217,500 B = 提交 blob，`xiaHostAct` 6 处、`xia-answer` 0 处；线上 `data/host-podium-data.js` 42,222 B、`data/host-podium-flow-spec.js` 95,974 B（`2026-12-24-v2`）与 blob 一致；线上 `pwa/precache.js` 26,824 B / `20261224-04`。
+- **线上实测**：`.tmp\w007r71-xbw-host-online.mjs`（复制 r70 改线上 URL，无头 Chrome `--mute-audio`）线上两档 1440×900 / 1920×1080 各 28 项，合计 **56/56 PASS**、0 报错 0 资源失败、每步一屏不滚动；截图 28 张 `F:\ai\zhuoyou\.screenshots\w007r71_xbw_online_{01_config … 14_count10_warn}_{1440x900,1920x1080}.png`。抽看 `03_identity_prompt_1440x900.png`（只出「请把身份牌发下，各自私下查看后扣好」，无逐个查看/盖回入口）与 `07_countdown_1440x900.png`（只有 20 秒与主持提示，无正确答案）。
+- **留痕**：`F:\ai\zhuoyou\验收条件.md` ZY-131、`F:\ai\rule\总验收条件.md` Z-077、`F:\ai\rule\偏好.md` U-284、`F:\ai\rule\踩坑归档.md` P-504、`F:\ai\rule\WIKI.md` 2026-12-24 22:38 条、`F:\ai\rule\跨项目总交接.md`。未获用户「验收通过」，不得写验收通过。

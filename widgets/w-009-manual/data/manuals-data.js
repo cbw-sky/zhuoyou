@@ -26,7 +26,7 @@
  *  12. 达芬奇密码（davinci）：Winning Moves 德国官网官方德语规则 PDF（6 页）https://winningmoves.de/media/d3/6a/d6/1625743254/Da_Vinci_Code.pdf ；美国官网英文 Coda Rules https://winning-moves.com/page.asp?p_key=3BFF006D9A5344CFA040BD94D0B061DE ；已按德语原文核对发牌张数、dash 进阶、官方 Punktspiel 计分与礼仪。
  *  13. 牛头王（niutou）：AMIGO 官方规则书 PDF（28 页）https://blog.amigo-spiele.de/content/ap/rule/02401-GB-AmigoRule.pdf 。
  *  14. 忍者之夜（ninja）：Brotherwise Games 官方规则书 PDF（4 页）https://www.brotherwisegames.com/s/NightoftheNinjaCoreRulebook.pdf 、官方 FAQ https://www.brotherwisegames.com/s/NightOftheNinjaFAQ.pdf 、官方页 https://www.brotherwisegames.com/night-of-the-ninja 。
- *  15. 印加宝藏（inca）：按 3–8 人新版 Eagle-Gryphon 官方产品/规则页 https://www.eagle-gryphon.com/products/incan-gold-2024 与 Arclight 官方日版页 https://arclightgames.jp/product/298whp/ ；规则文本参 64 Ounce Games 规则页 https://64-ounce-games.myshopify.com/pages/incan-gold （该版标 3–5 人）；官方说明书图片未记录。
+ *  15. 印加宝藏（inca）：按 3–8 人新版 Eagle-Gryphon 官方产品/规则页 https://www.eagle-gryphon.com/products/incan-gold-2024 与 Arclight 官方日版页 https://arclightgames.jp/product/298whp/ ；规则文本参 64 Ounce Games 规则页 https://64-ounce-games.myshopify.com/pages/incan-gold （该版标 3–5 人）；官方说明书图片为用户提供的实拍图 8 页（F:\ai\zhuoyou\widgets\w-009-manual\shuoming\yinjiabaozang\1.jpg～8.jpg，非官方 PDF 转图），按达芬奇密码 official 基准长边 1080 px / JPEG 质量 88 压缩后存 official/inca/p01.jpg～p08.jpg（2026-12-24）。
  *  16. 德州扑克（poker）：无单一厂商官方规则书；按 TDA 2024 规则 https://www.poker-tda.com/view-poker-tda-rules/ （行业赛事规则），现金局/房规另定；官方说明书图片未记录。
  *  17. 王冠之心（crown）：Japanime Games 官方规则书 PDF（32 页）https://cdn.shopify.com/s/files/1/0012/3741/8036/files/Heart-of-Crown-Rules-Public.pdf 。
  *  18. 超级兔女郎公司（bunny）：无官方电子说明书；GAMEMARKET 官方出展页 https://gamemarket.jp/game/153071 （カード類77枚、説明書，ページ内の作者ブログ链接实测指向《サメマン》不是本作）、扩张页 https://gamemarket.jp/game/169731 ；可靠二手：RulesPal 扩张规则 https://www.rulespal.com/super-bunny-company-ai-dawn/rulebook （仅扩张）、成都桌游优选 https://www.186996.com/Rule/SuperBunnyCompany.html 、bodoge.hoobby.net https://bodoge.hoobby.net/games/super-bunny-company-ai-no-mezame/instructions/23137 ；未能核实处照实标「未记录」；官方说明书图片未记录。
@@ -865,7 +865,16 @@ window.MANUALS_DATA = {
         "end": "本轮触发：所有玩家都选择撤退，或翻出第二张同类陷阱（此时庙内者失去本轮所有未入帐篷的宝石）。\n5 轮全部结束后打开帐篷清点宝石价值：绿松石 1 分、黑曜石 5 分、黄金 10 分、神器按 5/10 分；总价值最高者获胜；平局先比神器数量，仍平再按官方原文重开一局或约定处理。"
       },
       "official": {
-        "images": []
+        "images": [
+          "../official/inca/p01.jpg",
+          "../official/inca/p02.jpg",
+          "../official/inca/p03.jpg",
+          "../official/inca/p04.jpg",
+          "../official/inca/p05.jpg",
+          "../official/inca/p06.jpg",
+          "../official/inca/p07.jpg",
+          "../official/inca/p08.jpg"
+        ]
       },
       "videos": [
         {

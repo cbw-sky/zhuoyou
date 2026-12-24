@@ -1397,19 +1397,68 @@ const SFX = {
   rank1: 'audio_mj/rank1.mp3'
 };
 const sfxActive = [];
-/* 音量基准：主持台阿瓦隆 click.wav（峰值 0.453 / 最大 50ms RMS 0.096，2026-12-24 实测）；逐条按实测对齐，源文件过轻的取 volume=1 上限 */
+/* 音量基准：主持台阿瓦隆 click.wav（峰值 0.4532 / 最大 50ms RMS 0.0957，2026-12-24 实测）。
+   click / pai / wheelStop 三个源文件本身过轻（volume=1 时最大 50ms RMS 仍差 12.5 / 8.7 / 16.6 dB），
+   不换源文件，走 WebAudio 增益链补足：MediaElementSource → GainNode(>1) → WaveShaper 软限幅 → destination；
+   限幅曲线 |x|≤0.95 完全直通，超过后 tanh 压向 0.9881，峰值不越 1、不削波；其它音效仍按 volume 播放 */
+const SFX_BOOST = { click: 4.23, pai: 2.71, wheelStop: 6.79 };
+const SFX_LIMIT_KNEE = 0.95;
+let sfxCtx = null, sfxLimiter = null;
+function getSfxChain(url) {
+  /* file:// 下非 data: 音频走 MediaElementSource 会被同源策略污染成静音，退回 element.volume（上限 1） */
+  if (location.protocol === 'file:' && !/^data:/i.test(String(url))) return null;
+  if (sfxCtx) {
+    if (sfxCtx.state === 'suspended') sfxCtx.resume().catch(() => {});
+    return sfxCtx;
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  try {
+    const ctx = new AC();
+    const shaper = ctx.createWaveShaper();
+    const N = 4096, curve = new Float32Array(N), k = SFX_LIMIT_KNEE;
+    for (let i = 0; i < N; i++) {
+      const x = (i / (N - 1)) * 2 - 1, a = Math.abs(x);
+      curve[i] = Math.sign(x) * (a <= k ? a : k + (1 - k) * Math.tanh((a - k) / (1 - k)));
+    }
+    shaper.curve = curve;
+    shaper.oversample = 'none';
+    shaper.connect(ctx.destination);
+    sfxCtx = ctx;
+    sfxLimiter = shaper;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  } catch (e) { sfxCtx = null; sfxLimiter = null; return null; }
+}
 function playSfx(name, volume = 1) {
   const src = SFX[name];
   if (!src) return;
   try {
-    const node = new Audio(SFX_DATA[src] || (SFX_ROOT + src));
-    node.volume = volume;
+    const url = SFX_DATA[src] || (SFX_ROOT + src);
+    const node = new Audio(url);
     sfxActive.push(node);
+    const cut = { fn: null };
     const done = () => {
       const i = sfxActive.indexOf(node);
       if (i >= 0) sfxActive.splice(i, 1);
+      if (cut.fn) { try { cut.fn(); } catch (e) {} cut.fn = null; }
     };
     node.addEventListener('ended', done, { once: true });
+    const boost = SFX_BOOST[name];
+    const ctx = boost ? getSfxChain(url) : null;
+    if (ctx && sfxLimiter) {
+      try {
+        node.volume = 1;
+        const source = ctx.createMediaElementSource(node);
+        const gain = ctx.createGain();
+        gain.gain.value = boost * volume;
+        source.connect(gain);
+        gain.connect(sfxLimiter);
+        cut.fn = () => { source.disconnect(); gain.disconnect(); };
+      } catch (e) { node.volume = 1; cut.fn = null; }
+    } else {
+      node.volume = boost ? 1 : volume;
+    }
     node.play().catch(done);
   } catch (e) { /* 音效失败不影响功能 */ }
 }
