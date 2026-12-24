@@ -69,7 +69,8 @@ body::after{
   width:min(1040px,100%);
   min-width:0;
   max-height:calc(100vh - 52px);
-  background:#FFFCF7;
+  background:#14161b url("../ui/启动页工作区背景.png") center/cover no-repeat;
+  background-clip:padding-box;
   border:30px solid transparent;
   border-image:url("../ui/sliced/边框1.png") 96 / 30px / 0 round;
   border-radius:0;
@@ -85,7 +86,7 @@ body::after{
   position:relative;z-index:2;
   display:flex;align-items:center;justify-content:space-between;
   gap:16px;flex:0 0 auto;
-  padding-bottom:16px;border-bottom:1px solid #E9E1D3;
+  padding-bottom:16px;border-bottom:1px solid rgba(255,246,232,.18);
 }
 .tb-left{display:flex;align-items:center;gap:14px;min-width:0}
 .sun-mark{
@@ -95,7 +96,11 @@ body::after{
 }
 .sun-mark svg{display:none}
 .tpl{
-  font-size:16px;font-weight:800;letter-spacing:.1px;color:#231E18;
+  font-size:16px;font-weight:800;letter-spacing:.1px;color:#FFF6E8;
+  text-shadow:0 1px 2px rgba(0,0,0,.55);
+  /* 深色半透明标牌：padding 与负 margin 等量，外框占位不变、不推动卡片 */
+  padding:4px 10px;margin:-4px -10px;border-radius:10px;
+  background:rgba(14,16,20,.72);
   display:flex;align-items:center;gap:9px;flex-wrap:wrap;
 }
 
@@ -109,7 +114,9 @@ body::after{
   display:flex;align-items:baseline;justify-content:space-between;
   margin-bottom:14px;padding:0 2px;
 }
-.hub-head span{font-size:13px;font-weight:800;letter-spacing:.4px;display:inline-flex;align-items:center;gap:7px;color:#231E18}
+.hub-head span{font-size:13px;font-weight:800;letter-spacing:.4px;display:inline-flex;align-items:center;gap:7px;color:#FFF6E8;text-shadow:0 1px 2px rgba(0,0,0,.55);
+  /* 同顶栏标牌：padding 与负 margin 等量，不改变 hub-head 高度与卡片位置 */
+  padding:3px 9px;margin:-3px -9px;border-radius:9px;background:rgba(14,16,20,.72)}
 .hub-head span::before{
   content:"";width:18px;height:18px;flex:0 0 auto;
   background:url("../ui/sliced/1ui/1ui_21_star_pink.png") center/contain no-repeat;
@@ -124,14 +131,14 @@ body::after{
   flex:0 0 auto;
 }
 
-/* 入口卡片：切图外框 + 圆形徽章切图（yuan）+ 名称 */
+/* 入口卡片：切图外框 + 圆形徽章切图（yuan）+ 名称；半透明底统一单色，色相取自各自图标主色 */
 .entry{
   position:relative;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
   min-height:186px;
   padding:14px;
   text-decoration:none;color:inherit;
-  background:#FFFFFF;
+  background:transparent;
   border:10px solid transparent;
   border-image:url("../ui/sliced/1ui/1ui_13_frame_yellow.png") 36 / 10px / 0 stretch;
   box-shadow:0 10px 18px -14px rgba(0,0,0,.45);
@@ -143,6 +150,16 @@ body::after{
   filter:saturate(1.06) brightness(1.02);
 }
 .entry:active{transform:translateY(0) scale(.99)}
+/* 9 张卡统一单色半透明底（不用渐变）；色相跟各自图标主色一致，alpha .88 压住砖墙白缝 */
+.entry:nth-child(1){background:rgba(45,91,122,.88)}    /* 回合倒计时 · 蓝 */
+.entry:nth-child(2){background:rgba(178,36,41,.88)}    /* 随机起始玩家 · 红 */
+.entry:nth-child(3){background:rgba(107,82,20,.88)}    /* 掷骰子 · 琥珀 */
+.entry:nth-child(4){background:rgba(36,94,86,.88)}     /* 璀璨宝石宝可梦 · 青绿 */
+.entry:nth-child(5){background:rgba(60,94,53,.88)}     /* 日麻牌局助手 · 绿 */
+.entry:nth-child(6){background:rgba(102,73,133,.88)}   /* 计分器 · 紫 */
+.entry:nth-child(7){background:rgba(133,71,35,.88)}    /* 主持台 · 橙褐 */
+.entry:nth-child(8){background:rgba(58,94,79,.88)}     /* 转指针 · 薄荷 */
+.entry:nth-child(9){background:rgba(21,93,135,.88)}    /* 说明书 · 蓝青 */
 .e-ico{
   width:68px;height:68px;border-radius:50%;
   display:block;
@@ -152,7 +169,8 @@ body::after{
 .entry:hover .e-ico{transform:translateY(-1px) scale(1.04)}
 .e-name{
   font-size:15px;font-weight:800;letter-spacing:.2px;
-  text-align:center;color:#2A2118;
+  text-align:center;color:#FFF6E8;
+  text-shadow:0 1px 2px rgba(0,0,0,.55);
 }
 
 /* ============ 响应式 ============ */
