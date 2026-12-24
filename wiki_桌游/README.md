@@ -1,4 +1,4 @@
-﻿# 桌游小工具 · 项目 Wiki
+# 桌游小工具 · 项目 Wiki
 
 > 项目地基。所有名词、命名、踩坑、偏好以本目录为准；与本目录冲突的临时约定一律作废。
 
@@ -30,7 +30,7 @@
 | --- | --- | --- | --- | --- | --- |
 | W-001 | 回合倒计时 | 线下桌游每位玩家的回合倒计时，支持“每轮倒计时”与“玩家总剩余时间”两种模式 | 设计稿确认中 | [widget-turn-timer.md](../widgets/w-001-turn-timer/widget-turn-timer.md) | W-001 回合倒计时 |
 | W-002 | 随机起始玩家 | 整屏按压版 v3.0：不再有设置抽屉，只留左上返回 + 右上人数按钮（显示当前人数，点开 2–8 选择、选完收起）；2–8 人统一同时按住；中央按「请把手指放到屏幕上 → k/N → 请在心中默数到 X 秒，X 秒时松手 + 小字 准备→开始 → 只留一行大字本轮目标 X 秒 → 揭晓」切换；进行中不显示任何计时；全部松手后按差值揭晓，只显示编号，并列只让并列玩家加赛；视觉继续用 `背景1` 与 `背景数字` 切图 | 可交互整屏按压版 v3.0 | [widget-start-player.md](../widgets/w-002-start-player/widget-start-player.md) | W-002 随机起始玩家 |
-| W-003 | 掷骰子 | 全屏掷骰：默认 1 人，右上设置调人数 1～8 与面数 D4～D20；单击一颗只重掷该颗、双击全部重掷，多人按 W-001 八色上色 | 可交互 v2.0 | [widget-dice-roller.md](../widgets/w-003-dice-roller/widget-dice-roller.md) | W-003 掷骰子 |
+| W-003 | 掷骰子 | 全屏掷骰：默认 1 人，右上设置调人数 1～8 与面数 D4～D20；单击一颗只重掷该颗、双击全部重掷，多人按 W-001 八色上色；v2.4 起音效播 `ui\dice_roll_card_game.wav` 并与落定对齐 1796.5ms、D6 骰面接用户 1～6 贴图（缺图回退默认样式） | 可交互 v2.4 | [widget-dice-roller.md](../widgets/w-003-dice-roller/widget-dice-roller.md) | W-003 掷骰子 |
 | W-004 | 璀璨宝石宝可梦 | 2–4 人积分与 18 分高亮、五色精灵球永久图标减免速记、12 点桌边座位拖动/交换/连编、规则图与进化路线原图查看 | 可交互 v1.0 | [widget-splendor-pokemon.md](../widgets/w-004-splendor-pokemon/widget-splendor-pokemon.md) | W-004 璀璨宝石宝可梦 |
 | W-005 | 日麻牌局助手 | 手机可用的日麻线下牌局记录：三麻/四麻、d20 定庄、掷骰与王牌引导、拍照识别手牌、日麻算分、立直/流局与结算动画 | 开发中 | [widget-riichi-score.md](../widgets/w-005-riichi-score/widget-riichi-score.md) | W-005 日麻牌局助手 |
 | W-006 | 计分器 | 2–6 人通用计分：每人从 0 开始，点一下按**全场唯一一份**步长加分（默认 +1，可选 10/50/100/1000 或自定义，改一次全场生效、座位不单独设），可选「到分高亮」（默认留空，留空则任何分数都不亮），桌边 12 点座位拖动换座 | 可交互 v1.1 | [widget-score-counter.md](../widgets/w-006-score-counter/widget-score-counter.md) | W-006 计分器 |
@@ -189,7 +189,7 @@ zhuoyou/
 - 默认固定参数：unlocked 表 + .lockmask 遮罩，默认锁住不可点，onpointerdown 连按 1 秒才解锁（holdUnlock/cancelHold），实测默认 2 个遮罩、解锁后该字段遮罩隐藏。
 - 教程：openTips(page) 改翻页式，一页一步 + 对应 
 ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页「知道了」，整屏套 score-sheet 素材皮肤。
-- 单文件版重建并核对；证据 w005_r4_cond.png、w005_r4_tip.png，脚本 erify-r4.js。
+- 单文件版重建并核对；证据 w005_r4_cond.png、w005_r4_tip.png，脚本 verify-r4.js。
 
 ### V-20261214-12（2026-12-14 19:13）W-005 番种表接入 / 场风·宝牌·赤5 解锁 / 终局页等比容器
 
@@ -1136,3 +1136,108 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - **验证**：`.tmp\w007r64-hold-verify.mjs` 两档单遍 34/34（真实播放证播完才起算、满时长才切段）；`.tmp\w007r65-xbw-verify.mjs` 两档单遍 36/36（5 人 10 轮从第 1 轮真打到最终结算，逐轮计分/换人/顶栏/重开/10 人提示/重进清态全核，0 报错）；未重复跑 5 遍。
 - **截图**：`.screenshots\w007r64_T01_hold_count10_{1440x900,1920x1080}.png`、`w007r65_xbw_round1_result_*`、`w007r65_xbw_round5_result_*`、`w007r65_xbw_final_settle_*`、`w007r65_xbw_count10_warn_*`。
 - **留痕**：验收 ZY-112 / ZY-113、项目坑 PIT-0115 / PIT-0116、总坑 P-467 / P-468、总验收 Z-053 / Z-054、偏好 U-266 / U-267、`design-host-podium.md` / `widget-host-podium.md` 同步；`pwa/precache.js` `20261224-01`。
+
+## 交接文档按 U-217 重写（2026-12-24 01:16，文档轮）
+
+- 只改 F:\ai\zhuoyou\交接文档.md：213 行 / 31,837 字节 → 223 行 / 38,071 字节（SHA256 C3E4DEF6F74D3E5BE43E448B5DA7AC880B3CF419A5A6D18F19762646020639D3）；工程代码未动；删掉误建的 F:\ai\zhuoyou\交接_zhuoyou_20261224.md。
+- 结构：工具定位 → 给下个 AI 的一句话 → 一段话（整段散文）→ 用户要求与偏好（绝对准则 0–11 与偏好 U 编号原样摘录）→ 一至十节（工程是什么 / 当前版本与线上部署 / 启动页 + 9 个工具 / 这一棒做了什么 / 没做完与已知遗留 / 待办 / 关键文件 / 必须遵守的规则 / 关键坑 / 推荐开工顺序）。
+- 实测：HEAD = origin/main = 2f9a950；线上与本机 pwa\precache.js 均 20261224-01；对账 659/659；线上 widgets\w-009-manual\data\manuals-data.js 88,023 字节为旧版，本机工作区版 683 行 / 143,096 字节（相对 HEAD +413/−390）未提交未推送，含《忍者之夜》《星杯传说》《超级兔女郎公司》改名；.tmp\w009r5-verify-single.log 单遍 47/49（两项收尾断言失败）。
+- 留痕：F:\ai\rule\WIKI.md 2026-12-24 01:16 条、F:\ai\rule\读取日志.log。
+
+
+## 交接改造（2026-12-24 02:56，文档轮，不动工程代码）
+
+- 按 `F:\ai\rule\交接模板.md` 重写 `F:\ai\zhuoyou\交接文档.md`：223 行 / 38,071 字节 → 134 行 / 12,844 字节，10 节固定格式（30 秒接手卡 / 事实快照 / 必读顺序 / 项目地图 / 当前状态 / 红线 / 待拍板 / 已知坑 Top5 / 下一步 / 自检），`python F:\ai\rule\tools\handoff_check.py F:\ai\zhuoyou\交接文档.md` 实测 PASS（章节 10/10，绝对路径 30/30）。
+- 归档（只移不删，清单见 `F:\ai\zhuoyou\_archive\README.md`）：旧 `交接_总_20261221.md` 与 W-005 旧交接 v1~v6 移 `F:\ai\zhuoyou\_archive\handoff_20261224\`；根目录 27 个备份 JSON（约 40MB）、临时脚本 `_tmp_r27.js` / `_tmp_r27.out.json`、未引用图片（6 张色块 PNG 与 jimeng 背景 PNG）移 `F:\ai\zhuoyou\_archive\root_backups_20261224\`；项目根文件 38 → 17。移前扫过代码 / 页面 / 文档，运行期引用 0。
+- 新坑 PIT-0118（根目录备份与旧交接并存，下一棒易读到过时结论）；总坑 P-478、总验收 Z-059。
+- 边界：工程代码一行未动；未提交 / 未推送任何改动；W-009 工作区未提交重写保持原样。
+
+## 五款桌游官方规则查证（2026-12-24 03:26，只写结论文件，不动 manuals-data.js）
+
+- 新增 `F:\ai\zhuoyou\五款桌游官方规则查证_20261224.md`：逐款查 瞎掰王、达芬奇密码、超级兔女郎公司、恶魔轮盘、骗子酒馆 有无官方规则 / 说明书原文；每条带链接、来源类型、语种、页数或像素/时长、实测时间（03:13–03:26）。
+- 结论：达芬奇密码有官方原文（Winning Moves 德国官网德语 PDF 6 页 757,545 B + 美国官网英文 Coda Rules 页）；瞎掰王、超级兔女郎公司无电子规则、仅盒内说明书；恶魔轮盘、骗子酒馆是 Steam 电子游戏、无规则书（骗子酒馆 Steam「手册」链接是宣传图，官方「快速参考」是 Liar's Dice 教程图 1125×900）。
+- 定位：`F:\ai\zhuoyou\widgets\w-009-manual\data\manuals-data.js` 一字未改；结论文件第四节只列来源更新建议，等用户拍板再改。
+- 留痕：总坑 P-479、总验收 Z-060、总 WIKI 2026-12-24 03:26 条、总偏好 2026-12-24 03:26 条。
+
+
+## W-002 随机起始玩家 v4.0 · 准备/倒数/开始大字提示 + 4 秒准备 + 三档提示音（2026-12-24 17:20）
+
+- **问题**：用户试玩反馈——下面那个「开始准备」字太小；准备时间太短，那个字刚出现就没了；没有任何音效提醒，字也不明显；「心中默数到几」这行字一读完就忽然开始，不知道什么时候开始。
+- **改动**：`design-start-player.html`：准备/倒数/开始共用同一固定高度提示槽位（`clamp(112px,20vh,220px)`，1440×900 = 180px / 1920×1080 = 216px），不顶动主行；`PREPARE_MS` 1200 → **4000**（13 字按慢速 3.3–4.2 字/秒约 3.1–3.9s + 反应余量），新增 `COUNT_STEP_MS = 800` 倒数 3→2→1，`GO_MS` 900 不变；`prepare` / `countdown` / `go` 三阶段大字字号 `clamp(54px,9.2vh,100px)` / `clamp(80px,14.5vh,156px)` / `clamp(68px,11.5vh,124px)`（1440×900 实测 82.8 / 130.5 / 103.5px；1920×1080 实测 99.4 / 156 / 124px），主文案默数指令态放大到 `clamp(28px,4.2vh,44px)`（37.8 / 44px）；换字播放 0.32s `cuePop`（只动 transform/opacity）；新增提示音 `pick.wav`（进入准备）/ `click.wav`（倒数每拍）/ `confirm.wav`（开始，与 `holdStartAt` 同一刻），全部复用 `widgets/w-007-host-podium/assets/sfx/` 现有素材，不新建音频文件；音量按阿瓦隆点击基准（click 峰值 0.454 / 活跃 RMS 0.038 / 最大 50ms 0.096）折算 `SFX_VOL = {pick:0.47, click:1, confirm:0.55}`，折算后峰值均≈0.45；准备或倒数中松手清 `countTimer` / 退回 waiting / 不响 confirm；调试台加「倒数」冻结态与 `#state=countdown`；`window.__w002Sfx` 记录触发与 `playingAt` 供实测。
+- **实测**：1440×900 与 1920×1080 各走完整一轮 + 倒数中止测试，`.tmp\w002v4-audit.mjs` **137/137 PASS**、0 控制台错误 0 资源 404（`.tmp\w002v4-audit-result.txt`）：准备停留 4007.7 / 4011.6ms，倒数每拍 812.3–815.5 / 805.8–816.7ms，1→开始 815.5 / 816.7ms，开始→默数 907.0 / 904.7ms；三阶段主文案 rect 差 0、槽位布局高宽及 top/left 差 0；`holdStartAt` 与 confirm 触发差 1.6 / 2.5ms、与「开始」DOM 出现差 2.6 / 3.6ms，音频 `playing` 落点距触发 1.3–5.7ms；`file://` 直开 `.tmp\w002v4-file-probe.mjs` 全流程 PASS（5 个提示音全部响、currentTime > 0）；移动端 390×844 / 820×1180 四态无溢出。截图 `F:\ai\zhuoyou\.screenshots\w002v4_{1440x900,1920x1080}_flow_*`、`w002v4_{390x844,820x1180}_demo_*`。
+- **未做 / 待整合**：按父会话要求本轮未 commit、未 push、未改 `pwa\precache.js`（复用的三个 wav 已在现有预缓存清单内，无需新增清单项；统一发版时按 U-257 升 `ZHUOYOU_VERSION` 并重生成）；未在真实 iPad 触控上听测。
+- **留痕**：验收 `F:\ai\zhuoyou\验收条件.md` ZY-115、项目坑 `F:\ai\zhuoyou\wiki_桌游\pitfalls.md` PIT-0119、总坑 `F:\ai\rule\踩坑归档.md` P-481、偏好 `F:\ai\rule\偏好.md` U-270、总 WIKI 2026-12-24 17:20 条；`design-start-player.md` / `widget-start-player.md` 同步 v4.0。
+
+## 全站音效响度统一到阿瓦隆 click.wav 基准（2026-12-24 17:35）
+
+- **基准**：`F:\ai\zhuoyou\widgets\w-007-host-podium\assets\sfx\click.wav` 实测（Chrome decodeAudioData 单声道混音同口径）：峰值 0.4532（-6.9 dBFS）/ 最大 50ms RMS 0.0957（-20.4 dBFS）/ 活跃 RMS 0.0424（-27.4 dBFS，|x|>0.001）；以最大 50ms RMS 为主基准、峰值为上限参照（±3 dB、削波 0）。
+- **改前实测（逐个音效）**：
+  - W-001 合成音（WebAudio，无 master）：tick 峰值 0.0380 / 最大50ms 0.0110；start 0.1896 / 0.0547；zero 0.2124 / 0.1040（已同档）。
+  - W-002 合成琶音 chime 0.2047 / 0.0889（已同档）；三档 wav 复用阿瓦隆 click/pick/confirm，volume 1 / 0.47 / 0.55（峰值折算均≈0.45，已同档）。
+  - W-004 合成音：加分 0.0480 / 0.0112；减分 0.0493 / 0.0113；到18分 0.0450 / 0.0138；球+ 0.0274 / 0.0060；球- 0.0260 / 0.0056。
+  - W-005（new Audio，源页与 index.html 同步）：click 0.1081 / 0.0140（volume 0.62）；pai 0.1802 / 0.0177（0.5）；roll 0.2181 / 0.0461（0.62）；wheelStart 0.1277 / 0.0364（0.5）；wheelTick 0.0977 / 0.0360（0.38）；wheelStop 0.0573 / 0.0141（1）；rank234 0.3016→0.3619 / 0.0595→0.0714（0.5/0.55/0.6）；rank1 0.2920 / 0.0686（0.75）。
+  - W-006 合成音：同 W-004 加分/减分/到分（0.048 / 0.0493 / 0.045 峰值）。
+  - W-007 基准 4 个 wav：click 0.4532 / 0.0957、pick 0.9646 / 0.2191、confirm 0.8240 / 0.2261、cancel 0.5366 / 0.0940；瞎掰王合成短音 0.4107 / 0.1038、confirm 0.7747 / 0.2113（2026-12-23 已对齐，未动）。
+  - W-008 合成音（master 0.55）：tick 0.0685 / 0.0157；chime 0.1549 / 0.0566。
+  - W-009 无音效（仅讲解 TTS 音量条默认 1，非音效）。
+- **改动（逐条增益，未改 master、未改音频文件）**：
+  - W-001：tick 0.04→0.35；start 0.15→0.26；zero 0.15/0.17 原值已同档未动。
+  - W-004：加分 0.05/0.032→0.43/0.27；减分 0.05/0.032→0.42/0.27；到18分 0.045/0.04/0.034→0.36/0.32/0.27；球 0.028/0.026→0.45/0.44。
+  - W-005：playSfx 默认 0.62→1；wheelStart .5→1；wheelTick .38→1；roll .62→1；pai 两处 .5→1；wheelStop 1 保持；结算 rank234 0.5/0.55/0.6→0.72/0.76/0.8、rank1 0.75→1。
+  - W-006：同 W-004 加分/减分/到分（0.43/0.27、0.42/0.27、0.36/0.32/0.27）。
+  - W-008：tick 0.13→0.78；chime 0.26→0.44；master 0.55 保持不动。
+- **改后实测**：W-001 tick 峰值 0.3282 / 最大50ms 0.0827、start 0.3284 / 0.0916、zero 0.2124 / 0.1040；W-002 chime 0.2047 / 0.0889；W-004/W-006 加分 0.4127 / 0.0892、减分 0.4139 / 0.0884、到分 0.3599 / 0.0998、球+ 0.4405 / 0.0897、球- 0.4399 / 0.0879；W-005 click 0.1744 / 0.0226（volume 1 上限）、pai 0.3604 / 0.0353、roll 0.3517 / 0.0744、wheelStart 0.2554 / 0.0728、wheelTick 0.2571 / 0.0948、wheelStop 0.0573 / 0.0141（volume 1 上限）、rank234 0.4343/0.4584/0.4826 / 0.0857/0.0905/0.0952、rank1 0.3894 / 0.0914；W-008 tick 0.4071 / 0.0845、chime 0.2578 / 0.0933；全部削波样本 0。
+- **源文件上限缺口（不换文件、不改母带，报待拍板）**：W-005 click（btn_click.mp3，volume 1 时峰值 0.1744 / 最大50ms 0.0226，最大50ms 仍低基准 12.5 dB）、pai（click_pai.mp3，0.3604 / 0.0353，低 8.7 dB）、wheelStop（2408qyzz_win_small.mp3，0.0573 / 0.0141，低 16.6 dB）；wheelStart 低 2.4 dB、roll 低 2.2 dB 属可接受档。
+- **并发边界**：W-003 掷骰音效正被另一会话改为播 `ui\dice_roll_card_game.wav`（mtime 2026-12-24 17:26，本会话未触碰）；该 wav 实测峰值 0.9656 / 最大50ms 0.3835，峰值比基准高 6.6 dB、最大 50ms RMS 比基准高 12.1 dB，需该会话或统一发版前复核。
+- **验证**：`.tmp\zhuoyou-sfx-measure.mjs`（改前/改后：`.tmp\zhuoyou-sfx-before.json`、`zhuoyou-sfx-after.json`）；`.tmp\zhuoyou-sfx-verify.mjs` 源码断言 + 真实页面运行时增益/音量记录 **33/33 PASS**（`.tmp\zhuoyou-sfx-verify.log`、`zhuoyou-sfx-verify.json`）。
+- **边界**：未 commit、未 push、未改 `pwa\precache.js`（多会话并行改同一仓库，等统一发版）。
+- **留痕**：`F:\ai\rule\WIKI.md` 2026-12-24 17:35 条、`F:\ai\rule\偏好.md` U-271、`F:\ai\rule\踩坑归档.md` P-482、`F:\ai\rule\总验收条件.md` Z-061、`F:\ai\zhuoyou\验收条件.md` ZY-116、`F:\ai\zhuoyou\wiki_桌游\pitfalls.md` PIT-0120。
+
+
+
+## 2026-12-24 17:49 W-007 主持台返工：音量双拉杆 GainNode 真比例 / 版本改「官方推荐」/ 口吻行基线 / 可替换常亮弱光
+
+- **触发**：用户四条返工：① 两游戏音量拉杆 1–99 档听不出变化，要 BGM 与音效各自拉杆按比例生效并实测 0/25/50/75/100 五档增益；② 版本按钮「官方推荐可选角色包」改显示名「官方推荐」；③ 默认口吻行校回与上方版本/人数行同一基线、按钮内主字与说明小字同基线、两皮肤一致、文案一字不改；④ 上场区可替换卡加更弱更慢的常亮呼吸光，名额/可选角色用尽自动消失，固定位/已替换位/空位不发光。
+- **音量**：根因是 iPad/iOS Safari 忽略 `HTMLAudioElement.volume`，旧实现只靠 `el.volume`，只有 0 档（暂停音轨）静音。改为 `bgmGain` / `sfxGain` 两条 Web Audio GainNode 总线，BGM 音轨与阿瓦隆 wav / 瞎掰王合成音分别接入，已接总线元素 `volume=1`；两拉杆独立写 `S.bgmCap` / `S.sfxVol`，喇叭键只静音音乐。实测（两游戏 × 两档视口）增益 0/0.25/0.5/0.75/1，440Hz 测试音 RMS ≈0/0.0885/0.177/0.265/0.354；模拟 iPad 忽略 `el.volume` 仍成比例；瞎掰王合成音峰值 100→0.40941 / 50→0.20471 / 25→0.10235 / 0→0。
+- **改名**：`host-podium-data.js` recommended 的 `name` 改「官方推荐」，其余不动。
+- **基线**：`.step{align-items:baseline}` + `.step .chip` inline-block 行高（xbw 20px）；阿瓦隆行内基线偏移 22px、瞎掰王 23px，主字与小字差 0px；瞎掰王人数 ≥1360 单行（1440 最右 703.8 ≤ 712.6）。
+- **弱光**：`.slot.replace-avail` 3.4s/1.5px 弱边弱光 vs `.replace-target` 1.35s/2.5px 强光；5 人标准初始 3 弱光 → 替换 1 剩 2 弱光 → 备选 0 时 0 光；21 档组合全过，标准版全档位边换边校验、备选耗尽清零。
+- **验证**：`.tmp/w007r66-audio-verify.mjs` 42/42、`.tmp/w007r66-ui-verify.mjs` 44/44、`.tmp/w007r66-sfx-real.mjs`、旧 `.tmp/w007r63-verify.mjs` 90/90、`verify-flow-reconcile.js` 659/659；截图 `.screenshots/w007r66_final_*.png`；项目坑 PIT-0121/PIT-0122、总坑 P-483/P-484、总验收 Z-062、偏好 U-272。
+- **边界**：未 commit、未 push、未改 `pwa/precache.js`（等统一发版）；未动其它工具音效（并发会话在做全站音效音量统一）。
+
+
+## W-003 掷骰子 v2.4 · 音效换 wav 对齐落定 1796.5ms + D6 骰面贴图与缺图兜底（2026-12-24 2026-12-24 17:56）
+
+- **需求**：用户要求——① 投骰音效换成 `F:\ai\zhuoyou\ui\dice_roll_card_game.wav`；② 先实测 wav 实际时长，把滚动动画与落定时机对齐音效结束点（滚完即开奖，不许音效完还在转或骰停后还剩一大截声）；③ D6 骰面接用户 1～6 贴图、缺图保留默认样式兜底不变白块；④ 骰面清晰不变形、按原图等比缩放；⑤ 只改本工具相关文件，不 commit / push / 改 `pwa\precache.js`，不动其它工具音效。
+- **实测 wav**：`ffprobe` + RIFF = **1.796508 s / 1796.5 ms**（79226 采样 @44100Hz 16bit 立体声，data 316,904 B）；峰值 -0.3 dBFS / 平均 -22.1 dB；末尾静音 57.6 ms（可闻声止于 1738.9 ms）。
+- **改动 `design-dice-roller.html`**：
+  - 音效：删除旧 Web Audio 合成（12 下嗒声 + 落点两声）与 `ensureAudio`，改 `new Audio(ui/dice_roll_card_game.wav)`；`ensureRollAudio()` 在点击手势建 AudioContext + MediaElementSource → `GainNode(0.25)` → destination（点击前 contexts=0；规避 iPad/Safari 忽略 `el.volume`，见 Z-062）；无 WebAudio 才退回 `el.volume=0.25`。
+  - 时长：`speed = wav时长 - 0.6s 落定过渡 = 1.1965s`，配置总时长 1796.5 ms = wav 实测（差 0.008 ms）；`loadedmetadata` 仅当与实测值差 >20ms 才跟随（换文件自适应，不被 Chrome 偶发偏小估算带偏）；wav 未改。
+  - 贴图：实际切图输出在 `F:\ai\zhuoyou\ui\骰子\1.png～6.png`（320×316，不透明整张牌面）；`FACE_TEXTURE_BASES = ['../../ui/骰子/', '../../ui/']` 逐候选「六张全 load 成功」才启用（all-or-nothing），成功后在 board 写 `--face-tex-1..6` + `has-face-tex`；CSS 只作用于 `.d6 .die-face .face-bg`（container 即 240×240 盒，`background-size:contain` 等比装入 240×237、无拉伸），隐藏默认多边形/数字；D4～D20 其它面数保持默认；任一缺图/坏图整体回退默认 `.theme-solid` SVG+深棕数字，不变白块。
+- **实测**：
+  - 时间（1440×900 无头 Chrome，MutationObserver `.is-rolling` + `.dice-result` transitionend + 媒体事件）：改前配置 1700 ms / 实测单颗 1733.2、8 人单击 1728.9、8 人双击 1725.4 ms；改后配置 1796.5 ms / 实测单颗 1813.9 / 1814.1、8 人双击 1840.7 ms；音频 playing→ended 1795.0 / 1797.1 / 1797.0 ms；`ended` 相对 DOM 落定事件 −19.7 / −17.3 / −44.1 ms（一帧级；总时长 +96.5ms / +5.7%）。
+  - 响度（同 U-271 口径 48k 单声道混音）：wav 原电平峰值 0.9661 / 最大50ms 0.3858；GainNode 0.25 后峰值 0.2415 / 最大50ms **0.0965（-20.3 dBFS）** / 活跃 RMS 0.0333 / 削波 0；基准 click.wav 峰值 0.4532 / 最大50ms 0.0957（差 +0.1 dB，≤±3 dB）。
+  - 验收：`.tmp\w003-wav-face-verify.mjs` **75/75 PASS**（.tmp\w003-wav-face-verify.log）：单颗 6 次（贴图映射/点数、单次 wav、ended、gain 0.25、0 报错 0 404）、1920 单颗、8 人双击多次（8 颗朝向全匹配）、两档 × 1～8 人 × D4～D20 布局 16 组、D20 默认、缺 `3.png` / 全缺兜底 / 解除恢复（阻断 URL + bypass SW + 禁缓存）。截图 `.screenshots\w003-wav-face\01～10*.png`。
+- **边界 / 待整合**：只改 `design-dice-roller.html`（同文件另有并发会话的右上设置按钮圆形样式，原样保留未覆盖）与本工具文档/项目留痕；未 commit、未 push、未改 `pwa\precache.js`；统一发版前需把新 wav 与 6 张骰面图加入 PWA 预缓存清单并按 U-257 升版本号；旧 ZY-084③ / ZY-108④「不引外部音频 / 合成音」口径由 ZY-118 取代（旧条保留）。
+- **留痕**：`F:\ai\zhuoyou\验收条件.md` ZY-118、`F:\ai\zhuoyou\wiki_桌游\pitfalls.md` PIT-0123 / PIT-0124、`F:\ai\rule\踩坑归档.md` P-485 / P-486、`F:\ai\rule\偏好.md` U-273、`F:\ai\rule\WIKI.md` 2026-12-24 17:57 条、`F:\ai\rule\总验收条件.md` Z-063、`widget-dice-roller.md` / `design-dice-roller.md` v2.4。
+
+## W-007 主持台 BGM 默认音量降到 60%（2026-12-24 17:58）
+
+- **需求**：主持台 BGM 音量整体再降 10%，默认值 60%；打开主持台 BGM 默认按 60% 播放，拉杆刻度仍 0～100（显示 60），音效那路不受影响，只改这一处。
+- **改动**：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html` 4 处默认 0.7→0.6：`S.bgmCap/bgmLastVol` 初值（L1048）、`bgmShownVol()` 兜底（L2668）、喇叭键恢复兜底（L3464）、`bgmAuto` 复位（L3476）。未改布局/文案/其它逻辑/数据/音频；`pwa\precache.js` 未动。
+- **实测**：`.tmp\w007r68-bgm60-verify.mjs` 24/24 PASS（`.tmp\w007r68-bgm60.log` / `w007r68-bgm60-result.json`，阿瓦隆 + 瞎掰王 × 1440×900 / 1920×1080）：默认拉杆 value=60 / --p=60 / 显示 60%，`bgmGain.gain=0.6`；440Hz 测试音经真实总线 RMS 0.21153–0.21301（理论 0.21213）；音效 100% / `sfxGain=1` / RMS 0.35254–0.35502；静音 → bgmGain 0、sfxGain 1，恢复回 0.6 / 显示 60%；真实曲目经总线 RMS 参考：阿瓦隆 max 0.081–0.082 / avg 0.057–0.058，瞎掰王 max 0.095–0.105；0 报错 0 404。`verify-flow-reconcile.js` 659/659。
+- **截图**：`F:\ai\zhuoyou\.screenshots\w007r68_default_bgm60_quest_1440x900.png`、`w007r68_default_bgm60_quest_1920x1080.png`、`w007r68_default_bgm60_xiabaiwang_1440x900.png`、`w007r68_default_bgm60_xiabaiwang_1920x1080.png`。
+- **留痕**：`F:\ai\rule\WIKI.md`、`F:\ai\rule\偏好.md` U-274、`F:\ai\rule\踩坑归档.md` P-487、`F:\ai\rule\总验收条件.md` Z-064、`F:\ai\zhuoyou\验收条件.md` ZY-119、`F:\ai\zhuoyou\wiki_桌游\pitfalls.md` PIT-0125。
+- **边界**：未 commit、未 push、未改 `pwa\precache.js`（等统一发版）。
+
+
+## W-009 说明书 v4.0 · 简要说明整段+三阶段 / 详细规则核对 / 官方说明书图 / 教学视频（2026-12-24 17:58）
+
+- **简要说明重做**：21 款由九段改「1 段介绍（背景/角色/目标/达成方法/细节合成一整段，无小标题、无换行）+ 基础流程三段（设置开始 → 游戏中 → 结算流程）」；`template.brief` 新增，旧 localStorage 九段自动迁移；讲解员只念 brief、intro 无标题前缀、状态 N/4、四段可点续讲。
+- **详细规则核对**：9 个原小标题不变；按官方 PDF/官方页核对补齐：卡卡颂最年轻先手 + 新版修道院长/河流；达芬奇密码按 Winning Moves 德语 PDF 核对张数/dash/官方 Punktspiel 计分/礼仪/无平局；瞎掰王配件 300 卡+25 指示物+1 说明书；超级兔女郎公司官方 77 卡与二手 78 卡不一致标未核；恶魔轮盘补官方 FAQ；骗子酒馆补官方 Liar's Dice 快速参考口径；16 款可查全 0 处未记录，5 款残缺（瞎掰王/星杯传说/超级兔女郎公司/恶魔轮盘/骗子酒馆）照实标未记录。
+- **官方说明书图片**：14 款 191 页（quest 12 / splendor-pokemon 3 张官方照片 / carcassonne 6 / azul 6 / lasvegas 6 / riichi 46 / atonement 12 / burgundy 12 / loveletter 16 / davinci 6 / niutou 28 / ninja 4 / crown 32 / flip7 2），PDF 用 PyMuPDF 逐页转 JPEG 放 `official\<id>\pNN.jpg`；7 款无官方图按钮显示「官方说明书：未记录」；查看器可打开/上一页/下一页/关闭，Esc/遮罩可关，file:// 可看。
+- **教学视频**：21 款共 41 条 B 站链接（赎罪之旅 1 条，其余各 2），S-016 Agent-Reach search + read 核验标题/UP/时长；超级兔女郎公司只有试玩视频已如实放试玩；链接新窗口跳转，页面只显示标题不露 URL。
+- **保留未提交重写**：三款官方改名保留（星杯传说 / 忍者之夜 / 超级兔女郎公司）。
+- **验证**：本地 `.tmp\w009r4-verify.mjs` 两档 + file:// **63/63 PASS**（`.tmp\w009r6\verify-final.log`；L194 空断言改为采集正文、L254 段数断言改为按 end 段实际 chunk 数；注入 2 处错误反向 55/63 报红后恢复）；`pwa\precache.js` 升到 `20261224-03`（529 文件 / 88,119,845 B / 84.04 MB，含 191 张官方图）；线上 `.tmp\w009r6\online-verify.mjs` 两档 **16/16 PASS**（`.tmp\w009r6\online-verify-final.log`，数据 164,570 B，官方图 200）；截图 `.screenshots\w009r5_online_{1440x900,1920x1080}_{pick,brief,viewer,full}.png`。
+- **并发边界**：本会话只动 W-009 与对应文档/预缓存；未碰并发会话的 W-001/W-002/W-003/design-shell/ui/logo3.png/ui/dice_roll_card_game.wav；因并发未跟踪素材使 gen-precache 报 untracked，改在干净 worktree 用同脚本生成 precache 后回填并清理 worktree。
+- **留痕**：验收 ZY-120、项目坑 PIT-0126、总坑 P-488、总验收 Z-065、偏好 U-275；commit `aa20273` + `a1c2420` 已推 main。

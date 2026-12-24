@@ -50,6 +50,7 @@
 | PIT-0096 | 骰子玩家编号牌用底盘背景图贴下缘，被圆形裁剪与骰面压住；改独立角标 + 验收只认正面骰面盒、不同 3D 隐藏面 | W-003 掷骰子 | 2026-12-23 |
 | PIT-0106 | 设置页只留人数：不许把全部人数平铺在屏幕上，收进右上角单按钮点开选择、选完收起；旧设置抽屉 / 旧文案 / 旧流程控件要整段清除 | W-002 随机起始玩家 | 2026-12-23 |
 | PIT-0108 | 人数选项写死在静态 HTML + 菜单靠 max-content 撑宽：缺项/裁切难发现；改由 MIN–MAX 常量生成 + 固定宽度网格 + 逐项在视口内可命中断言 | W-002 随机起始玩家 | 2026-12-23 |
+| PIT-0119 | 准备/倒数/开始提示字太小、准备太短、无音效，玩家不知道什么时候开始；改固定槽位大字 + 4 秒准备 + 3/2/1 倒数 + 复用 wav 提示音并让计时与「开始」同一刻 | W-002 随机起始玩家 | 2026-12-24 |
 
 ## 条目模板
 
@@ -1084,3 +1085,107 @@
 - **改法**：data 加 `xia` 配置（3–10 人数档、官方 3–9 与 10 人提示、每人当局次数、初始 3 分、难度说明、16 题卡池）；页面加 `xiaCount/xiaHost/xiaTotalRounds/xiaScores/xiaRoles/xiaPhase/xiaHistory...`；`resetXiaGame()` 清轮次分数历史与 `modeRound`；完整阶段机（身份逐个查看→难度→看题→X02+倒计时仅显示答案→X02E 封答案→X03 发言→指认+质疑牌→公开计分→传左手边换身份换题→最终结算排名/赢家/每局记录/重开）；顶栏与舞台轮次统一用 `xiaRound` 并显示共 M 轮；修正 `xiaRoundMode` 笔误。
 - **预防 / 验收**：脚本用按钮从第 1 轮打到最终结算（5 人 10 轮），逐轮断言计分（猜中老实人双方+N、指到瞎掰人该人+N、质疑牌对瞎掰人+1/-1、给错老实人-3）、大聪明左移、身份重抽、题目不重复、顶栏第 N 轮、10 人提示不可开局、重开/重进清零、无官方别名、结算一屏可读。
 - **关联**：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`、`data\host-podium-data.js`、`.tmp\w007r65-xbw-verify.mjs`、`.screenshots\w007r65_xbw_*`、`F:\ai\zhuoyou\验收条件.md` ZY-113、总坑 `F:\ai\rule\踩坑归档.md` P-468。
+
+## PIT-0117 W-009 自测里两条断言形同虚设：一条恒真、一条恒假（2026-12-24 W-009）
+
+- **现象**：`.tmp\w009r5-verify-single.log` 报 47/49 PASS，两条 FAIL 都是「从该步起念到结尾并停在已念完 | n=2 st=已念完」；同时「21 款游戏…无未记录」这条显示 PASS，但 `manuals-data.js` 里有 47 行含「未记录」。
+- **根因**：① `.tmp\w009r4-verify.mjs` L254 断言写 `spoken.length >= 3`，但这一步只从第 9 段「结算流程」起念（该段 645 字被切成 2 句），长度恒为 2 → 恒假；② 同文件 L194 断言 `!/未记录/.test(JSON.stringify(allGames))`，而 `allGames` 每项只存 `id/name/bFilled/fFilled/secs/briefHasBold` 六个字段、不含任何正文 → 永远匹配不到「未记录」，恒真。
+- **改法**：第 ① 条改成按该段实际分句数断言（`>= 2` 或直接比对 `snapshot().texts` 条数）；第 ② 条把正文一并采集进 `allGames`（或改为遍历 `snapshot().brief/fields` 全量文本）再判「未记录」。
+- **预防 / 验收**：断言里被检测的文本必须确实在采集对象里；新增断言先做一次「故意注入错误看它会不会红」的反向验证；报 PASS 但同类数据里能搜到反例时，先怀疑断言而不是数据。
+- **关联**：`F:\ai\zhuoyou\.tmp\w009r4-verify.mjs` L194 / L254、`.tmp\w009r5-verify-single.log`、`F:\ai\zhuoyou\widgets\w-009-manual\data\manuals-data.js`、`F:\ai\zhuoyou\验收条件.md` ZY-114、总坑 `F:\ai\rule\踩坑归档.md` P-473。
+
+
+## PIT-0118 根目录备份与旧交接并存，下一棒易读到过时结论（2026-12-24 交接改造）
+
+- **现象**：项目根目录堆着 2026-12-13 的布局备份 JSON 11 个（约 40MB）、临时脚本 `_tmp_r27.js` 与 7 张未引用图片；`交接_总_20261221.md` 与 `交接文档.md` 两份「交接」并存，旧档仍写「配色重做待重开」「W-006 v1.3」等 12-21 的过时状态；W-005 目录另有 6 份旧交接 v1~v6。
+- **根因**：历史备份只放根目录不归档、旧交接只「保留」不标作废，没有唯一现行入口与清单。
+- **改法**：按 `F:\ai\rule\交接模板.md` 重写唯一现行 `F:\ai\zhuoyou\交接文档.md`；旧交接与根目录无引用备份 / 临时脚本 / 图片全部移 `F:\ai\zhuoyou\_archive\` 并写 `F:\ai\zhuoyou\_archive\README.md`（原路径→归档路径→原因）；交件前跑 `F:\ai\rule\tools\handoff_check.py` 必须 PASS。
+- **预防 / 验收**：根目录只留现行入口与运行必需文件；任何「保留旧版」一律进 `_archive\`；接手先读唯一现行交接，不看归档旧档；`handoff_check.py` 章节 10/10、缺失路径 0。
+- **关联**：`F:\ai\rule\交接模板.md`、`F:\ai\rule\tools\handoff_check.py`、`F:\ai\zhuoyou\交接文档.md`、`F:\ai\rule\踩坑归档.md` P-478、`F:\ai\rule\总验收条件.md` Z-059。
+
+
+## PIT-0119 准备/倒数/开始提示字太小、准备太短、没有音效，玩家不知道什么时候开始（2026-12-24 W-002）
+
+- 日期：2026-12-24
+- 场景：W-002 随机起始玩家在真实桌边试玩后的反馈
+- 现象：放满手指后主行「请在心中默数到第 X 秒时松手」，下面只有 18px 的「准备」，1.2s 就变成 23px 的「开始」，全程没有声音；玩家刚把默数文案读完就突然进入计时，不知道该从哪一刻开始默数。
+- 原因：把「准备/开始」当装饰性小字处理（18px / 23px / 1200ms / 900ms），没有按「关键时机提示」给足可读字号与停留时间；提示音只有揭晓时的琶音，准备与开始没有任何听觉标记；计时起点虽然在 `enterGo` 设置，但没有和画面/声音形成同一刻的强提示。
+- 处理：① 准备/倒数/开始共用固定高度槽位（`clamp(112px,20vh,220px)`），字号放大到 82.8/130.5/103.5px（1440×900）与 99.4/156/124px（1920×1080），主行同步放大到 37.8/44px；② 准备停留 4000ms → 倒数 3/2/1 每拍 800ms → 开始 900ms，`enterGo` 里 `holdStartAt`、`renderAll()`、`sfxPlay('confirm')` 同一刻；③ 复用 W-007 阿瓦隆现有 `pick/click/confirm.wav`，按 click 基准峰值折算 volume 0.47/1.00/0.55；④ 准备或倒数中任一手指导起即清定时器退回等待，不触发开始。
+- 预防 / 验收：凡是「让玩家在某一刻做动作」的提示，必须同时满足三件：字一眼可见（≥主文案 2 倍）、停留按读完+反应给足（本次 4.0s+2.4s 倒数）、提示音与动作起点同一刻；验收用 MutationObserver + 音效事件时间戳核对 DOM 出现 / 音效触发 / `holdStartAt` 三者差值，并逐阶段比较 mainRect 与槽位布局高宽为 0 位移。
+- 同类排查：W-001 回合倒计时、W-003 掷骰子、W-007 主持台播报/倒计时均已检查为有独立提示与音效（**不适用**）；以后新增「准备→开始」「倒计时→开始」类流程（**可能触发**）。
+- 关联：`F:\ai\zhuoyou\widgets\w-002-start-player\design-start-player.html`、`F:\ai\zhuoyou\验收条件.md` ZY-115、总坑 `F:\ai\rule\踩坑归档.md` P-481、偏好 `F:\ai\rule\偏好.md` U-270。
+
+## PIT-0120 各工具音效增益各写各的、无统一响度基准，W-004/W-006/W-001/W-008/W-005 实测远低于阿瓦隆点击音（2026-12-24）
+
+- 日期：2026-12-24
+- 场景：全站音效音量统一（基准＝W-007 主持台阿瓦隆 `click.wav`）
+- 现象：W-004 / W-006 加减分与到分音峰值只有 0.045–0.049、最大 50ms RMS 0.011–0.014；W-001 tick 峰值 0.038 / 0.011；W-008 tick 峰值 0.0685 / 0.0157；W-005 click 以 volume 0.62 播峰值 0.108 / 0.014，比基准 click.wav（峰值 0.453 / 最大50ms 0.096）低 8–28 dB。
+- 原因：全站音效机制不统一（WebAudio 合成、`new Audio` 播 wav/mp3、master 增益），增益各自按感觉写，没按同口径实测对齐；只有 W-007 瞎掰王合成音与 W-002 提示音做过基准折算。
+- 处理：逐条按实测比例改增益/volume（W-001 tick 0.04→0.35、start 0.15→0.26；W-004/W-006 加减分 0.05/0.032→0.43/0.27 与 0.42/0.27、到分→0.36/0.32/0.27、球→0.45/0.44；W-005 默认 0.62→1、wheelStart/wheelTick/roll/pai→1、rank234 0.5/0.55/0.6→0.72/0.76/0.8、rank1 0.75→1，源页与 index.html 同步；W-008 tick 0.13→0.78、chime 0.26→0.44，master 0.55 不动）；未改 master（W-008 保持）、未改音频文件；源文件满音量仍不达标的（W-005 click / pai / wheelStop）列缺口不硬凑。
+- 预防 / 验收：新增或改音效必须附「工具 → 音效 → 原增益/新增益 → 改前改后峰值 + 最大50ms RMS + 削波」对照表，与阿瓦隆 click 基准差 ≤3 dB、削波 0；多会话并行只改点名文件，不碰并发会话正在改的 W-003（改为播 `ui\dice_roll_card_game.wav` 实测峰值 0.9656 / 最大50ms 0.3835，峰值比基准高 6.6 dB、最大50ms RMS 比基准高 12.1 dB，发版前复核）。
+- 同类排查：W-001 / W-004 / W-005（源页 + index）/ W-006 / W-008 已逐条对齐（**已触发**）；W-002 / W-007 已同档、W-009 无音效（**不适用**）；W-003 并发改动（**可能触发**）。
+- 关联：`F:\ai\zhuoyou\.tmp\zhuoyou-sfx-measure.mjs`、`zhuoyou-sfx-before.json`、`zhuoyou-sfx-after.json`、`zhuoyou-sfx-verify.mjs`（33/33）、`F:\ai\zhuoyou\验收条件.md` ZY-116、`F:\ai\rule\踩坑归档.md` P-482、`F:\ai\rule\总验收条件.md` Z-061、`F:\ai\rule\偏好.md` U-271。
+
+
+
+## PIT-0121 iPad/Safari 忽略 HTMLMediaElement.volume，音量拉杆 1–99 档听不出变化（2026-12-24）
+
+- 日期：2026-12-24
+- 场景：W-007 主持台两游戏音量拉杆
+- 现象：只有拉到 0 时 BGM 静音，1–99 档听感无变化；源码里 `el.volume` 数值确实在变，桌面 Chrome 正常。
+- 原因：iPad / iOS Safari 忽略 `HTMLAudioElement.volume` setter（读恒为 1），旧实现只有 0 档会走到 `el.pause()` 才静音；另音效只跟 BGM 静音开关联动、无独立音量。
+- 处理：建 `AudioContext`，用 `bgmGain` / `sfxGain` 两个 GainNode 做总线（`createMediaElementSource` 接入 BGM 音轨、阿瓦隆 wav 池；瞎掰王合成音直接接 sfxGain），媒体元素 `volume=1`；两拉杆独立写增益；无 WebAudio 环境退回 `el.volume`。
+- 预防 / 验收：任何需要调音量的页面一律以实际输出增益（GainNode 值 + 真实经总线 Analyser RMS）实测 0/25/50/75/100 五档，并做一次「屏蔽 el.volume setter」的 iOS 模拟验证；不能只看 `el.volume` 或状态变量。
+- 关联：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`、`.tmp\w007r66-audio-verify.mjs`（42/42）、`.tmp\w007r66-audio.log`、`F:\ai\zhuoyou\验收条件.md` ZY-117、`F:\ai\rule\踩坑归档.md` P-483、`F:\ai\rule\总验收条件.md` Z-062、`F:\ai\rule\偏好.md` U-272。
+
+## PIT-0122 口吻行按钮 inline-flex 居中导致主字与说明小字基线错开、上方行不同字号基线不齐（2026-12-24）
+
+- 日期：2026-12-24
+- 场景：W-007 主持台「默认口吻」三颗按钮（阿瓦隆配置页、瞎掰王讲解台）
+- 现象：按钮里主字与 `<small>` 说明小字各自按盒高居中，小字视觉上浮/错位；瞎掰王人数行 8 颗在 1440×900 换行，把默认口吻行挤到第三行。
+- 原因：`.chip` 用 inline-flex + align-items:center 单独居中每个子项，不同字号基线不共线；主字字号（12px）又低于上方行（12.5/13px）；瞎掰王人数行宽度差 0.1px 换行。
+- 处理：`.step{align-items:baseline}`；`.step .chip` 改 inline-block + line-height=内容高（阿瓦隆 34px / 瞎掰王 20px），主字与 `<small>` 自然共基线；默认口吻主字字号与上方行一致；瞎掰王人数 ≥1360 压紧 padding 4px / gap 4px 保持单行；三段文案原字不动。
+- 预防 / 验收：对齐类问题用「零宽 inline-block 探针」实测基线坐标（标签/主字/小字与行内偏移差 ≤0.8px），并两套皮肤、两档视口各测一次；不能只看盒子 top。
+- 关联：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`、`.tmp\w007r66-ui-verify.mjs`（44/44）、`.tmp\w007r66-ui.log`、`F:\ai\zhuoyou\验收条件.md` ZY-117、`F:\ai\rule\踩坑归档.md` P-484、`F:\ai\rule\偏好.md` U-272。
+
+
+## PIT-0123 骰面贴图引用路径变了又并发切图：根目录 1～6.png 中途消失，页面全 404；缺图兜底验收还被 SW 缓存蒙混（2026-12-24 W-003）
+
+- 日期：2026-12-24
+- 场景：W-003 掷骰子接用户骰面贴图（按 1～6 命名），多会话并行改仓库 + 另一会话正在切图。
+- 现象：开工时 `F:\ai\zhuoyou\ui\1.png～6.png` 存在（264×264）；验收跑到一半全部 6 张 404，页面贴图探针全失败；随后实查最终切图输出到了 `F:\ai\zhuoyou\ui\骰子\1.png～6.png`（320×316，82～107 KB），根目录旧图已被移走。补测「缺一张/全缺回退默认样式」时，即使 `Network.setBlockedURLs` 已阻断，页面仍加载出贴图（假通过）——PWA Service Worker 先给缓存、后台更新（sw.js stale-while-revalidate），阻断网络前已被缓存。
+- 根因：① 把用户口头说的「ui 下」当成根目录写死，切图会话按素材目录落子目录且替换了旧图；② 兜底验收没绕开 SW/HTTP 缓存，测的不是真实缺图路径。
+- 处理：改为候选基路径 `['../../ui/骰子/', '../../ui/']`，每个候选「六张全有（naturalWidth>0）」才启用，缺任一 → 换下一候选 → 全无则整体回退默认 `.theme-solid` SVG+数字；贴图地址由 JS 写 `--face-tex-1..6` 再挂 `has-face-tex`，CSS 只作用 `.d6`（D4～D20 保持默认）。兜底验收改用 `Network.setBlockedURLs`（按 URL 编码后的中文目录路径 + 通配）+ `Network.setCacheDisabled(true)` + `Network.setBypassServiceWorker(bypass:true)`，实阻断 `3.png` 与全部 12 个候选 URL 两种场景。
+- 预防：接外部素材前先用 `Get-ChildItem` / `Test-Path` 核实**当前真实路径与尺寸**并写成多候选接口；不要只信任务描述里的目录；贴图类一律「全体就绪才切换、缺一整体回退默认视觉」；缺图兜底验收必须禁用缓存 + bypass SW，并保存断网/阻断后的截图。
+- 同类排查：本项目其它新接素材页（W-007 的 wav 池、W-008 切图）均已是固定同目录且已验收（**不适用**）；以后任何「等另一会话产出素材再接」的页面（**可能触发**）。
+- 关联：`F:\ai\zhuoyou\widgets\w-003-dice-roller\design-dice-roller.html`、`.tmp\w003-wav-face-verify.mjs`（75/75）、`.screenshots\w003-wav-face\09-fallback-missing-3-1440x900.png`、`10-fallback-all-missing-1440x900.png`、`F:\ai\zhuoyou\验收条件.md` ZY-118。
+
+## PIT-0124 骰子落定面验收踩两坑：3D 骰子 elementsFromPoint 命中错面；无头 --disable-gpu 下 CSS 过渡被节流，800ms 兜底先于渲染帧（2026-12-24 W-003）
+
+- 日期：2026-12-24
+- 场景：W-003 换贴图后自动断言「落定显示面 == 随机结果」与「滚动+落定总时长对齐 wav」。
+- 现象：① 8 颗骰子全掷后 `elementsFromPoint(中心).find(.die-face)` 8 颗全返回面 1，单颗 6 次里有 1 次返回旧面 3（截图也是旧面），但 `state.last` 与 `style.transform` 目标都是新结果；② 时间脚本先测到音频 ended 比 DOM 落定晚 30～80 ms，换 MediaElementSource 后又变成早 17～44 ms；③ 无头 Chrome 有些轮次 computed transform 一直停在旧值、`transitionend` 不触发，`roll()` 走库内 800ms 超时兜底，导致快照已出结果但落定帧未画完。
+- 根因：① 3D `preserve-3d` 下 hit-test 不按视觉前后排序，会命中背面/旧面不可信；② 无头无 GPU/后台页时 CSS 过渡依赖合成帧推进，帧被节流时不触发 `transitionend`；`getComputedStyle` 读到的可能是未推进的动画值；③ 音频事件时间受播放管线（HTMLMediaElement 定时 vs WebAudio 时钟）影响，单次差 40ms 属帧/管线粒度。
+- 处理：① 结果一致性改核 `.dice-result` 内联 `style.transform` 与 d6 六种 viewRotations 的精确映射（+ 截图目视核对点面，8 人多次覆盖 1～6）；② 时间对齐单独用 MutationObserver（is-rolling）+ `.dice-result` transitionend + 媒体 playing/ended 事件日志，多跑 3 次看区间，不拿单次差值下结论；③ 测试浏览器加 `--disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows`，关键截图前等 700ms 让合成帧追上；④ 真实用户页面不受 headless 节流影响。
+- 预防：3D/变换类状态验收一律先核对 DOM 的目标值（inline style / 类名 / 数据状态），再以截图目视作视觉证据，不用 `elementsFromPoint` 判断 3D 可见面；无头自动化里过渡时长/落定时间要对多次取区间并把测试环境的帧节流写进报告。
+- 同类排查：W-003 骰子落定/翻转动画（**已触发**）；以后任何用无头 Chrome 验 CSS 过渡/3D 页面（**可能触发**，同法取目标值 + 截图）；纯 2D 固定布局探针（**不适用**）。
+- 关联：`F:\ai\zhuoyou\widgets\w-003-dice-roller\design-dice-roller.html`、`.tmp\w003-timing-measure.mjs`、`.tmp\w003-face-debug.mjs`、`.tmp\w003-wav-face-verify.mjs`（75/75）、`F:\ai\zhuoyou\验收条件.md` ZY-118。
+
+## PIT-0125 改默认音量只改初始化一处，静音恢复与「自动」仍回旧默认 70%（2026-12-24 W-007）
+
+- 日期：2026-12-24
+- 场景：W-007 主持台 BGM 默认音量从 70% 改 60%
+- 现象：同一默认值 0.7 写在 `S.bgmCap/bgmLastVol` 初值、`bgmShownVol()` 兜底、喇叭键恢复兜底、`bgmAuto` 复位 4 处；只改初值的话首屏是 60%，但静音后恢复或点「自动」会跳回 70%。
+- 原因：默认值没有单一来源，状态初始化、兜底、交互复位各写一份字面量。
+- 处理：4 处 0.7 全部改 0.6（L1048 / L2668 / L3464 / L3476）；`sfxVol` 那路未动。
+- 预防 / 验收：改默认值前 `Grep` 旧数值列清单并全部同步；改后实测首屏默认 + 静音→恢复 + 自动/复位路径都回到新默认，同时确认无关那路（音效 100% / sfxGain 1）未变。
+- 关联：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`、`.tmp\w007r68-bgm60-verify.mjs`（24/24）、`F:\ai\zhuoyou\验收条件.md` ZY-119、`F:\ai\rule\踩坑归档.md` P-487、`F:\ai\rule\总验收条件.md` Z-064、`F:\ai\rule\偏好.md` U-274。
+
+
+## PIT-0126 W-009 官方图查看器自测不等图加载完就翻页/关闭 + 空 src 计破图 + 慢网截图早于背景图（2026-12-24）
+
+- 现象：本地 63/63 后线上首测 12/16：viewer `loaded=false` 且 reqFails 报 `net::ERR_ABORTED`；`file://` 首屏 `bad=1`；线上首轮截图背景/图标全白。
+- 根因：① 翻页/关闭立即改 `img.src` 会中断未完成图片请求；② 查看器 `<img>` 初始无 src，被 `!complete || !naturalWidth` 判成破图；③ 线上 GitHub Pages 慢（背景图 2.89MB 约 70KB/s），截图与断言早于 CSS 背景图下载完成（同类 PIT-0066 / ZY-036）。
+- 处理：查看器 img 初始放 1×1 data URI 占位、关闭时重置；测试轮询 `img.complete && img.naturalWidth>0` 再翻页/关闭；截图前与首屏断言前先预载 CSS 背景/边框图并等待（最长 90s）。
+- 以后怎么检查：图片弹层/查看器一律等目标图加载完成再操作或关闭；空 src 的 img 不能直接算破图（给占位或用可见性过滤）；线上慢网先预载背景/边框图再截图（同 PIT-0066）；区分网络慢导致的超时与功能失败。
+- 关联：`F:\ai\zhuoyou\widgets\w-009-manual\design-manual.html`、`.tmp\w009r4-verify.mjs`、`.tmp\w009r6\online-verify.mjs`、`F:\ai\zhuoyou\验收条件.md` ZY-120、`F:\ai\rule\踩坑归档.md` P-488、`F:\ai\rule\总验收条件.md` Z-065。
