@@ -150,16 +150,16 @@ body::after{
   filter:saturate(1.06) brightness(1.02);
 }
 .entry:active{transform:translateY(0) scale(.99)}
-/* 9 张卡统一单色半透明底（不用渐变）；色相跟各自图标主色一致，alpha .88 压住砖墙白缝 */
-.entry:nth-child(1){background:rgba(45,91,122,.88)}    /* 回合倒计时 · 蓝 */
-.entry:nth-child(2){background:rgba(178,36,41,.88)}    /* 随机起始玩家 · 红 */
-.entry:nth-child(3){background:rgba(107,82,20,.88)}    /* 掷骰子 · 琥珀 */
-.entry:nth-child(4){background:rgba(36,94,86,.88)}     /* 璀璨宝石宝可梦 · 青绿 */
-.entry:nth-child(5){background:rgba(60,94,53,.88)}     /* 日麻牌局助手 · 绿 */
-.entry:nth-child(6){background:rgba(102,73,133,.88)}   /* 计分器 · 紫 */
-.entry:nth-child(7){background:rgba(133,71,35,.88)}    /* 主持台 · 橙褐 */
-.entry:nth-child(8){background:rgba(58,94,79,.88)}     /* 转指针 · 薄荷 */
-.entry:nth-child(9){background:rgba(21,93,135,.88)}    /* 说明书 · 蓝青 */
+/* 9 张卡统一双色半透明渐变（最多两色）：起点 = 各自图标主色，终点 = 全站墨色 #291d17，alpha 统一 .79；卡名落在下端深色端压住砖墙白缝 */
+.entry:nth-child(1){background:linear-gradient(180deg,rgba(45,91,122,.79),rgba(41,29,23,.79))}    /* 回合倒计时 · 蓝 */
+.entry:nth-child(2){background:linear-gradient(180deg,rgba(178,36,41,.79),rgba(41,29,23,.79))}    /* 随机起始玩家 · 红 */
+.entry:nth-child(3){background:linear-gradient(180deg,rgba(107,82,20,.79),rgba(41,29,23,.79))}    /* 掷骰子 · 琥珀 */
+.entry:nth-child(4){background:linear-gradient(180deg,rgba(36,94,86,.79),rgba(41,29,23,.79))}     /* 璀璨宝石宝可梦 · 青绿 */
+.entry:nth-child(5){background:linear-gradient(180deg,rgba(60,94,53,.79),rgba(41,29,23,.79))}     /* 日麻牌局助手 · 绿 */
+.entry:nth-child(6){background:linear-gradient(180deg,rgba(102,73,133,.79),rgba(41,29,23,.79))}   /* 计分器 · 紫 */
+.entry:nth-child(7){background:linear-gradient(180deg,rgba(133,71,35,.79),rgba(41,29,23,.79))}    /* 主持台 · 橙褐 */
+.entry:nth-child(8){background:linear-gradient(180deg,rgba(58,94,79,.79),rgba(41,29,23,.79))}     /* 转指针 · 薄荷 */
+.entry:nth-child(9){background:linear-gradient(180deg,rgba(21,93,135,.79),rgba(41,29,23,.79))}    /* 说明书 · 蓝青 */
 .e-ico{
   width:68px;height:68px;border-radius:50%;
   display:block;
