@@ -45,7 +45,14 @@ async function main() {
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: URL });
   await sleep(3500);
-  const evalJS = async expr => { const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }); if (r.result.exceptionDetails) return 'ERR ' + JSON.stringify(r.result.exceptionDetails); return r.result.result.value; };
+  const evalJS = async expr => {
+    let code = expr;
+    const t = String(expr).trim();
+    if (/^(var|const|let)\s/.test(t) && t.indexOf('return') >= 0 && t.indexOf('(function') !== 0) code = '(function(){' + t + '})()';
+    const r = await send('Runtime.evaluate', { expression: code, returnByValue: true, awaitPromise: true });
+    if (r.result.exceptionDetails) return 'ERR ' + JSON.stringify(r.result.exceptionDetails);
+    return r.result.result.value;
+  };
   const pageData = JSON.parse(await evalJS(`JSON.stringify({D:window.HOST_PODIUM_DATA, LN:window.W007_LINES})`));
   const D = pageData.D, LN = pageData.LN;
   const quest = D.games.find(g => g.id === 'quest');
@@ -352,6 +359,127 @@ async function main() {
   check('玩家视角', '三次任务成功（无猎手）自动记赢家=正义方（三次任务成功）', { cur: 'T23', winner: 'good', winHow: '三次任务成功' }, JSON.parse(winNoHunter));
   const winHunter = await evalJS(`(function(){var s=window.__w007,a=window.__w007Api; a.resetNewGame(); s.boardId='recommended'; s.picked={}; s.count=6; s.good=2; a.afterJudge(true); return JSON.stringify({cur:s.curId,winner:s.winner});})()`);
   check('玩家视角', '三次任务成功（有猎手）先不记赢家，等猎杀判定', { cur: 'T24', winner: null }, JSON.parse(winHunter));
+
+  // ===== 14. 瞎掰王（口头解释版 · 纯主持流程）定档 vs 页面 =====
+  const xs = spec.xia;
+  const xg = D.games.find(g => g.id === 'xiabaiwang');
+  const xcfg = xg.xia;
+  const xiaAnswers = (xcfg.cards || []).map(c => c.answer);
+  check('瞎掰王', '人数档位', xs.counts, xg.counts);
+  check('瞎掰王', '官方支持人数与 10 人提示', { min: xs.officialMin, max: xs.officialMax, hint: xs.overMaxHint }, { min: xcfg.officialMin, max: xcfg.officialMax, hint: xcfg.overMaxHint });
+  check('瞎掰王', '每人当大聪明次数', xs.perHost, xcfg.perHost);
+  const xiaTotalExp = {}; for (const c of xs.validCounts) xiaTotalExp[c] = c * xcfg.perHost[c];
+  check('瞎掰王', '总局数按人数算', xs.totalRounds, xiaTotalExp);
+  check('瞎掰王', '初始分与称呼', { initScore: xs.initScore, roles: xs.roles }, { initScore: xcfg.initScore, roles: xcfg.roles });
+  check('瞎掰王', '难度三档', xs.difficulties, xcfg.difficulties);
+  check('瞎掰王', '看答案计时档位与默认', { choices: xs.countdown.choices, def: xs.countdown.def }, { choices: D.audio.countdown.choices, def: D.audio.countdown.def });
+  check('瞎掰王', '流程步骤与计分/私密红线定档', true, xs.steps.length >= 11 && /猜中老实人/.test(xs.scoring.accuseHonest) && /瞎掰人/.test(xs.scoring.accuseBluffer) && /大聪明 \+1/.test(xs.scoring.doubtBluffer) && /大聪明 -3/.test(xs.scoring.doubtHonest) && xs.privacy.identityPrompt === '请把身份牌发下，各自私下查看后扣好' && xs.privacy.answerPrompt === '请把答案给老实人看一眼，看完收回');
+  const pageXSeg = {};
+  for (const s of D.audio.segments) if (/^X/.test(s.id)) pageXSeg[s.id] = s;
+  for (const sid of Object.keys(xs.segments)) {
+    const sp = xs.segments[sid], ps = pageXSeg[sid];
+    if (!ps) { check('瞎掰王每段', sid + ' 段存在', true, false); continue; }
+    const lns = LN.segments[sid] || { ids: [], tip: null };
+    const expLines = sp.lines.map(l => ({ id: l.id, text: l.text, duration: l.duration, pauseAfter: l.pauseAfter }));
+    const actLines = lns.ids.map((lid, i) => ({ id: lid, text: LN.lines[lid] && LN.lines[lid].t, duration: LN.lines[lid] && LN.lines[lid].d, pauseAfter: (ps.p && ps.p[i]) || 0 }));
+    check('瞎掰王每段', sid + ' 全部台词原文/音频时长/句后停顿', expLines, actLines);
+    check('瞎掰王每段', sid + ' 元信息(阶段/名称/动作/条件/主持人要做)', { phase: sp.phase, label: sp.label, act: sp.act, condition: sp.condition, hostAct: sp.hostAct }, { phase: ps.phase, label: ps.label, act: ps.act, condition: ps.if || null, hostAct: ps.hostAct || null });
+    check('瞎掰王每段', sid + ' 规则提醒', sp.tip ? { id: sp.tip.id, text: sp.tip.text } : null, ps.tip ? { id: lns.tip, text: ps.tip } : null);
+    check('瞎掰王每段', sid + ' 手动推进（不自动跳段）', false, !!ps.auto);
+  }
+  await evalJS(`(function(){ window.__w007Api.enterGame('xiabaiwang'); return true; })()`); await sleep(250);
+  const xEnter = JSON.parse(await evalJS(`JSON.stringify({ game:window.__w007.gameId, view:window.__w007.view, count:window.__w007.xiaCount, total:window.__w007.xiaTotalRounds, start:!!document.getElementById('xiaStart') })`));
+  check('瞎掰王主持流程', '进入讲解台：瞎掰王、默认 5 人 / 总局数 10 / 可开始', { game: 'xiabaiwang', view: 'console', count: 5, total: 10, start: true }, xEnter);
+  await evalJS(`document.getElementById('xiaStart').click()`); await sleep(200);
+  const xStep1 = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'), D=window.HOST_PODIUM_DATA; var xg=D.games.find(function(g){return g.id==='xiabaiwang'}); return JSON.stringify({ cur:S.curId, round:S.xiaRound, host:S.xiaHost, smart:S.xiaSmart, peek:document.querySelectorAll('[data-xia-peek]').length, badCls:document.querySelectorAll('.xia-peek,.xia-answer,.xia-rolecard,.xia-card-box').length, text:st?st.innerText:'', body:document.body.innerText, answers:xg.xia.cards.map(function(c){return c.answer;}) })`));
+  check('瞎掰王主持流程', 'X01 身份确认：只提示「请把身份牌发下，各自私下查看后扣好」，无逐个查看身份/盖回入口与牌面', { cur: 'X01T', round: 1, host: 1, smart: 1, peek: 0, badCls: 0, prompt: true, leak: false }, { cur: xStep1.cur, round: xStep1.round, host: xStep1.host, smart: xStep1.smart, peek: xStep1.peek, badCls: xStep1.badCls, prompt: /请把身份牌发下，各自私下查看后扣好/.test(xStep1.text), leak: xStep1.badCls > 0 || xStep1.answers.some(a => xStep1.body.indexOf(a) >= 0) });
+  await evalJS(`document.getElementById('nextBtn').click()`); await sleep(140);
+  const xIdPanel = JSON.parse(await evalJS(`var S=window.__w007, b=document.getElementById('xiaToDifficulty'); return JSON.stringify({ phase:S.xiaPhase, peek:document.querySelectorAll('[data-xia-peek]').length, badCls:document.querySelectorAll('.xia-peek,.xia-answer,.xia-rolecard,.xia-card-box').length, btn:!!b, disabled:b?b.disabled:null, text:document.getElementById('stage').innerText })`));
+  check('瞎掰王主持流程', '身份确认面板：不再要求逐个确认，提示发牌看牌后可直接点按钮进选难度', { phase: 'identity', peek: 0, badCls: 0, btn: true, disabled: false, prompt: true }, { phase: xIdPanel.phase, peek: xIdPanel.peek, badCls: xIdPanel.badCls, btn: xIdPanel.btn, disabled: xIdPanel.disabled, prompt: /请把身份牌发下，各自私下查看后扣好/.test(xIdPanel.text) });
+  await evalJS(`document.getElementById('xiaToDifficulty').click()`); await sleep(120);
+  const xDiff = JSON.parse(await evalJS(`var S=window.__w007; var bs=[...document.querySelectorAll('[data-xia-diff]')]; return JSON.stringify({ phase:S.xiaPhase, n:bs.length, text:document.getElementById('stage').innerText })`));
+  check('瞎掰王主持流程', '大聪明选难度：三档按钮 1/2/3 与规则说明齐全', { phase: 'difficulty', n: 3, d1: true, d2: true, d3: true }, { phase: xDiff.phase, n: xDiff.n, d1: /提供一个真实的类别提示/.test(xDiff.text), d2: /三个类别提示，只有一个是真的/.test(xDiff.text), d3: /没有类别提示/.test(xDiff.text) });
+  await evalJS(`document.querySelector('[data-xia-diff="1"]').click()`); await sleep(120);
+  const xQ = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ phase:S.xiaPhase, diff:S.xiaDifficulty, badCls:document.querySelectorAll('.xia-answer,.xia-card-box,.xia-term,.xia-peek').length, text:st.innerText })`));
+  check('瞎掰王主持流程', '题卡步骤：提示换未用过的新题卡并展示词语/按难度给类别提示，不显示题面与答案', { phase: 'question', diff: 1, badCls: 0, prompt: true, hint: true }, { phase: xQ.phase, diff: xQ.diff, badCls: xQ.badCls, prompt: /请换一张本轮之前没用过的新题卡/.test(xQ.text), hint: /1 个真实的类别提示/.test(xQ.text) && !xiaAnswers.some(a => xQ.text.indexOf(a) >= 0) });
+  await evalJS(`document.getElementById('xiaToAnswer').click()`); await sleep(180);
+  const xA = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ cur:S.curId, badCls:document.querySelectorAll('.xia-answer,.xia-card-box,.xia-term,.xia-peek').length, text:st.innerText })`));
+  check('瞎掰王主持流程', 'X02 看答案段：只显示主持提示「请把答案给老实人看一眼，看完收回」，不显示正确答案', { cur: 'X02T', badCls: 0, prompt: true, leak: false }, { cur: xA.cur, badCls: xA.badCls, prompt: /请把答案给老实人看一眼，看完收回/.test(xA.text), leak: /仅老实人查看/.test(xA.text) || xiaAnswers.some(a => xA.text.indexOf(a) >= 0) });
+  await evalJS(`document.getElementById('nextBtn').click()`); await sleep(200);
+  const xCd = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ mode:S.mode, cdTotal:S.cdTotal, cdLeft:S.cdLeft, badCls:document.querySelectorAll('.xia-answer,.xia-card-box,.xia-term').length, text:st.innerText })`));
+  check('瞎掰王主持流程', 'X02 播完点下一步才进入看答案计时；倒计时页只有秒数与主持提示，不显示正确答案', { mode: 'cd', cdTotal: 20, cdLeft: 20, badCls: 0, prompt: true, leak: false }, { mode: xCd.mode, cdTotal: xCd.cdTotal, cdLeft: xCd.cdLeft, badCls: xCd.badCls, prompt: /请把答案给老实人看一眼，看完收回/.test(xCd.text) && /本轮计时/.test(xCd.text), leak: xiaAnswers.some(a => xCd.text.indexOf(a) >= 0) });
+  await evalJS(`document.getElementById('cdSkip').click()`); await sleep(180);
+  const xE = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ cur:S.curId, phase:S.xiaPhase, text:st.innerText, badCls:document.querySelectorAll('.xia-answer,.xia-card-box,.xia-term').length })`));
+  check('瞎掰王主持流程', '提前结束进入 X02E 题卡翻回：提示收回题卡/确认答案盖住；X02E 为手动段', { cur: 'X02E', manual: true, prompt: true, badCls: 0 }, { cur: xE.cur, manual: !pageXSeg['X02E'].auto, prompt: /请让老实人把题卡翻回正面放回桌上，确认答案已盖住/.test(xE.text), badCls: xE.badCls });
+  await evalJS(`document.getElementById('nextBtn').click()`); await sleep(160);
+  const xT = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ cur:S.curId, text:st.innerText, badCls:document.querySelectorAll('.xia-answer,.xia-card-box,.xia-term').length })`));
+  check('瞎掰王主持流程', 'X03 轮流解释与追问：从大聪明左手边排发言顺序，提示可追问与质疑牌，不显示答案', { cur: 'X03T', order: true, prompt: true, badCls: 0, leak: false }, { cur: xT.cur, order: /发言顺序（从大聪明左手边开始）：P2 → P3 → P4 → P5/.test(xT.text), prompt: /大聪明可以随时追问/.test(xT.text) && /按顺序请每位玩家解释词语/.test(xT.text), badCls: xT.badCls, leak: xiaAnswers.some(a => xT.text.indexOf(a) >= 0) });
+  await evalJS(`document.getElementById('nextBtn').click()`); await sleep(160);
+  const xAcc = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'), b=document.getElementById('xiaAccuseConfirm'); return JSON.stringify({ phase:S.xiaPhase, disabled:b?b.disabled:null, seats:[...document.querySelectorAll('[data-xia-accuse]')].map(function(x){return x.dataset.xiaAccuse;}), kinds:document.querySelectorAll('[data-xia-accuse-kind]').length, badCls:document.querySelectorAll('.xia-answer,.xia-rolecard,.xia-term').length, text:st.innerText })`));
+  check('瞎掰王主持流程', '指认老实人与质疑牌面板：只列座位，不显示身份答案；未填完不可结算', { phase: 'accuse', disabled: true, seats: '2,3,4,5', kinds: 0, badCls: 0 }, { phase: xAcc.phase, disabled: xAcc.disabled, seats: xAcc.seats.join(','), kinds: xAcc.kinds, badCls: xAcc.badCls });
+  // 第 1 轮：难度 1，指认 P3 是老实人（猜中），质疑 P4 是瞎掰人（给对）
+  await evalJS(`(function(){var c=function(s){var e=document.querySelector(s); if(e) e.click();}; c('[data-xia-accuse="3"]'); c('[data-xia-accuse-kind="honest"]'); c('[data-xia-doubt="4"]'); c('[data-xia-doubt-kind="bluffer"]'); return true;})()`); await sleep(100);
+  const xAccFill = JSON.parse(await evalJS(`var b=document.getElementById('xiaAccuseConfirm'), h=document.getElementById('xiaAccuseHint'); return JSON.stringify({ disabled:b?b.disabled:null, hint:h?h.textContent:'', kindN:document.querySelectorAll('[data-xia-accuse-kind]').length, doubtKindN:document.querySelectorAll('[data-xia-doubt-kind]').length })`));
+  check('瞎掰王主持流程', '主持核对身份牌报入：指认/质疑牌各追加身份确认选项，填完解锁结算', { disabled: false, kindN: 2, doubtKindN: 2, hint: true }, { disabled: xAccFill.disabled, kindN: xAccFill.kindN, doubtKindN: xAccFill.doubtKindN, hint: /指认 P3（老实人，猜中）/.test(xAccFill.hint) && /质疑牌给 P4（瞎掰人，给对）/.test(xAccFill.hint) });
+  await evalJS(`document.getElementById('xiaAccuseConfirm').click()`); await sleep(160);
+  const xRes1 = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ phase:S.xiaPhase, scores:S.xiaScores, history:S.xiaHistory, text:st.innerText, badCls:document.querySelectorAll('.xia-answer,.xia-rolecard,.xia-term').length, body:document.body.innerText })`));
+  check('瞎掰王主持流程', '第 1 轮计分：猜中老实人 大聪明+1/老实人+1，质疑对瞎掰人 大聪明+1/对方-1', { phase: 'result', scores: { 1: 5, 2: 3, 3: 4, 4: 2, 5: 3 }, badCls: 0, leak: false }, { phase: xRes1.phase, scores: xRes1.scores, badCls: xRes1.badCls, leak: xRes1.badCls > 0 || xiaAnswers.some(a => xRes1.body.indexOf(a) >= 0) });
+  check('瞎掰王主持流程', '本局结算只显示分数变动与主持口头公布答案提示，不公开身份牌面与答案', { honest: true, doubt: true, prompt: true, leak: false }, { honest: /猜中老实人/.test(xRes1.text) && /大聪明 \+1/.test(xRes1.text), doubt: /给对了/.test(xRes1.text), prompt: /请按实体题卡口头公布正确答案/.test(xRes1.text), leak: xiaAnswers.some(a => xRes1.text.indexOf(a) >= 0) });
+  // 第 2 轮：换人换题，难度 2，指认 P5 是瞎掰人 + 质疑 P1 是老实人
+  await evalJS(`document.getElementById('xiaNextRound').click()`); await sleep(150);
+  const xR2 = JSON.parse(await evalJS(`var S=window.__w007; return JSON.stringify({ round:S.xiaRound, host:S.xiaHost, smart:S.xiaSmart, cur:S.curId, phase:S.xiaPhase, diff:S.xiaDifficulty, acc:S.xiaAccuse, doubt:S.xiaDoubt, modeRound:S.modeRound })`));
+  check('瞎掰王主持流程', '换人换题：大聪明传给左手边 P2、轮次+1、清难度/指认/质疑牌与单轮口吻', { round: 2, host: 2, smart: 2, cur: 'X01B', phase: 'roles', diff: null, acc: null, doubt: null, modeRound: null }, xR2);
+  await evalJS(`(function(){document.getElementById('nextBtn').click(); document.getElementById('xiaToDifficulty').click(); document.querySelector('[data-xia-diff="2"]').click(); return true;})()`); await sleep(160);
+  const xD2 = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ phase:S.xiaPhase, diff:S.xiaDifficulty, text:st.innerText })`));
+  check('瞎掰王主持流程', '第 2 轮难度 2：提示给 3 个类别提示且只有 1 个是真的', { phase: 'question', diff: 2, hint: true, leak: false }, { phase: xD2.phase, diff: xD2.diff, hint: /3 个类别提示，其中只有 1 个是真的/.test(xD2.text), leak: xiaAnswers.some(a => xD2.text.indexOf(a) >= 0) });
+  await evalJS(`(function(){document.getElementById('xiaToAnswer').click(); return true;})()`); await sleep(120);
+  await evalJS(`(function(){document.getElementById('nextBtn').click(); return true;})()`); await sleep(180);
+  await evalJS(`(function(){document.getElementById('cdSkip').click(); return true;})()`); await sleep(140);
+  await evalJS(`(function(){document.getElementById('nextBtn').click(); return true;})()`); await sleep(120);
+  await evalJS(`(function(){document.getElementById('nextBtn').click(); return true;})()`); await sleep(150);
+  const xA2 = JSON.parse(await evalJS(`var S=window.__w007; return JSON.stringify({ phase:S.xiaPhase, cur:S.curId, scores:S.xiaScores })`));
+  check('瞎掰王主持流程', '第 2 轮发言后进入指认（X03B、大聪明 P2）', { phase: 'accuse', cur: 'X03B' }, { phase: xA2.phase, cur: xA2.cur });
+  await evalJS(`(function(){var c=function(s){var e=document.querySelector(s); if(e) e.click();}; c('[data-xia-accuse="5"]'); c('[data-xia-accuse-kind="bluffer"]'); c('[data-xia-doubt="1"]'); c('[data-xia-doubt-kind="honest"]'); c('#xiaAccuseConfirm'); return true;})()`); await sleep(150);
+  const xRes2 = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ phase:S.xiaPhase, scores:S.xiaScores, text:st.innerText })`));
+  check('瞎掰王主持流程', '第 2 轮计分：指到瞎掰人 P5+2；质疑给错老实人 大聪明 P2-3', { phase: 'result', scores: { 1: 5, 2: 0, 3: 4, 4: 2, 5: 5 }, hit: true }, { phase: xRes2.phase, scores: xRes2.scores, hit: /指到瞎掰人/.test(xRes2.text) && /给错了/.test(xRes2.text) });
+  // 第 3–10 轮：逐一走完到最终结算与重开（第 3 轮难度 3 + 不用质疑牌；其余难度 1 指到瞎掰人）
+  const xRounds = [];
+  for (let r = 3; r <= 10; r++) {
+    await evalJS(`document.getElementById('xiaNextRound').click()`); await sleep(90);
+    const st0 = JSON.parse(await evalJS(`var S=window.__w007; return JSON.stringify({ round:S.xiaRound, host:S.xiaHost, smart:S.xiaSmart, phase:S.xiaPhase, scores:S.xiaScores })`));
+    const expHost = ((r - 1) % 5) + 1;
+    if (st0.round !== r || st0.host !== expHost || st0.smart !== expHost || st0.phase !== 'roles') { xRounds.push({ r, ok: false, st: st0 }); break; }
+    const diff = r === 3 ? 3 : 1;
+    await evalJS(`(function(){document.getElementById('nextBtn').click(); document.getElementById('xiaToDifficulty').click(); document.querySelector('[data-xia-diff="${diff}"]').click(); return true;})()`); await sleep(90);
+    await evalJS(`(function(){document.getElementById('xiaToAnswer').click(); return true;})()`); await sleep(60);
+    await evalJS(`(function(){document.getElementById('nextBtn').click(); return true;})()`); await sleep(120);
+    await evalJS(`(function(){document.getElementById('cdSkip').click(); return true;})()`); await sleep(90);
+    await evalJS(`(function(){document.getElementById('nextBtn').click(); return true;})()`); await sleep(80);
+    await evalJS(`(function(){document.getElementById('nextBtn').click(); return true;})()`); await sleep(100);
+    let st1 = JSON.parse(await evalJS(`var S=window.__w007; return JSON.stringify({ phase:S.xiaPhase, cur:S.curId, scores:S.xiaScores })`));
+    if (st1.phase !== 'accuse') { xRounds.push({ r, ok: false, phase: st1.phase }); break; }
+    const before = st1.scores;
+    let target, kind, doubtSel, doubtKind = null;
+    if (r === 3) { target = 1; kind = 'honest'; doubtSel = 0; }
+    else { target = (expHost % 5) + 1; kind = 'bluffer'; doubtSel = 0; }
+    const clicks = `(function(){var c=function(s){var e=document.querySelector(s); if(e) e.click();}; c('[data-xia-accuse="${target}"]'); c('[data-xia-accuse-kind="${kind}"]'); c('[data-xia-doubt="${doubtSel}"]'); c('#xiaAccuseConfirm'); return true;})()`;
+    await evalJS(clicks); await sleep(110);
+    const after = JSON.parse(await evalJS(`var S=window.__w007; return JSON.stringify({ phase:S.xiaPhase, scores:S.xiaScores, history:S.xiaHistory.length })`));
+    const exp = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    if (r === 3) { exp[expHost] += 3; exp[target] += 3; } else { exp[target] += 1; }
+    const okScore = [1, 2, 3, 4, 5].every(s => (after.scores[s] || 0) === (before[s] || 0) + exp[s]);
+    xRounds.push({ r, ok: after.phase === 'result' && okScore && after.history === r, phase: after.phase, scores: after.scores });
+    if (!xRounds[xRounds.length - 1].ok) break;
+  }
+  check('瞎掰王主持流程', '第 3–10 轮：难度 3/无质疑 与 难度 1/指到瞎掰人 逐轮计分正确、大聪明左手边轮转、10 轮打满', 8, xRounds.filter(x => x.ok).length);
+  await evalJS(`document.getElementById('xiaSettle').click()`); await sleep(180);
+  const xSet = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ phase:S.xiaPhase, finished:S.xiaFinished, hist:S.xiaHistory.length, scores:S.xiaScores, text:st.innerText })`));
+  const xWinnerTop = Math.max(...[1, 2, 3, 4, 5].map(s => xSet.scores[s]));
+  const xWinners = [1, 2, 3, 4, 5].filter(s => xSet.scores[s] === xWinnerTop);
+  check('瞎掰王主持流程', '最终结算：打满 10 轮显示总分排名、赢家、每局得分记录与重开按钮', { phase: 'settle', finished: true, hist: 10, rank: true, histList: true, winners: true, restart: true }, { phase: xSet.phase, finished: xSet.finished, hist: xSet.hist, rank: /总分排名/.test(xSet.text), histList: /每局得分记录/.test(xSet.text), winners: xWinners.every(s => xSet.text.indexOf('P' + s) >= 0), restart: /重开一局/.test(xSet.text) });
+  await evalJS(`document.getElementById('xiaRestart').click()`); await sleep(180);
+  const xReset = JSON.parse(await evalJS(`var S=window.__w007; return JSON.stringify({ finished:S.xiaFinished, round:S.xiaRound, host:S.xiaHost, total:S.xiaTotalRounds, scores:S.xiaScores, hist:S.xiaHistory.length, phase:S.xiaPhase, cur:S.curId, modeRound:S.modeRound })`));
+  check('瞎掰王主持流程', '重开一局：清空分数/轮次/历史，回到第 1 轮 X01', { finished: false, round: 1, host: 1, total: 10, scores: { 1: 3, 2: 3, 3: 3, 4: 3, 5: 3 }, hist: 0, phase: 'roles', cur: 'X01T', modeRound: null }, xReset);
 
   // ===== 输出 =====
   const lines = [];

@@ -659,5 +659,61 @@
 | 过 | 玩家视角 | T29 选正义方获胜 → 收场 T33 显示本局结果 | {"cur":"T33","winner":"good","winHow":"最后机会指认","result":true} | {"cur":"T33","winner":"good","winHow":"最后机会指认","result":true} |
 | 过 | 玩家视角 | 三次任务成功（无猎手）自动记赢家=正义方（三次任务成功） | {"cur":"T23","winner":"good","winHow":"三次任务成功"} | {"cur":"T23","winner":"good","winHow":"三次任务成功"} |
 | 过 | 玩家视角 | 三次任务成功（有猎手）先不记赢家，等猎杀判定 | {"cur":"T24","winner":null} | {"cur":"T24","winner":null} |
+| 过 | 瞎掰王 | 人数档位 | [3,4,5,6,7,8,9,10] | [3,4,5,6,7,8,9,10] |
+| 过 | 瞎掰王 | 官方支持人数与 10 人提示 | {"min":3,"max":9,"hint":"官方支持 3–9 人；10 人无法开局，请把人数改成 3–9 人。"} | {"min":3,"max":9,"hint":"官方支持 3–9 人；10 人无法开局，请把人数改成 3–9 人。"} |
+| 过 | 瞎掰王 | 每人当大聪明次数 | {"3":3,"4":3,"5":2,"6":2,"7":2,"8":1,"9":1} | {"3":3,"4":3,"5":2,"6":2,"7":2,"8":1,"9":1} |
+| 过 | 瞎掰王 | 总局数按人数算 | {"3":9,"4":12,"5":10,"6":12,"7":14,"8":8,"9":9} | {"3":9,"4":12,"5":10,"6":12,"7":14,"8":8,"9":9} |
+| 过 | 瞎掰王 | 初始分与称呼 | {"initScore":3,"roles":{"smart":"大聪明","honest":"老实人","bluffer":"瞎掰人","doubt":"质疑牌"}} | {"initScore":3,"roles":{"smart":"大聪明","honest":"老实人","bluffer":"瞎掰人","doubt":"质疑牌"}} |
+| 过 | 瞎掰王 | 难度三档 | [{"id":1,"name":"难度 1","desc":"提供一个真实的类别提示。"},{"id":2,"name":"难度 2","desc":"提供三个类别提示，只有一个是真的。"},{"id":3,"name":"难度 3","desc":"没有类别提示，只能看着词语发挥。"}] | [{"id":1,"name":"难度 1","desc":"提供一个真实的类别提示。"},{"id":2,"name":"难度 2","desc":"提供三个类别提示，只有一个是真的。"},{"id":3,"name":"难度 3","desc":"没有类别提示，只能看着词语发挥。"}] |
+| 过 | 瞎掰王 | 看答案计时档位与默认 | {"choices":[10,20,30],"def":20} | {"choices":[10,20,30],"def":20} |
+| 过 | 瞎掰王 | 流程步骤与计分/私密红线定档 | true | true |
+| 过 | 瞎掰王每段 | X01T 全部台词原文/音频时长/句后停顿 | [{"id":"L075","text":"请每个人确认自己的身份。大聪明请亮明身份，你是这一轮唯一负责判断的人。","duration":7.632,"pauseAfter":12},{"id":"L076","text":"其余玩家中，有一位老实人，他知道正确答案；剩下的，都是瞎掰人。","duration":6. | [{"id":"L075","text":"请每个人确认自己的身份。大聪明请亮明身份，你是这一轮唯一负责判断的人。","duration":7.632,"pauseAfter":12},{"id":"L076","text":"其余玩家中，有一位老实人，他知道正确答案；剩下的，都是瞎掰人。","duration":6. |
+| 过 | 瞎掰王每段 | X01T 元信息(阶段/名称/动作/条件/主持人要做) | {"phase":"xia","label":"身份确认 · 教学","act":"发身份牌 · 私下查看","condition":null,"hostAct":"请把身份牌发下，各自私下查看后扣好；大聪明公开身份，其余人身份保密。"} | {"phase":"xia","label":"身份确认 · 教学","act":"发身份牌 · 私下查看","condition":null,"hostAct":"请把身份牌发下，各自私下查看后扣好；大聪明公开身份，其余人身份保密。"} |
+| 过 | 瞎掰王每段 | X01T 规则提醒 | {"id":"L078","text":"请注意，身份牌只看自己那一张。"} | {"id":"L078","text":"请注意，身份牌只看自己那一张。"} |
+| 过 | 瞎掰王每段 | X01T 手动推进（不自动跳段） | false | false |
+| 过 | 瞎掰王每段 | X01B 全部台词原文/音频时长/句后停顿 | [{"id":"L079","text":"请看自己的身份牌：大聪明亮明身份，老实人待会看答案，其余人负责编。","duration":7.152,"pauseAfter":10},{"id":"L080","text":"看完不要说出来。","duration":1.968,"pauseAfter":0}] | [{"id":"L079","text":"请看自己的身份牌：大聪明亮明身份，老实人待会看答案，其余人负责编。","duration":7.152,"pauseAfter":10},{"id":"L080","text":"看完不要说出来。","duration":1.968,"pauseAfter":0}] |
+| 过 | 瞎掰王每段 | X01B 元信息(阶段/名称/动作/条件/主持人要做) | {"phase":"xia","label":"身份确认 · 播报","act":"发身份牌 · 私下查看","condition":null,"hostAct":"请把身份牌发下，各自私下查看后扣好；大聪明公开身份，其余人身份保密。"} | {"phase":"xia","label":"身份确认 · 播报","act":"发身份牌 · 私下查看","condition":null,"hostAct":"请把身份牌发下，各自私下查看后扣好；大聪明公开身份，其余人身份保密。"} |
+| 过 | 瞎掰王每段 | X01B 规则提醒 | null | null |
+| 过 | 瞎掰王每段 | X01B 手动推进（不自动跳段） | false | false |
+| 过 | 瞎掰王每段 | X02T 全部台词原文/音频时长/句后停顿 | [{"id":"L081","text":"现在请所有人闭眼。老实人，请睁开眼睛，查看题目背后的正确答案。记住它，然后闭眼。","duration":9.168,"pauseAfter":0},{"id":"L082","text":"其他人保持闭眼，不要偷看。","duration":3.024,"pauseAfte | [{"id":"L081","text":"现在请所有人闭眼。老实人，请睁开眼睛，查看题目背后的正确答案。记住它，然后闭眼。","duration":9.168,"pauseAfter":0},{"id":"L082","text":"其他人保持闭眼，不要偷看。","duration":3.024,"pauseAfte |
+| 过 | 瞎掰王每段 | X02T 元信息(阶段/名称/动作/条件/主持人要做) | {"phase":"xia","label":"老实人看答案 · 教学","act":"老实人看答案","condition":null,"hostAct":"请把答案给老实人看一眼，看完收回；其他玩家保持闭眼。"} | {"phase":"xia","label":"老实人看答案 · 教学","act":"老实人看答案","condition":null,"hostAct":"请把答案给老实人看一眼，看完收回；其他玩家保持闭眼。"} |
+| 过 | 瞎掰王每段 | X02T 规则提醒 | {"id":"L083","text":"请注意，只有老实人睁眼，答案不要念出来。"} | {"id":"L083","text":"请注意，只有老实人睁眼，答案不要念出来。"} |
+| 过 | 瞎掰王每段 | X02T 手动推进（不自动跳段） | false | false |
+| 过 | 瞎掰王每段 | X02B 全部台词原文/音频时长/句后停顿 | [{"id":"L084","text":"所有人闭眼，老实人看答案。","duration":3.024,"pauseAfter":0}] | [{"id":"L084","text":"所有人闭眼，老实人看答案。","duration":3.024,"pauseAfter":0}] |
+| 过 | 瞎掰王每段 | X02B 元信息(阶段/名称/动作/条件/主持人要做) | {"phase":"xia","label":"老实人看答案 · 播报","act":"老实人看答案","condition":null,"hostAct":"请把答案给老实人看一眼，看完收回；其他玩家保持闭眼。"} | {"phase":"xia","label":"老实人看答案 · 播报","act":"老实人看答案","condition":null,"hostAct":"请把答案给老实人看一眼，看完收回；其他玩家保持闭眼。"} |
+| 过 | 瞎掰王每段 | X02B 规则提醒 | null | null |
+| 过 | 瞎掰王每段 | X02B 手动推进（不自动跳段） | false | false |
+| 过 | 瞎掰王每段 | X02E 全部台词原文/音频时长/句后停顿 | [{"id":"L085","text":"看完答案，请把题卡翻回去，正面朝上放回桌上。","duration":4.944,"pauseAfter":0}] | [{"id":"L085","text":"看完答案，请把题卡翻回去，正面朝上放回桌上。","duration":4.944,"pauseAfter":0}] |
+| 过 | 瞎掰王每段 | X02E 元信息(阶段/名称/动作/条件/主持人要做) | {"phase":"xia","label":"题卡翻回","act":"把题卡翻回去","condition":null,"hostAct":"请让老实人把题卡翻回正面放回桌上，确认答案已盖住。"} | {"phase":"xia","label":"题卡翻回","act":"把题卡翻回去","condition":null,"hostAct":"请让老实人把题卡翻回正面放回桌上，确认答案已盖住。"} |
+| 过 | 瞎掰王每段 | X02E 规则提醒 | null | null |
+| 过 | 瞎掰王每段 | X02E 手动推进（不自动跳段） | false | false |
+| 过 | 瞎掰王每段 | X03T 全部台词原文/音频时长/句后停顿 | [{"id":"L086","text":"所有人睁眼。现在进入发言阶段。请每位玩家依次描述这个词的含义。","duration":7.416,"pauseAfter":0},{"id":"L087","text":"老实人，如实说出你看到的答案。瞎掰人，编一个听起来足够合理的解释。","duration":7.2," | [{"id":"L086","text":"所有人睁眼。现在进入发言阶段。请每位玩家依次描述这个词的含义。","duration":7.416,"pauseAfter":0},{"id":"L087","text":"老实人，如实说出你看到的答案。瞎掰人，编一个听起来足够合理的解释。","duration":7.2," |
+| 过 | 瞎掰王每段 | X03T 元信息(阶段/名称/动作/条件/主持人要做) | {"phase":"xtalk","label":"发言阶段 · 教学","act":"依次发言","condition":null,"hostAct":"按顺序请每位玩家解释词语；大聪明可以随时追问，需要时把质疑牌给一位玩家（最多一人）。"} | {"phase":"xtalk","label":"发言阶段 · 教学","act":"依次发言","condition":null,"hostAct":"按顺序请每位玩家解释词语；大聪明可以随时追问，需要时把质疑牌给一位玩家（最多一人）。"} |
+| 过 | 瞎掰王每段 | X03T 规则提醒 | {"id":"L089","text":"请注意，瞎掰人的解释要像真的，不要太短。"} | {"id":"L089","text":"请注意，瞎掰人的解释要像真的，不要太短。"} |
+| 过 | 瞎掰王每段 | X03T 手动推进（不自动跳段） | false | false |
+| 过 | 瞎掰王每段 | X03B 全部台词原文/音频时长/句后停顿 | [{"id":"L090","text":"所有人睁眼，依次发言：老实人说真答案，其他人编一个。","duration":5.712,"pauseAfter":0},{"id":"L091","text":"大聪明开始判断。","duration":2.208,"pauseAfter":0}] | [{"id":"L090","text":"所有人睁眼，依次发言：老实人说真答案，其他人编一个。","duration":5.712,"pauseAfter":0},{"id":"L091","text":"大聪明开始判断。","duration":2.208,"pauseAfter":0}] |
+| 过 | 瞎掰王每段 | X03B 元信息(阶段/名称/动作/条件/主持人要做) | {"phase":"xtalk","label":"发言阶段 · 播报","act":"依次发言","condition":null,"hostAct":"按顺序请每位玩家解释词语；大聪明可以随时追问，需要时把质疑牌给一位玩家（最多一人）。"} | {"phase":"xtalk","label":"发言阶段 · 播报","act":"依次发言","condition":null,"hostAct":"按顺序请每位玩家解释词语；大聪明可以随时追问，需要时把质疑牌给一位玩家（最多一人）。"} |
+| 过 | 瞎掰王每段 | X03B 规则提醒 | null | null |
+| 过 | 瞎掰王每段 | X03B 手动推进（不自动跳段） | false | false |
+| 过 | 瞎掰王主持流程 | 进入讲解台：瞎掰王、默认 5 人 / 总局数 10 / 可开始 | {"game":"xiabaiwang","view":"console","count":5,"total":10,"start":true} | {"game":"xiabaiwang","view":"console","count":5,"total":10,"start":true} |
+| 过 | 瞎掰王主持流程 | X01 身份确认：只提示「请把身份牌发下，各自私下查看后扣好」，无逐个查看身份/盖回入口与牌面 | {"cur":"X01T","round":1,"host":1,"smart":1,"peek":0,"badCls":0,"prompt":true,"leak":false} | {"cur":"X01T","round":1,"host":1,"smart":1,"peek":0,"badCls":0,"prompt":true,"leak":false} |
+| 过 | 瞎掰王主持流程 | 身份确认面板：不再要求逐个确认，提示发牌看牌后可直接点按钮进选难度 | {"phase":"identity","peek":0,"badCls":0,"btn":true,"disabled":false,"prompt":true} | {"phase":"identity","peek":0,"badCls":0,"btn":true,"disabled":false,"prompt":true} |
+| 过 | 瞎掰王主持流程 | 大聪明选难度：三档按钮 1/2/3 与规则说明齐全 | {"phase":"difficulty","n":3,"d1":true,"d2":true,"d3":true} | {"phase":"difficulty","n":3,"d1":true,"d2":true,"d3":true} |
+| 过 | 瞎掰王主持流程 | 题卡步骤：提示换未用过的新题卡并展示词语/按难度给类别提示，不显示题面与答案 | {"phase":"question","diff":1,"badCls":0,"prompt":true,"hint":true} | {"phase":"question","diff":1,"badCls":0,"prompt":true,"hint":true} |
+| 过 | 瞎掰王主持流程 | X02 看答案段：只显示主持提示「请把答案给老实人看一眼，看完收回」，不显示正确答案 | {"cur":"X02T","badCls":0,"prompt":true,"leak":false} | {"cur":"X02T","badCls":0,"prompt":true,"leak":false} |
+| 过 | 瞎掰王主持流程 | X02 播完点下一步才进入看答案计时；倒计时页只有秒数与主持提示，不显示正确答案 | {"mode":"cd","cdTotal":20,"cdLeft":20,"badCls":0,"prompt":true,"leak":false} | {"mode":"cd","cdTotal":20,"cdLeft":20,"badCls":0,"prompt":true,"leak":false} |
+| 过 | 瞎掰王主持流程 | 提前结束进入 X02E 题卡翻回：提示收回题卡/确认答案盖住；X02E 为手动段 | {"cur":"X02E","manual":true,"prompt":true,"badCls":0} | {"cur":"X02E","manual":true,"prompt":true,"badCls":0} |
+| 过 | 瞎掰王主持流程 | X03 轮流解释与追问：从大聪明左手边排发言顺序，提示可追问与质疑牌，不显示答案 | {"cur":"X03T","order":true,"prompt":true,"badCls":0,"leak":false} | {"cur":"X03T","order":true,"prompt":true,"badCls":0,"leak":false} |
+| 过 | 瞎掰王主持流程 | 指认老实人与质疑牌面板：只列座位，不显示身份答案；未填完不可结算 | {"phase":"accuse","disabled":true,"seats":"2,3,4,5","kinds":0,"badCls":0} | {"phase":"accuse","disabled":true,"seats":"2,3,4,5","kinds":0,"badCls":0} |
+| 过 | 瞎掰王主持流程 | 主持核对身份牌报入：指认/质疑牌各追加身份确认选项，填完解锁结算 | {"disabled":false,"kindN":2,"doubtKindN":2,"hint":true} | {"disabled":false,"kindN":2,"doubtKindN":2,"hint":true} |
+| 过 | 瞎掰王主持流程 | 第 1 轮计分：猜中老实人 大聪明+1/老实人+1，质疑对瞎掰人 大聪明+1/对方-1 | {"phase":"result","scores":{"1":5,"2":3,"3":4,"4":2,"5":3},"badCls":0,"leak":false} | {"phase":"result","scores":{"1":5,"2":3,"3":4,"4":2,"5":3},"badCls":0,"leak":false} |
+| 过 | 瞎掰王主持流程 | 本局结算只显示分数变动与主持口头公布答案提示，不公开身份牌面与答案 | {"honest":true,"doubt":true,"prompt":true,"leak":false} | {"honest":true,"doubt":true,"prompt":true,"leak":false} |
+| 过 | 瞎掰王主持流程 | 换人换题：大聪明传给左手边 P2、轮次+1、清难度/指认/质疑牌与单轮口吻 | {"round":2,"host":2,"smart":2,"cur":"X01B","phase":"roles","diff":null,"acc":null,"doubt":null,"modeRound":null} | {"round":2,"host":2,"smart":2,"cur":"X01B","phase":"roles","diff":null,"acc":null,"doubt":null,"modeRound":null} |
+| 过 | 瞎掰王主持流程 | 第 2 轮难度 2：提示给 3 个类别提示且只有 1 个是真的 | {"phase":"question","diff":2,"hint":true,"leak":false} | {"phase":"question","diff":2,"hint":true,"leak":false} |
+| 过 | 瞎掰王主持流程 | 第 2 轮发言后进入指认（X03B、大聪明 P2） | {"phase":"accuse","cur":"X03B"} | {"phase":"accuse","cur":"X03B"} |
+| 过 | 瞎掰王主持流程 | 第 2 轮计分：指到瞎掰人 P5+2；质疑给错老实人 大聪明 P2-3 | {"phase":"result","scores":{"1":5,"2":0,"3":4,"4":2,"5":5},"hit":true} | {"phase":"result","scores":{"1":5,"2":0,"3":4,"4":2,"5":5},"hit":true} |
+| 过 | 瞎掰王主持流程 | 第 3–10 轮：难度 3/无质疑 与 难度 1/指到瞎掰人 逐轮计分正确、大聪明左手边轮转、10 轮打满 | 8 | 8 |
+| 过 | 瞎掰王主持流程 | 最终结算：打满 10 轮显示总分排名、赢家、每局得分记录与重开按钮 | {"phase":"settle","finished":true,"hist":10,"rank":true,"histList":true,"winners":true,"restart":true} | {"phase":"settle","finished":true,"hist":10,"rank":true,"histList":true,"winners":true,"restart":true} |
+| 过 | 瞎掰王主持流程 | 重开一局：清空分数/轮次/历史，回到第 1 轮 X01 | {"finished":false,"round":1,"host":1,"total":10,"scores":{"1":3,"2":3,"3":3,"4":3,"5":3},"hist":0,"phase":"roles","cur":"X01T","modeRound":null} | {"finished":false,"round":1,"host":1,"total":10,"scores":{"1":3,"2":3,"3":3,"4":3,"5":3},"hist":0,"phase":"roles","cur":"X01T","modeRound":null} |
 
-总数 659，通过 659，不过 0；未记录条目 5 条（不计入对账）
+总数 715，通过 715，不过 0；未记录条目 5 条（不计入对账）

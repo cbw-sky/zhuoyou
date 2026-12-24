@@ -185,3 +185,15 @@
 - 实测（`.tmp/w007r69-sfx-fixed-verify.mjs` 18/18，两游戏 × 1440×900 / 1920×1080）：可见 `.st-bgmbar input[type=range]` = 1 条 `#bgmVol`，value=60 / --p=60 / 显示 60% / `bgmCap=0.6` / `bgmGain=0.6`；`#sfxVol/#sfxVolNum` 0 个、bar 文本只剩「音乐60%」、`S.sfxVol` 无、`__w007Audio.sfxGain` 无；音效改前 → 改后：阿瓦隆 click.wav 峰值 0.4524–0.45286 → 0.45285–0.45286、最大 50ms RMS 0.09574 → 0.09574；瞎掰王短音峰值 0.40941 → 0.40941（同为单次采样 0.436/0.449 的波动改前改后都有）、最大 50ms RMS 0.10396–0.10405 → 0.10396；瞎掰王 confirm 峰值 0.78463 → 0.78463、最大 50ms RMS 0.21175 → 0.21175。
 - 交互回归：`.tmp/w007r69-slider-check.mjs` 8/8（拖到 35% → `bgmGain=0.35` / 显示 35%；静音 → `bgmGain=0`、恢复回 35%；音量条仍 1 条）；`verify-flow-reconcile.js` 659/659。
 - 截图：`.screenshots/w007r69_single_bgm_quest_1440x900.png`、`w007r69_single_bgm_quest_1920x1080.png`、`w007r69_single_bgm_xiabaiwang_1440x900.png`、`w007r69_single_bgm_xiabaiwang_1920x1080.png`。未 commit、未 push、未改 `pwa/precache.js`（等统一发版）。
+
+
+### 2026-12-24 20:32 瞎掰王改纯主持流程（删屏幕看身份/看答案，主持核对实体牌报入计分）
+
+- 触发：用户原话「瞎掰王这个主持台完全大错特错，他现在直接把身份让我在网页上看，可我是线下桌游，我不可能在网页上看完再去线下对身份；我只需要他像阿瓦隆那样，给我个流程，当个主持人就行了。」
+- 数据（`data\host-podium-data.js`）：X 段新增 `hostAct` 主持提示——X01T/B「请把身份牌发下，各自私下查看后扣好；大聪明公开身份，其余人身份保密。」、X02T/B「请把答案给老实人看一眼，看完收回；其他玩家保持闭眼。」、X02E「请让老实人把题卡翻回正面放回桌上，确认答案已盖住。」、X03T/B「按顺序请每位玩家解释词语；大聪明可以随时追问，需要时把质疑牌给一位玩家（最多一人）。」；X01T/B `act` 改「发身份牌 · 私下查看」；X02E 去掉 `auto:1.2` 改手动；台词音频与 `audio/lines.js` 未改。
+- 页面（`design-host-podium.html`）：删 `xiaDrawRoles/xiaDrawCard/xiaHints/xiaIdentityHtml/xiaCardBoxHtml`、`S.xiaRoles/xiaHonest/xiaCard/xiaUsed/xiaSeen/xiaViewSeat` 与逐个点开身份/盖回按钮、倒计时页正确答案、本局结算身份/答案列表；改纯主持流程：X01 发身份牌（主持提示）→ 身份确认面板直接进选难度 → 大聪明选难度 1/2/3（记录 N）→ 题卡与提示（提示换未用过的新题卡、按难度给类别提示，不显示题面/答案）→ X02 播报后点「下一步」才进看答案计时（10/20/30 秒，剩 5 秒读秒；页面只显示「请把答案给老实人看一眼，看完收回」与秒数）→ 倒计时到 0/提前结束进 X02E 翻回题卡（手动）→ X03 轮流解释与追问（发言顺序仍从大聪明左手边起）→ 指认老实人与质疑牌（大聪明点座位后主持核对实体身份牌点选「是老实人（猜中）/是瞎掰人（指错）」，质疑牌同理点「瞎掰人（给对）/老实人（给错）」，填完解锁）→ 本局结算（只显示分数变动与主持口头公布答案提示）→ 换人换题（大聪明传左手边、轮次+1、清难度/指认/质疑牌/单轮口吻）→ 最终结算/重开清态。
+- 计分口径不变：猜中老实人 大聪明与老实人各 +N；指到瞎掰人 该瞎掰人 +N；质疑牌给到瞎掰人 大聪明+1/该人-1；给到老实人 大聪明-3；不用质疑牌 0。总局数、3–9/10 人提示、倒计时三档、默认口吻、BGM/音效均未动；阿瓦隆 T 段与页面区块未动。
+- 定档/流程表/对账同步：`.tmp\w007-gen-flowspec.js` 加瞎掰王定档后重生成 `host-podium-flow-spec.md`（v2026-12-24-v2 第八节）与 `data\host-podium-flow-spec.js`；`.tmp\w007-flowdoc.mjs` 重生成 `flow-hosting-script.md`（X 段加「主持人要做」、X02E 改手动）；`verify-flow-reconcile.js` 增 56 条瞎掰王对账并重生成 `host-podium-flow-reconcile.md`：**715/715**（原 659 + 新增 56，未记录 5 条不变）。
+- 实测：`.tmp\w007r70-xbw-host-verify.mjs` 两档 1440×900 / 1920×1080 **56/56 PASS**（`.tmp\w007r70-xbw-host-verify.log`）：5 人 10 轮从第 1 轮真打到最终结算，逐轮核对主持提示/无身份答案/难度/计时/发言顺序/指认报入/计分/换人换题/重开；两档主持视角每一步 `stage scrollHeight<=clientHeight` 一屏不滚动；0 报错 0 404。
+- 截图（各 2 档共 28 张）：`F:\ai\zhuoyou\.screenshots\w007r70_xbw_host_{01_config,02_x01_roles,03_identity_prompt,04_difficulty,05_question,06_x02_answer_script,07_countdown,08_x02e_flip,09_x03_talk,10_accuse_empty,11_accuse_filled,12_result,13_settle,14_count10_warn}_{1440x900,1920x1080}.png`。
+- 未 commit、未 push、未改 `pwa\precache.js`。

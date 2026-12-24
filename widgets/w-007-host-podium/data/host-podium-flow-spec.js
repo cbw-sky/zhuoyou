@@ -1,11 +1,11 @@
-/* W-007 主持台 · 阿瓦隆流程定档（自动生成，勿手改；生成脚本 F:\ai\zhuoyou\.tmp\w007-gen-flowspec.js）
+/* W-007 主持台 · 流程定档（阿瓦隆 + 瞎掰王，自动生成，勿手改；生成脚本 F:\ai\zhuoyou\.tmp\w007-gen-flowspec.js）
  * 依据只用项目内已核资料：规则核准、角色配置对照表、quest_zh.txt、host-podium-data.js、audio/lines.js。
  * 未记录条目见 unrecorded；对账脚本 F:\ai\zhuoyou\.tmp\w007-flow-reconcile.js。 */
 window.HOST_PODIUM_FLOW_SPEC = {
  "meta": {
   "positioning": "它是线下桌游的辅助台，不是电子棋盘。玩家围桌玩实体牌；屏幕只做三件事——按流程提醒下一步动作、播报主持该说的话、记录并播报公开结果（第几轮、谁当队长、任务成败、比分、终局）。它看不到桌上的牌，也不知道谁手上是什么，不替玩家发牌、选牌、算牌，不把私密信息上屏。任何设计决定与这段冲突，以这段为准。",
-  "title": "W-007 主持台 · 阿瓦隆流程定档",
-  "version": "2026-12-24-v1",
+  "title": "W-007 主持台 · 流程定档（阿瓦隆 + 瞎掰王）",
+  "version": "2026-12-24-v2",
   "gameId": "quest",
   "gameName": "阿瓦隆2 · 亚瑟传奇",
   "sources": [
@@ -131,7 +131,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    }
   },
   "recommended": {
-   "name": "官方推荐可选角色包",
+   "name": "官方推荐",
    "verified": true,
    "source": "F:\\ai\\zhuoyou\\阿瓦隆2亚瑟传奇_角色配置对照表_20261220.md 表C 后「PDF 第8页建议可选配置表」（[Avalong] recommended 逐格相同）",
    "byCount": {
@@ -4408,6 +4408,449 @@ window.HOST_PODIUM_FLOW_SPEC = {
      "huntAfterWin": "false（DC 固定带盲眼猎手但三胜后不猎杀，直接 T23）",
      "victoryTail": "T02（未记录规则依据，工具配置）"
     }
+   }
+  }
+ },
+ "xia": {
+  "gameId": "xiabaiwang",
+  "name": "瞎掰王",
+  "officialMin": 3,
+  "officialMax": 9,
+  "counts": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "validCounts": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "overMaxHint": "官方支持 3–9 人；10 人无法开局，请把人数改成 3–9 人。",
+  "initScore": 3,
+  "perHost": {
+   "3": 3,
+   "4": 3,
+   "5": 2,
+   "6": 2,
+   "7": 2,
+   "8": 1,
+   "9": 1
+  },
+  "totalRounds": {
+   "3": 9,
+   "4": 12,
+   "5": 10,
+   "6": 12,
+   "7": 14,
+   "8": 8,
+   "9": 9
+  },
+  "roles": {
+   "smart": "大聪明",
+   "honest": "老实人",
+   "bluffer": "瞎掰人",
+   "doubt": "质疑牌"
+  },
+  "difficulties": [
+   {
+    "id": 1,
+    "name": "难度 1",
+    "desc": "提供一个真实的类别提示。"
+   },
+   {
+    "id": 2,
+    "name": "难度 2",
+    "desc": "提供三个类别提示，只有一个是真的。"
+   },
+   {
+    "id": 3,
+    "name": "难度 3",
+    "desc": "没有类别提示，只能看着词语发挥。"
+   }
+  ],
+  "countdown": {
+   "choices": [
+    10,
+    20,
+    30
+   ],
+   "def": 20,
+   "tickSegments": [
+    "C5",
+    "C4",
+    "C3",
+    "C2",
+    "C1"
+   ]
+  },
+  "steps": [
+   {
+    "order": 1,
+    "id": "roles",
+    "name": "发身份牌 · 私下查看",
+    "segs": [
+     "X01T",
+     "X01B"
+    ],
+    "hostAct": "请把身份牌发下，各自私下查看后扣好；大聪明公开身份，其余人身份保密。",
+    "advance": "主持人点按钮 → 选题目难度",
+    "screenRule": "只出主持提示；无逐个查看/盖回入口，不显示任何身份牌面"
+   },
+   {
+    "order": 2,
+    "id": "difficulty",
+    "name": "大聪明选难度",
+    "options": [
+     {
+      "id": 1,
+      "name": "难度 1",
+      "desc": "提供一个真实的类别提示。"
+     },
+     {
+      "id": 2,
+      "name": "难度 2",
+      "desc": "提供三个类别提示，只有一个是真的。"
+     },
+     {
+      "id": 3,
+      "name": "难度 3",
+      "desc": "没有类别提示，只能看着词语发挥。"
+     }
+    ],
+    "advance": "主持人点选 1/2/3 → 题卡与提示",
+    "screenRule": "只显示三档难度说明，不显示题面与答案"
+   },
+   {
+    "order": 3,
+    "id": "question",
+    "name": "题卡与提示",
+    "hostAct": "请换一张本轮之前没用过的新题卡，正面朝上放到桌上；按所选难度给出类别提示，不要露出答案面",
+    "advance": "主持人点按钮 → X02 老实人看答案",
+    "screenRule": "只显示主持提示；不显示题面与答案"
+   },
+   {
+    "order": 4,
+    "id": "answer",
+    "name": "老实人看答案",
+    "segs": [
+     "X02T",
+     "X02B"
+    ],
+    "hostAct": "请把答案给老实人看一眼，看完收回；其他玩家保持闭眼。",
+    "advance": "主持人点下一步 → 看答案计时",
+    "screenRule": "只出主持提示「请把答案给老实人看一眼，看完收回」，不显示正确答案"
+   },
+   {
+    "order": 5,
+    "id": "count",
+    "name": "看答案计时",
+    "countdown": {
+     "choices": [
+      10,
+      20,
+      30
+     ],
+     "def": 20
+    },
+    "hostAct": "请把答案给老实人看一眼，看完收回；其他玩家保持闭眼。",
+    "advance": "倒计时到 0 或点提前结束 → X02E 题卡翻回",
+    "screenRule": "只显示秒数与主持提示，不显示正确答案"
+   },
+   {
+    "order": 6,
+    "id": "flip",
+    "name": "题卡翻回",
+    "segs": [
+     "X02E"
+    ],
+    "hostAct": "请让老实人把题卡翻回正面放回桌上，确认答案已盖住。",
+    "advance": "主持人点下一步 → X03 发言",
+    "screenRule": "只出主持提示；X02E 为手动段，播完不自动跳"
+   },
+   {
+    "order": 7,
+    "id": "talk",
+    "name": "轮流解释与追问",
+    "segs": [
+     "X03T",
+     "X03B"
+    ],
+    "hostAct": "按顺序请每位玩家解释词语；大聪明可以随时追问，需要时把质疑牌给一位玩家（最多一人）。",
+    "advance": "主持人点下一步 → 指认老实人与质疑牌",
+    "screenRule": "按大聪明左手边排发言顺序，提示可随时追问与质疑牌；不显示答案"
+   },
+   {
+    "order": 8,
+    "id": "accuse",
+    "name": "指认老实人与质疑牌",
+    "inputs": [
+     "data-xia-accuse",
+     "data-xia-accuse-kind(honest|bluffer)",
+     "data-xia-doubt(0|seat)",
+     "data-xia-doubt-kind(bluffer|honest)"
+    ],
+    "advance": "主持人核对实体身份牌后点确认 → 本局结算",
+    "screenRule": "只记录主持报入的指认与质疑牌结果；不显示身份牌面与答案"
+   },
+   {
+    "order": 9,
+    "id": "result",
+    "name": "本局结算",
+    "advance": "下一轮（换身份牌与题卡）或打满看最终结算",
+    "screenRule": "只显示分数变动与主持口头公布答案提示；不显示身份牌面与答案"
+   },
+   {
+    "order": 10,
+    "id": "next",
+    "name": "换人换题",
+    "rule": "大聪明传给左手边（P1→P2→…→Pn→P1），清难度/指认/质疑牌/单轮口吻，轮次+1，换身份牌与新题卡",
+    "advance": "回到 X01 发身份牌"
+   },
+   {
+    "order": 11,
+    "id": "settle",
+    "name": "最终结算",
+    "rule": "打满总局数：总分排名、唯一/并列赢家、每局得分记录、重开一局清空分数/轮次/历史",
+    "advance": "重开一局"
+   }
+  ],
+  "scoring": {
+   "initScore": 3,
+   "accuseHonest": "猜中老实人：大聪明与老实人（被指认者）各 +难度 N",
+   "accuseBluffer": "指到瞎掰人：被指认的瞎掰人 +难度 N",
+   "doubtBluffer": "质疑牌给到瞎掰人：大聪明 +1、该瞎掰人 -1",
+   "doubtHonest": "质疑牌给到老实人：大聪明 -3、老实人不扣",
+   "noDoubt": "不使用质疑牌：不加不减"
+  },
+  "privacy": {
+   "identityPrompt": "请把身份牌发下，各自私下查看后扣好",
+   "answerPrompt": "请把答案给老实人看一眼，看完收回",
+   "rules": [
+    "屏幕不出现身份牌面、逐个点开查看身份、盖回等翻牌入口与步骤",
+    "屏幕不显示正确答案（看答案计时页也不显示）",
+    "指认与质疑牌结果由主持人核对实体身份牌后点选报入，计分口径不变"
+   ]
+  },
+  "segments": {
+   "X01T": {
+    "phase": "xia",
+    "label": "身份确认 · 教学",
+    "act": "发身份牌 · 私下查看",
+    "hostAct": "请把身份牌发下，各自私下查看后扣好；大聪明公开身份，其余人身份保密。",
+    "condition": null,
+    "auto": false,
+    "p": [
+     12,
+     4
+    ],
+    "lines": [
+     {
+      "id": "L075",
+      "text": "请每个人确认自己的身份。大聪明请亮明身份，你是这一轮唯一负责判断的人。",
+      "file": "L075.mp3",
+      "duration": 7.632,
+      "pauseAfter": 12
+     },
+     {
+      "id": "L076",
+      "text": "其余玩家中，有一位老实人，他知道正确答案；剩下的，都是瞎掰人。",
+      "file": "L076.mp3",
+      "duration": 6.6,
+      "pauseAfter": 4
+     },
+     {
+      "id": "L077",
+      "text": "看清身份后，不要向任何人透露。",
+      "file": "L077.mp3",
+      "duration": 3.36,
+      "pauseAfter": 0
+     }
+    ],
+    "tip": {
+     "id": "L078",
+     "text": "请注意，身份牌只看自己那一张。",
+     "file": "L078.mp3",
+     "duration": 3.552,
+     "playWhen": "教学口吻（teachNow()）"
+    }
+   },
+   "X01B": {
+    "phase": "xia",
+    "label": "身份确认 · 播报",
+    "act": "发身份牌 · 私下查看",
+    "hostAct": "请把身份牌发下，各自私下查看后扣好；大聪明公开身份，其余人身份保密。",
+    "condition": null,
+    "auto": false,
+    "p": [
+     10
+    ],
+    "lines": [
+     {
+      "id": "L079",
+      "text": "请看自己的身份牌：大聪明亮明身份，老实人待会看答案，其余人负责编。",
+      "file": "L079.mp3",
+      "duration": 7.152,
+      "pauseAfter": 10
+     },
+     {
+      "id": "L080",
+      "text": "看完不要说出来。",
+      "file": "L080.mp3",
+      "duration": 1.968,
+      "pauseAfter": 0
+     }
+    ],
+    "tip": null
+   },
+   "X02T": {
+    "phase": "xia",
+    "label": "老实人看答案 · 教学",
+    "act": "老实人看答案",
+    "hostAct": "请把答案给老实人看一眼，看完收回；其他玩家保持闭眼。",
+    "condition": null,
+    "auto": false,
+    "p": [
+     0
+    ],
+    "lines": [
+     {
+      "id": "L081",
+      "text": "现在请所有人闭眼。老实人，请睁开眼睛，查看题目背后的正确答案。记住它，然后闭眼。",
+      "file": "L081.mp3",
+      "duration": 9.168,
+      "pauseAfter": 0
+     },
+     {
+      "id": "L082",
+      "text": "其他人保持闭眼，不要偷看。",
+      "file": "L082.mp3",
+      "duration": 3.024,
+      "pauseAfter": 0
+     }
+    ],
+    "tip": {
+     "id": "L083",
+     "text": "请注意，只有老实人睁眼，答案不要念出来。",
+     "file": "L083.mp3",
+     "duration": 4.248,
+     "playWhen": "教学口吻（teachNow()）"
+    }
+   },
+   "X02B": {
+    "phase": "xia",
+    "label": "老实人看答案 · 播报",
+    "act": "老实人看答案",
+    "hostAct": "请把答案给老实人看一眼，看完收回；其他玩家保持闭眼。",
+    "condition": null,
+    "auto": false,
+    "p": [],
+    "lines": [
+     {
+      "id": "L084",
+      "text": "所有人闭眼，老实人看答案。",
+      "file": "L084.mp3",
+      "duration": 3.024,
+      "pauseAfter": 0
+     }
+    ],
+    "tip": null
+   },
+   "X02E": {
+    "phase": "xia",
+    "label": "题卡翻回",
+    "act": "把题卡翻回去",
+    "hostAct": "请让老实人把题卡翻回正面放回桌上，确认答案已盖住。",
+    "condition": null,
+    "auto": false,
+    "p": [],
+    "lines": [
+     {
+      "id": "L085",
+      "text": "看完答案，请把题卡翻回去，正面朝上放回桌上。",
+      "file": "L085.mp3",
+      "duration": 4.944,
+      "pauseAfter": 0
+     }
+    ],
+    "tip": null
+   },
+   "X03T": {
+    "phase": "xtalk",
+    "label": "发言阶段 · 教学",
+    "act": "依次发言",
+    "hostAct": "按顺序请每位玩家解释词语；大聪明可以随时追问，需要时把质疑牌给一位玩家（最多一人）。",
+    "condition": null,
+    "auto": false,
+    "p": [
+     0,
+     0
+    ],
+    "lines": [
+     {
+      "id": "L086",
+      "text": "所有人睁眼。现在进入发言阶段。请每位玩家依次描述这个词的含义。",
+      "file": "L086.mp3",
+      "duration": 7.416,
+      "pauseAfter": 0
+     },
+     {
+      "id": "L087",
+      "text": "老实人，如实说出你看到的答案。瞎掰人，编一个听起来足够合理的解释。",
+      "file": "L087.mp3",
+      "duration": 7.2,
+      "pauseAfter": 0
+     },
+     {
+      "id": "L088",
+      "text": "大聪明，听清楚每个人的说法，你可以提问，也可以使用你手里的质疑牌。",
+      "file": "L088.mp3",
+      "duration": 6.576,
+      "pauseAfter": 0
+     }
+    ],
+    "tip": {
+     "id": "L089",
+     "text": "请注意，瞎掰人的解释要像真的，不要太短。",
+     "file": "L089.mp3",
+     "duration": 4.704,
+     "playWhen": "教学口吻（teachNow()）"
+    }
+   },
+   "X03B": {
+    "phase": "xtalk",
+    "label": "发言阶段 · 播报",
+    "act": "依次发言",
+    "hostAct": "按顺序请每位玩家解释词语；大聪明可以随时追问，需要时把质疑牌给一位玩家（最多一人）。",
+    "condition": null,
+    "auto": false,
+    "p": [],
+    "lines": [
+     {
+      "id": "L090",
+      "text": "所有人睁眼，依次发言：老实人说真答案，其他人编一个。",
+      "file": "L090.mp3",
+      "duration": 5.712,
+      "pauseAfter": 0
+     },
+     {
+      "id": "L091",
+      "text": "大聪明开始判断。",
+      "file": "L091.mp3",
+      "duration": 2.208,
+      "pauseAfter": 0
+     }
+    ],
+    "tip": null
    }
   }
  }

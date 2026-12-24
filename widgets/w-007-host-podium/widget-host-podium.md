@@ -660,3 +660,11 @@ window.HOST_PODIUM_DATA = {
 - 主持台两游戏（阿瓦隆 / 瞎掰王）音量条收成一条 BGM 拉杆（`#bgmVol` 0–100、默认 60%）+ 喇叭键；`#sfxVol / #sfxVolNum` 与「音效」文案、`S.sfxVol` / `sfxShownVol()` / `syncSfxVolume()` / `sfxGain` 全部删掉，无残留空位或失效控件。
 - 音效固定基准直连输出（增益 1，合成音 0.45 / 0.8 不变）；改前/改后实测峰值与最大 50ms RMS 一致：click.wav 0.4524–0.45286 / 0.09574、瞎掰王短音 0.40941 / 0.10396–0.10405、confirm 0.78463 / 0.21175。
 - 证据：`.tmp\w007r69-sfx-fixed-verify.mjs` 18/18（`w007r69-sfx-fixed-after.log` / `w007r69-sfx-fixed-after.json`，改前 `-before.*`）、`.tmp\w007r69-slider-check.mjs` 8/8、`verify-flow-reconcile.js` 659/659；截图 `.screenshots\w007r69_single_bgm_*_{1440x900,1920x1080}.png`。未 commit / 未 push / 未改 `pwa\precache.js`。
+
+
+### 2026-12-24 20:32 瞎掰王改纯主持流程（删屏幕看身份/看答案，主持核对实体牌报入计分）
+
+- 用户原话「瞎掰王这个主持台完全大错特错，他现在直接把身份让我在网页上看，可我是线下桌游，我不可能在网页上看完再去线下对身份；我只需要他像阿瓦隆那样，给我个流程，当个主持人就行了。」只改瞎掰王，阿瓦隆流程/页面未动。
+- 改法：`data\host-podium-data.js` X 段加 `hostAct`（发身份牌/给老实人看答案后收回/翻回题卡/轮流解释追问）并改 X01 act、X02E 手动；`design-host-podium.html` 删逐个点开身份/盖回、倒计时页答案、结算身份/答案列表与随机角色/题卡状态，改纯主持流程：身份牌提示 → 选难度 1/2/3 → 题卡与提示（换新题卡、按难度给类别提示，不显示题面/答案）→ X02 播完点下一步才计时（10/20/30 秒，页面只显示提示与秒数）→ X02E 手动翻回题卡 → X03 轮流解释与追问 → 指认老实人与质疑牌（主持核对实体身份牌点选报入，计分口径不变）→ 本局结算 → 换人换题 → 最终结算/重开清态；保留总局数、10 人提示、口吻、BGM/音效。
+- 定档/对账：`host-podium-flow-spec.md` / `data\host-podium-flow-spec.js` 加第八节瞎掰王定档；`flow-hosting-script.md` 重生成；`verify-flow-reconcile.js` 增 56 条瞎掰王对账，`host-podium-flow-reconcile.md` **715/715**（原 659 + 56）。
+- 实测：`.tmp\w007r70-xbw-host-verify.mjs` 两档 56/56（`.tmp\w007r70-xbw-host-verify.log`，一屏不滚动、0 报错）；截图 28 张 `.screenshots\w007r70_xbw_host_*_{1440x900,1920x1080}.png`。未 commit / 未 push / 未改 `pwa\precache.js`。
