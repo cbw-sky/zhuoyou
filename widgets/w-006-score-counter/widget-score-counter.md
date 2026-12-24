@@ -196,3 +196,26 @@
 - 截图：`F:\ai\zhuoyou\.screenshots\w006-score-unify\{before,after}\{1440,1920}-{azul,carcassonne,lasvegas}-{1-filled,2-after-plus,3-after-minus,4-all-max,5-threshold-max}.png`。
 - 留痕：验收 ZY-130、项目坑 PIT-0137、总坑 P-500、总验收 Z-076、偏好 U-283；未 commit / 未 push / 未改 `pwa\precache.js`。
 
+
+
+## 十七、v1.6 换通用 UI + 根因修复（「点快了全部重置 / 按顺序排序」）+ 锁定态（2026-12-24 23:38）
+
+- 触发：用户截图反馈计分器页面出问题（卡片斜着散在四角、数值大面积回 0、只有玩家 2 = 240000 / 玩家 6 = 13，疑似「所有计分卡按顺序排序 + 全部重置」），点名两件事一起做：① 换启动页同一套通用 UI（复用现有样式 / 组件，不另起配色和尺寸体系；锚点、现有文案口径、计分规则不动）；② 先查根因再修，不许只加壳子遮症状；用户同意加「锁定」这类保护（锁定后加减分与拖动都不响应，必须真拦截）。
+
+### 根因（按旧版 HEAD `1b6a76c` 行号）
+
+1. **零持久化（「全部重置」的直接来源）**：旧版全文没有任何 `localStorage` / 存档，分数、人数、步长、游戏、座位全在内存 `players` / `seatOf` 等变量（L590、L1364–1369 初始化）。任何一次页面重载——误触左上返回启动页再进、浏览器刷新、平板 PWA 被系统回收后重开——都回成 4 人、全 0、默认座位。实测 `.tmp\w006-repro-hammer.mjs`：连点 + 40 次（10ms 间隔）、随机点 40 下、双击 / 轻拖卡片名行，页面 `loadId` 不变、分数只按点击累加（0→41），**同会话内不存在任何 reset/sort 函数**，所以「全部重置」只会来自重载，不是某个事件冒泡。
+2. **`normalizeSeats()` 强制重排 + 7/8 人选游戏直接抛错（「按顺序排序」与半切换坏状态的来源）**：旧版 `normalizeSeats()`（L975–1003）把不落在默认点上的玩家强制拉回默认座位表，而它挂在 `setPlayerCount`（L1212–1222）与 `setGame`（L1246–1277）上——设定面板里误触人数 / 游戏键就会把 8 张卡按吸附点顺序重新排一遍。同时 L978 `seatDefaults[playerCount] || seatDefaults[MAX_PLAYERS]` 在 7/8 人时 `GAME_SEATS[7] / GAME_SEATS[8]` 都不存在（`GAME_SEATS` 只有 2–6，`MAX_PLAYERS=8`），L984 `defaults.indexOf` 抛 `Uncaught TypeError: Cannot read properties of undefined (reading 'indexOf')`，`setGame` 后半段（重建吸附环、重排、刷新分数与高亮）整体不执行，页面停在「游戏高亮 + 快捷行出现 + 卡片变大但位置没重排」的半切换状态（`.tmp\w006-repro-hammer.out.json` s7 实测复现）。
+3. **拖动过灵敏、单击就挪卡（「卡片斜着散在四角」的来源）**：旧版整张卡除 `input/button/a` 外都是拖动把手（L814、L1134–1136），`onDown` 里没锁定拦截、`pointerdown` 一按下就 `moveSeat()` 把卡挪到手指位置（L1155），移动 >4px 就判 `moved`（L1166），抬手 190px 内落点就 `placeSeat` 吸附并与别人换座（L1190、L575 `DRAG_RADIUS`）；`onUp` 只用 `requestAnimationFrame(layoutCards)` 兜底（L1193）。实测双击卡片名行会把卡片停在非吸附坐标（10.1128% / 25.1283%），快速连点 / 手指抖动就可能拖走或换位、旋转 ±90°/180°。
+4. **没有任何锁定 / 编辑态，加减分与设定全裸露**：+ / − / 快捷键 / 直接输入 / 设定面板（人数、游戏会触发重排）随时可误触；输入框清空即归 0（L799–802）。
+
+### 改法（逐条对应根因）
+
+1. **对根因 1 → 本机存档**：`STORE_KEY = "zhuoyou.w006.score.v1"`，保存 `{count, step, stepBeforeVegas, threshold, game, locked, scores[8], seatOf, seatOfGame}`；每次改分 / 输入 / 步长 / 阈值 / 人数 / 游戏 / 换座 / 锁定都写盘，另在 `pagehide` 与 `visibilitychange(hidden)` 兜底；启动先 `restoreState()`（逐字段类型 / 范围校验与钳制，非法座位表回退默认），恢复期间 `restoring=true` 不播到分提示音。刷新 / 误触返回再进 / PWA 重载后分数、8 人人数、座位与旋转、步长、阈值、游戏、锁定态全部保留。
+2. **对根因 2 → 拆成「只补缺」与「改人数才收口」**：新增 `repairSeats()`（已在环内且不重复的座位一律保留，只给无效 / 缺失的补空位；切游戏与读档用）；`normalizeSeatsForCount()` 只在用户改人数时按新人数默认表收口（不同人数默认点位不相容，必须换到不重叠默认点；7↔8 点位完全相容不重排）。新增 `usesGameRing()` = 有游戏且人数 ≤ 6；7/8 人选游戏继续走 12 点环（不再触碰不存在的 `GAME_SEATS[7/8]`），座位不重排、不新增锚点，`setGame` 只在环切换（≤6 人 不选游戏 ↔ 选游戏）时才修座。修复后 8 人选卡卡颂 / 花砖 / 拉斯维加斯 0 异常、卡片原位、快捷行与快捷分档正常可用。
+3. **对根因 3 → 拖动阈值与落位回正**：`onDown` 只记录起点不再挪卡；移动超过 10px（`DRAG_START`）才标 `moved`、加 `.dragging`、显示吸附点；`onUp` 未拖动或未达吸附半径时同步 `layoutCards()` 把 inline left/top/--rot 写回吸附点（不再用 rAF 兜底）；双击 / 轻点 / 抖动后卡片坐标与吸附点逐位一致。
+4. **对根因 4 → 真拦截的锁定态**：顶栏新增 `#lockBtn`（「锁定」/「已锁定」，`aria-pressed`），`applyLockStateUI()` 在锁定态把每张卡的 + / − 按钮与 `.quick-btn` 全部 `disabled`、分数输入 `readOnly`，设定面板人数 / 步长胶囊 / 自定义框与按钮 / 到分高亮 / 游戏胶囊全部 `disabled`；事件处理里 `setScore`、输入 / 失焦、快捷点击、`setPlayerCount`、`setGame`、`setStep`、`setThreshold`、`onDown`、`placeSeat`、各设定监听全部先判 `locked` 直接 return（不是只改样式）；锁定态写盘、刷新后仍锁定；锁定态右上控件不淡出便于解锁；解锁后所有操作恢复。
+5. **换通用 UI**：整页改用启动页同一套通用 UI（详见 `design-score-counter.md` 十六）：`背景1.png` 模糊 + 30% 压暗、`边框1.png` 主框、`icon/计分器.png` logo、`常用/btn_03_arrow_left_green.png` 返回、`1ui_12_frame_blue` 桌面框、`1ui_13_frame_yellow` 座位卡与设定面板框、`1ui_21_star_pink` 标题图标、`常用/btn_05_plus_red` / `btn_06_minus_blue` 加减键、暖纸按钮 `.btn` 与 `#8a6a52` 选中态。锚点、现有文案口径、三款游戏计分规则 / 分档 / 上限 999999 / 步长阈值口径均未动。
+- 本地实测（`.tmp\w006-unified-audit.mjs`，CDP 无头 Chrome 真鼠标事件，两档 1440×900 与 1920×1080）：每档 107 项、两档合计 **214/214 PASS**、0 控制台报错 / 0 4xx/5xx / 0 加载失败（`.tmp\w006-unified-audit.out.json`）。四类必测：① 快速连点（+ 连点 40 次 = 40、其他人仍 0、座位坐标与旋转不变；快速点卡片名行 12 下坐标分数不变；`loadId` 不变未重载）；② 误触排序（8 人 4→8、7→8 座位映射一致；8 人选卡卡颂 0 异常、座位顺序不变、卡片不重叠；4→8 回到同一套无重叠默认座位）；③ 锁定态（点 + / − / 快捷 / 聚焦键入 999 / 拖到别人座位 / 点人数 2 全部不生效，分数、坐标、张数不变；刷新后仍锁定；解锁后 +1 恢复 3→4）；④ 刷新保留（8 人、玩家 2=240000 / 玩家 6=13 / 玩家 1=7、拖动换座后的座位与旋转、阈值 100、到分高亮全部恢复）。回归：卡卡颂四键 15、花砖 +2/+7/+10、拉斯 +10000 显示 10000、6 人卡卡颂无重叠、阈值 18 高亮、设定面板可开合。另 `.tmp\w006-narrow-probe.mjs` 844×390 与 390×844 的 4 人 / 8 人 / 4 人卡卡颂无出界无重叠无卡内溢出。
+- 截图：`F:\ai\zhuoyou\.screenshots\w006-unified-ui-fix\`（两档 `01-init-4p`、`02-8p`、`03-8p-carcassonne`、`04-locked-carcassonne`、`05-reloaded-8p-values`、`06-carcassonne-4p`、`07-azul-4p`、`08-lasvegas-4p`、`09-6p-carcassonne`、`10-settings-panel`；窄屏 `844x390-*`、`390x844-*`）。
+- 未动：`pwa\precache.js`、`ZHUOYOU_VERSION`（20261224-04）、其他工具、启动页；锚点、现有文案、计分规则未改。留痕：验收 ZY-133、项目坑 PIT-0139、总坑 P-509、总验收 Z-080、偏好 U-286。
