@@ -1397,7 +1397,8 @@ const SFX = {
   rank1: 'audio_mj/rank1.mp3'
 };
 const sfxActive = [];
-function playSfx(name, volume = 0.62) {
+/* 音量基准：主持台阿瓦隆 click.wav（峰值 0.453 / 最大 50ms RMS 0.096，2026-12-24 实测）；逐条按实测对齐，源文件过轻的取 volume=1 上限 */
+function playSfx(name, volume = 1) {
   const src = SFX[name];
   if (!src) return;
   try {
@@ -1746,7 +1747,7 @@ function spinDealWheel() {
   const seg = 360 / n;
   const center = win * seg + seg / 2;
   const disc = $('#wheelDisc');
-  playSfx('wheelStart', .5);
+  playSfx('wheelStart', 1);
   if (disc) {
     /* 新建出来的转盘要先以 0° 画一帧，再改成终点角度，否则“没有旧样式可比”，
        浏览器不会起过渡，看起来就是指针不转、直接出结果 */
@@ -1761,7 +1762,7 @@ function spinDealWheel() {
   }
   let ticks = 0;
   const tick = setInterval(() => {
-    playSfx('wheelTick', .38);
+    playSfx('wheelTick', 1);
     if (++ticks > 13) clearInterval(tick);
   }, 185);
   clearTimeout(wheelTimer);
@@ -1791,7 +1792,7 @@ async function rollDealD6() {
   if (!d || d.busy || d.phase !== 'dice') return;
   d.busy = true;
   d.phase = 'roll';
-  playSfx('roll', .62);
+  playSfx('roll', 1);
   updateDealTip();
   let a = rnd(1, 6), b = rnd(1, 6);
   if (dealRoller) {
@@ -1804,7 +1805,7 @@ async function rollDealD6() {
   }
   if (S.deal !== d) return;
   d.dice = [a, b];
-  playSfx('pai', .5);
+  playSfx('pai', 1);
   const sumv = a + b;
   const n = playerCount();
   const wallCount = wallStackCount();
@@ -2627,7 +2628,7 @@ function renderFinished() {
   if (once) {
     finSfxTimers.forEach(clearTimeout);
     finSfxTimers = [];
-    [[160, 'rank234', 0.5], [380, 'rank234', 0.55], [620, 'rank234', 0.6], [1200, 'rank1', 0.75]]
+    [[160, 'rank234', 0.72], [380, 'rank234', 0.76], [620, 'rank234', 0.8], [1200, 'rank1', 1]]
       .forEach(([t, k, v]) => finSfxTimers.push(setTimeout(() => playSfx(k, v), t)));
   }
 }
@@ -4159,7 +4160,7 @@ function scheduleAllLastFade() {
 function playAllLast() {
   const old = document.getElementById('allLastBanner');
   if (old) old.remove();
-  playSfx('pai', .5);
+  playSfx('pai', 1);
 }
 
 /* ---------------------------- 结算动画 ---------------------------- */

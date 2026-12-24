@@ -15,12 +15,14 @@
 <meta name="apple-mobile-web-app-title" content="桌游小工具" />
 <script src="../../pwa/register.js" defer></script>
 <!--
-  W-002 随机起始玩家 · 整屏按压版 v3.0
+  W-002 随机起始玩家 · 整屏按压版 v4.0
   - 2–8 人：所有玩家同时把手指放到屏幕上。
   - 没人放手指：中央显示「请把手指放到屏幕上」；有人放上就开始计数 1/N → N/N。
-  - 所有人放上：中央一行「请在心中默数到第 X 秒时松手」，下面小字「准备」→（停一小段）→「开始」。
+  - 所有人放上：中央一行「请在心中默数到第 X 秒时松手」，下面固定槽位大字「准备」（4.0s，进入时一声提示音）
+    → 倒数 3、2、1（每拍 0.8s，各一声短音）→ 大字「开始」（确认音 + 此刻起算）→ 0.9s 后只留一行大字「本轮目标 X 秒」。
   - 「开始」之后：中央只留一行大字「本轮目标 X 秒」，玩家心里默数，全部松手后揭晓。
   - 右上角人数按钮：点一下展开 2–8 选择，选完自动收起；其余设置全部去掉。
+  - 提示音复用 W-007 主持台阿瓦隆现有 wav（pick / click / confirm），音量按阿瓦隆点击音效基准折算，不新建音频文件。
   - 视觉继续复用 ui/sliced 切图（背景1、返回箭头、手指编号圆牌）。
 -->
 <style>
@@ -58,19 +60,21 @@ body::before{
 .focus-back:active{transform:scale(.95)}
 
 .count-ctl{position:fixed;top:16px;right:16px;z-index:9;display:flex;flex-direction:column;align-items:flex-end;font-family:var(--font)}
+/* 右上角人数键：与全站工具页右上角按钮统一为圆形（深色半透明 + 暖白描边 + 暖白字） */
 .count-btn{
-  height:46px;min-width:84px;padding:0 16px;border-radius:14px;cursor:pointer;
-  display:inline-flex;align-items:center;justify-content:center;gap:4px;
-  background:rgba(16,19,24,.74);border:1px solid rgba(255,244,226,.30);
-  color:#fff6e8;font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.4px;
+  width:46px;height:46px;min-width:0;padding:0;border-radius:50%;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:2px;
+  background:rgba(16,19,24,.74);border:1.5px solid rgba(255,244,226,.30);
+  color:#fff6e8;font-family:inherit;font-size:11px;font-weight:800;letter-spacing:0;line-height:1;
   box-shadow:0 10px 20px -12px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,246,230,.14);
   transition:background .16s ease,border-color .16s ease,transform .14s ease;
 }
-.count-btn:hover{background:rgba(28,32,38,.88);border-color:rgba(255,244,226,.55)}
+.count-btn:hover{background:rgba(28,32,38,.88);border-color:rgba(255,244,226,.55);color:#fff}
 .count-btn:active{transform:scale(.96)}
-.count-btn span{font-variant-numeric:tabular-nums}
+.count-btn:focus-visible{outline:2px solid #e8c25b;outline-offset:2px}
+.count-btn span{font-size:18px;line-height:1;font-variant-numeric:tabular-nums}
 .count-menu{
-  position:absolute;top:calc(100% + 10px);right:0;width:222px;padding:10px;border-radius:16px;
+  position:absolute;top:calc(100% + 10px);right:0;width:222px;padding:10px;border-radius:18px;
   background:rgba(13,16,20,.94);border:1px solid rgba(255,244,226,.24);
   box-shadow:0 18px 36px -16px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,246,230,.10);
   display:grid;grid-template-columns:repeat(4,44px);grid-auto-rows:44px;gap:8px;
@@ -78,7 +82,7 @@ body::before{
 }
 .count-menu[hidden]{display:none}
 .count-opt{
-  width:44px;height:44px;border-radius:12px;cursor:pointer;font-family:inherit;
+  width:44px;height:44px;border-radius:50%;cursor:pointer;font-family:inherit;
   background:rgba(255,250,240,.08);border:1px solid rgba(255,244,226,.20);
   color:#f2ece1;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;
   transition:background .15s ease,color .15s ease,border-color .15s ease,transform .12s ease;
@@ -116,6 +120,7 @@ body::before{
 }
 .fi-main.is-prompt{font-size:clamp(26px,3.8vh,38px);letter-spacing:.6px}
 .fi-main.is-count{font-size:clamp(44px,6.4vh,64px);letter-spacing:1px;line-height:1.1}
+.fi-main.is-instruction{font-size:clamp(28px,4.2vh,44px);letter-spacing:.6px;line-height:1.3}
 .fi-main.is-single{font-size:clamp(32px,4.8vh,48px);letter-spacing:.6px}
 .fi-main b{
   font-size:1.34em;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;
@@ -127,7 +132,24 @@ body::before{
   text-shadow:0 2px 10px rgba(0,0,0,.82), 0 0 3px rgba(0,0,0,.55);
 }
 .fi-sub.show{display:block}
-.fi-sub.is-go{color:#ffd98a;font-size:clamp(17px,2.5vh,23px);font-weight:800;letter-spacing:3px}
+/* 准备 / 倒数 / 开始共用同一固定高度槽位（三阶段切换时主行位置不动），大字一眼可见 */
+.fi-sub.show.is-cue{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;height:clamp(112px,20vh,220px);
+  font-weight:900;line-height:1;letter-spacing:2px;font-variant-numeric:tabular-nums;
+  color:#ffe3a3;
+  text-shadow:0 6px 26px rgba(0,0,0,.85), 0 0 4px rgba(0,0,0,.7), 0 0 34px rgba(232,194,91,.30);
+  will-change:transform;
+}
+.fi-sub.show.is-cue.is-prepare{font-size:clamp(54px,9.2vh,100px);letter-spacing:8px;padding-left:8px}
+.fi-sub.show.is-cue.is-countdown{font-size:clamp(80px,14.5vh,156px);color:#ffd15c;letter-spacing:0}
+.fi-sub.show.is-cue.is-go{font-size:clamp(68px,11.5vh,124px);letter-spacing:8px;padding-left:8px;color:#ffcf4a}
+@keyframes cuePop{
+  0%{transform:scale(.86);opacity:.75}
+  55%{transform:scale(1.06);opacity:1}
+  100%{transform:scale(1);opacity:1}
+}
+.fi-sub.show.is-cue.pop{animation:cuePop .32s var(--ease-pop) both}
 .fi-again{
   position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:7;
   height:46px;padding:0 28px;border-radius:14px;border:0;cursor:pointer;font-family:inherit;
@@ -245,15 +267,21 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
 @media (max-width:640px){
   .focus-back{width:42px;height:42px;top:12px;left:12px}
   .count-ctl{top:12px;right:12px}
-  .count-btn{height:42px;min-width:76px;font-size:14px;padding:0 12px}
+  .count-btn{width:42px;height:42px;min-width:0;padding:0;font-size:10px}
+  .count-btn span{font-size:16px}
   .count-menu{width:196px;grid-template-columns:repeat(4,40px);grid-auto-rows:40px;gap:6px;padding:8px}
   .count-opt{width:40px;height:40px;font-size:15px}
   .focus-inner{gap:12px;padding:18px}
   .fi-main{font-size:clamp(20px,5.4vw,24px)}
   .fi-main.is-prompt{font-size:clamp(22px,6vw,28px)}
   .fi-main.is-count{font-size:48px}
+  .fi-main.is-instruction{font-size:clamp(20px,5.2vw,24px);line-height:1.4}
   .fi-main.is-single{font-size:clamp(26px,7vw,34px)}
   .fi-sub{font-size:12.5px}
+  .fi-sub.show.is-cue{height:clamp(88px,16vh,120px)}
+  .fi-sub.show.is-cue.is-prepare{font-size:clamp(46px,9vh,64px);letter-spacing:6px;padding-left:6px}
+  .fi-sub.show.is-cue.is-countdown{font-size:clamp(72px,15vh,110px)}
+  .fi-sub.show.is-cue.is-go{font-size:clamp(52px,10.5vh,76px);letter-spacing:6px;padding-left:6px}
   .finger-dot{width:56px;height:56px;margin:-28px 0 0 -28px;background-size:82% 82%}
   .finger-dot .fcrown{top:-16px}
 }
@@ -352,6 +380,7 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
         <button type="button" data-dbg-state="idle">待开始</button>
         <button type="button" data-dbg-state="waiting">等待手指</button>
         <button type="button" data-dbg-state="prepare">准备</button>
+        <button type="button" data-dbg-state="countdown">倒数</button>
         <button type="button" data-dbg-state="go">开始</button>
         <button type="button" data-dbg-state="holding">默数</button>
         <button type="button" data-dbg-state="reveal">揭晓</button>
@@ -363,10 +392,10 @@ table.dbg-tbl .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;
 
 <script>
 /* ============================================================
-   W-002 随机起始玩家 · 整屏按压版 v3.0
+   W-002 随机起始玩家 · 整屏按压版 v4.0
    - 2–8 人统一同时按住：手指人数实时计数 1/N…N/N
-   - 人数放满：中央「请在心中默数到第 X 秒时松手」+ 小字「准备」→「开始」
-   - 「开始」之后只留一行大字「本轮目标 X 秒」，玩家心里默数
+   - 人数放满：中央「请在心中默数到第 X 秒时松手」+ 固定槽位大字「准备」→ 倒数 3/2/1 →「开始」
+   - 「开始」出现 + 确认音的那一刻统一起算；之后只留一行大字「本轮目标 X 秒」
    - 全部松手后统计并揭晓；并列只让并列玩家加赛
    ============================================================ */
 
@@ -384,8 +413,9 @@ const NAMES = ['小鹿','阿泽','楠楠','团子','老周','Yuki','大熊','Kik
 const MIN_COUNT = 2;
 const MAX_COUNT = 8;
 const DEFAULT_COUNT = 3;
-const PREPARE_MS = 1200;      // 「准备」停留时长
-const GO_MS = 900;            // 「开始」喊出后到切单行大字的时长（计时从喊出「开始」算起）
+const PREPARE_MS = 4000;      // 「准备」停留：13 个字按慢速 3.3~4.2 字/秒约 3.1~3.9s，含反应余量取 4.0s
+const COUNT_STEP_MS = 800;    // 倒数 3 / 2 / 1 每拍 800ms
+const GO_MS = 900;            // 「开始」大字停留时长（计时从「开始」出现 + 确认音这一刻起算）
 const TIE_EPS = 0.005;        // 与界面显示精度一致，避免“显示相同却判出胜负”
 const SAMPLE_OFFSET = [-1.1, 0.35, -2.2, 1.4, -0.55, 2.1, -1.7, 0.8];
 const CROWN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17.5h16M4.6 8.4l3.7 2.4 3.7-5 3.7 5 3.7-2.4-1.7 7.6H6.3L4.6 8.4Z"/></svg>';
@@ -420,7 +450,10 @@ let target = null;
 let round = null;            // null=全体；数组=并列加赛的玩家索引
 let fingers = new Map();     // pointerId -> {idx,x,y,active,held}
 let prepareTimer = 0;
+let countTimer = 0;
 let goTimer = 0;
+let countStep = 0;           // 倒数当前数字：3 / 2 / 1
+let lastCueKey = '';         // 上一次的提示大字 key，用于每次换字重放弹出动画
 let holdStartAt = 0;
 let winnerIdx = null;
 let winners = [];
@@ -455,23 +488,37 @@ function renderAll(){
 }
 
 function renderFocus(){
-  fiSub.classList.remove('show', 'is-go');
+  fiSub.className = 'fi-sub';
   fiSub.textContent = '';
   fiMain.className = 'fi-main';
+  let cueKey = '';
   if(phase === 'idle'){
     fiMain.classList.add('is-prompt');
     fiMain.textContent = '请把手指放到屏幕上';
   } else if(phase === 'waiting'){
     fiMain.classList.add('is-count');
     fiMain.textContent = `${fingers.size}/${expected()}`;
-  } else if(phase === 'prepare'){
+  } else if(phase === 'prepare' || phase === 'countdown' || phase === 'go'){
+    fiMain.classList.add('is-instruction');
     fiMain.textContent = `请在心中默数到第 ${target} 秒时松手`;
-    fiSub.textContent = '准备';
-    fiSub.classList.add('show');
-  } else if(phase === 'go'){
-    fiMain.textContent = `请在心中默数到第 ${target} 秒时松手`;
-    fiSub.textContent = '开始';
-    fiSub.classList.add('show', 'is-go');
+    fiSub.classList.add('show', 'is-cue');
+    if(phase === 'prepare'){
+      fiSub.textContent = '准备';
+      fiSub.classList.add('is-prepare');
+      cueKey = 'prepare';
+    } else if(phase === 'countdown'){
+      fiSub.textContent = String(countStep);
+      fiSub.classList.add('is-countdown');
+      cueKey = 'n' + countStep;
+    } else {
+      fiSub.textContent = '开始';
+      fiSub.classList.add('is-go');
+      cueKey = 'go';
+    }
+    if(cueKey !== lastCueKey){
+      void fiSub.offsetWidth;          // 先落样式再重放动画，保证换字时每次都弹一下
+      fiSub.classList.add('pop');
+    }
   } else if(phase === 'holding'){
     fiMain.classList.add('is-single');
     fiMain.innerHTML = `本轮目标 <b>${target}</b> 秒`;
@@ -486,6 +533,7 @@ function renderFocus(){
     }
     fiSub.classList.add('show');
   }
+  lastCueKey = cueKey;
 }
 
 function renderCount(){
@@ -522,8 +570,10 @@ function renderFingers(){
 /* ---------- 流程 ---------- */
 function clearTimers(){
   clearTimeout(prepareTimer);
+  clearTimeout(countTimer);
   clearTimeout(goTimer);
   prepareTimer = 0;
+  countTimer = 0;
   goTimer = 0;
 }
 
@@ -538,6 +588,7 @@ function startRound(participantIdxs, forced){
   winnerIdx = null;
   winners = [];
   fingers.clear();
+  countStep = 0;
   holdStartAt = 0;
   phase = 'idle';
   renderAll();
@@ -548,25 +599,52 @@ function resetGame(){
   log('RESET', '');
 }
 
-/* 所有手指放满：进入「准备」阶段 */
+/* 所有手指放满：进入「准备」阶段（固定 4.0s，进入时一声提示音） */
 function startPrepare(){
   if(phase !== 'waiting' && phase !== 'idle') return;
   if(target == null) target = drawTarget();
   phase = 'prepare';
-  clearTimeout(prepareTimer);
-  clearTimeout(goTimer);
+  countStep = 0;
+  clearTimers();
   renderAll();
   log(`PREPARE_START target=${target} fingers=${fingers.size}`, 'warn');
-  prepareTimer = setTimeout(enterGo, PREPARE_MS);
+  sfxPlay('pick');
+  prepareTimer = setTimeout(startCountdown, PREPARE_MS);
 }
 
-/* 「准备」停一小段后变「开始」，并从喊出「开始」的这一刻开始计时 */
-function enterGo(){
+/* 「准备」读完 → 倒数 3、2、1，每拍一声短音，每拍 800ms */
+function startCountdown(){
   if(phase !== 'prepare') return;
+  phase = 'countdown';
+  countStep = 3;
+  renderAll();
+  log(`COUNTDOWN_START target=${target}`, 'warn');
+  sfxPlay('click');
+  countTimer = setTimeout(stepCountdown, COUNT_STEP_MS);
+}
+
+function stepCountdown(){
+  if(phase !== 'countdown') return;
+  if(countStep > 1){
+    countStep -= 1;
+    renderAll();
+    log(`COUNTDOWN ${countStep}`, '');
+    sfxPlay('click');
+    countTimer = setTimeout(stepCountdown, COUNT_STEP_MS);
+    return;
+  }
+  enterGo();
+}
+
+/* 倒数走完 → 大字「开始」+ 确认音 + 计时起点：同一刻发生，一一对应 */
+function enterGo(){
+  if(phase !== 'countdown') return;
   phase = 'go';
+  countStep = 0;
   holdStartAt = performance.now();
   fingers.forEach(f=>{ f.active = true; f.held = null; });
   renderAll();
+  sfxPlay('confirm');
   log(`GO_START target=${target} fingers=${fingers.size}`, 'ok');
   clearTimeout(goTimer);
   goTimer = setTimeout(enterHolding, GO_MS);
@@ -630,14 +708,15 @@ function onPointerUp(e){
     return;
   }
 
-  if(phase === 'prepare'){
+  if(phase === 'prepare' || phase === 'countdown'){
     const f = fingers.get(e.pointerId);
     if(!f) return;
-    clearTimeout(prepareTimer);
-    prepareTimer = 0;
+    const abortedPhase = phase;
+    clearTimers();
+    countStep = 0;
     fingers.delete(e.pointerId);
     phase = fingers.size ? 'waiting' : 'idle';
-    log(`PREPARE_ABORT finger up p=${f.idx+1}`, 'warn');
+    log(`PREPARE_ABORT finger up p=${f.idx+1} phase=${abortedPhase}`, 'warn');
     renderAll();
     return;
   }
@@ -697,9 +776,91 @@ document.addEventListener('keydown', (e)=>{
   if(e.key === 'Escape'){ setMenuOpen(false); closeDbg(); }
 });
 
-/* ---------- 提示音 ---------- */
+/* ---------- 提示音 ----------
+ * 进入准备 / 倒数 / 开始三档提示音复用 W-007 主持台阿瓦隆现有 wav（不新建音频文件）：
+ *   pick.wav    → 进入「准备」一声提示
+ *   click.wav   → 倒数 3 / 2 / 1 每拍一声短音
+ *   confirm.wav → 「开始」大字出现 + 计时起点这一刻的确认音
+ * 音量基准按主持台阿瓦隆点击音效 click.wav 实测（峰值 0.454 / 活跃 RMS 0.038 / 最大 50ms RMS 0.096）：
+ *   click.wav 峰值 0.454 → volume 1.00；pick.wav 峰值 0.969 → volume 0.47（≈0.455）；
+ *   confirm.wav 峰值 0.817 → volume 0.55（≈0.449）。三档峰值都落在 0.45 同档。 */
+const SFX_BASE = '../w-007-host-podium/assets/sfx/';
+const SFX_WAV = { click: SFX_BASE + 'click.wav', pick: SFX_BASE + 'pick.wav', confirm: SFX_BASE + 'confirm.wav' };
+const SFX_VOL = { click: 1, pick: 0.47, confirm: 0.55 };
+const SFX_POOL_N = 1;   // 每档 1 个 <audio>：倒数每拍 800ms 远大于 wav 音长（0.4~0.42s），不会叠音
+const sfxPools = {};
+window.__w002Sfx = { count: 0, last: '', events: [], lastEl: null };   // 只给自动化实测核对音效触发与时间对齐
+function sfxPool(kind){
+  if(sfxPools[kind]) return sfxPools[kind];
+  const els = [];
+  for(let i = 0; i < SFX_POOL_N; i++){
+    const el = new Audio(SFX_WAV[kind]);
+    el.preload = 'auto';
+    els.push(el);
+  }
+  sfxPools[kind] = { els, idx: 0 };
+  return sfxPools[kind];
+}
+function prepSfx(){ Object.keys(SFX_WAV).forEach(k=>sfxPool(k)); }
+function sfxPlay(kind){
+  const st = window.__w002Sfx;
+  try{
+    const pool = sfxPool(kind);
+    const el = pool.els[pool.idx % pool.els.length];
+    pool.idx += 1;
+    el._tok = (el._tok || 0) + 1;   // 接管该元素：首次手势里的静音解锁回调不得再把它停掉
+    el.muted = false;
+    try{ el.pause(); el.currentTime = 0; }catch(_){}
+    el.volume = SFX_VOL[kind] == null ? 1 : SFX_VOL[kind];
+    const ev = { kind, at: performance.now(), phase, target, holdStartAt, volume: el.volume, src: SFX_WAV[kind] };
+    st.count += 1;
+    st.last = kind;
+    st.lastEl = el;
+    st.events.push(ev);
+    if(st.events.length > 64) st.events.shift();
+    el.onplaying = ()=>{
+      ev.playingAt = performance.now();
+      ev.lagMs = Number((ev.playingAt - ev.at).toFixed(1));
+    };
+    const pr = el.play();
+    if(pr && pr.catch) pr.catch(err=>{ ev.err = String((err && err.message) || err); });
+    return el;
+  }catch(e){ st.err = String((e && e.message) || e); }
+}
+function stopSfx(){
+  Object.keys(sfxPools).forEach(k=>sfxPools[k].els.forEach(el=>{ try{ el.pause(); el.currentTime = 0; }catch(_){} }));
+}
+/* 首次手势里把三档 <audio> 各静音 play() 一次再复位，解锁移动端按定时器自动出声 */
+function unlockAudio(){
+  try{
+    prepSfx();
+    Object.keys(sfxPools).forEach(k=>sfxPools[k].els.forEach(el=>{
+      if(el._unlocked) return;
+      el._unlocked = true;
+      const tok = el._tok = (el._tok || 0) + 1;
+      try{
+        el.muted = true;
+        const p = el.play();
+        const reset = ()=>{
+          if(el._tok !== tok) return;
+          try{ el.pause(); el.currentTime = 0; }catch(_){}
+          el.muted = false;
+        };
+        if(p && p.then) p.then(reset).catch(()=>{ if(el._tok === tok) el.muted = false; });
+        else reset();
+      }catch(_){ el.muted = false; }
+    }));
+  }catch(_){}
+}
+document.addEventListener('pointerdown', unlockAudio, true);
+document.addEventListener('mousedown', unlockAudio, true);
+document.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
+document.addEventListener('keydown', unlockAudio, true);
+window.addEventListener('pagehide', ()=>{ clearTimers(); stopSfx(); });
+window.addEventListener('beforeunload', ()=>{ clearTimers(); stopSfx(); });
+
 let audioCtx = null;
-/* 揭晓音效：四音上行琶音 */
+/* 揭晓音效：四音上行琶音（沿用 v3 原样，本次不动） */
 function chime(){
   try{
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -744,7 +905,7 @@ function dbgStatus(i){
   if(phase === 'reveal') return p.held == null ? '—' : (winners.some(w=>w.i === i) ? '起始' : '已记录');
   if(phase === 'idle') return '等待';
   if(phase === 'waiting') return f ? '已就位' : '等待';
-  if(phase === 'prepare' || phase === 'go') return '已就位';
+  if(phase === 'prepare' || phase === 'countdown' || phase === 'go') return '已就位';
   if(phase === 'holding') return p.held != null ? '已松开' : (f && f.active ? '按住中' : '等待');
   return p.held == null ? '等待' : '已记录';
 }
@@ -833,6 +994,10 @@ function demoState(state, forced, fingersN, spread){
   } else if(state === 'prepare'){
     phase = 'prepare';
     demoFingers(expected(), spread);
+  } else if(state === 'countdown'){
+    phase = 'countdown';
+    countStep = 3;
+    demoFingers(expected(), spread);
   } else if(state === 'go'){
     phase = 'go';
     demoFingers(expected(), spread);
@@ -889,6 +1054,7 @@ fiAgain.addEventListener('click', againAction);
 /* ---------- 启动 ---------- */
 buildCountOptions();
 buildPlayers(count);
+prepSfx();
 startRound(null);
 log(`SESSION_START players=${count}`, 'ok');
 

@@ -248,8 +248,41 @@ body::before{
   background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important;
 }
 .corner.back{background-image:url("../../ui/sliced/常用/btn_03_arrow_left_green.png")!important}
-.corner.gear{background-image:url("../../ui/sliced/2ui/2ui_08_icon_gear_orange.png")!important}
-.corner.back>svg,.corner.gear>svg{opacity:0}
+/* 右上角设置键：与全站工具页右上角按钮统一为圆形（深色半透明 + 暖白描边 + 暖白图标） */
+.corner.gear{
+  background:rgba(16,19,24,.74)!important;
+  border:1.5px solid rgba(255,244,226,.30)!important;
+  border-radius:50%;
+  box-shadow:0 10px 20px -12px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,246,230,.14)!important;
+  color:#fff6e8;
+}
+.corner.gear:hover{
+  background:rgba(28,32,38,.88)!important;
+  border-color:rgba(255,244,226,.55)!important;
+  color:#fff;
+}
+.corner.gear:focus-visible{outline:2px solid #e8c25b;outline-offset:2px}
+.corner.back>svg{opacity:0}
+.corner.gear>svg{opacity:1}
+
+/* ============ 骰面贴图（D6 六个面按点数引用 ui\骰子\1.png～6.png，取不到再试 ui\1.png～6.png） ============
+   六张全部加载成功才由脚本给 .board 加 has-face-tex 并写入 --face-tex-1..6 启用；
+   缺图 / 坏图 / 其它面数保持默认 SVG+数字骰面，不会出现白块。
+   background-size:contain 按原图等比缩放装进正方形骰面（320×316 原图 → 240×237 CSS px 居中，不拉伸变形）。 */
+.board.has-face-tex .d6 .die-face .face-bg{
+  background-position:center;
+  background-repeat:no-repeat;
+  background-size:contain;
+  z-index:2;
+}
+.board.has-face-tex .d6 .die-face[data-face="1"] .face-bg{background-image:var(--face-tex-1)}
+.board.has-face-tex .d6 .die-face[data-face="2"] .face-bg{background-image:var(--face-tex-2)}
+.board.has-face-tex .d6 .die-face[data-face="3"] .face-bg{background-image:var(--face-tex-3)}
+.board.has-face-tex .d6 .die-face[data-face="4"] .face-bg{background-image:var(--face-tex-4)}
+.board.has-face-tex .d6 .die-face[data-face="5"] .face-bg{background-image:var(--face-tex-5)}
+.board.has-face-tex .d6 .die-face[data-face="6"] .face-bg{background-image:var(--face-tex-6)}
+.board.has-face-tex .d6 .die-face .face-shape,
+.board.has-face-tex .d6 .die-face .face-content{visibility:hidden}
 
 </style>
 </head>
@@ -361,6 +394,18 @@ body::before{
   /* 尺寸上限 = 原值 × 1.5（2026-12-21 放大需求）；实际值仍由 computeLayout 按可用视口取小，放不下时自动收到能放下的最大边长 */
   var SIZE_CAP = {1:480, 2:450, 3:420, 4:420, 5:375, 6:375, 7:330, 8:330};
 
+  /* 音效：直接播放 ui\dice_roll_card_game.wav（ffprobe 实测 1.796508 s = 79226 采样 / 44100 Hz，尾静音 57.6 ms）。
+     滚动总时长 = wav 时长 = 骰子转动 speed + 落定过渡 0.6 s（css-dice-roller .dice-result transition）。
+     音效播完的同时骰面落定并出结果，不会音效先停或骰子先停。 */
+  var ROLL_SOUND_URL = '../../ui/dice_roll_card_game.wav';
+  /* 音量对齐全站音效基准 U-271（W-007 阿瓦隆 click.wav：最大 50ms RMS 0.0957 / 峰值 0.4532）：
+     本 wav 原电平最大 50ms RMS 0.3858（-8.3 dBFS），×0.25 后 0.0965（-20.3 dBFS，与基准差 +0.1 dB）、峰值 0.2415、削波 0；不改音频文件本身。 */
+  var ROLL_SOUND_VOLUME = 0.25;
+  var ROLL_SOUND_FALLBACK_DUR = 1.7965;
+  var ROLL_SETTLE_TRANSITION = 0.6;
+  var rollSoundDur = ROLL_SOUND_FALLBACK_DUR;
+  function rollSpeedFor(dur){ return Math.max(0.2, dur - ROLL_SETTLE_TRANSITION); }
+
   var state = {
     players: 1,
     face: 6,
@@ -389,7 +434,7 @@ body::before{
     textColor: '#291d17',
     animation: 'standard',
     layoutMode: 'grid',
-    speed: 1.1,
+    speed: rollSpeedFor(rollSoundDur),
     dragEnabled: false,
     textScale: 1.12
   });
@@ -470,6 +515,52 @@ body::before{
     }
   }
 
+  /* ---------- 骰面贴图：ui\骰子\1.png～6.png（优先）或 ui\1.png～6.png，文件名即点数 ----------
+     每个候选目录都要求六张全部加载成功，才给 board 写 --face-tex-1..6 并加 has-face-tex 把 D6 骰面换成贴图；
+     缺任意一张（404 / 坏图）或 D4/D8/D10/D12/D20 一律保留默认 SVG 多边形 + 数字骰面，不会出现白块。 */
+  var FACE_TEXTURE_BASES = ['../../ui/骰子/', '../../ui/'];
+  var FACE_TEXTURE_COUNT = 6;
+  var faceTexReady = false;
+  var faceTexBase = null;
+  function faceTextureUrl(n, base){ return (base || FACE_TEXTURE_BASES[0]) + n + '.png'; }
+  function loadFaceSet(base, onDone){
+    var pending = FACE_TEXTURE_COUNT, allOk = true;
+    for (var n = 1; n <= FACE_TEXTURE_COUNT; n++){
+      (function(idx){
+        var img = new Image();
+        img.onload = function(){
+          if (!img.naturalWidth || !img.naturalHeight) allOk = false;
+          settle();
+        };
+        img.onerror = function(){ allOk = false; settle(); };
+        img.src = faceTextureUrl(idx, base);
+        function settle(){ if (--pending === 0) onDone(allOk, base); }
+      })(n);
+    }
+  }
+  function enableFaceTextures(base){
+    faceTexReady = true;
+    faceTexBase = base;
+    for (var n = 1; n <= FACE_TEXTURE_COUNT; n++){
+      board.style.setProperty('--face-tex-' + n, 'url("' + faceTextureUrl(n, base) + '")');
+    }
+    board.classList.add('has-face-tex');
+  }
+  function preloadFaceTextures(){
+    var i = 0;
+    (function tryNext(){
+      if (i >= FACE_TEXTURE_BASES.length){
+        faceTexReady = false;
+        board.classList.remove('has-face-tex');
+        return;
+      }
+      loadFaceSet(FACE_TEXTURE_BASES[i++], function(ok, base){
+        if (ok) enableFaceTextures(base);
+        else tryNext();
+      });
+    })();
+  }
+
   function buildDice(){
     roller.clear();
     var layout = computeLayout(state.players);
@@ -494,88 +585,59 @@ body::before{
     applyDiceColors(currentDice);
   }
 
-  /* ---------- 音效：Web Audio 现场合成，滚动声 + 停定落点一声 ---------- */
-  var audioCtx = null;
-  var noiseBuf = null;
+  /* ---------- 音效：直接播放 ui\dice_roll_card_game.wav；时长决定滚动 + 落定总时长 ---------- */
+  var rollAudio = new Audio(ROLL_SOUND_URL);
+  rollAudio.preload = 'auto';
+  rollAudio.volume = 1;   /* 输出增益走 Web Audio GainNode；仅无 WebAudio 时才用 el.volume 兜底 */
+  var rollCtx = null, rollGain = null;
 
-  function ensureAudio(){
+  /* iPad/Safari 会忽略 HTMLAudioElement.volume（Z-062）：首次手势里建 AudioContext + MediaElementSource → GainNode(0.25) */
+  function ensureRollAudio(){
+    if (rollGain && rollCtx){
+      if (rollCtx.state === 'suspended') rollCtx.resume();
+      return;
+    }
     var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    if (!audioCtx) audioCtx = new AC();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    return audioCtx;
-  }
-
-  function getNoise(ctx){
-    if (noiseBuf) return noiseBuf;
-    var len = Math.floor(ctx.sampleRate * 0.5);
-    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
-    var data = noiseBuf.getChannelData(0);
-    for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-    return noiseBuf;
-  }
-
-  /* 单声滚动碰撞：白噪过带通，短促一下；响度对齐 W-007 已验收档（实测峰值≈0.5、活跃 RMS≈0.06） */
-  function playRattle(ctx, at, gainVal, freq, dur){
-    var src = ctx.createBufferSource();
-    src.buffer = getNoise(ctx);
-    var bp = ctx.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.frequency.setValueAtTime(freq, at);
-    bp.Q.value = 0.8;
-    var g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, at);
-    g.gain.exponentialRampToValueAtTime(gainVal, at + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-    src.connect(bp); bp.connect(g); g.connect(ctx.destination);
-    src.start(at, Math.random() * 0.25, dur + 0.02);
-  }
-
-  /* 掷出：按滚动时长排一串由密到疏的嗒嗒声 */
-  function playRollSound(){
-    var ctx = ensureAudio();
-    if (!ctx) return;
-    var now = ctx.currentTime + 0.01;
-    var times = [0, 0.07, 0.13, 0.2, 0.27, 0.35, 0.44, 0.54, 0.65, 0.77, 0.9, 1.02];
-    for (var i = 0; i < times.length; i++){
-      var gainVal = 0.95 - i * 0.028;
-      var freq = Math.max(600, 1500 + Math.random() * 1300 - i * 40);
-      playRattle(ctx, now + times[i], gainVal, freq, 0.055 + i * 0.003);
+    if (!AC){ rollAudio.volume = ROLL_SOUND_VOLUME; return; }
+    try {
+      rollCtx = new AC();
+      var src = rollCtx.createMediaElementSource(rollAudio);
+      rollGain = rollCtx.createGain();
+      rollGain.gain.value = ROLL_SOUND_VOLUME;
+      src.connect(rollGain);
+      rollGain.connect(rollCtx.destination);
+      if (rollCtx.state === 'suspended') rollCtx.resume();
+    } catch (e) {
+      rollCtx = null; rollGain = null;
+      rollAudio.volume = ROLL_SOUND_VOLUME;
     }
   }
+  rollAudio.addEventListener('loadedmetadata', function(){
+    var d = rollAudio.duration;
+    if (!isFinite(d) || d <= 0.2) return;
+    /* 以实测采样时长 1.7965s 为对齐基准；只有换文件导致时长差 >20ms 才跟随（浏览器偶发偏小的时长估算不覆盖） */
+    if (Math.abs(d - rollSoundDur) > 0.02) rollSoundDur = d;
+    if (state.rolling) return;
+    roller.updateSettings({ speed: rollSpeedFor(rollSoundDur) });
+    if (currentDice.length) applyDiceColors(currentDice);
+  });
+  rollAudio.load();
 
-  /* 停定落点：低闷落地 + 短脆点，一声收尾 */
-  function playLandSound(){
-    var ctx = ensureAudio();
-    if (!ctx) return;
-    var t = ctx.currentTime + 0.01;
-    var thud = ctx.createOscillator();
-    var g1 = ctx.createGain();
-    thud.type = 'triangle';
-    thud.frequency.setValueAtTime(240, t);
-    thud.frequency.exponentialRampToValueAtTime(120, t + 0.09);
-    g1.gain.setValueAtTime(0.0001, t);
-    g1.gain.exponentialRampToValueAtTime(0.44, t + 0.008);
-    g1.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
-    thud.connect(g1); g1.connect(ctx.destination);
-    thud.start(t); thud.stop(t + 0.16);
-
-    var click = ctx.createOscillator();
-    var g2 = ctx.createGain();
-    click.type = 'sine';
-    click.frequency.setValueAtTime(880, t);
-    g2.gain.setValueAtTime(0.0001, t);
-    g2.gain.exponentialRampToValueAtTime(0.2, t + 0.005);
-    g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
-    click.connect(g2); g2.connect(ctx.destination);
-    click.start(t); click.stop(t + 0.08);
+  function playRollSound(){
+    try {
+      ensureRollAudio();
+      rollAudio.pause();
+      rollAudio.currentTime = 0;
+      var p = rollAudio.play();
+      if (p && p.catch) p.catch(function(){});
+    } catch (e) {}
   }
 
   /* ---------- 点击骰子：单击单颗重掷，双击全部重掷 ---------- */
   function bindDice(dice){
     dice.forEach(function(die, index){
       die.element.addEventListener('click', function(){
-        ensureAudio();
+        ensureRollAudio();
         if (state.rolling) return;
         if (singleTimer){
           clearTimeout(singleTimer);
@@ -589,7 +651,7 @@ body::before{
         }, 300);
       });
       die.element.addEventListener('dblclick', function(e){
-        ensureAudio();
+        ensureRollAudio();
         e.preventDefault();
         if (singleTimer){
           clearTimeout(singleTimer);
@@ -608,7 +670,6 @@ body::before{
     try {
       playRollSound();
       state.last[index] = await currentDice[index].roll();
-      playLandSound();
     } finally {
       state.rolling = false;
       syncSettings();
@@ -624,7 +685,6 @@ body::before{
     try {
       playRollSound();
       state.last = (await roller.rollAll()).slice();
-      playLandSound();
     } finally {
       state.rolling = false;
       syncSettings();
@@ -734,12 +794,14 @@ body::before{
 
   /* ---------- 初始化 ---------- */
   buildDice();
+  preloadFaceTextures();
   syncSettings();
   syncDebug();
 
   // 供调试台/自动化核对使用的只读快照
   window.__diceDebug = {
     snapshot: function(){
+      var st = roller.getSettings();
       return {
         players: state.players,
         face: state.face,
@@ -747,7 +809,23 @@ body::before{
         rolling: state.rolling,
         last: state.last.slice(),
         scale: lastLayout ? lastLayout.scale : 0,
-        cols: lastLayout ? lastLayout.cols : 0
+        cols: lastLayout ? lastLayout.cols : 0,
+        texture: faceTexReady ? 'image' : 'default',
+        textureBase: faceTexBase,
+        sound: {
+          url: ROLL_SOUND_URL,
+          fileDuration: isFinite(rollAudio.duration) ? rollAudio.duration : null,
+          duration: rollSoundDur,
+          speed: st.speed,
+          settleTransition: ROLL_SETTLE_TRANSITION,
+          total: st.speed + ROLL_SETTLE_TRANSITION,
+          volume: rollAudio.volume,
+          gain: rollGain ? rollGain.gain.value : null,
+          outputGain: rollGain ? rollGain.gain.value : rollAudio.volume,
+          paused: rollAudio.paused,
+          ended: rollAudio.ended,
+          currentTime: rollAudio.currentTime
+        }
       };
     }
   };

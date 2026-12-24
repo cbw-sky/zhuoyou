@@ -1241,3 +1241,12 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - **验证**：本地 `.tmp\w009r4-verify.mjs` 两档 + file:// **63/63 PASS**（`.tmp\w009r6\verify-final.log`；L194 空断言改为采集正文、L254 段数断言改为按 end 段实际 chunk 数；注入 2 处错误反向 55/63 报红后恢复）；`pwa\precache.js` 升到 `20261224-03`（529 文件 / 88,119,845 B / 84.04 MB，含 191 张官方图）；线上 `.tmp\w009r6\online-verify.mjs` 两档 **16/16 PASS**（`.tmp\w009r6\online-verify-final.log`，数据 164,570 B，官方图 200）；截图 `.screenshots\w009r5_online_{1440x900,1920x1080}_{pick,brief,viewer,full}.png`。
 - **并发边界**：本会话只动 W-009 与对应文档/预缓存；未碰并发会话的 W-001/W-002/W-003/design-shell/ui/logo3.png/ui/dice_roll_card_game.wav；因并发未跟踪素材使 gen-precache 报 untracked，改在干净 worktree 用同脚本生成 precache 后回填并清理 worktree。
 - **留痕**：验收 ZY-120、项目坑 PIT-0126、总坑 P-488、总验收 Z-065、偏好 U-275；commit `aa20273` + `a1c2420` 已推 main。
+
+
+## 2026-12-24 18:18 W-007 主持台：音量条只留一条 BGM，音效回固定基准
+
+- **触发**：用户令「不要音效音量拉杆，只要 BGM 一条」「音效恢复到固定基准，不再给用户可调入口——就是当前对齐阿瓦隆 click.wav 的那一档，输出响度保持现在的实测值」。
+- **改动**：`widgets\w-007-host-podium\design-host-podium.html` 删 `#sfxVol` / `#sfxVolNum` 与「音效」文案、`S.sfxVol`、`sfxShownVol()`、`syncSfxVolume()`、`onBgmVolInput` sfx 分支、`syncBgmUI` sfx 同步、`audioGraph.sfxGain`；`bgmBarHtml()` 只出「音乐」一条拉杆（默认 60%）+ 喇叭键；BGM 仍走 `bgmGain`；音效（阿瓦隆 wav 池 / 瞎掰王合成音）固定基准直连 `destination`（增益 1，合成 0.45 / 0.8 不变）。
+- **实测**：`.tmp\w007r69-sfx-fixed-verify.mjs` 18/18（两游戏 × 1440×900 / 1920×1080）：拉杆只剩 1 条 value=60 / 显示 60% / `bgmGain=0.6`，无 sfx DOM/状态；音效改前 → 改后峰值与最大 50ms RMS 一致（click.wav 0.4524–0.45286 / 0.09574；瞎掰王短音 0.40941 / 0.10396–0.10405；confirm 0.78463 / 0.21175）；`.tmp\w007r69-slider-check.mjs` 8/8（拖 35% → bgmGain 0.35、静音 0 → 恢复 35%）；对账 659/659；0 报错 0 404。
+- **截图**：`.screenshots\w007r69_single_bgm_{quest,xiabaiwang}_{1440x900,1920x1080}.png`。
+- **留痕**：验收 ZY-121、项目坑 PIT-0127、总坑 P-489、总验收 Z-066、偏好 U-276；未 commit / 未 push / 未改 `pwa\precache.js`。

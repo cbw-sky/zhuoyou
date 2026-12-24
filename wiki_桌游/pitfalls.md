@@ -1189,3 +1189,14 @@
 - 处理：查看器 img 初始放 1×1 data URI 占位、关闭时重置；测试轮询 `img.complete && img.naturalWidth>0` 再翻页/关闭；截图前与首屏断言前先预载 CSS 背景/边框图并等待（最长 90s）。
 - 以后怎么检查：图片弹层/查看器一律等目标图加载完成再操作或关闭；空 src 的 img 不能直接算破图（给占位或用可见性过滤）；线上慢网先预载背景/边框图再截图（同 PIT-0066）；区分网络慢导致的超时与功能失败。
 - 关联：`F:\ai\zhuoyou\widgets\w-009-manual\design-manual.html`、`.tmp\w009r4-verify.mjs`、`.tmp\w009r6\online-verify.mjs`、`F:\ai\zhuoyou\验收条件.md` ZY-120、`F:\ai\rule\踩坑归档.md` P-488、`F:\ai\rule\总验收条件.md` Z-065。
+
+
+## PIT-0127 无头 Chrome 里轮转的 <audio> 池测音效峰值会得到 0（元素卡 readyState=1 / err=2，play() 被下一次 pause() 打断）（2026-12-24）
+
+- 日期：2026-12-24
+- 场景：W-007 主持台音效固定基准实测（阿瓦隆 click.wav 池，池内 4 个 `<audio>` 轮转）
+- 现象：连点 `#bgmMute` 测峰值，多次得到 peak 0 / max50 0，偶有一次才出 0.45；`window.__w007Sfx.err` 记 `The play() request was interrupted by a call to pause()`；`__w007SfxEls` 里部分元素 `readyState=1`、`error.code=2`（上一轮 `w007r66-sfx-real.log` 里 lv=100 峰值 0 也是同因）。
+- 原因：`sfxPool` 每档 4 个音频元素轮转，无头 Chrome（`--mute-audio`）下未加载完的池元素 `play()` 出不了帧，且下一次 `sfxPlayWav` 的 `el.pause()` 会打断上一次 play；是测量环境问题，与音量/增益代码无关（改前改后同样出现）。
+- 处理：测音效峰值 / 最大 50ms RMS 改从池里取 `readyState>=3 && !error` 的元素直接 `currentTime=0; play()` 重复采样取最大；按钮点击只用来验触发（`__w007Sfx.count` +1、`mode=wav`）。
+- 以后怎么检查：音效实测先看元素 `readyState / error` 与 `__w007Sfx.err`；轮转池出现 0 峰先换已加载元素复测，别判成「音量坏了」；前后对比用同一测法。
+- 关联：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`、`.tmp\w007r69-sfx-fixed-verify.mjs`（18/18）、`.tmp\w007r69-sfx-fixed-before.log` / `-after.log`、`F:\ai\zhuoyou\验收条件.md` ZY-121、`F:\ai\rule\踩坑归档.md` P-489、`F:\ai\rule\总验收条件.md` Z-066。

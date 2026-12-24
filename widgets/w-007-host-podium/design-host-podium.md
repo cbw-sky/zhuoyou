@@ -160,3 +160,28 @@
 - 身份阶段停留：新增 `isIdentityHoldSeg(id)`（T01 或 phase reveal）与 `identityHoldSec(count)`（3.5+(clamp(4,10,count)-4)*0.5）；`autoHoldSec` 优先返回；仍只在 `finishSegment`（末句音频 ended）后 `setGap`。4→10 人：3.5/4.0/4.5/5.0/5.5/6.0/6.5 秒；非身份自动段仍 ended+1.5s。
 - 瞎掰王：`host-podium-data.js` game.xia 新增人数档（3–10）/官方 3–9/10 人提示/每人当局次数/初始 3 分/难度说明/16 题卡池；页面新增 xia 状态（xiaCount/xiaHost/xiaTotalRounds/xiaScores/xiaRoles/xiaPhase/xiaHistory/xiaSeen/xiaViewSeat 等）与 `resetXiaGame/drawRoles/drawCard/applyRound/nextRound/startGame`；`renderSteps` 加人数行；`panelHtml` 改为 xiaPanelHtml（总局数/分数/开始/继续/重开/10 人警告）；新增 `xiaPhaseHtml/xiaShell/xiaIdentityHtml/xiaCardBoxHtml/xiaSegExtraHtml` 覆盖身份逐个查看、选难度、看题、发言顺序、指认+质疑牌、本局结算、最终结算；X01/X02/X03 收尾改为进入对应阶段不循环；顶栏 `stageLabel` 与 `stageRunHtml` 轮次改用 `xiaRound` 并显示共 M 轮；`enterGame`/`resetXiaGame`/`xiaNextRound` 清轮次与 `modeRound`；修正 `xiaRoundMode` 笔误。
 - 验证：`.tmp\w007r64-hold-verify.mjs` 34/34、`.tmp\w007r65-xbw-verify.mjs` 36/36、`verify-flow-reconcile.js` 659/659。
+
+
+### 2026-12-24 17:49 主持台返工：音量真比例（BGM/音效双拉杆 GainNode）+ 版本改名 + 口吻行基线 + 可替换常亮弱光
+
+- 音量：旧「音量」单拉杆只靠 `HTMLAudioElement.volume`，iPad / iOS Safari 忽略该属性（只有 0 档因暂停音轨才静音，1–99 档听不出变化）；改为 Web Audio 总线：`bgmGain` / `sfxGain` 两个 GainNode → destination，BGM 音轨 → bgmGain，阿瓦隆 wav 池 + 瞎掰王合成音 → sfxGain，已接总线元素自身 `volume=1`；两拉杆分别写 `S.bgmCap` 与新增 `S.sfxVol`（默认 1）；`bgmBarHtml()` 输出「音乐 / 音效」两条独立拉杆（播报页 compact 仍无百分比、无 BGM / 曲名文案），喇叭键只静音音乐不动音效；无 Web Audio 环境退回 `el.volume`。
+- 音量实测（quest / xiabaiwang × 1440×900 / 1920×1080 四组全测）：BGM 与音效的 GainNode 实际增益五档均为 `0 / 0.25 / 0.5 / 0.75 / 1`；440Hz 测试音经真实总线 + AnalyserNode 实测 RMS ≈ `0 / 0.0885 / 0.177 / 0.265 / 0.354`（与档位成比例）；模拟 iPad 忽略 `el.volume` setter 后 0/25/100 档增益仍 0/0.25/1、RMS ≈0/0.0885/0.354；瞎掰王合成音真实出音峰值 100→0.40941 / 50→0.20471 / 25→0.10235 / 0→0，阿瓦隆 wav 50→0.22665 / 25→0.11331 / 0→0。
+- 版本改名：`data/host-podium-data.js` 仅把 recommended 的 `name` 从「官方推荐可选角色包」改为「官方推荐」；`id`、`fixed`、配比表、校验与绑定逻辑一行未动。
+- 口吻行基线：`.step{align-items:baseline}`；`.step .chip{display:inline-block;text-align:center;line-height:34px}`（xbw `line-height:20px`）；默认口吻主字字号与上方行统一（阿瓦隆 12.5px / 瞎掰王 13px）。DOM 基线探针实测：阿瓦隆版本 / 人数 / 默认口吻三行标签与主字偏移同为 22px，口吻主字与说明小字基线差 0px；瞎掰王人数 / 倒计时 / 默认口吻同为 23px、主字与小字差 0px；瞎掰王人数 8 颗 ≥1360 压紧单行（padding 4px / gap 4px，1440 下最右 703.8 ≤ 列右 712.6），口吻三段文案一字未改。
+- 可替换常亮弱光：`renderRoles()` 新增 `availSet`＝有可选角色（`poolCount[camp]>0`）的阵营中全部未替换可替换位；`seatCard` 对未选中可替换位挂 `.replace-avail`（3.4s、1.5px 边、弱光晕），选中仍挂 `.replace-target`（1.35s、2.5px 边、强光晕 + 底色）；固定位 / 已替换位 / 空位永不挂；名额或可选角色用尽自动清零（5 人标准：初始 3 弱光 → 替换 1 剩 2 弱光、已替换位 0 光 → 替换 2 备选 0 个，剩 1 空可替换位也 0 光）。
+- 验证：`.tmp/w007r66-audio-verify.mjs` 42/42（`.tmp/w007r66-audio.log` / `.json`）、`.tmp/w007r66-ui-verify.mjs` 44/44（`.tmp/w007r66-ui.log` / `.json`）、`.tmp/w007r66-sfx-real.mjs`、旧 `.tmp/w007r63-verify.mjs` 90/90、`verify-flow-reconcile.js` 659/659；截图 `.screenshots/w007r66_final_*.png`（1440×900 与 1920×1080）。未 commit、未 push、未改 `pwa/precache.js`。
+
+
+### 2026-12-24 17:58 主持台 BGM 默认音量 70% → 60%
+
+- 默认 BGM 音量 4 处同步 0.7→0.6：`S.bgmCap/bgmLastVol` 初值、`bgmShownVol()` 兜底、喇叭键恢复兜底、`bgmAuto` 复位；拉杆仍 0–100 默认显示 60，`bgmGain.gain=0.6`；音效路 `S.sfxVol=1` / `sfxGain=1` 不动。
+- 实测：`.tmp\w007r68-bgm60-verify.mjs` 24/24，默认测试音经总线 RMS 0.21153–0.21301（理论 0.21213）；截图 `.screenshots\w007r68_default_bgm60_*`。未 commit / push / 改 precache。
+
+
+### 2026-12-24 18:18 主持台音量条收成一条 BGM（音效回固定基准，删音效拉杆）
+
+- 界面：`bgmBarHtml()` 只输出「音乐」一条拉杆（`#bgmVol` 0–100、默认 60% / 显示 60%）+ 喇叭键；删 `#sfxVol` / `#sfxVolNum` 与「音效」文案；两套皮肤、准备/讲解台与播报/读秒页（compact 无百分比）共用同一条，不留空位。
+- 逻辑清理：删 `S.sfxVol`、`sfxShownVol()`、`syncSfxVolume()`、`onBgmVolInput` 的 sfx 分支、`syncBgmUI` 的 sfx 同步、`audioGraph.sfxGain` 增益节点；BGM 仍走 `bgmGain`（拉杆写 `S.bgmCap`，喇叭键静音/恢复 60%）；音效（阿瓦隆 wav 池 / 瞎掰王合成音）固定基准直连 `destination`（增益 1，与对齐 click.wav 那一档一致；合成增益 0.45 / 0.8 与前轮相同），媒体元素 `volume=1` 不变。取代 17:58 条里「音效那路 S.sfxVol=1 / sfxGain=1」的说法。
+- 实测（`.tmp/w007r69-sfx-fixed-verify.mjs` 18/18，两游戏 × 1440×900 / 1920×1080）：可见 `.st-bgmbar input[type=range]` = 1 条 `#bgmVol`，value=60 / --p=60 / 显示 60% / `bgmCap=0.6` / `bgmGain=0.6`；`#sfxVol/#sfxVolNum` 0 个、bar 文本只剩「音乐60%」、`S.sfxVol` 无、`__w007Audio.sfxGain` 无；音效改前 → 改后：阿瓦隆 click.wav 峰值 0.4524–0.45286 → 0.45285–0.45286、最大 50ms RMS 0.09574 → 0.09574；瞎掰王短音峰值 0.40941 → 0.40941（同为单次采样 0.436/0.449 的波动改前改后都有）、最大 50ms RMS 0.10396–0.10405 → 0.10396；瞎掰王 confirm 峰值 0.78463 → 0.78463、最大 50ms RMS 0.21175 → 0.21175。
+- 交互回归：`.tmp/w007r69-slider-check.mjs` 8/8（拖到 35% → `bgmGain=0.35` / 显示 35%；静音 → `bgmGain=0`、恢复回 35%；音量条仍 1 条）；`verify-flow-reconcile.js` 659/659。
+- 截图：`.screenshots/w007r69_single_bgm_quest_1440x900.png`、`w007r69_single_bgm_quest_1920x1080.png`、`w007r69_single_bgm_xiabaiwang_1440x900.png`、`w007r69_single_bgm_xiabaiwang_1920x1080.png`。未 commit、未 push、未改 `pwa/precache.js`（等统一发版）。

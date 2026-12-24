@@ -430,7 +430,11 @@ body[data-theme="pick"] .pickcard .pc-go{
  * 进游戏后不再在步骤区重复「游戏」一行（游戏已在第一屏选过）；阿瓦隆配置页放「版本 / 人数 / 默认口吻」，
  * 瞎掰王讲解台把「默认口吻」放左、「倒计时」放右上，两行留出足够高度给下面的播控面板。 */
 .steps{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px 22px;align-items:start}
-.step{display:flex;align-items:center;gap:10px;min-width:0}
+/* 2026-12-24 基线校准：步骤行按文字基线对齐（标签与胶囊主字同一基线）；胶囊改为 inline-block 后
+ * 主字与说明小字自然共用同一条基线（不再因 inline-flex 居中各自算盒高而错开），两套皮肤共用。 */
+.step{display:flex;align-items:baseline;gap:10px;min-width:0}
+.step .chip{display:inline-block;text-align:center;vertical-align:middle;line-height:34px}
+body[data-theme="xbw"] .step .chip{line-height:20px}
 .step[data-step="board"]{grid-area:1/1}
 .step[data-step="count"]{grid-area:1/2}
 .step[data-step="mode"]{grid-area:2/1/3/3}
@@ -447,13 +451,19 @@ body[data-view="config"] .step[data-step="count"]{grid-area:1/2}
 body[data-view="config"] .step[data-step="mode"]{grid-area:2/1/3/3}
 .step-label{flex:0 0 auto;width:66px;font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.6px;text-align:right;padding-right:2px}
 .chips{display:flex;flex-wrap:wrap;gap:7px;min-width:0}
-/* 顶部「默认口吻」：按钮不压缩，放不下就整颗换行，绝不把字挤出框外 */
+/* 顶部「默认口吻」：按钮不压缩，放不下就整颗换行，绝不把字挤出框外；主字字号与上方版本 / 人数行一致 */
 .step[data-step="mode"] .chips{flex-wrap:wrap;gap:5px}
-.step[data-step="mode"] .chip{padding:0 9px;font-size:12px;white-space:nowrap;flex:0 0 auto}
+.step[data-step="mode"] .chip{padding:0 9px;font-size:12.5px;white-space:nowrap;flex:0 0 auto}
+body[data-theme="xbw"] .step[data-step="mode"] .chip{font-size:13px;padding:0 8px}
 .step[data-step="mode"] .chip small{font-size:9.5px;margin-left:4px}
-/* 版本三颗按钮固定一行：名字已收短（标准版 / 官方推荐可选角色包 / 导演剪辑版） */
+/* 版本三颗按钮固定一行：名字已收短（标准版 / 官方推荐 / 导演剪辑版） */
 .step[data-step="board"] .chips{flex-wrap:nowrap;gap:6px}
 .step[data-step="board"] .chip{padding:0 12px;font-size:12.5px;white-space:nowrap;flex:0 0 auto}
+/* 瞎掰王人数行有 8 颗（含 10 人「超出支持」）：≥1360 宽压紧成一排，避免换行把下方默认口吻行挤到第三行；窄屏仍允许换行 */
+@media (min-width:1360px){
+  body[data-theme="xbw"] .step[data-step="count"] .chips{flex-wrap:nowrap;gap:4px}
+  body[data-theme="xbw"] .step[data-step="count"] .chip{padding:0 4px}
+}
 .step[data-step="cd"] .chips{flex-wrap:wrap;gap:5px}
 .step[data-step="cd"] .chip{flex:0 0 auto;white-space:nowrap}
 /* 选项胶囊：底纹用素材里的金框长条（awalong_19），选中＝把同一条压亮 */
@@ -666,7 +676,13 @@ body[data-theme="xbw"] .pool-camp.evil,body[data-theme="xbw"] .camp-block.evil{b
 .slot.can-take{border-color:var(--gold);border-width:2px;box-shadow:0 0 0 2px var(--gold),0 0 14px rgba(217,178,106,.65);animation:takePulse 1.15s ease-in-out infinite}
 .slot.can-take .nm{color:var(--gold)}
 @keyframes takePulse{0%,100%{box-shadow:0 0 0 2px var(--gold),0 0 10px rgba(217,178,106,.45)}50%{box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(217,178,106,.78)}}
-/* 可替换目标卡：与正义方边框同色绿光，逐张亮，不整块区域一起亮 */
+/* 可替换但当前未选中的常亮弱光（2026-12-24）：标出这一区里还有几张可替换。
+ * 与选中光（.replace-target：2.5px 亮边 + 强光晕 + 1.35s）区分开：更弱（1.5px 边、光晕更小更淡）、更慢（3.4s）。
+ * 名额用完 / 没有备选角色时 JS 不挂这个类；固定位 / 已替换位 / 空位永远不挂。 */
+.slot.replace-avail{border-color:rgba(79,154,142,.72);box-shadow:0 0 0 1.5px rgba(79,154,142,.50),0 0 14px 3px rgba(79,154,142,.30),inset 0 0 10px rgba(79,154,142,.16);animation:replaceAvail 3.4s ease-in-out infinite}
+.slot.replace-avail .nm{color:#c6f0e6}
+@keyframes replaceAvail{0%,100%{border-color:rgba(79,154,142,.62);box-shadow:0 0 0 1.5px rgba(79,154,142,.38),0 0 11px 2px rgba(79,154,142,.22),inset 0 0 9px rgba(79,154,142,.12)}50%{border-color:rgba(79,154,142,.92);box-shadow:0 0 0 2px rgba(79,154,142,.68),0 0 18px 5px rgba(79,154,142,.42),inset 0 0 14px rgba(79,154,142,.24)}}
+/* 可替换目标卡：与正义方边框同色绿光，逐张亮，不整块区域一起亮（放在 replace-avail 之后，选中态优先） */
 .slot.replace-target{border-color:rgba(79,154,142,1);border-width:2.5px;background:linear-gradient(180deg,rgba(52,128,119,.72),rgba(28,75,71,.62));box-shadow:0 0 0 3px rgba(79,154,142,1),0 0 30px 10px rgba(79,154,142,.85),inset 0 0 18px rgba(79,154,142,.45);animation:replaceGlow 1.35s ease-in-out infinite}
 .slot.replace-target .nm{color:#cbf5eb}
 @keyframes replaceGlow{0%,100%{box-shadow:0 0 0 2.5px rgba(79,154,142,.88),0 0 22px 7px rgba(79,154,142,.62),inset 0 0 14px rgba(79,154,142,.35)}50%{box-shadow:0 0 0 3.5px rgba(79,154,142,1),0 0 34px 12px rgba(79,154,142,.92),inset 0 0 22px rgba(79,154,142,.55)}}
@@ -1029,7 +1045,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     lines: null, lineIdx: 0, curLine: null, started: false,
     gapTimer: null, gapTickTimer: null, gapCb: null, gapLeft: 0, gapTotal: 0, gapUntil: 0, autoGap: false,
     err: null, lastPhase: null, showLedger: false,
-    bgmPaused: false, bgmMute: false, bgmCap: 0.7, bgmLastVol: 0.7, bgmManualSlot: null,
+    bgmPaused: false, bgmMute: false, bgmCap: 0.6, bgmLastVol: 0.6, bgmManualSlot: null,
     clearedNote: '',
     modeSet: 'normal', xiaRound: 1, modeRound: null, hist: [], noHist: false,
     /* 瞎掰王（口头解释版）：人数 3–9（10 人明确提示不可开局）、总局数、总分、身份与每轮流程 */
@@ -1881,7 +1897,64 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
    *       点预览牌右上角的叉、或点这两块以外的任何地方＝取消（消失动画，不占上场区）；
    *       预览牌还在时点别的角色＝换牌（切换动画）。
    * 只影响界面表现与勾选时机，最终仍只改 S.picked，校验与播报流程一行没动。 */
-  var actx = null;   // 仅瞎掰王合成音用
+  /* Web Audio 统一音频总线（2026-12-24）：
+   * iPad / iOS Safari 会忽略 HTMLAudioElement.volume（旧实现只靠 el.volume 调档，只有把音轨暂停的 0 档才静音，1–99 听不出变化）。
+   * BGM 音轨 → bgmGain → destination，由界面唯一的 BGM 音量拉杆写 gain（线性 0–1）；
+   * 音效（阿瓦隆 wav 池 / 瞎掰王合成音）不给用户拉杆，固定基准直连 destination（增益 1，与对齐阿瓦隆 click.wav 的那一档一致）。
+   * 已接总线的媒体元素自身 volume 固定 1，不再依赖 el.volume；没有 Web Audio 的环境退回 el.volume 直接控制。 */
+  var actx = null;
+  var audioGraph = { ctx: null, bgmGain: null, pending: [] };
+  window.__w007Audio = audioGraph;
+  function setGainNode(node, v) {
+    if (!node) return;
+    v = Math.max(0, Math.min(1, v));
+    try { node.gain.value = v; } catch (e) { try { node.gain.setValueAtTime(v, audioGraph.ctx.currentTime); } catch (x) {} }
+  }
+  function ensureAudioGraph() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioGraph.ctx) {
+        actx = new AC();
+        audioGraph.ctx = actx;
+        var bg = actx.createGain();
+        bg.gain.value = bgmShownVol();
+        bg.connect(actx.destination);
+        audioGraph.bgmGain = bg;
+        var pend = audioGraph.pending.slice();
+        audioGraph.pending.length = 0;
+        for (var pi = 0; pi < pend.length; pi++) routeMediaEl(pend[pi], pend[pi]._bus || 'sfx');
+      }
+      actx = audioGraph.ctx;
+      if (actx.state === 'suspended' && actx.resume) {
+        try { var pr = actx.resume(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+      }
+      return actx;
+    } catch (e) {
+      window.__w007Audio.err = String((e && e.message) || e);
+      return null;
+    }
+  }
+  function routeMediaEl(el, bus) {
+    if (!el || el._mediaRoute || el._routeFail) return false;
+    el._bus = bus || el._bus || 'sfx';
+    if (!audioGraph.ctx) {
+      if (audioGraph.pending.indexOf(el) < 0) audioGraph.pending.push(el);
+      return false;
+    }
+    try {
+      var src = audioGraph.ctx.createMediaElementSource(el);
+      src.connect(el._bus === 'bgm' ? audioGraph.bgmGain : audioGraph.ctx.destination);   // 音效固定基准直连输出（增益 1）
+      el._mediaSrc = src;
+      el._mediaRoute = true;
+      el.volume = 1;   // 元素自身拉满，实际响度只由总线下游决定（iPad 忽略 el.volume 也不影响）
+      return true;
+    } catch (e) {
+      el._routeFail = true;
+      window.__w007Audio.err = String((e && e.message) || e);
+      return false;
+    }
+  }
   window.__w007Sfx = window.__w007Sfx || { count: 0, last: '', at: 0 };   // 只给自动化实测核对音效触发
   /* 阿瓦隆音效＝真音频文件：四个 wav 来自 F:\ai\zhuoyou\ui\awalong\Sound\，已复制到 assets/sfx/
    *   click.wav ← 点击按钮.wav｜pick.wav ← 选择角色.wav｜confirm.wav ← 确定角色.wav｜cancel.wav ← 取消选择.wav
@@ -1899,21 +1972,19 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       el.dataset.sfxKind = kind;
       arr.push(el);
       window.__w007SfxEls.push(el);
+      routeMediaEl(el, 'sfx');
     }
     sfxPools[kind] = { els: arr, idx: 0 };
     return sfxPools[kind];
   }
   function prepWavSfx() { for (var k in SFX_WAV) { if (Object.prototype.hasOwnProperty.call(SFX_WAV, k)) sfxPool(k); } }
-  function syncSfxVolume() {
-    var muted = !!(S && (S.bgmMute || (typeof S.bgmCap === 'number' && S.bgmCap <= 0)));
-    for (var i = 0; i < window.__w007SfxEls.length; i++) window.__w007SfxEls[i].volume = muted ? 0 : 1;
-  }
   function sfxPlayWav(kind) {
     var pool = sfxPool(kind);
     var el = pool.els[pool.idx % pool.els.length];
     pool.idx += 1;
+    if (!audioGraph.ctx) ensureAudioGraph();
     try { el.pause(); el.currentTime = 0; } catch (e) {}
-    el.volume = (S && (S.bgmMute || (typeof S.bgmCap === 'number' && S.bgmCap <= 0))) ? 0 : 1;   // 跟 BGM 静音开关联动：静音时音效也置零
+    if (!el._mediaRoute && !el._routeFail) routeMediaEl(el, 'sfx');
     var pr = el.play();
     if (pr && pr.catch) pr.catch(function (err) { window.__w007Sfx.err = String((err && err.message) || err); });
     return el;
@@ -1926,9 +1997,10 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
    *   新增益：短音 0.45 → 峰值 0.409 / RMS 0.074（-22.7 dBFS）/ 最大 50ms RMS 0.104（-19.7 dBFS），对齐 click/cancel；
    *           confirm 0.8 → 峰值 0.793 / RMS 0.104（-19.7 dBFS）/ 最大 50ms RMS 0.212（-13.5 dBFS），对齐 confirm。 */
   function sfxSchedule(kind) {
+    if (!actx) return;
     var t = actx.currentTime;
     var o = actx.createOscillator(), g = actx.createGain();
-    o.connect(g); g.connect(actx.destination);
+    o.connect(g); g.connect(actx.destination);   // 音效固定基准直连输出，不给用户拉杆；合成增益 0.45 / 0.8 已按阿瓦隆 wav 实测响度对齐
     if (kind === 'confirm') {
       o.type = 'triangle';
       o.frequency.setValueAtTime(540, t);
@@ -1947,15 +2019,9 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     }
   }
   function unlockAudio() {
-    // 第一次真实手势解锁：建/恢复 AudioContext（瞎掰王合成音用）；阿瓦隆 wav 池备即便播；BGM 重试一次
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) {
-        if (!actx) actx = new AC();
-        if (actx.state === 'suspended' && actx.resume) actx.resume();
-      }
-    } catch (e) {}
-    try { prepWavSfx(); syncSfxVolume(); } catch (e) {}
+    // 第一次真实手势解锁：建/恢复 AudioContext 与 BGM 增益总线；wav 池备即便播；BGM 重试一次
+    try { ensureAudioGraph(); } catch (e) {}
+    try { prepWavSfx(); } catch (e) {}
     try { if (typeof bgmApply === 'function') bgmApply(); } catch (e) {}
   }
   document.addEventListener('pointerdown', unlockAudio, true);
@@ -1978,13 +2044,10 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
         window.__w007Sfx.el = el;
         return;
       }
-      // 瞎掰王：WebAudio 合成音（增益 2026-12-23 已按阿瓦隆 wav 实测响度对齐）
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!actx) actx = new AC();
-      if (actx.state !== 'running' && actx.resume) actx.resume();
+      // 瞎掰王：WebAudio 合成音（增益 2026-12-23 已按阿瓦隆 wav 实测响度对齐；音效固定基准直连输出）
+      if (!ensureAudioGraph()) return;
       window.__w007Sfx.mode = 'synth';
-      window.__w007Sfx.state = actx.state;
+      window.__w007Sfx.state = actx ? actx.state : 'none';
       sfxSchedule(kind);
     } catch (e) { window.__w007Sfx.err = String((e && e.message) || e); }
   }
@@ -2195,6 +2258,11 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       var pvCamp = meta(S.preview).camp;
       if (poolCount[pvCamp] > 0 && swapFree[pvCamp].length) targetSet[swapFree[pvCamp][0]] = 1;
     }
+    // 常亮 / 呼吸弱光（2026-12-24）：该阵营还有可选角色（poolCount>0），就把它所有仍空着的可替换上场卡标出来；
+    // 没有可选角色或替换位 / 名额用完（swapFree 空）时集合自然为空，弱光自动消失；固定位 / 已替换位 / 空位不在 swapFree 里。
+    var availSet = {};
+    if (poolCount.good > 0) swapFree.good.forEach(function (k) { availSet[k] = 1; });
+    if (poolCount.evil > 0) swapFree.evil.forEach(function (k) { availSet[k] = 1; });
     var gFill = 0, eFill = 0, campCards = { good: '', evil: '' }, gSeats = 0, eSeats = 0;
     var emptySlot = function (why) {
       return '<span class="slot empty"><span class="ph-c"></span><span class="ph-s"></span></span>';
@@ -2204,7 +2272,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       var nm = '<span class="nm">' + esc(meta(cid).zh) + '</span>';
       var pop = (S.popIn === cid ? ' pop' : '');
       if (taken) return '<button class="slot swap ' + camp + ' taken' + pop + '" data-optional="' + cid + '" aria-pressed="true" title="点一下把这个角色退回备选区">' + wrap + nm + '</button>';
-      if (swap) return '<button class="slot swap ' + camp + pop + (pkey && targetSet[pkey] ? ' replace-target' : '') + '" data-slotedit="' + camp + '" data-replace-key="' + (pkey || '') + '" title="点一下：左列备选区会点亮能换到这个位上的角色">' + wrap + nm + '</button>';
+      if (swap) return '<button class="slot swap ' + camp + pop + (pkey && targetSet[pkey] ? ' replace-target' : (pkey && availSet[pkey] ? ' replace-avail' : '')) + '" data-slotedit="' + camp + '" data-replace-key="' + (pkey || '') + '" title="点一下：左列备选区会点亮能换到这个位上的角色">' + wrap + nm + '</button>';
       return '<span class="slot ' + camp + ' fix" data-fixslot="1" title="固定位，规则里不能换">' + wrap + nm + '</span>';
     };
     for (i = 0; i < posList.length; i++) {
@@ -2577,7 +2645,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 
   function bgmShownVol() {
     if (S.bgmMute) return 0;
-    var v = (typeof S.bgmCap === 'number') ? S.bgmCap : 0.7;
+    var v = (typeof S.bgmCap === 'number') ? S.bgmCap : 0.6;
     return Math.max(0, Math.min(1, v));
   }
   function bgmIsMuted() { return !!S.bgmMute || bgmShownVol() <= 0; }
@@ -2590,18 +2658,20 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     var mute = document.getElementById('bgmMute');
     if (mute) {
       mute.setAttribute('aria-pressed', m ? 'true' : 'false');
-      mute.title = m ? '已静音，点一下恢复' : '有声，点一下静音';
+      mute.title = m ? '音乐已静音，点一下恢复' : '音乐有声，点一下静音';
     }
   }
   function bgmBarHtml(compact) {
     if (!BGC || !BGC.enabled) return '';
     var v = bgmShownVol(), pct = Math.round(v * 100), m = bgmIsMuted();
-    var vol = '<label class="bgm-vol"><span>音量</span><input type="range" id="bgmVol" min="0" max="100" step="1" style="--p:' + pct + '" value="' + pct + '">' + (compact ? '' : '<b id="bgmVolNum">' + pct + '%</b>') + '</label>';
+    // 2026-12-24：只留一条 BGM 音量拉杆（写 bgmGain，0–100 线性）；音效固定基准，不给用户拉杆。
+    // 播报页（compact）仍不显示百分比小字（只留滑杆 + 喇叭键）。
+    var vol = '<label class="bgm-vol"><span>音乐</span><input type="range" id="bgmVol" aria-label="音乐音量" min="0" max="100" step="1" style="--p:' + pct + '" value="' + pct + '">' + (compact ? '' : '<b id="bgmVolNum">' + pct + '%</b>') + '</label>';
     // 两套皮肤同一种做法（用户 2026-12-22 定为长期规则）：音量条 + 一个喇叭键，不留任何按钮底板；
-    // 喇叭键亮＝有声、灰＝静音（音量条到 0 与点喇叭同一个静音态），再点恢复上次音量。
+    // 喇叭键亮＝音乐有声、灰＝音乐静音（音乐条到 0 与点喇叭同一个静音态），再点恢复上次音量。
     var sndIco = document.body.getAttribute('data-theme') === 'xbw' ? 'assets/xbw/sound.png' : 'assets/ui/btn-sound.png';
     return '<div class="st-bgmbar">' + vol
-      + '<button class="bgm-sound" id="bgmMute" aria-pressed="' + m + '" title="' + (m ? '已静音，点一下恢复' : '有声，点一下静音') + '"><img src="' + sndIco + '" alt=""></button>'
+      + '<button class="bgm-sound" id="bgmMute" aria-pressed="' + m + '" title="' + (m ? '音乐已静音，点一下恢复' : '音乐有声，点一下静音') + '"><img src="' + sndIco + '" alt=""></button>'
       + '</div>';
   }
 
@@ -2794,7 +2864,8 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     var el = new Audio(BGC.dir + slot.file);
     el.loop = true;
     el.preload = 'auto';
-    el.volume = 0;
+    el.volume = 1;   // 走 bgmGain 总线，元素自身保持满幅；没有 Web Audio 时由 bgmApply 退回 el.volume
+    routeMediaEl(el, 'bgm');
     el.addEventListener('ended', function () {
       // 曲目播完（即使将来关掉 loop）也先停住，绝不残留旧曲继续响；需要续播由 bgmApply 重新起
       if (bgm.cur === slotId && !S.killed && !S.bgmMute && !S.bgmPaused && S.view !== 'pick' && bgmShownVol() > 0) {
@@ -2840,32 +2911,40 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     var isXia = S.gameId === 'xiabaiwang';
     var phase = S.curId ? ((SG[S.curId] && SG[S.curId].phase) || 'open') : (isXia ? 'xia' : 'open');
     if (S.mode === 'cd') phase = 'count';
-    // 用户 2026-12-23 硬标准：滑杆上的数值＝实际输出音量；0 就是真静音（人声在播的压低支路也归零），
-    // 拖到任何档位 el.volume 必须等于显示值，不再用阶段系数/duck 偷偷缩放用户设定的音量。
+    // 用户 2026-12-23 硬标准（2026-12-24 升级为 GainNode 实现）：滑杆数值＝实际输出增益；0 就是真静音，
+    // 拖到任何档位实际增益都等于显示值/100（bgmGain.gain），不再用阶段系数/duck 偷偷缩放用户设定的音量。
     var v = bgmShownVol();
     if (S.bgmMute || S.bgmPaused || S.view === 'pick') v = 0;
     var slot = S.bgmManualSlot || bgmSlotOf(phase);
     return { slot: slot, vol: Math.round(v * 1000) / 1000, base: v, phase: phase };
   }
+  function bgmPlayEl(e) {
+    var pr = e.play();
+    if (pr && pr.then) pr.then(function () { e._blocked = false; }).catch(function () { e._blocked = true; });
+  }
   function bgmApply() {
     if (S.killed) return;
     if (!BGC || !BGC.enabled) return;
+    if (S.view !== 'pick' && !audioGraph.ctx) ensureAudioGraph();
     var d = bgmDesired(), k;
     var prev = bgm.cur;
     bgm.target = d.vol;
     bgm.cur = d.slot;
-    bgmEl(d.slot);   // 先确保当前槽位音轨已建立
-    // 直接落档：显示多少就输出多少（0＝立刻静音并暂停），旧曲轨立即归零停播，不残留继续响
+    var curEl = bgmEl(d.slot);   // 先确保当前槽位音轨已建立
+    if (curEl) routeMediaEl(curEl, 'bgm');
+    // 2026-12-24：音乐总音量统一写 bgmGain.gain（iPad 上 el.volume 不生效）；没有 Web Audio 时退回 el.volume。
+    setGainNode(audioGraph.bgmGain, d.vol);
     for (k in bgm.els) {
       var e = bgm.els[k];
-      var to = (k === d.slot) ? d.vol : 0;
+      if (!e._mediaRoute && !e._routeFail) routeMediaEl(e, 'bgm');
+      var on = (k === d.slot) && d.vol > 0;
+      var to = on ? d.vol : 0;
       e._to = null;
-      e.volume = Math.max(0, Math.min(1, to));
-      if (to <= 0) {
+      e.volume = e._mediaRoute ? 1 : Math.max(0, Math.min(1, to));
+      if (!on) {
         if (!e.paused) { try { e.pause(); } catch (x) {} }
       } else if (e.paused) {
-        var pr = e.play();
-        if (pr && pr.then) pr.then(function () { e._blocked = false; }).catch(function () { e._blocked = true; });
+        bgmPlayEl(e);
       }
     }
     if (prev && prev !== d.slot && bgm.els[prev]) {
@@ -3355,19 +3434,19 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (t.id === 'bgmMute') {
       if (bgmIsMuted()) {
         S.bgmMute = false;
-        var rv = (S.bgmLastVol > 0) ? S.bgmLastVol : 0.7;
+        var rv = (S.bgmLastVol > 0) ? S.bgmLastVol : 0.6;
         S.bgmCap = rv; S.bgmLastVol = rv;
       } else {
         S.bgmLastVol = bgmShownVol() > 0 ? bgmShownVol() : S.bgmLastVol;
         S.bgmMute = true;
         S.bgmCap = 0;
       }
-      bgmApply(); syncSfxVolume(); syncBgmUI();
+      bgmApply(); syncBgmUI();
       return;
     }
     if (t.id === 'bgmA') { S.bgmManualSlot = 'track1'; bgmApply(); renderPlayer(); return; }
     if (t.id === 'bgmB') { S.bgmManualSlot = 'track2'; bgmApply(); renderPlayer(); return; }
-    if (t.id === 'bgmAuto') { S.bgmManualSlot = null; S.bgmCap = 0.7; S.bgmLastVol = 0.7; S.bgmMute = false; S.bgmPaused = false; bgmApply(); syncSfxVolume(); renderPlayer(); return; }
+    if (t.id === 'bgmAuto') { S.bgmManualSlot = null; S.bgmCap = 0.6; S.bgmLastVol = 0.6; S.bgmMute = false; S.bgmPaused = false; bgmApply(); renderPlayer(); return; }
     if (t.id === 'judgeOk') { afterJudge(true); return; }
     if (t.id === 'judgeBad') { afterJudge(false); return; }
     if (t.id === 'finalGood' || t.id === 'finalEvil') {
@@ -3389,10 +3468,11 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 
   document.getElementById('playbox').addEventListener('click', onPlayClick);
   document.getElementById('stage').addEventListener('click', onPlayClick);
-  /* 音量条在配置页（#playbox）和播报/读秒页（#stage）都会出现，两处都要接 input 事件：
+  /* 音量条在准备/讲解台（#playbox）和播报/读秒页（#stage）都会出现，两处都要接 input 事件：
    * 之前只绑了 #stage，配置页拖滑块只动滑块本身，填充、百分比、S.bgmCap 全不跟着走。 */
   function onBgmVolInput(e) {
-    if (e.target.id !== 'bgmVol') return;
+    var id = e.target && e.target.id;
+    if (id !== 'bgmVol') return;
     var v = parseInt(e.target.value, 10);
     if (isNaN(v)) v = 0;
     v = Math.max(0, Math.min(100, v));

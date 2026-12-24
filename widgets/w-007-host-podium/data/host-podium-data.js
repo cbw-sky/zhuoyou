@@ -195,7 +195,7 @@ window.HOST_PODIUM_DATA = {
         },
         {
           id: 'recommended',
-          name: '官方推荐可选角色包',
+          name: '官方推荐',
           desc: '官方「Recommended Optional Characters」整包换人，人数与阵营总数按原表；这套是固定配置，不能勾选。',
           fixed: true,
           required: {

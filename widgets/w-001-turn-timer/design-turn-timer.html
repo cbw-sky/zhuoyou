@@ -217,7 +217,6 @@ body::before{
 }
 @keyframes zeroPulse{0%,100%{opacity:1}50%{opacity:.82}}
 @keyframes spinRing{to{transform:rotate(360deg)}}
-.table.big .clock{font-size:clamp(140px,20.9vh,190px)}
 
 /* ============ 侧边小圆按钮 ============ */
 .side{
@@ -641,22 +640,21 @@ table.dbg-tbl tr.on td{background:rgba(232,194,91,.14);color:#fff6e8}
 .dbg-note{color:#8f897c}
 /* ---- 数字与图标切图：数字用 2ui 透明描边数字，按钮用 常用 图标（尺寸/位置/交互不动） ---- */
 .clock{
+  position:relative;
   letter-spacing:-.016em;
   font-size:min(clamp(112px,17.4vh,158px), calc(var(--d,320px) * .315));
   color:transparent!important;
   text-shadow:none!important;
-  background-repeat:no-repeat;
-  background-position:
-    calc(50% - .969em) .172em,
-    calc(50% - .429em) .172em,
-    50% .34em,
-    calc(50% + .429em) .172em,
-    calc(50% + .969em) .172em;
-  background-size:auto .7em, auto .7em, auto .5em, auto .7em, auto .7em;
 }
-.table.big .clock{font-size:min(clamp(140px,20.9vh,190px), calc(var(--d,320px) * .315))}
+/* 五个位各一组、每个数字一张固定切图图层；换数只切 .on，不换 background-image，避免新图解码晚一帧导致数字瞬缺 */
+.clock .dg-slot{position:absolute;inset:0;pointer-events:none}
+.clock .dg-layer{
+  position:absolute;inset:0;opacity:0;pointer-events:none;
+  background-repeat:no-repeat;
+}
+.clock .dg-layer.on{opacity:1}
 @media (max-width:640px) and (orientation:portrait){
-  .clock,.table.big .clock{font-size:min(clamp(30px,12.8vw,54px), calc(var(--d,180px) * .315))}
+  .clock{font-size:min(clamp(30px,12.8vw,54px), calc(var(--d,180px) * .315))}
 }
 #btnPause>svg,.corner-back>svg,.corner-setup>svg{opacity:0}
 .mini.plus .lbl,.mini.minus .lbl{opacity:0}
@@ -675,7 +673,21 @@ table.dbg-tbl tr.on td{background:rgba(232,194,91,.14);color:#fff6e8}
   background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important;
 }
 .corner-back{background-image:url("../../ui/sliced/常用/btn_03_arrow_left_green.png")!important}
-.corner-setup{background-image:url("../../ui/sliced/2ui/2ui_08_icon_gear_orange.png")!important}
+/* 右上角设置键：与全站工具页右上角按钮统一为圆形（深色半透明 + 暖白描边 + 暖白图标） */
+.corner-setup{
+  background:rgba(16,19,24,.74)!important;
+  border:1.5px solid rgba(255,244,226,.30)!important;
+  border-radius:50%;
+  box-shadow:0 10px 20px -12px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,246,230,.14)!important;
+  color:#fff6e8;
+}
+.corner-setup:hover{
+  background:rgba(28,32,38,.88)!important;
+  border-color:rgba(255,244,226,.55)!important;
+  color:#fff;
+}
+.corner-setup:focus-visible{outline:2px solid #e8c25b;outline-offset:2px}
+.corner-setup>svg{opacity:1}
 
 /* 座位圆圈里的号数：换成带背景数字切图（圆底色/边框保持现状） */
 .seat .no{
@@ -855,10 +867,6 @@ table.dbg-tbl tr.on td{background:rgba(232,194,91,.14);color:#fff6e8}
     <div class="sec">
       <div class="sec-label"><span>辅助</span><em>与计时体验相关</em></div>
       <div class="switch-row">
-        <div class="sw-meta"><b>大字号</b><small>倒计时放大，便于远距离查看</small></div>
-        <button class="sw" id="swBigfont"></button>
-      </div>
-      <div class="switch-row">
         <div class="sw-meta"><b>防锁屏</b><small>计时期间保持屏幕常亮</small></div>
         <button class="sw on" id="swWake"></button>
       </div>
@@ -1028,6 +1036,7 @@ const ghost = document.getElementById('ghost');
 const stage = document.getElementById('stage');
 const dial = document.getElementById('dial');
 const clockEl = document.getElementById('clock');
+const clockTextNode = clockEl.firstChild;   // 只改文本节点，不覆盖下面的数字切图图层
 const btnPause = document.getElementById('btnPause');
 const pauseIconEl = document.getElementById('pauseIcon');
 
@@ -1037,7 +1046,6 @@ const cfg = {
   roundSec: 60,
   totalSec: 600,
   clickMode: 'single',  // single | double
-  bigFont: false,
   wake: true,
   sound: true
 };
@@ -1093,7 +1101,8 @@ function tone(freq, dur, type, gain, slideTo){
   o.connect(g); g.connect(ac.destination);
   o.start(t); o.stop(t + dur + 0.04);
 }
-function playTick(){ tone(1180, 0.065, 'square', 0.04); }
+/* 音效音量基准：主持台阿瓦隆 click.wav（峰值 0.453 / 最大 50ms RMS 0.096，2026-12-24 实测）；零声原值已同档未动 */
+function playTick(){ tone(1180, 0.065, 'square', 0.35); }
 
 /* 柔和的钟状音：基频 + 轻微非整数泛音 */
 function scheduleBell(ctx, freq, t0, dur, vol, partials){
@@ -1112,7 +1121,7 @@ function scheduleBell(ctx, freq, t0, dur, vol, partials){
 }
 /* 开始计时：一记短促明亮的“哒”（G5 + 泛音） */
 function scheduleStart(ctx, t0){
-  scheduleBell(ctx, 783.99, t0, 0.18, 0.15, [[1,1],[1.5,0.28]]);
+  scheduleBell(ctx, 783.99, t0, 0.18, 0.26, [[1,1],[1.5,0.28]]);
 }
 /* 归零：两音上行柔和钟声（E5 → B5） */
 function scheduleZero(ctx, t0){
@@ -1151,7 +1160,7 @@ function renderClock(){
   const s = Math.max(0, Math.ceil(remainingMs/1000 - 1e-6));
   const txt = fmtSec(s);
   /* 只在秒数真正变化时写文本：原来每帧重写一次，导致 528px 圆盘（5 层切图背景）每帧重绘，肉眼看到闪 */
-  if(clockEl.textContent !== txt) clockEl.textContent = txt;
+  if(clockTextNode.nodeValue !== txt) clockTextNode.nodeValue = txt;
 }
 function baseMs(){
   return cfg.mode === 'round' ? cfg.roundSec * 1000 : (playerLeft[cur] || 0);
@@ -1688,7 +1697,6 @@ function syncSetupUI(){
   const dv = document.getElementById('durVal');
   if(dv) dv.textContent = fmtSec(durSec());
   renderChips();
-  document.getElementById('swBigfont').classList.toggle('on', cfg.bigFont);
   document.getElementById('swWake').classList.toggle('on', cfg.wake);
   document.getElementById('swSound').classList.toggle('on', cfg.sound);
 }
@@ -1767,11 +1775,6 @@ document.querySelectorAll('#tplList .tpl-item').forEach(b=>{
   });
 });
 
-document.getElementById('swBigfont').addEventListener('click', ()=>{
-  cfg.bigFont = !cfg.bigFont;
-  table.classList.toggle('big', cfg.bigFont);
-  syncSetupUI();
-});
 document.getElementById('swWake').addEventListener('click', ()=>{
   cfg.wake = !cfg.wake;
   if(!cfg.wake) releaseWake();
@@ -1852,7 +1855,6 @@ if(q.get('cur')){
   }
 }
 syncSetupUI();
-if(q.get('font') === 'big'){ cfg.bigFont = true; table.classList.add('big'); syncSetupUI(); }
 if(q.get('view') === 'setup') openSetup();
 if(q.get('view') === 'debug') openDbg();
 if(q.get('state')) setState(q.get('state'));
@@ -1936,19 +1938,53 @@ if(q.get('demo') === 'drag'){
 /* ---------- 数字切图：只把已有文本映射成图形，文案/计时/结构一律不动 ---------- */
 const SYM_BASE = '../../ui/sliced/无背景标点数字/';
 const DG_SRC = ['sym_01_digit_0.png','sym_02_digit_1.png','sym_03_digit_2.png','sym_04_digit_3.png','sym_05_digit_4.png','sym_06_digit_5.png','sym_07_digit_6.png','sym_08_digit_7.png','sym_09_digit_8.png','sym_10_digit_9.png'];
+const DG_COLON_SRC = 'sym_17_colon.png';
+/* 五个位从左到右（前两位 : 冒号 : 后两位），位置/尺寸与旧版五层背景逐项一致 */
+const DG_SLOTS = [
+  { pos: 'calc(50% - .969em) .172em', size: 'auto .7em', files: DG_SRC },
+  { pos: 'calc(50% - .429em) .172em', size: 'auto .7em', files: DG_SRC },
+  { pos: '50% .34em',                 size: 'auto .5em', files: [DG_COLON_SRC] },
+  { pos: 'calc(50% + .429em) .172em', size: 'auto .7em', files: DG_SRC },
+  { pos: 'calc(50% + .969em) .172em', size: 'auto .7em', files: DG_SRC }
+];
+const dgSlotLayers = [];
+function buildClockDigits(){
+  const frag = document.createDocumentFragment();
+  DG_SLOTS.forEach((slot, i) => {
+    const wrap = document.createElement('span');
+    wrap.className = 'dg-slot';
+    wrap.style.zIndex = String(DG_SLOTS.length - i);   // 与旧版多层背景叠放顺序一致：第 1 位在最上层
+    const layers = slot.files.map(f => {
+      const el = document.createElement('span');
+      el.className = 'dg-layer';
+      el.style.backgroundImage = `url("${SYM_BASE}${f}")`;
+      el.style.backgroundPosition = slot.pos;
+      el.style.backgroundSize = slot.size;
+      wrap.appendChild(el);
+      return el;
+    });
+    dgSlotLayers.push(layers);
+    frag.appendChild(wrap);
+  });
+  clockEl.appendChild(frag);
+  [...DG_SRC, DG_COLON_SRC].forEach(f => {
+    const img = new Image();
+    img.src = SYM_BASE + f;
+    if(img.decode) img.decode().catch(() => {});
+  });
+}
+let dgKey = '';
 function paintClockDigits(){
   const t = (clockEl.textContent || '').trim();
-  const slots = [0,1,2,3,4].map(i => {
+  if(dgKey === t) return;
+  dgKey = t;
+  dgSlotLayers.forEach((layers, i) => {
     const c = t[i] || '';
-    if(/[0-9]/.test(c)) return `url("${SYM_BASE}${DG_SRC[+c]}")`;
-    if(c === ':') return `url("${SYM_BASE}sym_17_colon.png")`;
-    return 'none';
+    const idx = /[0-9]/.test(c) ? +c : (c === ':' ? 0 : -1);
+    layers.forEach((el, n) => el.classList.toggle('on', n === idx));
   });
-  const key = slots.join('|');
-  if(clockEl.dataset.dg === key) return;
-  clockEl.dataset.dg = key;
-  clockEl.style.backgroundImage = slots.join(',');
 }
+buildClockDigits();
 new MutationObserver(paintClockDigits).observe(clockEl, {childList:true, characterData:true, subtree:true});
 paintClockDigits();
 </script>
