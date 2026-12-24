@@ -56,7 +56,7 @@
 ## 五、界面与素材
 
 - 整页沿用启动页通用 UI：`ui\sliced\背景1.png`（单独层 `blur(15px)`）+ `rgba(26,23,19,.30)` 压暗、`ui\sliced\边框1.png` 九宫格外框（`96 / 30px / 0 round`）、`ui\sliced\1ui\` 的 `1ui_12/13/14_frame_*` 三块面板框与 9 个字段图标、`ui\sliced\常用\btn_03_arrow_left_green.png` 返回键、`ui\sliced\icon\说明书.png` logo。
-- 不自创配色，不用其他工具页皮肤；圆角、间距、字号按启动页口径（`.app` 内边距 24/30/20、顶栏底线 `#E9E1D3`、主文字 `#231E18` / `#2A2118`、次文字 `#5E5548` / `#6B5E4D`、弱文字 `#948672`）。（2026-12-24 用户点名例外：顶栏右侧「新增游戏」与官方说明书查看器的上一页 / 下一页 / 关闭 / 叉改用整站深褐 + 金色按钮皮肤，见 14.7；其余按钮未点名仍为原样。）
+- 不自创配色，不用其他工具页皮肤；圆角、间距、字号按启动页口径（`.app` 内边距 24/30/20、顶栏底线 `#E9E1D3`、主文字 `#231E18` / `#2A2118`、次文字 `#5E5548` / `#6B5E4D`、弱文字 `#948672`）。（用户点名例外：2026-12-24 顶栏右侧「新增游戏」与官方说明书查看器的上一页 / 下一页 / 关闭 / 叉改用整站深褐 + 金色按钮皮肤，见 14.7；2026-12-25 详情区「官方说明书」入口 `#btnOfficial` 也改用同一套皮肤，见 14.8；其余按钮未点名仍为原样。）
 - 滚动条全部自绘 7px 细轨道（`::-webkit-scrollbar` + `scrollbar-width/scrollbar-color` 两套都写）。
 - 启动页 `design\design-shell.html` 增加第 9 张入口「说明书」，用 `ui\sliced\icon\说明书.png`，既有 8 张入口不动。
 - 约定：以后所有小工具的 logo 统一放 `F:\ai\zhuoyou\ui\sliced\icon\`。
@@ -251,3 +251,17 @@ widgets/w-009-manual/
 - 边界：未 commit / 未 push / 未改 `pwa\precache.js`；未动图片与 `data\manuals-data.js`；截图 `.screenshots\w009btn_{1440x900,1920x1080}_{pick,pick_hover,brief,viewer_p01,viewer_p02_hover_next,viewer_p02_hover_close,viewer_p02_hover_x}.png` 及 `w009btn_*_crop_{x,prev,next,close,newgame,newgame_hover}.png`。
 - 留痕：`F:\ai\zhuoyou\验收条件.md` ZY-127、项目坑 PIT-0134、总坑 P-496、总验收 Z-072。
 
+### 14.8 详情区「官方说明书」入口按钮换整站皮肤（2026-12-25）
+
+- 触发：跨会话任务——把详情区那个「官方说明书」入口按钮 `#btnOfficial`（`.refbtn`）也换成和顶栏「新增游戏」、查看器上一页 / 下一页 / 关闭 / 叉同一套 UI 皮肤；只改皮，文案、尺寸、位置、点击行为一律不动；用现有已入库的同一套贴图，不新找素材、不新造图。
+- 改动（只改 `F:\ai\zhuoyou\widgets\w-009-manual\design-manual.html` 的 `<style>` 皮肤块 L411–L456，1 file +7 −2；改前 61,341 B / SHA256 `251D0C958CAECA65CAACFD5DE5F05EE48EAA19BA01AC940761D82D452118B8F7` → 改后 61,521 B / 1,489 行 / SHA256 `44CD39BEF074B7307793F54781A8F38AD437617C785DAADA41EC1280CBB4826C`）：
+  1. 在既有皮肤选择器里加 `.refs .refbtn` 五处：常态（`.tb-actions .btn, .refs .refbtn, .viewer-sheet .btn, .viewer-sheet .x-btn`）、悬停 `.refs .refbtn:hover:not(:disabled)`、按下 `.refs .refbtn:active:not(:disabled)`、焦点 `.refs .refbtn:focus-visible`、禁用 `.refs .refbtn:disabled`（与查看器 `.btn:disabled` 同口径 `.42 / not-allowed / dashed / 无阴影`）；注释同步写上「详情区『官方说明书』入口」。
+  2. 未改 DOM / 文案 / 图标 / JS / 数据 / 其它样式：`#btnOfficial` 仍为 `.refbtn`，图标仍是既有 `ui\sliced\1ui\1ui_05_menu_purple.png`，未新增任何图片素材（页面背景图 URL 数 31→31）。
+- 实测（CDP 无头 Chrome 真鼠标事件，1440×900 / 1920×1080 两档）：
+  - 改前基线 `.tmp\w009-refbtn-verify.mjs before` → `.tmp\w009-refbtn-before-local.json`；改后 `.tmp\w009-refbtn-verify.mjs after` → `.tmp\w009-refbtn-after-local.json`；对比 `.tmp\w009-refbtn-compare.mjs` **34/34 PASS**（`.tmp\w009-refbtn-compare-local.log` / `.json`）。
+  - 文案与尺寸：可用态（阿瓦隆2，12 页）文案「官方说明书」/ title「共 12 页」/ 可点，按钮 **109.5×32**，1440×900 位置 (126, 285)、1920×1080 位置 (366, 332.42)，图标 17×17、资料行与「教学视频」标签矩形与改前逐项 0 偏差；禁用态（骗子酒馆，0 页）文案「官方说明书：未记录」/ title「官方说明书图片：未记录」/ 禁用，按钮 **157.91×32**，位置 (126, 285) / (366, 368.44) 与改前一致；字体 12px/800、内边距 0 12px、圆角 10px、gap 6px、高 32px 未变。
+  - 点击行为：真实鼠标点 `#btnOfficial` 打开查看器「1 / 12」、图 `official/quest/p01.jpg` 1080×1466 加载完成、上一页禁用 / 下一页可点，点下一页到「2 / 12」，Esc 关闭（open=false / aria-hidden=true）；禁用态真点不打开查看器；与改前逐项一致。
+  - 皮肤：改后计算样式 color `rgb(242, 213, 124)`、背景 `linear-gradient(rgb(58, 42, 30) 0%, rgb(41, 29, 23) 100%)`、边 `rgba(242, 213, 124, 0.52)`、box-shadow 与 `#btnNewGame` 逐字相同；悬停提亮渐变 `rgb(74, 53, 39)→rgb(51, 36, 27)` + 金边 `rgba(242, 213, 124, 0.88)` + 柔光 + `translateY(-1px)`，与 `#btnNewGame` 悬停一致；Tab 聚焦 `outline: 2px solid rgb(242, 213, 124)` / offset 2px；禁用态 opacity .42 / cursor not-allowed / 虚线边 / 无阴影。
+  - 资源与截图：0 404 / 0 请求失败 / 0 控制台报错 / 0 页面异常，页面 2 张 `<img>` + 31 个背景图 0 破图，无溢出；改前改后整页截图逐像素 diff（`.tmp\w009-refbtn-diff.py` / `.tmp\w009-refbtn-diff.json`）差异只在按钮外扩 28px 区域内（1440 差 4,736 像素、1920 差 4,729 像素，框外 0 差异）；截图 `.screenshots\w009-refbtn-before\` / `w009-refbtn-after\` / `w009-refbtn-online\`（每档 5 张：整页 brief、按钮特写、悬停、禁用、查看器）。
+- 提交 / 线上：只 stage `widgets/w-009-manual/design-manual.html` 1 个文件（`git diff --cached --name-only` 核对，禁 `git add -A`；他人未提交改动未入提交），commit `acccf9cc9d7d9c935ab5fb67f68976b2394acc8f`（父 `4163c3d`，2026-12-25 01:50:27 +0800，1 file +7 −2），经代理 `127.0.0.1:7890` push main `4163c3d..acccf9c`；`.tmp\w009-refbtn-pages-poll.py` 01:51:32 ALL_UPDATED（200，61,521 B / SHA256 `44CD39BEF074B7307793F54781A8F38AD437617C785DAADA41EC1280CBB4826C` = 提交 blob）；线上直连两档实测 `.tmp\w009-refbtn-verify.mjs online` → `.tmp\w009-refbtn-online.json`，与本地基线对比 **34/34 PASS**（`.tmp\w009-refbtn-compare-online.log` / `.json`），截图 `.screenshots\w009-refbtn-online\`。`pwa\precache.js` 仍 `self.ZHUOYOU_VERSION = '20261224-04'`，未动。
+- 留痕：`F:\ai\zhuoyou\验收条件.md` ZY-143、`F:\ai\zhuoyou\wiki_桌游\pitfalls.md` PIT-0150、`F:\ai\rule\踩坑归档.md` P-520、`F:\ai\rule\总验收条件.md` Z-090、`F:\ai\rule\WIKI.md` 2026-12-25 01:53 条、`F:\ai\rule\偏好.md` 2026-12-25 01:53 条、`F:\ai\rule\Skill登记表.md` 六。未获用户「验收通过」，只写助手自检。

@@ -1314,3 +1314,154 @@
 - 处理：`MAX_SCORE = 999999`、删 `VEGAS_MAX_SCORE`，`maxScore()` 统一返回 `MAX_SCORE`，`maxDigits()` = `String(MAX_SCORE).length` = 6；`#thresholdInput maxlength="6"`、`score.maxLength = maxDigits()`、阈值 / 分数过滤与钳制统一走 `maxScore()` / `maxDigits()`；步长（`MAX_STEP = 99999`、`customStep maxlength="5"`）、快捷按钮分档、布局不动。
 - 以后怎么检查：改上限后必须在两档视口 × 三款游戏逐一实测「填上限值完整收下 → 再点 + 仍封顶 → 点 − 正常递减」，并同时记录输入框 / 阈值 `maxLength`、六位数 `scrollWidth ≤ clientWidth`、阈值到分高亮、步长与快捷按钮回归；验收给改前改后数字与截图。
 - 关联：`F:\ai\zhuoyou\widgets\w-006-score-counter\design-score-counter.html` L532 / L564 / L761 / L797 / L897–L902 / L1253–L1258 / L1288 / L1327、`.tmp\w006-score-unify-audit.mjs`（两档各 41/41，共 82/82）、`.tmp\w006-score-unify-{before,after}.json`、`.screenshots\w006-score-unify\`、`design-score-counter.md` 十五、`widget-score-counter.md` 十六、`F:\ai\zhuoyou\验收条件.md` ZY-130、`F:\ai\rule\踩坑归档.md` P-500、`F:\ai\rule\总验收条件.md` Z-076。
+
+## PIT-0138 把线下动作做成网页点选控件：难度点选 / 大聪明指认座位 / 质疑牌对象（2026-12-24 W-007 瞎掰王）
+
+- 日期：2026-12-24
+- 场景：W-007 主持台瞎掰王「选题目难度」「指认老实人与质疑牌」阶段。
+- 现象 / 隐患：上一轮把难度 1/2/3 做成 `button[data-xia-diff]`、把指认座位做成 `button[data-xia-accuse]`（P2–P6 圆形按钮）、把质疑牌对象做成 `data-xia-doubt`（不给质疑牌 / P2–P6），并把结果换算成 `S.xiaScores`；用户指出这些都是线下动作（玩家在桌上指认、递牌，大聪明口头定难度），页面只该念指令，不记录人选、不让人在软件里点；按此口径分数也无法继续由页面自动记。
+- 原因：把「记录并播报公开结果」误做成替全桌记录人选与分数，缺少主持台的定位约束（只念当前步骤与指令、点按钮推进）。
+- 处理：三张难度卡改静态 `div.xia-diff` + `#xiaToQuestion` 推进；指认 / 质疑牌改纯指令文案 + `#xiaAccuseDone`；删 `xiaSeats/xiaSeatChips/xiaScoresHtml/xiaSettleRound`、状态 `xiaDifficulty/xiaAccuse/xiaAccuseKind/xiaDoubt/xiaDoubtKind/xiaScores/xiaHistory/xiaRoundDelta` 与 `.xia-seat/.xia-cards/.xia-scores/.xia-sc/.xia-rank/.xia-rk/.xia-hist/.xia-winner`；本局结算只念五条计分口径，最终结算只留轮次汇总 +「重开一局（清空轮次）」。
+- 以后怎么检查：主持台任一阶段出现「选座位 / 选对象 / 选档位」按钮（`button` 或 `data-xia-*`）即视为把线下动作搬上屏；实测必须断言 `#stage button` 内无 `P2–P6` 文本、无 `[data-xia-diff]` / `[data-xia-accuse]` / `[data-xia-doubt]` / `.xia-seat` / `.xia-cards`，且 `S` 无难度 / 人选 / 分数记录字段；要保留计分就必须先取得用户对「是否允许记录人选」的口径。
+- 关联：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`、`.tmp\w007r72-xbw-host.mjs`（两档 52/52）、`verify-flow-reconcile.js`（715/715）、`F:\ai\zhuoyou\验收条件.md` ZY-132、`F:\ai\rule\踩坑归档.md` P-508。
+
+## PIT-0139 九宫格面板切块直接套小面板压字 / CSS 背景切图首拍空白 / 仓库副本缺块（2026-12-24 W-004 宝可梦）
+
+- 日期：2026-12-24
+- 场景：W-004 宝可梦页把 `ui\baokemeng\宝可梦UI图集切图_20261224` 里的九宫格面板（图集1 23～31）、圆形加减号（图集3 10/11）、桌布与三个 wav 接进页面。
+- 现象 / 隐患：① 面板 9 片实测边框带宽 28～30px（角块 40×40 内 opaque 约 30px），直接 `inset:0` 画在 276px 设定面板里会把 10～12px 内边距的「设定 / 人数 / 民间扩展」压住；② 线上抓图时 `panel_1440x900.png` 第一张只出了左上角一块白片，其余边框空白——CSS `background-image` 在 `display:none → 显示` 后才发起请求，点击后固定 sleep 500ms 截早了（同一轮读 computed style / resource 断言已经通过，说明只是截图时机早）；③ `F:\ai\zhuoyou\ui\baokemeng\宝可梦UI图集切图_20261224\` 是 169 文件的外部副本，缺 9 块（图集1 21/22/27、图集5 04、图集6 01/02/03/08/09）；④ 切图里 5 颗球是 红白/蓝/绿/紫/黄，与页面规则书五色（红/蓝/黑/粉/黄）不符。
+- 原因：九宫格「40px 切片」不等于可见边框只有 40px 内很细——带宽就是 30px；背景图懒请求无 load 事件；外部副本副本与成品目录不同步；AI 生成素材的颜色分类与规则书五色不是一套。
+- 处理：① 把设定面板外框改成 `::before` 外扩 `inset:-26px -26px -30px -30px`（角块 40×40 原像素、边块 `calc(100% - 80px)` 延展、`pointer-events:none; z-index:-1; isolation:isolate`），并给 900 / 640 两档补右边距外扩；② 线上/本地截图前在页面内 `new Image()` 预载 8 张边框图 + 2 帧 rAF + 350ms 再 `captureScreenshot`；③ 本次只引用副本里现有的 10 片切图，未从 out 补块（缺的 9 块未引用）；④ 五色球保留原 `assets/splendor-pokemon/ball-*.png`，不换色。
+- 以后怎么检查：接九宫格前先量每片 opaque 带宽（alpha>0 的 rows/cols），带宽大于面板内边距就只能外扩画在面板外侧或改大面板（后者违反尺寸不许动）；E2E 截图前对 `getComputedStyle(el,'::before').backgroundImage` 里 8 个 URL 逐个 `Image()` 预载；引用 `ui\baokemeng\宝可梦UI图集切图_20261224` 前先与 `F:\ai\image editing\out\宝可梦UI图集切图_20261224` 对文件清单，缺块要么从 out 原样复制并写进报告、要么不用；球类素材先对照规则书五色与页面 `BALLS` 配色。
+- 关联：`F:\ai\zhuoyou\widgets\w-004-splendor-pokemon\design-splendor-pokemon.html`、`.tmp\w004-ui-audio-verify.mjs`（40/40）、`.tmp\w004-ui-online.mjs`（36/36）、`F:\ai\zhuoyou\验收条件.md` ZY-133、`F:\ai\rule\踩坑归档.md` P-509、`F:\ai\rule\总验收条件.md` Z-080。
+
+## PIT-0140 计分器状态只在内存 + 切人数 / 游戏强制重排 + 7/8 人选游戏抛错 + 整卡可拖无锁定（2026-12-24 W-006 计分器）
+
+- 日期：2026-12-24
+- 场景：W-006 计分器 8 人局，快速连点 / 误触设定面板后，用户看到所有计分卡被按顺序重排、数值大面积回 0（只剩玩家 2=240000、玩家 6=13），卡片散在四角旋转。
+- 现象 / 根因：① 旧版没有任何持久化（无 `localStorage`），分数 / 人数 / 座位全在内存（L590、L1364–1369），任何重载（误触返回启动页再进、刷新、PWA 被系统重载）都回 4 人全 0 默认座位——「全部重置」的真实来源；同会话内没有 reset/sort 函数（连点 40 次 / 随机 40 点实测 `loadId` 不变）。② `normalizeSeats()`（L975–1003）挂在 `setPlayerCount`（L1212）与 `setGame`（L1246）上，会把不落在默认点的玩家强制拉回默认座位表 →「按顺序排序」；`GAME_SEATS` 只有 2–6，`seatDefaults[playerCount] || seatDefaults[MAX_PLAYERS]`（L978）在 7/8 人时均 undefined，L984 抛 `Uncaught TypeError: Cannot read properties of undefined (reading 'indexOf')`，`setGame` 后半段（重建环 / 重排 / 刷新）不执行、停在半切换状态。③ 整卡除 `input/button/a` 外全是拖动把手，`onDown` 无锁定拦截、`pointerdown` 立刻 `moveSeat`（L1155）、4px 即判 moved（L1166）、190px 内吸附换座（L575 / L1190）、`onUp` 只用 rAF 兜底（L1193）→ 单击 / 抖动就挪卡、双击停在非吸附坐标（实测 10.1128%）。④ 无锁定 / 编辑态，+− / 快捷键 / 直接输入 / 设定面板全裸露，输入框清空即归 0（L799–802）。
+- 处理：`STORE_KEY="zhuoyou.w006.score.v1"` 持久化分数 / 人数 / 步长 / 阈值 / 游戏 / 座位两份表 / 锁定态（每次变更 + pagehide + visibilitychange(hidden)，启动校验恢复）；拆 `repairSeats()`（只补缺不重排，切游戏 / 读档）与 `normalizeSeatsForCount()`（仅改人数时按新人数默认表收口）；`usesGameRing()` = 有游戏且人数 ≤ 6，7/8 人选游戏继续走 12 点环、不重排、不新增锚点；`onDown` 不挪卡、超过 10px 才拖动、`onUp` 未拖动时同步 `layoutCards()` 写回吸附点；顶栏 `#lockBtn` + `applyLockStateUI()` 真拦截（按钮 `disabled`、输入 `readOnly`、分数 / 人数 / 游戏 / 步长 / 阈值 / 拖动处理函数先判 `locked` 直接 return、锁定态持久化）。
+- 以后怎么检查：计分 / 记分 / 座位类页面验收必须跑「刷新 / 离开再进后数值与座位保留」「快速连点 40 次坐标与分数不乱」「人数与游戏切换后无 TypeError、7/8 人可选游戏」「锁定态下点按 / 键入 / 拖动 / 改设定全不生效且刷新后仍锁定」四类；检查 `GAME_SEATS` 与 `DEFAULTS` 的键覆盖到 `MAX_PLAYERS`；禁止把「强制回默认座位」塞进游戏切换 / 读档路径。
+- 关联：`F:\ai\zhuoyou\widgets\w-006-score-counter\design-score-counter.html`、`design-score-counter.md` 十六、`widget-score-counter.md` 十七、`.tmp\w006-repro-hammer.mjs`（根因取证）、`.tmp\w006-unified-audit.mjs`（本地两档 214/214）、`.tmp\w006-unified-online.mjs`（线上两档 214/214）、截图 `F:\ai\zhuoyou\.screenshots\w006-unified-ui-fix\` / `w006-unified-ui-fix-online\`、`F:\ai\zhuoyou\验收条件.md` ZY-134、`F:\ai\rule\踩坑归档.md` P-510、`F:\ai\rule\总验收条件.md` Z-081、`F:\ai\rule\偏好.md` U-287；commit `a28e703`。
+
+## PIT-0141 切图加减号沿用成品红/绿双色、只给面板套边框漏玩家卡、数字混用带底方块（2026-12-25 W-004 宝可梦）
+
+- **现象**：上一版 − / + 直接用 `图集3_image2/10_红色圆形减号` 与 `11_绿色圆形加号`（同一玩家一红一绿）；只给设定面板套 `图集1_image` 九宫格外框，玩家卡仍是 CSS 2px 边线，用户问「边框为什么不改」；切图有带方形底的「数字方块」与多套无背景数字，易误用带底套。
+- **根因**：把切图当整块成品贴而未拆成「纯色圆底 + 单独符号」；只改点名面板未排查同页同类容器；选数字套系未按「无背景」口径核对图集。
+- **正确做法**：加减键用 `图集4_image3/05~08` 纯色圆 + `09_米白加号 / 10_米白减号` 上层叠加，同玩家 `data-pid` 固定同色；玩家卡补同一套九宫格 8 片，因卡内边距 18.1/12.1px 与贴桌沿 0.5px 不能 30px 外扩，按角块 15px（带宽 11.25px）缩进内边距带，面板保持 40px 1:1 外扩；数字用无背景 `图集1_image/36~45`，分数 / 减免 / 人数 / 页码全覆盖，原文本与输入、aria 保留。
+- **以后怎么检查**：同页同类位置逐处有切图才算改完，漏一处报告要写原因与实测数字；同一玩家加减键两层背景圆底 URL 必须相同；全页不得再出现 `10_红色圆形减号 / 11_绿色圆形加号`；数字断言对 `图集1_image` 36~45。
+- **证据位置**：`F:\ai\zhuoyou\widgets\w-004-splendor-pokemon\design-splendor-pokemon.html`、`.tmp\w004-ui-r5-verify.mjs`（本地/线上各 56/56）、`F:\ai\zhuoyou\验收条件.md` ZY-135、`F:\ai\rule\踩坑归档.md` P-511、`F:\ai\rule\总验收条件.md` Z-082。
+- **同类排查**：所有带默认配色/默认底的切图按钮与数字（**必查**：能否拆成纯色底 + 无底符号/无背景数字）；所有只给面板套框的页面（**必查**：同页卡片是否也该套）；W-006 计分器共用样式（**待用户点名**，本轮未动）。
+
+## PIT-0142 用户只说换 UI 就把启动页整套外壳搬进单页工具、回退后界面元素全变；锁定键横排加宽压到 8 人右侧上卡（2026-12-25 W-006 计分器）
+
+- 日期：2026-12-25
+- 场景：W-006 计分器上一轮用户只要求「界面换成启动页同一套通用 UI」，交付版把启动页外壳整套搬入：顶部 logo `icon/计分器.png`、返回键图片 `常用/btn_03_arrow_left_green.png`、蓝色桌面框 `1ui_12_frame_blue.png`、黄色座位卡 / 面板框 `1ui_13_frame_yellow.png`、标题星标 `1ui_21_star_pink.png`、暖纸 `.btn`、红蓝切图加减键——原版 1b6a76c 本来都没有；用户看到后要求以原版为准回退界面，只把背景换成用户指定的 `ui\计分器背景.png`。
+- 现象 / 隐患：① 把「换 UI」理解成整套套壳，破坏了原版简单布局与辨识度，用户要的是原来那个简单界面；② 回退时先恢复原版右上角只有 44px 设定键的布局，再把锁定键横排加在设定键旁边，右上角控件群宽 96px，在 1440×900 8 人（12 点环右列上卡 x=90%、y=25%）实测与卡片重叠 42.95×44px（8 人游戏模式 53.8×15px），自测布局断言当场抓出；③ 7/8 人选游戏切 12 点环沿用放大卡宽时，1440×900 左列上卡与左上返回键相交 1.81×15px。
+- 根因：需求边界没核对「用户只点名换 UI 不等于把整套设计系统搬进来」，没有先列原版 DOM / 元素清单逐项比对；新增控件只按样式好看摆放，没先量它与既有 12 点环 / 6 点环卡片包围盒的相交；7/8 人游戏模式在旧版本来抛错没有可比布局，回退时直接沿用 4–6 人放大卡宽。
+- 处理：整份 CSS / DOM 回到 `1b6a76c` 原版，只把 `body` 背景改为 `url("../../ui/计分器背景.png") center center / cover no-repeat`；`#lockBtn` 改为设定键正下方竖排（`.corner-top-right` 改 `flex-direction:column`，横向占位仍 44px，默认 `opacity:.72`），实测 8 人普通 / 游戏模式与角落控件重叠 0；补 `.table.game-on[data-count="7"|"8"]` 两条卡宽规则（含 `max-height:520px` 档），7/8 人切游戏 0 异常且不压角落控件；保留本机存档 / 10px 拖动阈值 / 只补缺不重排 / 锁定真拦截等修复逻辑。
+- 以后怎么检查：用户说「换 UI / 回退界面」时先按用户给的原版 commit `git show <原版>:<文件>` 列元素清单（DOM 结构、可见控件、用到的素材），交付前用无头浏览器断言「原版没有的元素一个都不出现（logo / topbar / `.app` / `<img>` / `border-image` 计数 0）」「设置面板文案与 placeholder 逐字等于原版」；新增任何角落控件先量它与其他控件 / 座位卡包围盒相交，8 人与 7 人普通 + 游戏模式都要测；用户指定背景图若未入库，必须随本次提交入库并在线上实测 `Image()` 加载成功。
+- 证据位置：`F:\ai\zhuoyou\widgets\w-006-score-counter\design-score-counter.html`、`.tmp\w006-revert-audit.mjs`（本地两档 328/328、线上两档 328/328）、`.tmp\w006-revert-audit.out.json` / `.tmp\w006-revert-online.out.json`、截图 `.screenshots\w006-revert-ui\` / `w006-revert-ui-online\`、对照图 `.screenshots\w006-revert-ui\compare-orig-prev-revert-1440x900.png`、commit `a4f1898`、`F:\ai\zhuoyou\验收条件.md` ZY-136、`F:\ai\rule\踩坑归档.md` P-512、`F:\ai\rule\总验收条件.md` Z-083、`F:\ai\rule\偏好.md` U-289。
+- 同类排查：所有按「复用启动页 / 通用 UI」改过的单页工具（**必查**：是否加了原版没有的 logo / 返回图 / 九宫格框 / 星标 / 暖纸按钮；W-004、W-005、W-007、W-008、W-009 本轮未点名未动）；所有角落新增按钮（**必查**：横排加宽是否压到 5–8 人座位卡与角落返回键）；所有 7/8 人游戏模式（**必查**：12 点环卡片与角落控件相交）。
+
+## PIT-0143 底图只换 body::before 且保留遮罩像没换、精灵球与加减键共用同一对 wav（2026-12-25 W-004 宝可梦）
+
+- **现象**：新桌布只挂在 `body::before`（`center/100% 100%`），`body::after` 暗色遮罩与 `.table` 深色渐变保留，页面仍发暗、用户反馈积分板下方还能看见上一套底图；6188def 把 `playScoreSound` 与 `playBallSound` 都映射到 `plus/minus` 两个 wav，点球和点加减键同音。
+- **根因**：换底图只改 URL 未按「根层 `body` + center/cover、去旧分层与遮罩」做；音效改造统一塞进一张映射表，没保留加减键原合成音。
+- **正确做法**：`body` 根层 `background:#070a1a url("../../ui/baokemeng/桌布.png") center/cover no-repeat`，删 `body::before` / `body::after`；`SFX_FILES` 改 `ballPlus/ballMinus/reached`，`playBallSound` 只播球 wav，`playScoreSound` 恢复 `playTone(760→1020 / 540→400 triangle)`，`silenceAudio` 同时清 `activeAudios` / `activeTones` / `audioCtx`。
+- **以后怎么检查**：换底图后查 body 计算样式 center/cover、伪元素 content=none、全页 0 旧图 url/请求、积分板下方截图；音效逐控件断言（球 wav / 键合成音且 wav 播放 +0 / 18 分 `分数达标.wav` 一次）。
+- **证据位置**：`F:\ai\zhuoyou\widgets\w-004-splendor-pokemon\design-splendor-pokemon.html`、`.tmp\w004-r6-verify.mjs`（本地/线上各 28/28）、`F:\ai\zhuoyou\验收条件.md` ZY-137、`F:\ai\rule\踩坑归档.md` P-513、`F:\ai\rule\总验收条件.md` Z-084。
+- **同类排查**：所有换过底图的页面（必查是否留旧层/遮罩）；所有多控件共用音效页面（必查球 / 加减键 / 达标是否分开）；W-006 同口径（另一会话处理，未动）。
+
+## PIT-0144 换皮配色只搬旧蓝紫壳、不做 8 色区分与对比度校验、留装饰性左竖条与毛玻璃（2026-12-25 W-006 计分器）
+
+- **现象**：W-006 回退版虽已换 `ui\计分器背景.png`（实测主色 `#212121` 中性石墨），外壳仍是旧蓝紫渐变 + 毛玻璃；卡片仅靠 6 个马卡龙色点区分玩家、卡底都是同一蓝黑半透明，8 人时 5～8 号与前 4 色相撞；卡片左侧 `::after` 4px 发光竖条、圆点霓虹光晕、毛玻璃 `backdrop-filter` 属装饰；浅色名字在浅端渐变上对比度只有 3.9–4.3:1。
+- **根因**：配色没从底图材料取；8 色只按色相凑，没在感知均匀色空间铺开并校验对比度；对比度只按中间值算，没按渐变最浅端；沿用旧皮肤的左竖条 / 毛玻璃装饰，未按 `craft-floor` 清理。
+- **正确做法**：先采样底图主色定中性外壳（`#212121` 石墨 + `#f3cf7a` 单金强调）；玩家 8 色用 OKLCH 色相环铺开（本次色相 20.7/254.5/151.9/97.2/304.5/340.1/199.7/55.9，最小间隔 35.1°），卡底 `bg1→bg2`、边框 `line`、名字 `c` 同色系，卡底与边框同色相；对渐变最浅端 `bg1` 校验墨色 ≥4.5:1、名字 ≥4.5:1、边框 ≥3:1；删 `::after` 左竖条与 `backdrop-filter`，到分高亮改成金边金底 + 轻金环；DOM / 文案 / 布局锚点用回退版基线逐项对比（本次元素总数 206、`--card-w` 与 4/8 人 rect 全一致）。
+- **以后怎么检查**：任何“换皮 / 配色重做”先采样底图/素材主色写进令牌，再出 8 色表并跑脚本断言：OKLCH 色相最小间隔、两两 OKLab ΔE、5～8 与 1～4 交叉 ΔE、渐变两端对比度、无 `::after` 竖条 / 无 `backdrop-filter`；与上一版 HTML 比对元素总数 / 标签计数 / id / 文案 / `getBoundingClientRect()`；两档本地与线上直连实测。
+- **证据位置**：`F:\ai\zhuoyou\widgets\w-006-score-counter\design-score-counter.html`、`design-score-counter.md` 十八、`widget-score-counter.md` 十九、`.tmp\w006-color-audit.mjs`（本地 390/390、线上 370/370）、`.tmp\w006-color-audit.out.json`、`.tmp\w006-color-online.out.json`、截图 `.screenshots\w006-color-redo\` / `w006-color-redo-online\`、commit `cea0929`、`F:\ai\zhuoyou\验收条件.md` ZY-138、`F:\ai\rule\踩坑归档.md` P-514、`F:\ai\rule\总验收条件.md` Z-085、`F:\ai\rule\偏好.md` U-291。
+- **同类排查**：W-004 宝可梦页（**已核对**：本轮未点名、另一会话在改，配色按自己 UI 切图，不套本条）；W-005 日麻（自有木桌皮肤，不适用）；其它有玩家/队伍色的页面（W-007 主持台等，后续碰到须按本条校验 8 色与对比度）。
+
+## PIT-0145 图集切图只入库过已引用子集、新引用切图不逐个 stage 会线上 404；去玻璃层只叠新图不去旧渐变仍发灰（2026-12-25 W-004 宝可梦）
+
+- **现象**：`ui\baokemeng\宝可梦UI图集切图_20261224` 目录下 171 块切图只有前几轮引用过的 30 个被 git 跟踪，其余全是未跟踪文件；本轮新增引用图集3 方形按钮、图集4 方框、图集5/6 装饰共 14 张，若只改页面不逐个 `git add`，本地正常但线上 404。旧 `.table` 有半透明圆角渐变 + `backdrop-filter`、`.seat-card` 有渐变 + 毛玻璃，若只叠切图不清旧层，桌布仍被灰罩压住。浅奶油玩家名放在 bg.png 浅绿卡底上对比度只有 2.10:1（黄 2.96:1），大字号也不达 3:1。
+- **根因**：切图目录未整体入库，入库口径是「按引用逐个 stage」；视觉重做只加新层没删旧层；文字颜色沿用上一版玩家色，没按新卡底实测对比度。
+- **正确做法**：新引用切图先 `git ls-files` 查是否已跟踪，未跟踪的逐个 `git add -- <路径>`，提交前 `git diff --cached --name-only` 对清单（本次 19 文件，禁 `git add -A`）；`.table` 删圆角/渐变/描边/阴影/`backdrop-filter`，`.seat-card` 删渐变/`backdrop-filter`，卡底 `::after` 用 bg 切图 `border-image` 九宫格 `fill`、边框 `::before` 用同色方框 `border-image`，加减键换 `图集3_image2` 同色方形按钮_A 并删圆形规则；玩家名改墨色 `#241a14`（红 3.88 / 蓝 4.76 / 绿 7.56 / 黄 5.36，全部 ≥3:1）。
+- **以后怎么检查**：换皮后断言计算样式（`.table` 无 bg/shadow/backdrop/圆角、`.seat-card` 无 bg/backdrop）+ 21 项引用图片 `new Image()` 全部 naturalWidth>0；用上一版 HTML 在本地拦截同路径加载做基线，逐卡逐球对比 `getBoundingClientRect()` 相对卡内几何（本次 296 项 0 偏差）；线上轮询 19 文件 SHA256 一致后再直连实测并截图（整体 + 积分板 2x 特写）。
+- **证据位置**：`F:\ai\zhuoyou\widgets\w-004-splendor-pokemon\design-splendor-pokemon.html`、`ui\baokemeng\宝可梦UI图集切图_20261225\`、`.tmp\w004-visual-verify.mjs`（本地 40/40、线上 38/38）、`.tmp\w004-visual-pages-poll.py`、截图 `.screenshots\w004-visual\` / `w004-visual-online\`、commit `3a8d90f`、`F:\ai\zhuoyou\验收条件.md` ZY-139、`F:\ai\rule\踩坑归档.md` P-515、`F:\ai\rule\总验收条件.md` Z-086、`F:\ai\rule\偏好.md` U-292。
+- **同类排查**：W-001/002/003/006 等引用 `ui\` 切图的页面（**可能触发**：新增引用切图前先 `git ls-files` 确认是否入库）；W-004 面板 `.num-style` 旧白框保留、未动；W-006 本轮另一会话处理、未动。
+
+
+## PIT-0146 换深色底图后只调卡片对比度、漏了直接压底图的标题与小标题（米白字压白砖缝实测 1.13–1.32:1）+ 对比度量了带 padding 的盒子（2026-12-25 启动页）
+
+- **现象**：启动页工作区换成深色砖墙底图后，9 张卡都按最坏情况（白砖缝）调了半透明底与米白字，但顶栏「桌游小工具」与「全部小工具」直接压在底图上，字压在砖墙白缝处时文字色 vs 实际背景对比度只有 1.32 / 1.13（中位数 12.2 / 10.0 掩盖了局部失效）；第一次给标题加标牌后复量 min 仍报 1.26 / 1.31，原因是量的是带 `padding` 的元素盒，把圆角标牌外、未被标牌覆盖的角像素也算进去了。
+- **根因**：只按「卡片」这个显眼对象做对比度校验，没把页面上所有直接压在底图上的文字（标题、小标题、分隔线）纳入；对比度取样范围用了 `getBoundingClientRect()` 的盒子，没有用字形实际覆盖区域。
+- **正确做法**：直接压在底图上的文字加深色半透明标牌（本次 `background:rgba(14,16,20,.72)`，`padding` 与负 `margin` 等量——`4px 10px` / `-4px -10px`、`3px 9px` / `-3px -9px`——外框占位与卡片位置不变），文字改米白 `#FFF6E8` + `text-shadow`；对比度取样用 `document.createRange()` 选中文本节点取字形矩形，再对隐藏文字后同位置的渲染像素逐像素算 WCAG 对比度。
+- **以后怎么检查**：换底图后把所有压在底图上的文字（不只卡片）都列入对比度清单；对比度按字形 Range 矩形取样，不按带 padding 的盒子；同时量 hover / 常态；报告写清「文字色 vs 实际渲染背景」的 min / p05 / median / max。
+- **证据位置**：`F:\ai\zhuoyou\design\design-shell.html`、`.tmp\zy-shell-verify.mjs`（本地 / 线上各 32/32）、`.tmp\zy-shell-contrast-check.py`（`.tmp\zy-shell-contrast-local.json` / `zy-shell-contrast-online.json`）、`F:\ai\zhuoyou\验收条件.md` ZY-140、`F:\ai\rule\踩坑归档.md` P-516、`F:\ai\rule\总验收条件.md` Z-087。
+- **同类排查**：所有把白底 / 浅底工作区换成深色底图的页面（**必查**：标题、小标题、分隔线、角标是否直接压底图；W-004 宝可梦页已按自己口径处理、W-006 计分器深色页已有暗壳，本轮未动）；所有用「加标牌 / 底板」保对比度的改动（**必查**：padding 与负 margin 等量，卡片位置逐像素不变；取样按字形矩形）。
+
+## PIT-0147 换工作区底色不加 background-clip:padding-box，底图会从边框图透明外角与半透明内缘透出（2026-12-25 启动页）
+
+- **现象**：启动页 `.app` 用 `border:30px solid transparent` + `border-image:url(边框1.png) 96 / 30px / 0 round` 画黄黑斜纹外框；只把 `.app` 的 `background` 从 `#FFFCF7` 换成底图时，底图按默认 `border-box` 铺到边框带下面，边框图外角透明像素（离内缘 28–30px）与内缘 1–2px 半透明像素处会透出底图而不是原先的白色，等于改了外框观感；若改回 `border-box` 让底图填边框，外框圆角外又会露出方形底图。
+- **根因**：`border-image` 只在边框带绘制，不提供底；`.app` 的背景默认裁剪到 `border-box`，会把底图铺到边框图透明 / 半透明像素下面。
+- **正确做法**：`.app{background:#14161b url("../ui/启动页工作区背景.png") center/cover no-repeat; background-clip:padding-box}`，底图只铺 padding box（工作区），边框图与 `border` / `border-image` 一字不动；验收时用改前 / 改后整页截图对边框带做逐像素 diff 掩码，确认差异只落在边框图透明外角与半透明内缘，黄黑斜纹 0 差异。
+- **以后怎么检查**：任何 `border-image` 页面换底色，先看是否要加 `background-clip:padding-box`；换底后跑边框带 diff（app 外接矩形减 padding box），差异像素的位置分布必须全部对应边框图 alpha < 255 的像素；外框外 40px 环应 0 差异。
+- **证据位置**：`F:\ai\zhuoyou\design\design-shell.html`、`.tmp\zy-shell-framediff.py` / `.tmp\zy-shell-framediff2.py`（`.screenshots\zy-shell-verify\framediff_mask.png`：边框带 97,340 像素、5,057 处差异，全在透明外角与内缘 1–2px；外环 139,680 像素 0 差异）、`F:\ai\zhuoyou\验收条件.md` ZY-140、`F:\ai\rule\踩坑归档.md` P-517、`F:\ai\rule\总验收条件.md` Z-087。
+- **同类排查**：所有用 `border-image` 画外框的页面（**必查**：启动页、W-006 回退后已无 border-image、W-004 面板九宫格 `::before` 为独立层不适用）；所有把白底换深色底图的容器（**必查**：`background-clip` 与边框图透明角的关系）。
+
+
+## PIT-0148 Chrome 计算样式把 rgba(86,96,112,1) 序列化成 rgb(86, 96, 112)，按源码原文断言 filter 会误报；去 blur 要连 localStorage 读档一起堵（2026-12-25 W-004 宝可梦页）
+
+- **现象**：球图加 `brightness(1.04)` 后，按源码原文断言计算 filter「含 `rgba(86, 96, 112, 1)`」直接 FAIL——Chrome 实测序列化为 `brightness(1.04) contrast(1.1) drop-shadow(rgb(86, 96, 112) 0px 4px 9px) saturate(0.9)`（alpha=1 的 `rgba` 写成 `rgb`，`contrast(110%)` 写成 `contrast(1.1)`）。另：`numStyle.imgBlur` 默认改 0 后，`initNumStyle()` 仍读 `localStorage` 的 `w004-ball-num-style`，旧存档会把 `blur(1.5px)` 带回来。
+- **根因**：`getComputedStyle` 返回浏览器规范化序列化文本，与 CSS/JS 源码字面量不同；读档优先级高于默认值。
+- **正确做法**：断言用 `/rgba?\(86,\s*96,\s*112(,\s*1)?\)/` 兼容两种写法，并加「新 filter === `'brightness(1.04) ' + 旧 filter.replace('blur(1.5px) ', '')`」的基线逐字比对；去 blur 时默认值 `imgBlur:0` 与读档 `numStyle.imgBlur = 0` 两处一起改。
+- **以后怎么检查**：改 `filter` 先打印计算样式原文再写断言；改默认参数先搜 `localStorage.getItem` 同 key 读档路径。
+- **证据位置**：`F:\ai\zhuoyou\widgets\w-004-splendor-pokemon\design-splendor-pokemon.html` L290 / L840 / L1579、`.tmp\w004-ballimg-verify.mjs`、`.tmp\w004-ballimg-local.json` / `w004-ballimg-online.json`、`F:\ai\zhuoyou\验收条件.md` ZY-141、`F:\ai\rule\踩坑归档.md` P-518、`F:\ai\rule\总验收条件.md` Z-088。
+- **同类排查**：所有用 `getComputedStyle(...).filter` 做断言的页面（**必查**：W-004 宝可梦球图、W-006 高亮 `brightness(1.22)`）；所有改默认参数又保留 `localStorage` 读档的页面（**必查**：W-004 `w004-ball-num-style`）。
+
+## PIT-0149 断言 linear-gradient 计算样式时按源码写 `180deg` 会误报 FAIL——Chrome 省略默认方向（2026-12-25 启动页）
+
+- **现象**：9 张卡底色改 `linear-gradient(180deg,rgba(C,.79),rgba(41,29,23,.79))` 后，验证脚本按 `^linear-gradient\(180deg,...` 解析 `getComputedStyle(el).backgroundImage`，9 张卡全部解析为 null，10 项渐变断言在两档全部误报 FAIL（实际计算值为 `linear-gradient(rgba(45, 91, 122, 0.79), rgba(41, 29, 23, 0.79))`）。
+- **根因**：`180deg` 与 `to bottom` 是 `linear-gradient` 的默认方向，Chrome 计算样式序列化时省略默认方向；与 PIT-0148（`rgba(...,1)` 写成 `rgb(...)`）同类，都是把源码字面量当计算样式断言。
+- **正确做法**：解析 / 断言 `backgroundImage` 时把方向写成可选（`/^linear-gradient\((?:180deg,\s*|to bottom,\s*)?(rgba?\([^)]*\)),\s*(rgba?\([^)]*\))\)$/`），或先打印计算样式原文再写断言；断言「恰好两色」用 `(bgImage.match(/rgba?\(/g)||[]).length === 2`。
+- **以后怎么检查**：任何对 `getComputedStyle(...).backgroundImage` / `filter` / `transform` 的断言，先跑一次打印原文；方向、默认值、alpha=1 的序列化差异都按可选写法兼容。
+- **证据位置**：`F:\ai\zhuoyou\design\design-shell.html` L153-L162、`.tmp\zy-shell2-verify.mjs`（修解析后本地 / 线上两档各 36/36）、`F:\ai\zhuoyou\验收条件.md` ZY-142、`F:\ai\rule\踩坑归档.md` P-519、`F:\ai\rule\总验收条件.md` Z-089。
+- **同类排查**：所有用 `getComputedStyle` 断言 `background-image` 渐变 / `filter` / `transform` 的验证脚本（**必查**：启动页 `.tmp\zy-shell2-verify.mjs`、W-004 `.tmp\w004-ballimg-verify.mjs`、W-006 颜色审计脚本）；所有把 CSS 源码字面量直接当计算样式比对的新断言。
+
+## PIT-0150 换皮截图 diff 不等背景图加载完出现按钮外假差异；跨端口比 URL 字符串误报 FAIL（2026-12-25 W-009）
+
+- **现象**：W-009 官方说明书入口按钮换皮后，改前 / 改后整页截图逐像素 diff 报「按钮外 963 像素差异」，差异落在讲解员「停止」按钮图标与「设置开始」段图标处；检查发现改前截图拍得早、这两张背景图还没加载出来（改后图有、改前图空）。另：跨两次本地随机端口运行比较 `iconBg` 的 `url("http://127.0.0.1:<port>/...")` 字符串，文件相同却判不等，2 条断言误报 FAIL。
+- **根因**：背景图是 CSS `background-image`，`document.readyState==='complete'` 不代表全部背景图已解码绘制；两次运行本地服务端口随机，计算样式里的绝对 URL 带端口。
+- **正确做法**：截图 / diff 前先 `await document.fonts.ready`，再把当前页面所有 `background-image` URL 用 `new Image()` 预加载完成、等所有 `<img>` complete，再停 350ms 截图；比较资源是否同一张只比路径末段文件名（或按路径去掉 origin），不比带端口的绝对 URL；先打印计算样式原文再写断言。
+- **以后怎么检查**：换皮 / 改样式做整页 diff 时，diff 若落在与改动无关的图标 / 图片位置，先查两次截图资源是否都加载完（`imgBad` / `bgBad` / `complete`），别先怀疑样式串了；跨端口 / 跨环境比较计算样式先归一化 URL。
+- **证据位置**：`F:\ai\zhuoyou\.tmp\w009-refbtn-verify.mjs`（`waitAssets()`）、`.tmp\w009-refbtn-diff.py`、`.tmp\w009-refbtn-compare.mjs`、`.tmp\w009-refbtn-diff.json`（两档框外 0 差异）、`F:\ai\zhuoyou\验收条件.md` ZY-143、`F:\ai\rule\踩坑归档.md` P-520、`F:\ai\rule\总验收条件.md` Z-090。
+- **同类排查**：所有用截图 diff 做换皮验收的页面（**必查**：W-004 / W-006 / 启动页 / W-009）；所有跨本地随机端口比较 `getComputedStyle` URL 的脚本（**必查**：`w009-refbtn-compare.mjs` 已按末段文件名比较）。
+
+## PIT-0151 删掉 1px 边框把绝对定位子元素与百分比锚点挪 1px；Chrome 把 border-image-width 取整到整数 px（2026-12-25 W-006）
+
+- **现象**：W-006 换边框时把 `.table` 的 `border:1px solid rgba(...)` 改成 `border:0`，`.corner-back` 从 (27,37) 变成 (26,36)、卡片百分比锚点 rect 与 cea0929 基线差约 0.5~1px，布局锚点一致性断言失败。另：`--frame-w: calc(var(--card-w) * .032)` 在 428px 卡上为 13.696px，`getComputedStyle(el,'::before').borderImageWidth` 返回 `13px`（Chrome 取整），拿未解析的自定义属性原文 `parseFloat` 得 NaN。
+- **根因**：绝对定位子元素与 `inset:0` 图层以包含块 padding box 定位，父级 1px 边框被删后 padding box 外扩 1px；`getPropertyValue('--frame-w')` 返回原始 `calc(...)` 字符串不是像素值。
+- **正确做法**：只需要去掉可见边框而不动几何时，用 `border:1px solid transparent` 占位，不要改成 `border:0`；测实际边框宽度用 `getComputedStyle(el,'::before').borderImageWidth`（或 `borderTopWidth`），并对整数取整留 ≤1px 容差。
+- **以后怎么检查**：改容器边框 / padding 前先跑布局锚点 rect 与基线逐项比对；断言边框宽度不要 `parseFloat` 自定义属性原文，先读计算样式。
+- **证据位置**：`F:\ai\zhuoyou\widgets\w-006-score-counter\design-score-counter.html`（`.table` `border:1px solid transparent`、`--frame-w`）、`.tmp\w006-frame\audit.mjs`（`layoutExpr` / `styleExpr`）、`.tmp\w006-frame\audit.out.json`（两档 126/126）、`F:\ai\zhuoyou\验收条件.md` ZY-144、`F:\ai\rule\踩坑归档.md` P-521、`F:\ai\rule\总验收条件.md` Z-091。
+- **同类排查**：所有「去边框 / 换边框」改版页面（**必查**：W-004 宝可梦页、W-006 计分器、W-009 说明书、启动页）；所有用 `getPropertyValue('--x')` 当像素值 `parseFloat` 的验证脚本（**必查**：`.tmp\w006-frame\audit.mjs` 已改读计算样式）。
+
+## PIT-0152 切图符号居中要按可见主体包围盒算；拆 background 简写漏 background-color 会露按钮灰底；9-slice 中心片带阴影边拉伸进文字区（2026-12-25 W-004 宝可梦）
+
+- **现象**：① `图集3_image2` 四色方形按钮切图 173×173 里按钮主体（alpha≥250）只占 (3,3)-(162,153) 左右、右下是半透明投影，符号按元素盒中心放会偏右约 0.9px、偏下约 2.0~2.4px；② 把 `.score-step` 的 `background` 简写拆成 `background-image/position/size/repeat` 长属性后漏写 `background-color:transparent`，按钮 UA 默认灰底从切图透明角透出，实测「黑白底不透明掩码」把整个元素盒当按钮主体；③ 卡底 `::after` 九宫格 `slice 38` 的中心片含 tile 内阴影暗像素，拉伸到名字区形成暗块，红卡名字实心字形最低对比仅 3.05（纯黑上限也 <3.2）；④ 删设定面板 `border:1px` 使面板高度少 2px（276×214→276×212）。
+- **根因**：切图自带投影导致可见主体中心≠图片中心；长属性拆分不会自动重置 UA 默认 `background-color`；9-slice 中心片边界没避开内阴影；只按面板底色算对比度、没按实际渲染像素测。
+- **正确做法**：符号偏移用 `alpha≥250` 主体包围盒中心与符号墨迹中心差算成 `--sym-dx/--sym-dy`（× `--card-w`）；拆背景简写必须补 `background-color:transparent`；九宫格 slice 调到中心片纯填充区（38→42）并实测字形区背景；面板改直角实色时保留 `border:1px solid <同底色>` 占位，面板 rect 与基线逐项一致；对比度按 DPR 渲染截图、实心字形像素对实际卡底像素算最小/中位/最大。
+- **以后怎么检查**：带切图按钮先算主体包围盒中心再定符号偏移，实测符号中心与主体中心偏差（两档视口）；拆 `background` 后查 computed `background-color`；九宫格切片先扫中心片有无暗边/花纹；改面板边框跑 rect 基线对比。
+- **证据位置**：`F:\ai\zhuoyou\widgets\w-004-splendor-pokemon\design-splendor-pokemon.html`、`.tmp\w004-r9-verify.mjs` + `.tmp\w004-r9-pixels.py`（本地两档 77/77、线上两档 69/69）、`F:\ai\zhuoyou\验收条件.md` ZY-145、`F:\ai\rule\踩坑归档.md` P-522、`F:\ai\rule\总验收条件.md` Z-092、commit `9aefe1b`。
+- **同类排查**：所有切图按钮 / 符号叠加（**必查**：W-004 加减键、W-006 加减键）；所有把 `background` 简写拆长属性的页面（**必查**：W-004 `.score-step` 已补透明底）；所有 `border-image` 九宫格 `fill` 中心片（**必查**：W-004 卡底 slice 已调 42；面板九宫格外扩不走 fill）；所有改容器边框的面板（**必查**：W-004 面板 1px 同色占位）。
+
+
+## PIT-0153 给容器补半透明底/框时描边阴影走 box-shadow 不占布局；底色采样避开卡片、对比度只取实心字形像素（2026-12-25 W-004 宝可梦）
+
+- **现象**：给 W-004 `.table` 加回半透明底时，若照旧版加 `border:1px` 会让包含块 padding box 内缩 1px、`.seat-layer` 百分比锚点与四张卡 rect 全部偏移；首版校验在 y=50% 行取 x=14% / 86% 两个点正好落在左右玩家卡不透明切图上，读数与改前一致被误判「底色没生效」；标题对比度把 coverage≥0.5 抗锯齿边缘算进去最低只有 4.4，实心字形（coverage≥0.9）最低 7.17。
+- **根因**：`border` 参与盒模型改 padding box；卡片 / 标题盖在底色层之上，采样落在它们身上读不到底色；抗锯齿边缘是混合像素不代表字形主体。
+- **正确做法**：只做描边视觉不改几何用 `inset box-shadow`；投影用外 `box-shadow`；底色校验按 DOM rect 排除卡片 / 标题 / 控件后选点，并逐通道核对「改后 = α×面板色 + (1−α)×改前像素」；文字对比度取 coverage≥0.9 实心字形并同时给改前改后值。
+- **以后怎么检查**：给已有容器补底 / 补框先跑容器与子元素 rect 与基线 0 偏差；底色采样点做 rect 碰撞过滤；对比度断言只算实心字形像素。
+- **证据位置**：`F:\ai\zhuoyou\widgets\w-004-splendor-pokemon\design-splendor-pokemon.html`（`.table`）、`.tmp\w004-r10-verify.mjs` + `.tmp\w004-r10-pixels.py`（本地 105/105、线上 81/81）、`F:\ai\zhuoyou\验收条件.md` ZY-146、`F:\ai\rule\踩坑归档.md` P-523、`F:\ai\rule\总验收条件.md` Z-093、commit `274b9d1`。
+- **同类排查**：所有「给已有容器补半透明底 / 描边 / 投影」的页面（**必查**：W-004 `.table`、W-006 `.table`、启动页卡片、W-009 面板）；所有按坐标取截图像素做底色 / 对比度断言的脚本（**必查**：`.tmp\w004-r10-pixels.py` 已改按 DOM rect 选点、标题改 coverage≥0.9）。

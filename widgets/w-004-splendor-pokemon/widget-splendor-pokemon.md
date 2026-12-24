@@ -111,3 +111,92 @@
 - 开关文案：「民间扩展」→「民间扩展（道馆玩法）」（可见文字与 aria-label），开关行为不变。
 - 验证：`.tmp\w004-audio-audit.mjs` 两档连续 5 遍每遍 24/24（初始化 0 上下文 0 起音 0 循环定时器、点 + / 球 / 到 18 分短促后 active 归零、失焦立刻静音并清掉球防抖、响着时 pagehide 立刻全停、之后可恢复）；`.tmp\w004-r8-audit.mjs` 两档连续 5 遍每遍 68/68。
 
+
+## v1.5（2026-12-24 23:33）界面接上宝可梦 UI 切图 + 音效改用项目现有 wav（已上线 commit 6188def）
+
+- 触发：把宝可梦模块界面接上已切好的 UI 素材（优先用 `F:\ai\zhuoyou\ui\baokemeng` 下的图），并把该有的音效接进去；对应音效项目里找不到就停手报、不自造、不下载、不改音频文件；切图原像素 1:1、不缩放、保留透明底、不裁整块；页面既有文案 / 锚点 / 行高 / 尺寸 / 配色不许动。
+- 画面改动（只动视觉层）：
+  1. 桌面底图 `body::before`：`assets/splendor-pokemon/desk-background.png` → `ui/baokemeng/桌布.png`（`center/100% 100% no-repeat` 铺满、不裁桌布宝石边框；`body::after` 暗色遮罩与遮罩配色原样保留）。
+  2. 积分 `− / +` 按钮 `.score-step`：去掉自绘圆角底与边框，改切图居中 `contain` 背景——减号 `ui/baokemeng/宝可梦UI图集切图_20261224/图集3_image2/10_红色圆形减号.png`、加号 `图集3_image2/11_绿色圆形加号.png`；尺寸 `calc(var(--card-w)*.128 × .145)`、字号 / 行高 / `aria-label` / 文本 `−` `+` 全保留（文字 `color:transparent` 仍在 DOM，悬停改 `filter:brightness(1.08)`，按下 `scale(.93)` 不变）。
+  3. 设定面板 `.num-style` 外框：用 `图集1_image` 九宫格面板 8 片（角 23/25/29/31、边 24/30/26/28，`::before` `inset:-26px -26px -30px -30px`、角块 40×40 原像素、边块 `calc(100% - 80px)` 按可拉伸边界延展、`pointer-events:none`、`z-index:-1`、`isolation:isolate`）；面板本体宽 276px、内边距、四行文案与尺寸不变，外框不压控件；≤900 / ≤640 媒体查询同步外扩右边距（-22px / -19px）避免贴边裁切。
+  4. 未替换：五色球仍是 `assets/splendor-pokemon/ball-{red,blue,black,pink,yellow}.png`——切图里 5 颗球是 红白 / 蓝 / 绿 / 紫 / 黄，与规则书五色（红精灵球 / 蓝超级球 / 黑高级球 / 粉治愈球 / 黄快速球）及球上数字配色不符，按「配色不许动」保留原球图。
+  5. 补块：本次用到的 8 片面板 + 2 片圆形加减号在 `ui\baokemeng\宝可梦UI图集切图_20261224\` 的副本里齐全，**未从 `F:\ai\image editing\out\宝可梦UI图集切图_20261224\` 补任何块**（副本缺的 9 块 = 图集1 21/22/27、图集5 04、图集6 01/02/03/08/09 五球，本次均未引用）。
+- 音效（三个 wav 原文件不改、未生成、未下载；实测参数：精灵球加 95ms / 峰值 0.5（−6.02 dBFS）、精灵球减 100ms / 0.5（−6.02 dBFS）、分数达标 190ms / 0.7（−3.10 dBFS））：
+  1. 积分 `+` 按钮、单击球 +1 → `ui/baokemeng/精灵球加.wav`。
+  2. 积分 `−` 按钮、双击球 −1 → `ui/baokemeng/精灵球减.wav`。
+  3. 首次到 18 分 → `ui/baokemeng/分数达标.wav`（第 2 次跨 18 不重播，口径同前）。
+  4. 实现：删掉原 Web Audio 振荡器合成（`playTone / ensureAudio / audioCtx / activeTones`），改 `new Audio(encodeURI(src))` 按需懒加载（初始化 0 音频对象 / 0 AudioContext / 0 wav 请求 / 0 循环定时器）；`playSfx(name)` 复用元素，`ended` 清活动表；`silenceAudio()` 改 `pause() + currentTime = 0`，仍挂 `pagehide / beforeunload / blur / freeze / visibilitychange`，并继续清 `pendingBallTimers`（失焦不暗加分、不补响）。
+- 实测：
+  1. 本地 `node F:\ai\zhuoyou\.tmp\w004-ui-audio-verify.mjs`（无头 Chrome `--mute-audio`，1440×900 / 1920×1080 各 20 项）**40/40 PASS**（`.tmp\w004-ui-audio-verify.json`）：初始化 0 音频 / 0 AudioContext / 0 wav 请求；五色球 5 张加载；`+ / −` 背景切图与文本；桌布已加载；面板 8 片全加载且 6 个控件 `elementFromPoint` 命中自己；点击 / 双击 / 达标的 wav 名与次数精确；第 2 次 18 分不重播；失焦清防抖 + 暂停在响音频；pagehide 暂停；静音后再点可响；锚点 / 文案 / 4 人默认 / 尺寸 / 无溢出 / 0 控制台报错 / 0 资源 404。
+  2. `file://` 直开 `node .tmp\w004-file-probe.mjs`：五色球 naturalWidth 320 × 5、`body::before` 为 `桌布.png`、4 张卡、点 `−` 播 `精灵球减.wav`。
+  3. 截图：本地 `.screenshots\w004-ui-r4\{main,panel,rule,evo}_{1440x900,1920x1080}.png`、`.screenshots\w004-ui-final\18_{1440x900,1920x1080}.png`；线上 `.screenshots\w004-ui-online\{main,panel,18}_{1440x900,1920x1080}.png`。
+  4. 上线：commit `6188def`（`6188def5107d8346ef8754f30d7fc3fb6ed476b4`，2026-12-24 23:33:51 +0800，15 files +69/−66 = 页面 + 14 个引用素材，只 stage 这 15 个文件，未用 `git add -A` / `add .`），已 push `d50ed40..6188def`；Pages 23:35:32 轮询 15 个文件全部 200 且字节 = 提交 blob（页面 57,893 B、桌布 1,734,600 B 等）。
+  5. 线上实测 `node .tmp\w004-ui-online.mjs`（直连 `https://cbw-sky.github.io/zhuoyou/`，两档各 18 项）**36/36 PASS**（`.tmp\w004-ui-online.json`）；线上 `pwa\precache.js` 仍 `20261224-04` 未动（U-277）。
+- 未获用户「验收通过」，只写助手自检；`widget-splendor-pokemon.md` / `design-splendor-pokemon.md` 本节之外的文档改动未进本次提交（按任务只 stage 引用文件）。
+
+## v1.6（2026-12-25 00:02）用户三点改：同色圆底加减键 + 玩家卡补九宫格边框 + 无背景数字切图（已上线 commit 7e4bc8d）
+
+- 触发：用户令 ① 加减号不要红减绿加，用切图里不带字的纯色圆形当底 + 单独 +/− 符号拼成，同一玩家整列只用同一种颜色；② 把玩家卡和面板的边框一起套上切图那套边框，并在报告说明之前哪些位置没套、原因是什么；③ 页面数字换无背景那套（不要带背景的方形数字）；球不动。边界：文案 / 锚点 / 行高 / 配色体系不动；切图原样引用、透明底保留；只 stage 本次引用文件，禁 `add -A`；`precache` 与 `ZHUOYOU_VERSION` 不动；线上实测才准说上线；未获「验收通过」不许写。
+- 改动（`F:\ai\zhuoyou\widgets\w-004-splendor-pokemon\design-splendor-pokemon.html`）：
+  1. 加减键：`.score-step` 底图 `图集4_image3/05_红色圆形、06_蓝色圆形、08_绿色圆形、07_黄色圆形`（按 `data-pid` 对应玩家 1~4），上层 `10_米白减号 / 09_米白加号`；同一玩家 − / + 同色；不再引用 `图集3_image2/10_红色圆形减号 / 11_绿色圆形加号`。
+  2. 边框：玩家卡 `.seat-card::before` 补 `图集1_image` 面板九宫格 8 片（角块 15px、可见带宽 11.25px 落在 18.1/12.1px 内边距带内，不压内容、不改卡片尺寸），设定面板九宫格外框保持原样。
+  3. 数字：分数 / 球面减免 / 设定人数 2·3·4 / 规则书页码 1/3 统一换 `图集1_image/36~45_数字0~9.png` 无背景切图；原文本、输入框可编辑、aria 不变；18 分金色高亮用 `drop-shadow` 保留。
+- 之前未套位置与原因（报告口径）：上一版只套了设定面板 `.num-style` 外框；玩家卡没套是因为九宫格切片可见带宽约 30px（角块 40×40 中 alpha>20 宽带 30px），而座位卡内边距只有 18.1px（下边仅 12.1px），直接套会压住「玩家 N」标题行与五色球列；且座位卡贴桌沿（1440×900 下底/顶距桌沿 0.5px），外扩 26~30px 会被 `.table{overflow:hidden}` 裁掉。本次改为把同一套 8 片按 15px 角块等比缩进内边距带（带宽 11.25px ≤ 12.1px），因此无需外扩、不压内容、不改版面。
+- 补块：16 片新引用切图在 `ui\baokemeng\宝可梦UI图集切图_20261224\` 副本内齐全，**未从 out 补块**；切图文件原样引用未改、透明底保留（卡片边框因内边距物理限制按 15px 角块缩放显示，素材文件本身未改）。
+- 实测：本地 `.tmp\w004-ui-r5-verify.mjs local` 两档 **56/56**（`.tmp\w004-ui-r5.json`）；线上 `online` 两档 **56/56**（`.tmp\w004-ui-r5-online.json`）；截图 `.screenshots\w004-ui-r5\`、`.screenshots\w004-ui-r5-online\` 各 8 张。上线：只 stage 页面 + 16 切图共 17 文件，commit `7e4bc8d`（17 files +118/−16，2026-12-25 00:02:51 +0800），push `70e0282..7e4bc8d`；Pages 00:04:02 轮询 17 文件 200 且字节 = blob；`pwa\precache.js` 未动（`20261224-04`）。
+- 未获用户「验收通过」，只写助手自检。
+
+## v1.7（2026-12-25 00:33）两处修：底图铺根层去旧层去遮罩 + 球音与加减键音分开（已上线 commit fc5c6e0）
+
+- 触发：用户令 ① 底图残留（积分板下方还能看见上一套底图透出来）：把 `F:\ai\zhuoyou\ui\baokemeng\桌布.png` 铺到页面根层（`center/cover`），去掉旧底图所有引用，不许用加遮罩方式糊住，检查 body / 主容器 / 卡片各层；② 音效映射错（点精灵球与点加减键用同两个文件）：点精灵球用 `精灵球加.wav`（单击）/ `精灵球减.wav`（双击），加减分按钮恢复原本音效、不能再用这两个球音；不改音频文件本体只改引用。
+- 改动（`F:\ai\zhuoyou\widgets\w-004-splendor-pokemon\design-splendor-pokemon.html`）：
+  1. 删 `body::before` / `body::after`，`body` 根层 `background:#070a1a url("../../ui/baokemeng/桌布.png") center/cover no-repeat`；主容器 `.table` 与卡片 `.seat-card` 未改（仅渐变，无图片 url）。
+  2. `SFX_FILES` 改 `ballPlus/ballMinus/reached`；`playBallSound` 单击→`精灵球加.wav`、双击→`精灵球减.wav`；`playScoreSound` 恢复 `ensureAudio/playTone` 双音（加分 760→1020 triangle、减分 540→400 triangle）；`playReachedSound` 仍 `分数达标.wav`；`silenceAudio` 同时停 `activeAudios` / `activeTones` 并关闭 `audioCtx`。
+- 实测：本地 `.tmp\w004-r6-verify.mjs local` 两档 28/28；线上直连 `online` 两档 28/28（`.tmp\w004-r6-local.json` / `w004-r6-online.json`），覆盖初始化 0 音频 / 0 AudioContext / 0 wav 请求、单击球、双击球、加分、减分、到 18 分提示、底图各层与积分板下方截图；截图 `.screenshots\w004-r6\` / `.screenshots\w004-r6-online\` 各 10 张。
+- 上线：只 stage 该 html 1 文件，commit `fc5c6e0d73f517266c902877e0303adc2c4aa17f`（1 file +61/−17，2026-12-25 00:33:48 +0800），push `a4f1898..fc5c6e0`；Pages 00:36:49 轮询已更新（页面 66,041 B / SHA256 `2D20C6905E934102A9FC88ABDAC4B189FED5FD68F2E89DD146F308B68D05F16E`，线上下载与本地一致）；`pwa\precache.js` 未动（`20261224-04`）。
+- 未获用户确认，只写助手自检。
+
+## v1.8（2026-12-25 00:59）视觉重做六件事：bg.png 四色切图卡底 + 同色系边框/方形加减键 + 装饰小件 + 去叠加框与毛玻璃 + 精灵球 saturate(0.9)（已上线 commit 3a8d90f）
+
+- 触发：用户令六件事一起做——① 切 `F:\ai\zhuoyou\ui\baokemeng\ui\bg.png`（698,051 B，2026-12-25 00:26，SHA256 `CAB5CCEBCFA8EFF5F448D94DF51298AD850B676F43ED98A47B64E2D177907E89`）里红/蓝/黄/绿四色方块做玩家卡背景；② 玩家卡边框换对应颜色那套，卡背景与边框同色系、跟加减键玩家色一致；③ 加减键换 `图集3_image2` 方块底、底色跟玩家走、圆底不再用；④ 用 `宝可梦UI图集切图_20261224` 装饰小件点缀桌面，别堆满、别挡控件；⑤ 去掉 `.table` 半透明圆角叠加框直接露桌布，`.table` 与 `.seat-card` 的半透明渐变和 `backdrop-filter` 一并换切图边框方案；⑥ 所有精灵球显示 `filter: saturate(0.9)`、不改 PNG。边界：文案 / 锚点 / 人数档位 / 计分规则 / 18 分口径 / 加减键尺寸与 aria-label / 球显示尺寸与位置不动，不新增按钮或 logo；只 stage 本次引用文件、禁 `git add -A`、`precache` 与 `ZHUOYOU_VERSION` 不动。
+- skill 与配色依据：S-010 design-taste-frontend 定方向——颜色取自材料（桌布中心采样 `#39515d`、四色方块中心采样 红 `#b95e53` / 蓝 `#618da6` / 绿 `#82b7ad` / 黄 `#b98740`），像素风一套语言，装饰克制；S-011 impeccable（Operate 模式 + `reference/craft-floor.md`）定方法——去掉装饰性毛玻璃与左竖条、对比度按大字号 ≥3:1 校验（浅奶油字在绿底仅 2.10:1、黄底 2.96:1 不达标，改墨色 `#241a14`：红 3.88 / 蓝 4.76 / 绿 7.56 / 黄 5.36，全部 ≥3:1），状态保留 hover/active/dragging/18 分高亮；S-003 Ponytail 只改 CSS 与 6 张装饰 `<img>`、不动 JS 逻辑/DOM 结构；S-001 i-have-adhd 组织回复；S-006 Humanizer 去 AI 腔。`impeccable context` 引擎因下载被网络重置未跑，按 skill 回退口径改读项目 `design-splendor-pokemon.md` 与 `reference/craft-floor.md`。
+- 改动（`F:\ai\zhuoyou\widgets\w-004-splendor-pokemon\design-splendor-pokemon.html`，19 文件 +81/−77）：
+  1. 新切图 `ui\baokemeng\宝可梦UI图集切图_20261225\bg_{红色,蓝色,绿色,黄色}卡片底.png`（bg.png 原像素 1:1 裁切，未缩放未重绘；源图 SHA256 前后一致）；`.seat-card::after` 用 `border-image: var(--pc-bg) 38 fill / 20px / 0 stretch` 九宫格铺满，删卡底渐变与 `backdrop-filter`。
+  2. 玩家卡边框 `.seat-card::before` 改 `图集4_image3` 对应色像素方框（红 `12_红色方框` / 蓝 `14_蓝色方框` / 黄 `16_黄色方框` / 绿 `18_绿色方框`），`border-image: var(--pc-frame) 30 / 14px / 0 stretch` 叠在内边距带；玩家名与圆点改墨色 `#241a14`（圆点加奶油描边）保对比度。
+  3. 加减键 `.score-step` 底图换 `图集3_image2` 同色方形按钮_A（红 `02` / 蓝 `01` / 绿 `03` / 黄 `04`），符号仍 `图集4_image3/09_米白加号` `10_米白减号`；删除 `图集4_image3/05~08` 圆形规则；按钮尺寸 / aria-label / 文本不变。
+  4. 桌面装饰 `.desk-deco` 六件（`图集5_1/05_白色四角星` `19_小黄花` `22_红色蘑菇`、`图集6_2/16_金色双星闪光` `10_草丛_大` `13_绿芽`），只落四角，`pointer-events:none`、`z-index:2`、≤900px 隐藏；实测不压卡片 / 角落控件 / 中央标题。
+  5. `.table` 删圆角 / 渐变 / 边框 / 阴影 / `backdrop-filter`，只留定位与 `overflow:hidden`，直接露出 `桌布.png`；18 分高亮改金色外环 + 外发光 + 边框提亮（卡底不再加渐变）。
+  6. `.ball-art img` 计算 filter 追加 `saturate(0.9)`，PNG 原文件未改。
+- 实测：`.tmp\w004-visual-verify.mjs local` 两档 **40/40 PASS**（`.tmp\w004-visual-local.json`）、`online` 直连 **38/38 PASS**（`.tmp\w004-visual-online.json`）；覆盖叠加框/玻璃层移除、四色卡底与同色边框/方形按钮断言、21 项图片加载、装饰 6 件不压控件、20 张球图 filter 含 `saturate(0.9)`、与 fc5c6e0 基线逐项几何对比 296 项（球/卡/加减键/积分尺寸与卡内位置 0 偏差）、4 人布局无重叠无出界、单击球 / 双击球 / 加分 / 减分 / 18 分提示与不重播 / 面板开关 / 2·3·4 档位、文案锚点 aria 未动、0 控制台报错 0 404；截图 `.screenshots\w004-visual\` 与 `w004-visual-online\` 各 8 张（整体 / 积分板 2x 特写 / 面板 / 18 分，两档）。
+- 上线：只 stage 页面 + 4 张 bg 切图 + 图集3 方形按钮 4 + 图集4 方框 4 + 装饰 6 共 19 文件（禁 `git add -A`，`precache` / 版本号 / 两份 md 未入提交），commit `3a8d90f5f043ba9fe8579e5a5894a26efbdf419c`（父 `cea0929`，2026-12-25 00:59:02 +0800）；origin/main = 3a8d90f；`.tmp\w004-visual-pages-poll.py` 01:00:50 轮询 19 文件 200 且 SHA256 = 本地/提交（页面 66,729 B / SHA256 `39A4B554E38AB28A441F9B5C647CD7144D77467DDEC90A737D784E197BDFC86B`）。
+- 未获用户「验收通过」，只写助手自检。
+
+
+## W-004 宝可梦页球图成像参数三条（2026-12-25 01:19 · commit 49c1442）
+
+- 触发：跨会话任务令改球图成像参数三条——① 去 `blur(1.5px)`（`numStyle` 默认 `imgBlur:1.5` 拼出）改 0，页面上球图不能有 blur；② 基础亮度抬 4%，常态加 `brightness(1.04)`；③ 悬停 `.ball-art` 的 `brightness(1.08)` 改 `brightness(1.04)`，与常态叠加约 +8.16%；不许动 `opacity 0.74`、`mix-blend-mode overlay`、`drop-shadow(0 4px 9px #566070)`、`saturate(0.9)`、球图尺寸与位置、加减键与其它样式。
+- 改动（`F:\ai\zhuoyou\widgets\w-004-splendor-pokemon\design-splendor-pokemon.html`，66,729 B → 66,714 B，1 file +4 −4）：`.ball-art img` filter 前加 `brightness(1.04)`；`.ball-art:hover` `brightness(1.08)` → `brightness(1.04)`；`imgBlur:1.5` → `0` 且读档强制 `0`。
+- 实测：`.tmp\w004-ballimg-verify.mjs` 本地两档 **33/33 PASS**（`.tmp\w004-ballimg-local.json`）、线上直连两档 **27/27 PASS**（`.tmp\w004-ballimg-online.json`），0 报错 0 404；覆盖无 blur、常态含 1.04、悬停 `.ball-art`=1.04 叠加 1.0816、opacity 0.74 / blend overlay 未变、球尺寸位置与 `git show HEAD:` 基线 0 偏差；截图 `.screenshots\w004-ballimg\` 与 `w004-ballimg-online\`（默认态 + 悬停态，两档）。
+- 上线：只 stage 页面 1 文件（禁 `git add -A`，`precache` / 版本号 / 他人未提交改动未入提交），commit `49c1442d5ff0c691adfc96c1c7067bb2c6036066`（父 `1c81f59`，2026-12-25 01:11:09 +0800）；`.tmp\w004-ballimg-pages-poll.py` 01:18:46 轮询 200 且 SHA256 `F35937E1FE78D990…` = 本地（66,714 B）。
+- 未获用户「验收通过」，只写助手自检。
+
+## W-004 宝可梦页三处修：加减键符号居中 + 悬停去圆角叠加框 + 玩家名/设定面板配色（2026-12-25 02:04 · commit 9aefe1b）
+
+- 触发：跨会话任务令三件事——① `图集3_image2` 方形按钮底上的米白加/减号视觉居中；② 鼠标悬停玩家卡去掉残留圆角半透明框，悬停只保留该有的变化、不许圆角叠加层；③ 玩家名与卡片同色系但对比度 ≥4.5:1、设定面板背景同改、面板保持直角不用圆角半透明框；配色问 skill。边界：锚点 / 尺寸口径 / 既有文案 / 计分与音效 / 球图参数 / 桌布底图不动；只 stage 本文件与必要图片；`precache` 与 `ZHUOYOU_VERSION` 不动。
+- 改动（`F:\ai\zhuoyou\widgets\w-004-splendor-pokemon\design-splendor-pokemon.html`，1 file +20 −17，67,463 B / SHA256 `318CF27F2EBDA227C5F78A37AA92F1015DA7FE06FBAE15FFB4A755B5400F3600`）：
+  1. `.score-step` 背景长属性化 + `background-color:transparent`；四色按 `alpha≥250` 主体包围盒中心加 `--sym-dx/--sym-dy`（红 `-.00201/-.00482`、蓝 `-.00238/-.00556`、绿 `-.00238/-.00482`、黄 `-.00240/-.00411` × 卡宽），符号墨迹中心对齐按钮主体中心。
+  2. `.seat-card` `border-radius:0`、删悬停 `box-shadow`；悬停前后卡与伪元素 computed 无圆角/无叠加背景，按钮与精灵球悬停提亮保留。
+  3. `.p-name` 按 `data-pid` 取卡底同色相深色墨 `#0c0101 / #0d181e / #142e29 / #1e1406`；实心字形对实际卡底最低对比度 4.63 / 4.92 / 6.42 / 5.63，OKLCH 色相差 3.6° / 5.2° / 1.3° / 1.2°；18 分态保留同色名字与金色光晕。卡底九宫格 slice `38→42` 去拉伸内阴影暗边。
+  4. `.num-style` 直角、实色 `#282f48`（取自九宫格边框深蓝描边）、1px 同色占位边、删 `backdrop-filter`；面板内文字对比度 5.63~9.40。
+- 实测：`.tmp\w004-r9-verify.mjs` + `.tmp\w004-r9-pixels.py` 本地两档 77/77、线上直连 69/69；符号偏差 1440 最大 0.25/0.417px、1920 最大 0.667/0.833px；4 人（页面上限 4 人，2/3/4 档）无重叠无出界；文案/锚点/球图/桌布/几何与 HEAD 基线一致；0 报错。截图 `.screenshots\w004-r9\` 与 `w004-r9-online\`。
+- 上线：只 stage 页面 1 文件，commit `9aefe1b0e91016cf0644dfd693c9592e0273cd2b`（父 `bf940b9`，2026-12-25 02:04:06 +0800），push `bf940b9..9aefe1b`；Pages 02:05:12 字节 / SHA256 = 提交 blob。
+- 未获用户「验收通过」，只写助手自检。
+
+
+## v1.9（2026-12-25 02:56）`.table` 半透明底色层加回（已上线 commit 274b9d1）
+
+- 触发：跨会话任务令「把桌面后面那层半透明底色加回来」，只动 `.table` 大底，玩家卡 `.seat-card` 一个字不动；约束直角 `border-radius:0`、不许 `clip-path` 切圆、不许毛玻璃、按桌布底图取色一个颜色贯穿、卡内文字实际像素对比度 ≥4.5:1、只 stage 本文件、`precache` 与 `ZHUOYOU_VERSION` 不动。
+- 改动（`F:\ai\zhuoyou\widgets\w-004-splendor-pokemon\design-splendor-pokemon.html`，1 file +7 −0，67,882 B / SHA256 `F011EFA2AB82C0FF1818D5CFD6B581E05D56EC7E424E5B6EABF124D2151EDB0E`）：`.table` 加 `border-radius:0`、`background:rgba(19,41,54,.6)`（取自桌布中央区中位色 `#374e5c` 同色相 OKLCH 压深一档，单色无渐变）、`box-shadow`（外投影 + 1px inset 描边 + 顶部高光，不占布局），无 `backdrop-filter` / `clip-path`；玩家卡与卡内文字 / 尺寸 / 位置 / 配色、桌布底图、锚点、文案、加减键、球图参数、设定面板配色一行未动。
+- 实测：`.tmp\w004-r10-verify.mjs` + `.tmp\w004-r10-pixels.py` 本地两档 105/105、线上直连两档 81/81；`.table` computed 逐项断言通过、rect 与 `9aefe1b` 0 偏差；玩家卡与卡内文字 / 加减键 / 球计算样式与几何与 `9aefe1b` 逐项一致；2/3/4 人无重叠无出界；玩家名实心字形最低对比 4.63 / 4.92 / 6.42 / 5.63（改前改后一致），中央标题 7.17 / 7.16（改前 5.11 / 5.12）；底色像素实测 = 0.6×面板色 + 0.4×改前像素，左上角 3px 已是叠加色；0 报错。截图 `.screenshots\w004-r10\` 与 `w004-r10-online\`。
+- 上线：只 stage 页面 1 文件，commit `274b9d157e92a28d949d108ac0d535bac256af9a`（父 `9aefe1b`，2026-12-25 02:52:04 +0800），push `9aefe1b..274b9d1`；Pages 02:53:43 字节 / SHA256 = 提交 blob。
+- 未获用户「验收通过」，只写助手自检。

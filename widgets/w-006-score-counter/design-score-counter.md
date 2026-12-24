@@ -159,3 +159,13 @@
 - 外壳同步：`body` 底色 `#0a0d24 → #212121`（`theme-color` 同步）；`.table` 改石墨半透明 + 中性细边，去 `backdrop-filter`；`.corner-btn` / `.tool-btn` 改中性石墨底暖灰图标，右上仍「设定 + 锁定」两个圆形键、锁定键在设定键下方、金色点亮态保留；`.setting` 改 `rgba(22,23,24,.97)` + 金边，输入 / 胶囊 / 按钮改中性底；`.score-step` 在彩色卡上改黑色 22% 半透明底 + 白边；`.quick-btn`、`.snap.near`、`.ghost` 的金色统一为 `#f3cf7a` / `--gold-deep #d9a53e`；到分 `.reached` 仍金色高亮，改为金边 + 金底 + 轻金环呼吸，删掉 `::after` 左条。
 - 自测：`.tmp\w006-color-audit.mjs`（CDP 无头 Chrome 真鼠标事件）两档 1440×900 / 1920×1080 各 195 项，合计 **390/390 PASS**，0 控制台报错 / 0 4xx/5xx / 0 加载失败；含基准对比（`w006-base-a4f1898.html`：元素总数 206、标签计数、id 列表、全页文案 / aria / title / placeholder、设定面板文案、4 人 / 8 人表 / 角键 / 卡片 rect 与 `--card-w` 全部一致）、8 色区分度（卡底 OKLab ΔE 最小 7.52、深端 7.42、5～8 与 1～4 交叉最小 7.70、名字 ΔE 最小 5.94）、对比度（墨色 ≥5.96、名字 ≥4.60、边框 ≥3.40）、功能回归（快速连点 +40、刷新保留、锁定真拦截、7/8 人切游戏 0 异常、拖动阈值、三款游戏口径）。
 - 截图：`F:\ai\zhuoyou\.screenshots\w006-color-redo\`（两档 13×2）；4 人与 8 人配色对照图 `compare-4p-8p-colors.png`；线上实测截图另见 `w006-color-redo-online\`。
+
+
+## 十九、v1.8 换 1ui_12_frame_blue.png 九宫格边框 + 全页直角 + 卡底玩家色半透明（2026-12-25 01:4x）
+
+- 触发：跨会话任务令 W-006 换边框：玩家卡 / 设定面板 / 角落控件统一用 `ui\sliced\1ui\1ui_12_frame_blue.png` 九宫格 border-image，角块原样不拉伸；卡底改玩家色半透明（沿用现有 8 色）、透明度按对比度定；名字随卡色但拉开、正文 ≥4.5:1。硬约束：边框方角，不许 border-radius / clip-path，卡与面板四角必须直角、半透明底同样直角。
+- 量边框与九宫格：源图 380×241 RGBA，外框厚 左 36 / 右 35 / 上 37 / 下 37px，内透明窗 x38..340 / y42..197 → `border-image-slice: 43`（四边同值，四角 43×43 方形角块等比缩放不拉伸，边条 `stretch`，不用 fill）。玩家卡 `--frame-w: calc(var(--card-w) * .032)`（1440 428px 卡 → 13.7px、1920 440px → 14.1px；Chrome 计算 border-image-width 取整 13 / 14px），设定面板 12px，角落控件 8px（≤900 7px、≤640 6px）。
+- 改动：`.seat-card` 删 2px 彩边 / 圆角 / 渐变底，改 `background: var(--pc-bg)` 单色半透明 + `::before`（`z-index:-1`）挂九宫格边框；`.table` 圆角 34/26/20 → 0、1px 边框改 `1px solid transparent` 占位；`.setting` 圆角 16 → 0、12px 九宫格 + `rgba(16,18,22,.9)` 半透明底；`.corner-btn` / `.tool-btn` 圆角 50% / 14/12/11 → 0、8px 九宫格；内控件（加减键 / 快捷键 / 面板按钮 / 输入框）全直角无边框改半透明填充；`.reached` 改金层 .14 + 金环 + 框提亮；悬停改 `::before{filter:brightness(1.16)}`。
+- 配色：卡底 8 色深色 `rgba` 按「正文对比度 10:1（卡下实测底色均值 #181819）」逐色解出 alpha：朱红 .71 / 湖蓝 .60 / 松绿 .55 / 琥珀 .68 / 鸢尾 .66 / 洋红 .65 / 青碧 .59 / 橘橙 .55；名字 = 原名字色提亮 20% 白（`#ffc1bf` `#b0e2ff` `#aef0c0` `#eddb7c` `#e1c9ff` `#ffc0f7` `#99f0f4` `#ffd9a7`）；`PLAYER_COLORS` 精简为 `{c, bg}`。
+- 实测：本地两档 126/126、线上 114/114；postcheck 本地 / 线上各 56/56（名字中位底 ≥7.04 / 最亮像素 ≥5.95，正文 ≥9.43 / ≥8.09，面板 12.4 / 9.59，ΔE ≥0.497）；原生 1:1 四角块 100% 逐像素一致，页面角块 MAE 8.3~40.8 远优于拉伸参照 36~85；全页 computed border-radius 除圆点全 0、clip-path 0 条；DOM 170 元素 / 文案 / 4 与 8 人锚点与 cea0929 一致；锁定 / 刷新 / 点击 / 8 人布局全过。截图 `.screenshots\w006-frame-redo\` 与 `w006-frame-redo-online\`。
+- 未动：文案、计分规则、步长、阈值、999999、人数档位、8 人布局锚点、锁定键与真拦截、`pwa\precache.js`、`ZHUOYOU_VERSION`；提交号与线上记录见 `wiki_桌游\README.md` 2026-12-25 01:58 条。

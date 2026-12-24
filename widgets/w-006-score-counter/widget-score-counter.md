@@ -237,3 +237,13 @@
 - 本地实测：`.tmp\w006-color-audit.mjs`（CDP 无头 Chrome 真鼠标事件）1440×900 / 1920×1080 两档各 195 项 **390/390 PASS**（`.tmp\w006-color-audit.out.json`），0 控制台报错 / 0 4xx/5xx / 0 加载失败；覆盖 4 人 / 8 人配色与对比度、5～8 与 1～4 不撞色、与回退版 DOM/文案/布局锚点一致、快速连点 +40、刷新保留（分数 / 人数 / 座位 / 阈值 / 到分高亮 / 锁定态）、锁定真拦截（加减 / 快捷键 / 键入 / 拖动 / 设定面板全不生效，刷新仍锁）、7/8 人切四档游戏 0 异常且不重排、拖动 10px 阈值、三款游戏口径回归、阈值 18 高亮、两档无重叠无出界。
 - 截图：`F:\ai\zhuoyou\.screenshots\w006-color-redo\`（两档 13×2）；4 人与 8 人配色对照图 `compare-4p-8p-colors.png`。线上截图 `F:\ai\zhuoyou\.screenshots\w006-color-redo-online\`。
 - 未动：文案、计分规则、步长、阈值、上限 999999、人数档位、8 人布局锚点、`pwa\precache.js`、`ZHUOYOU_VERSION`；提交号与线上实测记录见 `F:\ai\zhuoyou\wiki_桌游\README.md` 2026-12-25 同条。
+
+
+## 二十、v1.8 换 1ui_12_frame_blue.png 九宫格边框 + 全页直角 + 卡底玩家色半透明（2026-12-25 01:4x）
+
+- 改动文件：`F:\ai\zhuoyou\widgets\w-006-score-counter\design-score-counter.html`（工作区 62,798 B / 1,494 行 / SHA256 `524B1F3FD482CE7AEE721590FDC00802D64FA9B7EC972471B38641705E63E6EE`；提交 blob 61,191 B / SHA256 `8507EF9D1C33EB27D9722ABB5DBA4816ADB037AD753DDE9F70C3748DA5938122`，1 file +84 −83，commit `4163c3d`）。
+- 玩家卡 / 设定面板 / 角落控件统一九宫格边框 `ui\sliced\1ui\1ui_12_frame_blue.png`（380×241，slice 43 四边同值，角块 43×43 等比不拉伸、边条 stretch）；卡 `--frame-w = 0.032×卡宽`、面板 12px、角键 8/7/6px。
+- 全页直角：卡 / 大桌面 / 面板 / 角键 / 加减键 / 快捷键 / 面板内控件 border-radius 全 0、无 clip-path；仅 p-dot / snap / ghost 圆点保留 50%。
+- 卡底 8 色半透明（alpha .55~.71，按正文对比度 10:1 逐色解出），名字提亮 20% 白；到分高亮改金层 + 金环 + 框提亮。
+- 实测：本地两档 126/126、线上直连两档 114/114；postcheck 各 56/56；截图 `.screenshots\w006-frame-redo\` / `w006-frame-redo-online\`。
+- 未动：DOM 170 元素与结构、文案、计分规则、步长、阈值、999999、人数档位、8 人布局锚点、锁定键与真拦截、`pwa\precache.js`、`ZHUOYOU_VERSION`。

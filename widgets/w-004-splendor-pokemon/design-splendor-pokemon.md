@@ -150,3 +150,59 @@
 - 默认人数：`#countSeg` 初始 `4` 带 `on` / `aria-pressed="true"`，`setPlayerCount(4)`。
 - 面板第四行标签改为「民间扩展（道馆玩法）」，其余样式与行为不变。
 
+
+## 十五、素材接入（v1.5 · 2026-12-24 23:33）
+
+- 桌面底图：`ui/baokemeng/桌布.png`（`center/100% 100% no-repeat`），暗色遮罩 `body::after` 与配色不变。
+- 积分 `− / +`：切图 `图集3_image2/10_红色圆形减号.png` / `11_绿色圆形加号.png`，`background:center/contain no-repeat`，按钮盒尺寸、字号、行高、文本 `−`/`+` 与 `aria-label` 不变，文本 `color:transparent` 仍保留在 DOM。
+- 设定面板外框：`图集1_image` 九宫格面板 8 片，`.num-style::before` 外扩（上/左 30→26 / 右 26 / 下 30）画在面板外侧，角块 40×40 原像素、边块延展，`pointer-events:none`、`z-index:-1`；面板本体尺寸 / 内边距 / 四行不变，不挡任何控件。
+- 五色球：仍用 `assets/splendor-pokemon/ball-*.png`（切图 5 球颜色为 红白/蓝/绿/紫/黄，与规则书五色不符，按配色不许动保留原图）。
+- 音效：`ui/baokemeng/精灵球加.wav`（`+` 按钮 / 单击球）、`精灵球减.wav`（`−` 按钮 / 双击球）、`分数达标.wav`（首次到 18 分）；`new Audio()` 懒加载，初始化零请求，失焦 / 离页 / 隐藏 `pause()` 并清 `pendingBallTimers`。
+
+## 十六、素材接入 v1.6 · 用户三点改（2026-12-25 00:02 · commit 7e4bc8d）
+
+- 加减键 `.score-step`：去掉 `图集3_image2/10_红色圆形减号.png` / `11_绿色圆形加号.png`；改 `图集4_image3` 纯色圆形当底（`data-pid=0/1/2/3` → `05_红色圆形 / 06_蓝色圆形 / 08_绿色圆形 / 07_黄色圆形`，与玩家色红/蓝/绿/黄对应），上层叠 `10_米白减号.png` / `09_米白加号.png`（`background: var(--step-sym) center/42% auto no-repeat, var(--step-circle) center/contain no-repeat`）；同一玩家 − 与 + 共用同一圆底，按钮尺寸 / 文本 `−` `+` / `aria-label` / 行高不变。
+- 玩家卡边框：`.seat-card::before` 套与设定面板同一套 `图集1_image` 面板九宫格 8 片（23/25/29/31 角、24/30 上/下、26/28 左/右）；角块 15px、边块 `calc(100% - 30px)` 延展，位置 0 / 15px；可见带宽 11.25px ≤ 卡最小内边距 12.1px（上/左/右 18.1px），画在卡内边距带里，`pointer-events:none`、`z-index:5`；不改卡片尺寸 / 内边距 / 文案。设定面板 `.num-style::before` 保持 40px 角块外扩（-26/-26/-30/-30）。
+- 数字切图：统一用无背景 `图集1_image/36~45_数字0~9.png`（不用 `图集3_image2` 带方形底的数字方块）。分数 `.score` 文字透明，`.score-line` 内新增 `<span class="score-digits" aria-hidden="true">` 叠切图，随 input/blur/setScore/调试清零更新 `renderScoreDigits(index)`；球面 `.ball-num` 改 `className="ball-num dN"` + `background:var(--dg) center/auto 45% no-repeat`；设定面板人数按钮 `2/3/4` 与规则书页码 `1 / 3` 用 `::after` 切图（原文本保留，页码 `data-page` 随 `renderRule` 更新）。
+- 18 分高亮：`.seat-card.reached .score` 文字透明，`.score-digits` 加 `filter:drop-shadow(0 0 10px rgba(255,196,80,.65))`，金色高亮保留。
+- 新增入库切图 16 片：图集4_image3 `05/06/07/08` 圆、`09/10` 符号；图集1_image `36~45` 数字。五色球与音效未动；`pwa\precache.js` 未动。
+
+## 十七、素材接入 v1.7 · 两处修（2026-12-25 00:33 · commit fc5c6e0）
+
+- 底图：删 `body::before`（原新桌布居中 100% 100% 层）与 `body::after`（暗色遮罩）；`body` 根层 `background:#070a1a url("../../ui/baokemeng/桌布.png") center/cover no-repeat`（页面根层铺满、不裁、不另加遮罩）。`.desk` / `.table` / `.table-center` / `.seat-card` 及其伪元素未改，仍只有半透明渐变与面板九宫格切图，全页不再出现旧底图引用或请求。
+- 音效：精灵球（`.ball-art`）单击 `ui/baokemeng/精灵球加.wav`、双击 `ui/baokemeng/精灵球减.wav`（`SFX_FILES.ballPlus/ballMinus`，`new Audio` 懒加载）；积分 `− / +` 按钮恢复原 Web Audio 双音合成（加 760→1020 triangle、减 540→400 triangle，`ensureAudio/playTone`；音量基准与 6188def 前一致）；首次到 18 分仍 `ui/baokemeng/分数达标.wav`；`silenceAudio` 同时停 wav / 振荡器、清防抖、关 AudioContext。三个 wav 文件本体未改。
+
+## 十八、视觉重做 v1.8（2026-12-25 00:59 · commit 3a8d90f）
+
+- 桌面：`.table` 去掉圆角 / 半透明渐变 / 描边 / 阴影 / `backdrop-filter`，直接露出 `body` 根层 `桌布.png`；`.desk-deco` 六件装饰（四角星、双星闪光、草丛 + 小黄花、红蘑菇 + 绿芽）只落四角，`pointer-events:none`，≤900px 隐藏。
+- 玩家卡：`bg.png` 原像素切出红 / 蓝 / 绿 / 黄四色像素方块（`ui\baokemeng\宝可梦UI图集切图_20261225\bg_*卡片底.png`）作卡底（`::after` `border-image` 九宫格 `fill`）；`::before` 改 `图集4_image3` 同色像素方框（红 12 / 蓝 14 / 黄 16 / 绿 18）；卡底与边框同色系，且与加减键、圆点、名字同玩家色。卡底删渐变与 `backdrop-filter`；玩家名与圆点改墨色 `#241a14`（圆点奶油描边），对四色卡底中心对比度 3.88 / 4.76 / 7.56 / 5.36（均 ≥3:1 大字号口径）。
+- 加减键：底图换 `图集3_image2` 同色方形按钮_A（红 02 / 蓝 01 / 绿 03 / 黄 04），符号仍 `图集4_image3` 米白加 / 减号；`图集4_image3` 圆形规则删除；尺寸 / aria-label 不变。
+- 精灵球：`.ball-art img` filter 末尾追加 `saturate(0.9)`，PNG 原文件未改，球显示尺寸与位置与 fc5c6e0 逐项一致。
+- 18 分高亮：去掉金色渐变底纹，改金色外环 `box-shadow 0 0 0 3px #ffd479` + 外发光 + 边框 `brightness(1.22)` + 金色圆点，呼吸动画保留。
+- 配色依据：桌布中心 `#39515d`；bg.png 四色方块中心 红 `#b95e53` / 蓝 `#618da6` / 绿 `#82b7ad` / 黄 `#b98740`；奶油 `#fff6e4`、墨色 `#241a14`、金 `#ffd479`。素材：`ui\baokemeng\宝可梦UI图集切图_20261225\`（新 4 张）+ `宝可梦UI图集切图_20261224\`（图集3 4 张、图集4 4 张、图集5 3 张、图集6 3 张）。
+
+
+## 十九、球图成像参数（2026-12-25 01:19 · commit 49c1442）
+
+- 去模糊：`numStyle.imgBlur` 默认 `1.5 → 0`，`initNumStyle()` 读档由 `numOr(saved.imgBlur, 1.5, 0, 6)` 改为强制 `0`（旧 `localStorage` 存档 `w004-ball-num-style` 也无法带回 blur）；20 张球图计算 filter 不再出现 `blur(`。
+- 常态亮度：`.ball-art img` 的 `filter` 最前加 `brightness(1.04)`（`brightness(1.04) var(--ball-img-filter, drop-shadow(0 4px 7px rgba(0,0,0,.6))) saturate(0.9)`），drop-shadow 颜色与参数不受影响。
+- 悬停亮度：`.ball-art:hover` 由 `brightness(1.08)` 改 `brightness(1.04)`，与球图常态 `brightness(1.04)` 叠加为 1.04×1.04=1.0816（约 +8.16%）。
+- 未动：`opacity 0.74`、`mix-blend-mode overlay`、`drop-shadow(0 4px 9px #566070)`、`saturate(0.9)`、球图尺寸与位置、加减键与其它样式；`pwa\precache.js` 与 `ZHUOYOU_VERSION` 未动。
+
+## 二十、加减键符号居中 + 悬停去圆角叠加框 + 玩家名/设定面板配色（2026-12-25 02:04 · commit 9aefe1b）
+
+- 加减键符号：`.score-step` 背景拆成长属性并补 `background-color:transparent`（避免拆分后按钮 UA 默认灰底从像素切图透明角透出）；四色 `--step-square` 同一条规则里加 `--sym-dx/--sym-dy`，把米白符号墨迹中心对齐到方形按钮底 `alpha≥250` 主体包围盒中心（排除右下投影）：红 `-.00201C / -.00482C`、蓝 `-.00238C / -.00556C`、绿 `-.00238C / -.00482C`、黄 `-.00240C / -.00411C`（C=`--card-w`）。改前符号偏右约 0.9px、偏下约 2.0~2.4px；改后 DPR6 实测偏差：1440 最大 |dx|/|dy| = 0.25 / 0.417px，1920 最大 = 0.667 / 0.833px（含子像素吸附误差）。
+- 玩家卡悬停：`.seat-card` `border-radius` 改 `0`，删除 `.seat-card:hover:not(.dragging):not(.reached)` 的 `box-shadow` 圆角半透明框；悬停前后卡片与 `::before`/`::after` computed 均 `border-radius:0`、`box-shadow:none`、`background-color:rgba(0,0,0,0)`、`background-image:none`，无额外叠加元素；加减键 `brightness(1.08)`、精灵球 `brightness(1.04)` 悬停保留。
+- 玩家名配色：按四色卡底 OKLCH 色相取同色系深色墨（色相差 ≤5.2°），实心字形像素对实际卡底像素实测最低对比度均 ≥4.5:1：红 `#0c0101`（4.63，中位 4.71，色相差 3.6°）、蓝 `#0d181e`（4.92 / 4.96 / 5.2°）、绿 `#142e29`（6.42 / 6.47 / 1.3°）、黄 `#1e1406`（5.63 / 5.69 / 1.2°）。18 分高亮态不再覆盖名字颜色（保留金色 text-shadow），对比度保持 ≥4.5。卡底 `::after` 九宫格 slice `38 → 42`，去掉拉伸进名字区的内阴影暗边（原暗边处黑字对比仅 3.05）。
+- 设定面板：`.num-style` `border-radius:0`、`background:#282f48`（取自面板九宫格边框深蓝描边实测主色 rgb(40,47,72)）、`border:1px solid #282f48`（与底同色占位，面板 rect 与改前逐项一致）、删 `backdrop-filter`；保留九宫格 8 片外框与投影。面板文字对比度：标题 9.40、关闭键 8.30、行标签 5.63、箭头 8.25。
+- 配色依据：S-010 design-taste-frontend「颜色取自材料」——面板底色取自边框切图深蓝描边、名字取自各卡底色相；S-011 impeccable（`craft-floor.md` / `colorize.md`）——对比度 ≥4.5:1 实测、彩色面文字按表面色相取不取灰、去装饰性毛玻璃与圆角半透明框、按出厂尺寸验证；`impeccable context` 已跑（NO_PRODUCT_MD，按既有代码继续），`detect` 仅报改前已有的 18 分金色发光与调试台 10px 字，改动行 0 新告警。
+- 实测：`.tmp\w004-r9-verify.mjs` + `.tmp\w004-r9-pixels.py` 本地两档 45+32=**77/77 PASS**、线上直连 37+32=**69/69 PASS**；文案 / 锚点 / 球图参数 / 桌布底图 / 卡与按钮几何 / 面板几何与 `git show HEAD:` 基线一致；2 / 3 / 4 人（本页规则上限 4 人，无 8 人档）无重叠无出界；计分与 18 分高亮正常；0 报错 0 失败请求。截图 `.screenshots\w004-r9\` 与 `w004-r9-online\`（默认 / 悬停 / 设定面板 / 四卡特写，两档）。
+- 上线：只 stage 页面 1 文件，commit `9aefe1b0e91016cf0644dfd693c9592e0273cd2b`（父 `bf940b9`，2026-12-25 02:04:06 +0800，1 file +20 −17，67,463 B / SHA256 `318CF27F2EBDA227C5F78A37AA92F1015DA7FE06FBAE15FFB4A755B5400F3600`）；push `bf940b9..9aefe1b`；Pages 02:05:12 轮询 67,463 B / SHA256 一致。
+
+
+## 二十一、.table 半透明底色层加回（2026-12-25 02:56 · commit 274b9d1）
+
+- 只动 `.table`（L56-62，+7 行）：`border-radius:0`；`background:rgba(19,41,54,.6)`（单色，无渐变）；`box-shadow: 0 34px 80px -32px rgba(3,15,22,.9), inset 0 0 0 1px rgba(169,186,197,.22), inset 0 1px 0 rgba(169,186,197,.08)`；描边与投影走 box-shadow 不占布局，无 `backdrop-filter`、无 `clip-path`。
+- 配色依据：S-010 design-taste-frontend「颜色取自材料」——采样 `ui\baokemeng\桌布.png` 中央区中位色 `#374e5c` = rgb(55,78,92)（OKLCH 0.411 / 0.037 / 235.6°），同色相 OKLCH 压深 ΔL=-0.14 得面板色 `#132936` = rgb(19,41,54)，一个颜色贯穿；描边 / 顶高光 / 投影取同色相浅 / 深档。S-011 impeccable：直角、无毛玻璃、按实际渲染像素验对比度；S-003 ponytail：只加 `.table` 7 行、不加 border 保几何；S-001 i-have-adhd：汇报先结论、编号步骤；S-006 humanizer：汇报文字去 AI 味。
+- 实测：`.tmp\w004-r10-verify.mjs` + `.tmp\w004-r10-pixels.py` 本地两档 105/105、线上两档 81/81；`.table` computed `rgba(19, 41, 54, 0.6)` / `background-image:none` / `border-radius:0px` / `clip-path:none` / `backdrop-filter:none` / `border-width:0px`；`.table` rect 与 `9aefe1b` 0 偏差；玩家卡 / 卡内文字 / 加减键 / 球计算样式与几何与 `9aefe1b` 逐项一致；玩家名实心字形最低对比 4.63 / 4.92 / 6.42 / 5.63（改前改后一致），中央标题实心字形实际渲染最低 7.17 / 7.16（改前 5.11 / 5.12）；12 个桌面点实测 = 0.6×面板色 + 0.4×改前像素（偏差 ≤1.2），左上角 3px 已是叠加色，跨点色差 0.4×改前。
+- 上线：只 stage 页面 1 文件，commit `274b9d157e92a28d949d108ac0d535bac256af9a`（父 `9aefe1b`，2026-12-25 02:52:04 +0800，1 file +7 −0，67,882 B / 1,671 行 / SHA256 `F011EFA2AB82C0FF1818D5CFD6B581E05D56EC7E424E5B6EABF124D2151EDB0E`）；push `9aefe1b..274b9d1`；Pages 02:53:43 轮询 67,882 B / SHA256 一致。
