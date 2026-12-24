@@ -134,7 +134,7 @@
     width:var(--card-w);
     height:var(--card-h);
     padding:calc(var(--card-w) * .042) calc(var(--card-w) * .042) calc(var(--card-w) * .028);
-    border-radius:calc(var(--card-w) * .0675);
+    border-radius:0;
     background:none;
     border:2px solid transparent;
     color:var(--cream);
@@ -154,7 +154,7 @@
   .seat-card::after{
     content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
     border:20px solid transparent;
-    border-image:var(--pc-bg) 38 fill / 20px / 0 stretch;
+    border-image:var(--pc-bg) 42 fill / 20px / 0 stretch;
     filter:drop-shadow(0 12px 16px rgba(0,0,0,.5));
   }
   /* 玩家卡边框：图集4 对应色像素方框（红12/蓝14/黄16/绿18），叠在卡内边距带里，不压内容、不改卡片尺寸/内边距 */
@@ -179,9 +179,6 @@
   .seat-card[data-pid="3"]{
     --pc-bg:url("../../ui/baokemeng/宝可梦UI图集切图_20261225/bg_黄色卡片底.png");
     --pc-frame:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集4_image3/16_黄色方框.png");
-  }
-  .seat-card:hover:not(.dragging):not(.reached){
-    box-shadow:0 0 0 2px rgba(255,246,228,.4);
   }
   .seat-card.dragging{
     z-index:120;cursor:grabbing;
@@ -215,6 +212,11 @@
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     text-shadow:0 1px 0 rgba(255,246,228,.3);
   }
+  /* 玩家名：取自各自卡底同色相（OKLCH 色相差 ≤2.4°）的深色墨，卡底最亮像素对比度均 ≥4.5:1 */
+  .seat-card[data-pid="0"] .p-name{color:#0c0101}
+  .seat-card[data-pid="1"] .p-name{color:#0d181e}
+  .seat-card[data-pid="2"] .p-name{color:#142e29}
+  .seat-card[data-pid="3"] .p-name{color:#1e1406}
 
   /* 积分：+ / − 按钮与直接输入 */
   .score-line{position:relative;display:flex;align-items:center;gap:calc(var(--card-w) * .0215);margin-bottom:calc(var(--card-w) * .010)}
@@ -223,9 +225,11 @@
     display:grid;place-items:center;padding:0;
     border-radius:calc(var(--card-w) * .0399);
     border:0;
-    background:
-      var(--step-sym) center/42% auto no-repeat,
-      var(--step-square) center/contain no-repeat;
+    background-color:transparent;
+    background-image:var(--step-sym),var(--step-square);
+    background-position:calc(50% + var(--sym-dx,0px)) calc(50% + var(--sym-dy,0px)),center;
+    background-size:42% auto,contain;
+    background-repeat:no-repeat,no-repeat;
     color:transparent;
     font-family:var(--num-font);font-size:calc(var(--card-w) * .0805);line-height:1;
     cursor:pointer;
@@ -234,10 +238,11 @@
   /* 加减键：图集3 同色方形像素按钮当底 + 单独米白符号叠加；同一玩家的 − / + 共用同一种颜色（不红减绿加），圆底不再用 */
   .score-line .score-step:first-of-type{--step-sym:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集4_image3/10_米白减号.png")}
   .score-line .score-step:last-of-type{--step-sym:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集4_image3/09_米白加号.png")}
-  .seat-card[data-pid="0"] .score-step{--step-square:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集3_image2/02_红色方形按钮_A.png")}
-  .seat-card[data-pid="1"] .score-step{--step-square:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集3_image2/01_蓝色方形按钮_A.png")}
-  .seat-card[data-pid="2"] .score-step{--step-square:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集3_image2/03_绿色方形按钮_A.png")}
-  .seat-card[data-pid="3"] .score-step{--step-square:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集3_image2/04_黄色方形按钮_A.png")}
+  /* 符号对齐到方形按钮底可见主体中心（按四张切图 alpha≥250 主体包围盒与米白符号墨迹中心计算，排除右下投影） */
+  .seat-card[data-pid="0"] .score-step{--step-square:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集3_image2/02_红色方形按钮_A.png");--sym-dx:calc(var(--card-w) * -.00201);--sym-dy:calc(var(--card-w) * -.00482)}
+  .seat-card[data-pid="1"] .score-step{--step-square:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集3_image2/01_蓝色方形按钮_A.png");--sym-dx:calc(var(--card-w) * -.00238);--sym-dy:calc(var(--card-w) * -.00556)}
+  .seat-card[data-pid="2"] .score-step{--step-square:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集3_image2/03_绿色方形按钮_A.png");--sym-dx:calc(var(--card-w) * -.00238);--sym-dy:calc(var(--card-w) * -.00482)}
+  .seat-card[data-pid="3"] .score-step{--step-square:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集3_image2/04_黄色方形按钮_A.png");--sym-dx:calc(var(--card-w) * -.00240);--sym-dy:calc(var(--card-w) * -.00411)}
   .score-step:hover{filter:brightness(1.08)}
   .score-step:active{transform:scale(.93)}
   .score{
@@ -319,7 +324,6 @@
   .seat-card.reached::before{filter:brightness(1.22) drop-shadow(0 0 6px rgba(255,205,90,.9))}
   .seat-card.reached .p-dot{background:#ffd479;box-shadow:0 0 0 3px rgba(60,36,0,.65),0 0 16px rgba(255,212,121,.9)}
   .seat-card.reached .p-name{
-    color:#2b1d12;
     text-shadow:0 0 12px rgba(255,210,110,.95),0 1px 0 rgba(255,246,228,.35);
   }
   .seat-card.reached .score{color:transparent;text-shadow:none}
@@ -522,11 +526,10 @@
     position:fixed;right:26px;top:88px;z-index:151;
     width:276px;max-width:calc(100vw - 28px);
     padding:10px 12px 12px;
-    border-radius:16px;
-    background:rgba(8,11,28,.97);
-    border:1px solid rgba(255,212,121,.3);
+    border-radius:0;
+    background:#282f48;
+    border:1px solid #282f48;
     box-shadow:0 24px 50px -20px #000;
-    backdrop-filter:blur(10px);
     color:#dfe6ff;
     font-family:var(--font);font-size:11px;
   }
