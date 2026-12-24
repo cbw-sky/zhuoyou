@@ -698,22 +698,22 @@
 | 过 | 瞎掰王主持流程 | 进入讲解台：瞎掰王、默认 5 人 / 总局数 10 / 可开始 | {"game":"xiabaiwang","view":"console","count":5,"total":10,"start":true} | {"game":"xiabaiwang","view":"console","count":5,"total":10,"start":true} |
 | 过 | 瞎掰王主持流程 | X01 身份确认：只提示「请把身份牌发下，各自私下查看后扣好」，无逐个查看身份/盖回入口与牌面 | {"cur":"X01T","round":1,"host":1,"smart":1,"peek":0,"badCls":0,"prompt":true,"leak":false} | {"cur":"X01T","round":1,"host":1,"smart":1,"peek":0,"badCls":0,"prompt":true,"leak":false} |
 | 过 | 瞎掰王主持流程 | 身份确认面板：不再要求逐个确认，提示发牌看牌后可直接点按钮进选难度 | {"phase":"identity","peek":0,"badCls":0,"btn":true,"disabled":false,"prompt":true} | {"phase":"identity","peek":0,"badCls":0,"btn":true,"disabled":false,"prompt":true} |
-| 过 | 瞎掰王主持流程 | 大聪明选难度：三档按钮 1/2/3 与规则说明齐全 | {"phase":"difficulty","n":3,"d1":true,"d2":true,"d3":true} | {"phase":"difficulty","n":3,"d1":true,"d2":true,"d3":true} |
-| 过 | 瞎掰王主持流程 | 题卡步骤：提示换未用过的新题卡并展示词语/按难度给类别提示，不显示题面与答案 | {"phase":"question","diff":1,"badCls":0,"prompt":true,"hint":true} | {"phase":"question","diff":1,"badCls":0,"prompt":true,"hint":true} |
+| 过 | 瞎掰王主持流程 | 大聪明定难度：三档说明为静态卡片（无难度点选），只念口头宣布并给推进按钮 | {"phase":"difficulty","n":0,"btn":0,"cards":3,"tags":"DIV,DIV,DIV","adv":true,"advDis":false,"d1":true,"d2":true,"d3":true,"say":true} | {"phase":"difficulty","n":0,"btn":0,"cards":3,"tags":"DIV,DIV,DIV","adv":true,"advDis":false,"d1":true,"d2":true,"d3":true,"say":true} |
+| 过 | 瞎掰王主持流程 | 题卡步骤：不记难度，列全三类提示口径并提示换新题卡，不显示题面与答案 | {"phase":"question","hasDiff":false,"badCls":0,"prompt":true,"hint":true} | {"phase":"question","hasDiff":false,"badCls":0,"prompt":true,"hint":true} |
 | 过 | 瞎掰王主持流程 | X02 看答案段：只显示主持提示「请把答案给老实人看一眼，看完收回」，不显示正确答案 | {"cur":"X02T","badCls":0,"prompt":true,"leak":false} | {"cur":"X02T","badCls":0,"prompt":true,"leak":false} |
 | 过 | 瞎掰王主持流程 | X02 播完点下一步才进入看答案计时；倒计时页只有秒数与主持提示，不显示正确答案 | {"mode":"cd","cdTotal":20,"cdLeft":20,"badCls":0,"prompt":true,"leak":false} | {"mode":"cd","cdTotal":20,"cdLeft":20,"badCls":0,"prompt":true,"leak":false} |
 | 过 | 瞎掰王主持流程 | 提前结束进入 X02E 题卡翻回：提示收回题卡/确认答案盖住；X02E 为手动段 | {"cur":"X02E","manual":true,"prompt":true,"badCls":0} | {"cur":"X02E","manual":true,"prompt":true,"badCls":0} |
 | 过 | 瞎掰王主持流程 | X03 轮流解释与追问：从大聪明左手边排发言顺序，提示可追问与质疑牌，不显示答案 | {"cur":"X03T","order":true,"prompt":true,"badCls":0,"leak":false} | {"cur":"X03T","order":true,"prompt":true,"badCls":0,"leak":false} |
-| 过 | 瞎掰王主持流程 | 指认老实人与质疑牌面板：只列座位，不显示身份答案；未填完不可结算 | {"phase":"accuse","disabled":true,"seats":"2,3,4,5","kinds":0,"badCls":0} | {"phase":"accuse","disabled":true,"seats":"2,3,4,5","kinds":0,"badCls":0} |
-| 过 | 瞎掰王主持流程 | 主持核对身份牌报入：指认/质疑牌各追加身份确认选项，填完解锁结算 | {"disabled":false,"kindN":2,"doubtKindN":2,"hint":true} | {"disabled":false,"kindN":2,"doubtKindN":2,"hint":true} |
-| 过 | 瞎掰王主持流程 | 第 1 轮计分：猜中老实人 大聪明+1/老实人+1，质疑对瞎掰人 大聪明+1/对方-1 | {"phase":"result","scores":{"1":5,"2":3,"3":4,"4":2,"5":3},"badCls":0,"leak":false} | {"phase":"result","scores":{"1":5,"2":3,"3":4,"4":2,"5":3},"badCls":0,"leak":false} |
-| 过 | 瞎掰王主持流程 | 本局结算只显示分数变动与主持口头公布答案提示，不公开身份牌面与答案 | {"honest":true,"doubt":true,"prompt":true,"leak":false} | {"honest":true,"doubt":true,"prompt":true,"leak":false} |
-| 过 | 瞎掰王主持流程 | 换人换题：大聪明传给左手边 P2、轮次+1、清难度/指认/质疑牌与单轮口吻 | {"round":2,"host":2,"smart":2,"cur":"X01B","phase":"roles","diff":null,"acc":null,"doubt":null,"modeRound":null} | {"round":2,"host":2,"smart":2,"cur":"X01B","phase":"roles","diff":null,"acc":null,"doubt":null,"modeRound":null} |
-| 过 | 瞎掰王主持流程 | 第 2 轮难度 2：提示给 3 个类别提示且只有 1 个是真的 | {"phase":"question","diff":2,"hint":true,"leak":false} | {"phase":"question","diff":2,"hint":true,"leak":false} |
-| 过 | 瞎掰王主持流程 | 第 2 轮发言后进入指认（X03B、大聪明 P2） | {"phase":"accuse","cur":"X03B"} | {"phase":"accuse","cur":"X03B"} |
-| 过 | 瞎掰王主持流程 | 第 2 轮计分：指到瞎掰人 P5+2；质疑给错老实人 大聪明 P2-3 | {"phase":"result","scores":{"1":5,"2":0,"3":4,"4":2,"5":5},"hit":true} | {"phase":"result","scores":{"1":5,"2":0,"3":4,"4":2,"5":5},"hit":true} |
-| 过 | 瞎掰王主持流程 | 第 3–10 轮：难度 3/无质疑 与 难度 1/指到瞎掰人 逐轮计分正确、大聪明左手边轮转、10 轮打满 | 8 | 8 |
-| 过 | 瞎掰王主持流程 | 最终结算：打满 10 轮显示总分排名、赢家、每局得分记录与重开按钮 | {"phase":"settle","finished":true,"hist":10,"rank":true,"histList":true,"winners":true,"restart":true} | {"phase":"settle","finished":true,"hist":10,"rank":true,"histList":true,"winners":true,"restart":true} |
-| 过 | 瞎掰王主持流程 | 重开一局：清空分数/轮次/历史，回到第 1 轮 X01 | {"finished":false,"round":1,"host":1,"total":10,"scores":{"1":3,"2":3,"3":3,"4":3,"5":3},"hist":0,"phase":"roles","cur":"X01T","modeRound":null} | {"finished":false,"round":1,"host":1,"total":10,"scores":{"1":3,"2":3,"3":3,"4":3,"5":3},"hist":0,"phase":"roles","cur":"X01T","modeRound":null} |
+| 过 | 瞎掰王主持流程 | 指认与质疑牌：只念指令文案，无任何 P 座位点选按钮、不记录人选，不显示身份答案 | {"phase":"accuse","disabled":false,"pbtns":0,"seats":0,"hasAcc":false,"hasDoubt":false,"badCls":0} | {"phase":"accuse","disabled":false,"pbtns":0,"seats":0,"hasAcc":false,"hasDoubt":false,"badCls":0} |
+| 过 | 瞎掰王主持流程 | 指认与质疑牌文案：请让大聪明指认一位玩家 / 请把质疑牌交给某位玩家 + 现场核对说明，不显示本轮难度数字 | {"a":true,"b":true,"c":true,"d":true,"noN":true} | {"a":true,"b":true,"c":true,"d":true,"noN":true} |
+| 过 | 瞎掰王主持流程 | 本局结算：页面不记分（无分数/历史状态与分数 DOM），只出公布答案与计分口径提示 | {"phase":"result","hasScores":false,"hasHist":false,"scoreDom":0,"badCls":0,"leak":false} | {"phase":"result","hasScores":false,"hasHist":false,"scoreDom":0,"badCls":0,"leak":false} |
+| 过 | 瞎掰王主持流程 | 本局结算口径齐全：主持口头公布答案 + 五条计分口径，不公开身份牌面与答案 | {"do1":true,"k1":true,"k2":true,"k3":true,"k4":true,"k5":true,"leak":false} | {"do1":true,"k1":true,"k2":true,"k3":true,"k4":true,"k5":true,"leak":false} |
+| 过 | 瞎掰王主持流程 | 换人换题：大聪明传给左手边 P2、轮次+1、清单轮口吻，状态里无难度/指认/质疑牌/分数记录 | {"round":2,"host":2,"smart":2,"cur":"X01B","phase":"roles","modeRound":null,"hasDiff":false,"hasAcc":false,"hasDoubt":false,"hasScores":false} | {"round":2,"host":2,"smart":2,"cur":"X01B","phase":"roles","modeRound":null,"hasDiff":false,"hasAcc":false,"hasDoubt":false,"hasScores":false} |
+| 过 | 瞎掰王主持流程 | 第 2 轮题卡步骤：大聪明 P2 已口头宣布难度，仍列三类提示口径、不记难度 | {"phase":"question","hasDiff":false,"p2":true,"hint":true,"leak":false} | {"phase":"question","hasDiff":false,"p2":true,"hint":true,"leak":false} |
+| 过 | 瞎掰王主持流程 | 第 2 轮发言后进入指认（X03B、页面上仍无座位点选控件） | {"phase":"accuse","cur":"X03B","pickN":0} | {"phase":"accuse","cur":"X03B","pickN":0} |
+| 过 | 瞎掰王主持流程 | 第 2 轮本局结算：仍只出口径与「第 3 轮」推进按钮，无分数 DOM | {"phase":"result","scoreDom":0,"next":true,"r3":true} | {"phase":"result","scoreDom":0,"next":true,"r3":true} |
+| 过 | 瞎掰王主持流程 | 第 3–10 轮：逐轮大聪明左手边轮转、每轮纯指令推进到本局结算、无点选控件、不出题 | 8 | 8 |
+| 过 | 瞎掰王主持流程 | 最终结算：打满 10 轮只出轮次汇总、主持提示与重开一局，无排名/记录/分数 DOM | {"phase":"settle","finished":true,"scoreDom":0,"rounds":true,"restart":true,"noRank":true} | {"phase":"settle","finished":true,"scoreDom":0,"rounds":true,"restart":true,"noRank":true} |
+| 过 | 瞎掰王主持流程 | 重开一局：清空轮次回到第 1 轮 X01，状态仍无分数记录 | {"finished":false,"round":1,"host":1,"total":10,"phase":"roles","cur":"X01T","modeRound":null,"hasScores":false} | {"finished":false,"round":1,"host":1,"total":10,"phase":"roles","cur":"X01T","modeRound":null,"hasScores":false} |
 
 总数 715，通过 715，不过 0；未记录条目 5 条（不计入对账）

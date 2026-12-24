@@ -898,37 +898,17 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 .st-foot{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:var(--ink-3);letter-spacing:.3px;font-variant-numeric:tabular-nums;border-top:1px solid var(--panel-line);padding-top:6px}
 .st-foot #stTime{margin-left:auto}
 .st-tools{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:auto;border-top:1px solid var(--panel-line);padding-top:8px}
-/* 瞎掰王（口头解释版 · 纯主持流程）：主持提示 / 选难度 / 指认结算 / 最终排名（不出身份牌面与答案） */
+/* 瞎掰王（口头解释版 · 纯主持流程）：主持提示 / 难度说明 / 指认与计分口径（不出身份牌面与答案，不记录人选） */
 .xia-panel{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;min-height:0}
 .xia-line{font-size:13.5px;line-height:1.5;color:var(--ink-2);letter-spacing:.2px}
 .xia-line b{color:var(--ink)}
 .xia-do{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--gold-line);background:var(--gold-soft);font-size:14px;line-height:1.55;color:var(--ink)}
 .xia-do b{font-size:11.5px;letter-spacing:.4px;color:var(--gold)}
 .xia-diffs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.xia-diff{appearance:none;font-family:inherit;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:5px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--panel-line);background:var(--req-bg);color:var(--ink);transition:transform .12s ease,border-color .12s ease}
-.xia-diff:hover{transform:translateY(-1px);border-color:var(--gold)}
+.xia-diff{text-align:left;display:flex;flex-direction:column;gap:5px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--panel-line);background:var(--req-bg);color:var(--ink)}
 .xia-diff b{font-size:15px;font-weight:800;color:var(--gold)}
 .xia-diff span{font-size:12px;line-height:1.45;color:var(--ink-2)}
-.xia-cards{display:flex;flex-wrap:wrap;gap:7px}
-.xia-seat{appearance:none;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:999px;border:1.5px solid var(--panel-line);background:var(--req-bg);color:var(--ink);font-size:12.5px;font-weight:700}
-.xia-seat:hover{border-color:var(--gold)}
-.xia-seat[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);color:var(--gold)}
-.xia-seat[disabled]{opacity:.45;cursor:not-allowed}
-.xia-seat small{font-size:10.5px;font-weight:600;color:var(--ink-3)}
-.xia-scores{display:flex;flex-wrap:wrap;gap:6px}
-.xia-sc{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--panel-line);background:var(--req-bg);color:var(--ink-2);font-variant-numeric:tabular-nums}
-.xia-sc.up{color:#1f7a52;border-color:#1f7a52}
-.xia-sc.down{color:#b23b2a;border-color:#b23b2a}
 .xia-act{font-size:clamp(24px,3.1vw,36px);letter-spacing:2px}
-.xia-hist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 10px;font-size:10px;line-height:1.35;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.xia-hist .hrow{padding:2px 6px;border-radius:6px;border:1px solid var(--panel-line);background:var(--req-bg)}
-.xia-hist .hrow b{color:var(--ink)}
-.xia-rank{display:flex;flex-direction:column;gap:4px}
-.xia-rk{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:7px;padding:4px 9px;border-radius:9px;border:1px solid var(--panel-line);background:var(--req-bg);font-size:12px;font-variant-numeric:tabular-nums}
-.xia-rk b{color:var(--ink)}
-.xia-rk .pts{font-weight:800;font-size:15px;color:var(--gold)}
-.xia-rk.win{border-color:var(--gold);background:var(--gold-soft)}
-.xia-winner{font-size:clamp(22px,3vw,32px);font-weight:800;color:var(--gold);text-align:center;letter-spacing:1px}
 .xia-warn{padding:8px 11px;border-radius:10px;border:1.5px solid #b23b2a;background:rgba(178,59,42,.10);color:#8f2c1e;font-size:13px;font-weight:700;line-height:1.5}
 .xia-sub{font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:.4px;margin-top:2px}
 .st-route{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1034,11 +1014,9 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     bgmPaused: false, bgmMute: false, bgmCap: 0.6, bgmLastVol: 0.6, bgmManualSlot: null,
     clearedNote: '',
     modeSet: 'normal', xiaRound: 1, modeRound: null, hist: [], noHist: false,
-    /* 瞎掰王（口头解释版 · 纯主持流程）：人数 3–9（10 人明确提示不可开局）、总局数、总分与主持人报入的结算 */
+    /* 瞎掰王（口头解释版 · 纯主持流程）：人数 3–9（10 人明确提示不可开局）、总局数、当前大聪明与环节；不记录人选/难度/分数 */
     xiaCount: 5, xiaHost: 1, xiaTotalRounds: 0, xiaPhase: 'idle',
-    xiaScores: {}, xiaSmart: null,
-    xiaDifficulty: null, xiaAccuse: null, xiaAccuseKind: null, xiaDoubt: null, xiaDoubtKind: null,
-    xiaRoundDelta: null, xiaHistory: [], xiaFinished: false,
+    xiaSmart: null, xiaFinished: false,
     deal: null,           // 导演剪辑版 4/5 人随机发牌：{ boardId, count, seats:[], aside, revealed, showTable, seen:{}, openSeat:null }
     selfSeatMode: false,  // 无主持自助看牌：单独入口、默认关闭；开启后按座位顺序逐人看本人一张、看完立即盖回
     either: null          // 版本上的「侍从 / 捣乱者」二选一：记录玩家自己选的那一个
@@ -1056,21 +1034,17 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
    * 页面只用现有称呼：大聪明（公开）/ 老实人（知道答案）/ 瞎掰人 / 质疑牌。
    * 人数 3–9 官方支持，10 人明确提示不可开局；每人当局数 3–4 人×3、5–7 人×2、8–9 人×1。
    * 像阿瓦隆一样只做主持人流程：身份牌、题卡与答案都在实体桌上；屏幕不出身份牌面、正确答案，也不给翻牌入口。
-   * 指认与质疑牌结果由主持人核对实体身份牌后点选报入，计分口径按 data.xia 不变。 */
+   * 难度由大聪明口头宣布、指认与质疑牌由玩家在桌上完成：页面只念指令文案，不记录人选、不提供点选，也不替全桌记分。 */
   function xiaCfg() { var g = game(); return (g && g.xia) || null; }
   function xiaPerHost(n) { var c = xiaCfg(); return (c && c.perHost && c.perHost[n]) || 0; }
   function xiaTotalRoundsOf(n) { n = n || S.xiaCount; return (n >= 3 && n <= 9) ? n * xiaPerHost(n) : 0; }
   function xiaValidCount() { return S.xiaCount >= 3 && S.xiaCount <= 9; }
-  function xiaSeats() { var a = [], n = S.xiaCount || 5; for (var i = 1; i <= n; i++) a.push(i); return a; }
   function xiaTotalRoundsNow() { return S.xiaTotalRounds || xiaTotalRoundsOf(S.xiaCount); }
   function xiaRoundLabel() { return '第 ' + (S.xiaRound || 1) + ' 轮' + (xiaTotalRoundsNow() ? ' / 共 ' + xiaTotalRoundsNow() + ' 轮' : ''); }
   function resetXiaGame() {
     stopCd();
     S.xiaRound = 1; S.xiaHost = 1; S.xiaTotalRounds = xiaTotalRoundsOf(S.xiaCount);
-    S.xiaScores = {}; for (var i = 1; i <= (S.xiaCount || 5); i++) S.xiaScores[i] = (xiaCfg() && xiaCfg().initScore) || 3;
-    S.xiaSmart = null; S.xiaDifficulty = null;
-    S.xiaAccuse = null; S.xiaAccuseKind = null; S.xiaDoubt = null; S.xiaDoubtKind = null;
-    S.xiaRoundDelta = null; S.xiaHistory = [];
+    S.xiaSmart = null;
     S.xiaFinished = false; S.xiaPhase = 'idle';
     S.modeRound = null; S.mode = 'panel'; S.wait = null; S.hist = []; S.noHist = false; S.curId = null;
   }
@@ -1090,33 +1064,10 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     S.xiaRound += 1;
     S.xiaSmart = S.xiaHost;
     S.modeRound = null;   // 换局清掉单轮口吻
-    S.xiaDifficulty = null; S.xiaRoundDelta = null;
-    S.xiaAccuse = null; S.xiaAccuseKind = null; S.xiaDoubt = null; S.xiaDoubtKind = null;
     S.xiaPhase = 'roles'; S.mode = 'run'; S.doneSeg = false; S.hist = []; S.noHist = true;
     stopCd(); au.pause();
     loadSeg(xiaId('X01'), true);
     renderSteps(); renderPlayer(); renderStage();
-  }
-  function xiaSettleRound() {
-    var N = S.xiaDifficulty || 1, host = S.xiaSmart || S.xiaHost;
-    var seats = xiaSeats(), delta = {}, i;
-    for (i = 0; i < seats.length; i++) delta[seats[i]] = 0;
-    var accused = S.xiaAccuse;
-    var accuseKind = S.xiaAccuseKind === 'honest' ? 'honest' : 'bluffer';
-    if (accuseKind === 'honest') { delta[host] += N; delta[accused] += N; }
-    else { delta[accused] += N; }
-    var doubt = S.xiaDoubt, doubtKind = 'none';
-    if (doubt) {
-      doubtKind = S.xiaDoubtKind || 'other';
-      if (doubtKind === 'bluffer') { delta[host] += 1; delta[doubt] -= 1; }
-      else if (doubtKind === 'honest') { delta[host] -= 3; }
-    }
-    for (i = 0; i < seats.length; i++) S.xiaScores[seats[i]] = (S.xiaScores[seats[i]] || 0) + delta[seats[i]];
-    var totalSnap = {}; for (i = 0; i < seats.length; i++) totalSnap[seats[i]] = S.xiaScores[seats[i]];
-    S.xiaRoundDelta = { n: N, host: host, accused: accused, accuseKind: accuseKind, doubt: doubt, doubtKind: doubtKind, delta: delta, total: totalSnap };
-    S.xiaHistory.push({ round: S.xiaRound, n: N, host: host, accused: accused, accuseKind: accuseKind, doubt: doubt, doubtKind: doubtKind, delta: delta, total: totalSnap });
-    S.xiaPhase = 'result'; S.mode = 'run'; S.doneSeg = false;
-    renderPlayer(); renderStage();
   }
 
   /* 纯视觉素材表：角色 -> 圆形角色标记 / 角色卡面。只用来贴图，不参与任何流程与校验判断。
@@ -1588,7 +1539,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (!hasStep('roles')) {
       if (cur === 'X01T' || cur === 'X01B') { S.doneSeg = true; S.xiaPhase = 'identity'; S.mode = 'run'; renderPlayer(); renderStage(); return; }
       if (cur === 'X03T' || cur === 'X03B') {
-        // 发言播完不循环：进入指认与结算（主持核对身份牌报入 → 计分 → 大聪明传给左手边/最终结算）
+        // 发言播完不循环：进入指认与质疑牌的纯指令页（线下完成 → 本局结算 → 大聪明传给左手边/最终结算）
         S.doneSeg = true; S.xiaPhase = 'accuse'; S.mode = 'run';
         renderPlayer(); renderStage();
         return;
@@ -2348,24 +2299,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (st) st.innerHTML = S.showLedger ? ledgerHtml() : '';
   }
 
-  /* ---------- 瞎掰王（口头解释版 · 纯主持流程）界面：发身份牌/私下看牌 → 选难度 → 放题卡 → 老实人看答案计时 → 题卡翻回 → 轮流解释与追问 → 指认/质疑牌（主持报入）→ 本局结算 → 换人换题 → 最终结算 ---------- */
-  function xiaScoresHtml(delta) {
-    var out = '', seats = xiaSeats();
-    for (var i = 0; i < seats.length; i++) {
-      var seat = seats[i], sc = S.xiaScores[seat] || 0;
-      var d = delta ? (delta[seat] || 0) : 0;
-      out += '<span class="xia-sc' + (d > 0 ? ' up' : (d < 0 ? ' down' : '')) + '">P' + seat + ' ' + sc + ' 分' + (d ? ('（' + (d > 0 ? '+' : '') + d + '）') : '') + '</span>';
-    }
-    return out;
-  }
-  function xiaSeatChips(attr, skipSeat) {
-    var h = '', seats = xiaSeats();
-    for (var i = 0; i < seats.length; i++) {
-      if (seats[i] === skipSeat) continue;
-      h += '<button class="xia-seat" ' + attr + '="' + seats[i] + '" aria-pressed="false">P' + seats[i] + '</button>';
-    }
-    return h;
-  }
+  /* ---------- 瞎掰王（口头解释版 · 纯主持流程）界面：发身份牌/私下看牌 → 口头定难度 → 放题卡 → 老实人看答案计时 → 题卡翻回 → 轮流解释与追问 → 指认/质疑牌（纯指令文案）→ 本局结算 → 换人换题 → 最终结算 ---------- */
   function xiaShell(act, bodyHtml, ctrlHtml) {
     return '<div class="stage"><div class="st-top"><span class="st-seg">瞎掰王 · ' + esc(xiaRoundLabel()) + '</span>'
       + '<span class="st-no">大聪明 P' + (S.xiaSmart || S.xiaHost) + '（公开）</span></div>'
@@ -2373,7 +2307,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       + '<div class="xia-panel">' + bodyHtml + '</div>'
       + '<div class="st-ctrl">' + (ctrlHtml || '') + '<button class="mini" id="panelBtn">返回控制台</button></div>'
       + bgmBarHtml(true)
-      + '<div class="st-foot"><span>总局数 ' + (xiaTotalRoundsNow() || '—') + '（' + S.xiaCount + ' 人 × 每人当大聪明 ' + (xiaPerHost(S.xiaCount) || '—') + ' 次）</span>' + xiaScoresHtml() + '</div></div>';
+      + '<div class="st-foot"><span>总局数 ' + (xiaTotalRoundsNow() || '—') + '（' + S.xiaCount + ' 人 × 每人当大聪明 ' + (xiaPerHost(S.xiaCount) || '—') + ' 次）</span></div></div>';
   }
   /* 主持人动作提示：文案唯一来源是 data 的 hostAct；页面不出现身份牌面、正确答案与翻牌入口 */
   function xiaHostAct(segId, extraHtml) {
@@ -2386,7 +2320,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     return '请把题卡正面展示给全桌，不给任何类别提示。';
   }
   function xiaPhaseHtml() {
-    var cfg = xiaCfg(), seats = xiaSeats(), total = xiaTotalRoundsNow(), body = '', ctrl = '', smart = S.xiaSmart || S.xiaHost;
+    var cfg = xiaCfg(), total = xiaTotalRoundsNow(), body = '', ctrl = '', smart = S.xiaSmart || S.xiaHost;
     if (S.xiaPhase === 'identity') {
       body = xiaHostAct(xiaId('X01'), '大聪明 <b>P' + smart + '</b> 公开身份；其余玩家里有 1 位老实人（知道答案），其余是瞎掰人（身份保密）。')
         + '<div class="xia-line">请确认所有人都已私下看完并扣好身份牌，再点下面按钮让大聪明选难度。</div>';
@@ -2394,57 +2328,42 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       return xiaShell('身份确认', body, ctrl);
     }
     if (S.xiaPhase === 'difficulty') {
-      body = '<div class="xia-line"><b>大聪明 P' + smart + '</b> 请选择本局难度（由主持人点选记录）；选完后请换一张新题卡放到桌上。</div><div class="xia-diffs">';
+      body = '<div class="xia-line"><b>大聪明 P' + smart + '</b> 请口头宣布本局难度；选完后请换一张新题卡放到桌上。</div><div class="xia-diffs">';
       for (var d = 0; d < cfg.difficulties.length; d++) {
         var df = cfg.difficulties[d];
-        body += '<button class="xia-diff" data-xia-diff="' + df.id + '"><b>' + esc(df.name) + '</b><span>' + esc(df.desc) + '</span><span>答对/指认按 ' + df.id + ' 分结算</span></button>';
+        body += '<div class="xia-diff"><b>' + esc(df.name) + '</b><span>' + esc(df.desc) + '</span><span>答对/指认按 ' + df.id + ' 分结算</span></div>';
       }
       body += '</div>';
+      ctrl = '<button class="play-btn" id="xiaToQuestion" data-xia-to="question">难度宣布完 → 题卡与提示</button>';
       return xiaShell('选题目难度', body, ctrl);
     }
     if (S.xiaPhase === 'question') {
-      body = '<div class="xia-do"><b>主持人要做</b><span>请换一张本轮之前没用过的新题卡，正面朝上放到桌上；' + xiaDiffHint(S.xiaDifficulty) + '不要露出答案面。</span></div>'
-        + '<div class="xia-line">本轮难度 <b>' + S.xiaDifficulty + '</b>　大聪明 <b>P' + smart + '</b> 已选难度；全桌看完词语后，请除老实人外所有人闭眼。</div>';
+      body = '<div class="xia-do"><b>主持人要做</b><span>请换一张本轮之前没用过的新题卡，正面朝上放到桌上；按大聪明口头宣布的难度给类别提示，不要露出答案面。</span></div>'
+        + '<div class="xia-line">大聪明 <b>P' + smart + '</b> 已口头宣布难度；全桌看完词语后，请除老实人外所有人闭眼。</div>'
+        + '<div class="xia-sub">各难度的提示口径</div>'
+        + '<div class="xia-line">难度 1：' + xiaDiffHint(1) + '</div>'
+        + '<div class="xia-line">难度 2：' + xiaDiffHint(2) + '</div>'
+        + '<div class="xia-line">难度 3：' + xiaDiffHint(3) + '</div>';
       ctrl = '<button class="play-btn" id="xiaToAnswer" data-xia-to="answer">题卡放好 → 老实人看答案</button>';
       return xiaShell('题卡与提示', body, ctrl);
     }
     if (S.xiaPhase === 'accuse') {
-      var ready = !!S.xiaAccuse && !!S.xiaAccuseKind && (!S.xiaDoubt || !!S.xiaDoubtKind);
-      body = '<div class="xia-line">本轮难度 <b>' + S.xiaDifficulty + '</b>　大聪明 <b>P' + smart + '</b>：请听完全部解释后，指认一位你认为是老实人的玩家；质疑牌最多给 1 人，也可以不给。</div>'
-        + '<div class="xia-sub">① 大聪明指认了一位玩家（必选）</div>'
-        + '<div class="xia-cards">' + xiaSeatChips('data-xia-accuse', smart) + '</div>';
-      if (S.xiaAccuse) {
-        body += '<div class="xia-sub">② 主持人核对：请 P' + S.xiaAccuse + ' 亮出实体身份牌，他是老实人吗？</div>'
-          + '<div class="xia-cards">'
-          + '<button class="xia-seat" data-xia-accuse-kind="honest" aria-pressed="' + (S.xiaAccuseKind === 'honest') + '">是老实人（猜中）</button>'
-          + '<button class="xia-seat" data-xia-accuse-kind="bluffer" aria-pressed="' + (S.xiaAccuseKind === 'bluffer') + '">是瞎掰人（指错）</button>'
-          + '</div>';
-      }
-      body += '<div class="xia-sub">③ 质疑牌给谁（可不给）</div>'
-        + '<div class="xia-cards"><button class="xia-seat" data-xia-doubt="0" aria-pressed="' + (!S.xiaDoubt ? 'true' : 'false') + '">不给质疑牌</button>' + xiaSeatChips('data-xia-doubt', smart) + '</div>';
-      if (S.xiaDoubt) {
-        body += '<div class="xia-sub">④ 主持人核对：请 P' + S.xiaDoubt + ' 亮出实体身份牌，他是哪一类？</div>'
-          + '<div class="xia-cards">'
-          + '<button class="xia-seat" data-xia-doubt-kind="bluffer" aria-pressed="' + (S.xiaDoubtKind === 'bluffer') + '">瞎掰人（给对）</button>'
-          + '<button class="xia-seat" data-xia-doubt-kind="honest" aria-pressed="' + (S.xiaDoubtKind === 'honest') + '">老实人（给错）</button>'
-          + '</div>';
-      }
-      body += '<div class="xia-line" id="xiaAccuseHint">' + (ready
-        ? ('已记录：指认 P' + S.xiaAccuse + '（' + (S.xiaAccuseKind === 'honest' ? '老实人，猜中' : '瞎掰人，指错') + '）；' + (S.xiaDoubt ? ('质疑牌给 P' + S.xiaDoubt + '（' + (S.xiaDoubtKind === 'bluffer' ? '瞎掰人，给对' : '老实人，给错') + '）') : '不使用质疑牌') + '。')
-        : '请按顺序补全：① 点选大聪明指认的座位；② 核对该玩家的实体身份牌；③ 选择质疑牌对象或点「不给质疑牌」，给了质疑牌还要核对对象身份。') + '</div>';
-      ctrl = '<button class="play-btn" id="xiaAccuseConfirm"' + (ready ? '' : ' disabled') + '>核对完毕 → 结算本局</button>';
+      body = '<div class="xia-line">大聪明 <b>P' + smart + '</b>：请听完全部解释后，指认一位你认为是老实人的玩家；质疑牌最多给 1 人，也可以不给。</div>'
+        + '<div class="xia-sub">① 请让大聪明指认一位玩家（必选）</div>'
+        + '<div class="xia-line">指认后，请让被指认的玩家亮出实体身份牌，由主持人核对他是老实人还是瞎掰人。</div>'
+        + '<div class="xia-sub">② 请把质疑牌交给某位玩家（可不给）</div>'
+        + '<div class="xia-line">给了质疑牌，请让收到牌的玩家亮出实体身份牌，由主持人核对他是瞎掰人还是老实人。</div>';
+      ctrl = '<button class="play-btn" id="xiaAccuseDone" data-xia-to="result">指认与质疑完成 → 本局结算</button>';
       return xiaShell('指认老实人与质疑牌', body, ctrl);
     }
     if (S.xiaPhase === 'result') {
-      var ac = S.xiaRoundDelta || { delta: {}, accuseKind: 'bluffer', doubtKind: 'none', host: S.xiaHost, accused: S.xiaAccuse, n: S.xiaDifficulty || 1 };
-      var lines = '';
-      if (ac.accuseKind === 'honest') lines += '<div class="xia-line">大聪明 P' + ac.host + ' 指认 P' + ac.accused + ' → <b>猜中老实人</b>：大聪明 +' + ac.n + '，老实人 P' + ac.accused + ' +' + ac.n + '。</div>';
-      else lines += '<div class="xia-line">大聪明 P' + ac.host + ' 指认 P' + ac.accused + ' → <b>指到瞎掰人</b>：被指认的瞎掰人 P' + ac.accused + ' +' + ac.n + '。</div>';
-      if (ac.doubtKind === 'bluffer') lines += '<div class="xia-line">质疑牌给 P' + ac.doubt + '（瞎掰人）→ <b>给对了</b>：大聪明 +1，P' + ac.doubt + ' -1。</div>';
-      else if (ac.doubtKind === 'honest') lines += '<div class="xia-line">质疑牌给 P' + ac.doubt + '（老实人）→ <b>给错了</b>：大聪明 -3，老实人不扣分。</div>';
-      else lines += '<div class="xia-line">质疑牌：本局未使用。</div>';
-      body = '<div class="xia-do"><b>主持人要做</b><span>请按实体题卡口头公布正确答案，并核对桌面身份与上面的得分。</span></div>'
-        + lines + '<div class="xia-sub">本局分数变动</div><div class="xia-scores">' + xiaScoresHtml(ac.delta) + '</div>';
+      body = '<div class="xia-do"><b>主持人要做</b><span>请按实体题卡口头公布正确答案，并按计分口径结算本局分数。</span></div>'
+        + '<div class="xia-sub">计分口径（难度 N 按大聪明口头宣布的难度）</div>'
+        + '<div class="xia-line">猜中老实人：大聪明与老实人（被指认者）各 +难度 N。</div>'
+        + '<div class="xia-line">指到瞎掰人：被指认的瞎掰人 +难度 N。</div>'
+        + '<div class="xia-line">质疑牌给到瞎掰人：大聪明 +1、该瞎掰人 -1。</div>'
+        + '<div class="xia-line">质疑牌给到老实人：大聪明 -3、老实人不扣。</div>'
+        + '<div class="xia-line">不使用质疑牌：不加不减。</div>';
       var isLast = S.xiaRound >= total;
       ctrl = isLast
         ? '<button class="play-btn" id="xiaSettle">打满 ' + total + ' 轮 → 查看最终结算</button>'
@@ -2452,30 +2371,9 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       return xiaShell('本局结算', body, ctrl);
     }
     if (S.xiaPhase === 'settle') {
-      var order = seats.slice().sort(function (a, b) { return (S.xiaScores[b] || 0) - (S.xiaScores[a] || 0) || a - b; });
-      var top = S.xiaScores[order[0]] || 0;
-      var winners = order.filter(function (s) { return (S.xiaScores[s] || 0) === top; });
-      var rankH = '<div class="xia-rank">', prevScore = null, rankNo = 0;
-      for (var k = 0; k < order.length; k++) {
-        var s = order[k], sc = S.xiaScores[s] || 0;
-        if (prevScore === null || sc !== prevScore) { rankNo = k + 1; prevScore = sc; }
-        rankH += '<div class="xia-rk' + (sc === top ? ' win' : '') + '"><span>第 ' + rankNo + ' 名</span><b>P' + s + '</b><span class="pts">' + sc + ' 分</span></div>';
-      }
-      rankH += '</div>';
-      var histH = '<div class="xia-hist">';
-      for (var h = 0; h < S.xiaHistory.length; h++) {
-        var hr = S.xiaHistory[h], ds = [];
-        for (var si = 0; si < seats.length; si++) { var sd = hr.delta[seats[si]] || 0; if (sd) ds.push('P' + seats[si] + ' ' + (sd > 0 ? '+' : '') + sd); }
-        histH += '<div class="hrow"><b>第 ' + hr.round + ' 轮</b> 大聪明P' + hr.host + ' / 难度' + hr.n
-          + ' / 指认P' + hr.accused + (hr.accuseKind === 'honest' ? '中' : '错')
-          + (hr.doubt ? (' / 质疑P' + hr.doubt + (hr.doubtKind === 'bluffer' ? '对' : (hr.doubtKind === 'honest' ? '错' : ''))) : ' / 无质疑')
-          + ' → ' + (ds.length ? ds.join('、') : '无加减') + '</div>';
-      }
-      histH += '</div>';
-      body = '<div class="xia-winner">' + (winners.length > 1 ? '并列赢家：' : '赢家：') + winners.map(function (s) { return 'P' + s; }).join('、') + '（' + top + ' 分）</div>'
-        + '<div class="xia-line">共打满 <b>' + S.xiaHistory.length + ' / ' + total + '</b> 轮（' + S.xiaCount + ' 人，每人当大聪明 ' + xiaPerHost(S.xiaCount) + ' 次；开局每人 3 分）。</div>'
-        + '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div><div class="xia-sub">总分排名</div>' + rankH + '</div><div><div class="xia-sub">每局得分记录</div>' + histH + '</div></div>';
-      ctrl = '<button class="play-btn" id="xiaRestart">重开一局（清空分数与轮次）</button>';
+      body = '<div class="xia-do"><b>主持人要做</b><span>请按桌面记分公布最终赢家与名次，再重开一局或结束。</span></div>'
+        + '<div class="xia-line">共打满 <b>' + S.xiaRound + ' / ' + total + '</b> 轮（' + S.xiaCount + ' 人，每人当大聪明 ' + xiaPerHost(S.xiaCount) + ' 次；开局每人 3 分）。</div>';
+      ctrl = '<button class="play-btn" id="xiaRestart">重开一局（清空轮次）</button>';
       return xiaShell('最终结算', body, ctrl);
     }
     return xiaShell('瞎掰王', '<div class="xia-line">当前没有进行中的环节。</div>', '');
@@ -2511,16 +2409,15 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       h += '<div class="pick-grid"><button class="pick-btn go" disabled><b>无法开始</b><span>请先把人数调到 3–9 人</span></button></div></div>';
       return h;
     }
-    h += '<div class="xia-scores" style="margin-bottom:8px">' + xiaScoresHtml() + '</div>';
     h += '<div class="pick-grid">';
     if (S.xiaFinished) {
-      h += '<button class="pick-btn go" id="xiaViewSettle" data-xia-resume="1"><b>查看最终结算</b><span>共 ' + total + ' 轮已打满 · 总分排名与赢家</span></button>'
-        + '<button class="pick-btn" id="xiaRestart2" data-xia-restart="1"><b>重开一局</b><span>清空分数与轮次，回到第 1 轮</span></button>';
+      h += '<button class="pick-btn go" id="xiaViewSettle" data-xia-resume="1"><b>查看最终结算</b><span>共 ' + total + ' 轮已打满 · 回到最终结算</span></button>'
+        + '<button class="pick-btn" id="xiaRestart2" data-xia-restart="1"><b>重开一局</b><span>清空轮次，回到第 1 轮</span></button>';
     } else if (S.xiaPhase === 'idle') {
       h += '<button class="pick-btn go" id="xiaStart" data-xia-start="1"><b>开始第 1 轮</b><span>' + (teach ? '教学模式' : '播报模式') + ' · X01' + (teach ? 'T' : 'B') + ' 身份确认 → 共 ' + total + ' 轮</span></button>';
     } else {
       h += '<button class="pick-btn go" id="xiaResume" data-xia-resume="1"><b>继续当前局 · ' + esc(xiaRoundLabel()) + '</b><span>回到当前环节</span></button>'
-        + '<button class="pick-btn" id="xiaRestart2" data-xia-restart="1"><b>重开一局</b><span>清空分数与轮次</span></button>';
+        + '<button class="pick-btn" id="xiaRestart2" data-xia-restart="1"><b>重开一局</b><span>清空轮次</span></button>';
     }
     h += '</div></div>';
     return h;
@@ -3331,35 +3228,14 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       if (t.disabled) return;
       S.xiaPhase = 'difficulty'; renderPlayer(); renderStage(); return;
     }
-    if (t.dataset.xiaDiff) {
-      S.xiaDifficulty = parseInt(t.dataset.xiaDiff, 10);
+    if (t.id === 'xiaToQuestion' || t.dataset.xiaTo === 'question') {
       S.xiaPhase = 'question'; renderPlayer(); renderStage(); return;
     }
     if (t.id === 'xiaToAnswer' || t.dataset.xiaTo === 'answer') {
       loadSeg(xiaId('X02'), true); return;
     }
-    if (t.dataset.xiaAccuse) {
-      var acc = parseInt(t.dataset.xiaAccuse, 10);
-      if (S.xiaAccuse !== acc) { S.xiaAccuse = acc; S.xiaAccuseKind = null; }
-      renderPlayer(); renderStage(); return;
-    }
-    if (t.dataset.xiaAccuseKind) {
-      S.xiaAccuseKind = t.dataset.xiaAccuseKind === 'honest' ? 'honest' : 'bluffer';
-      renderPlayer(); renderStage(); return;
-    }
-    if (t.dataset.xiaDoubt) {
-      var dv = parseInt(t.dataset.xiaDoubt, 10);
-      var nd = dv > 0 ? dv : null;
-      if (S.xiaDoubt !== nd) { S.xiaDoubt = nd; S.xiaDoubtKind = null; }
-      renderPlayer(); renderStage(); return;
-    }
-    if (t.dataset.xiaDoubtKind) {
-      S.xiaDoubtKind = t.dataset.xiaDoubtKind === 'honest' ? 'honest' : 'bluffer';
-      renderPlayer(); renderStage(); return;
-    }
-    if (t.id === 'xiaAccuseConfirm') {
-      if (t.disabled || !S.xiaAccuse || !S.xiaAccuseKind || (S.xiaDoubt && !S.xiaDoubtKind)) return;
-      xiaSettleRound(); return;
+    if (t.id === 'xiaAccuseDone' || t.dataset.xiaTo === 'result') {
+      S.xiaPhase = 'result'; renderPlayer(); renderStage(); return;
     }
     if (t.id === 'xiaNextRound') { xiaNextRound(); return; }
     if (t.id === 'xiaSettle') {

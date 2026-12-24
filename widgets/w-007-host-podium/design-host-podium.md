@@ -197,3 +197,15 @@
 - 实测：`.tmp\w007r70-xbw-host-verify.mjs` 两档 1440×900 / 1920×1080 **56/56 PASS**（`.tmp\w007r70-xbw-host-verify.log`）：5 人 10 轮从第 1 轮真打到最终结算，逐轮核对主持提示/无身份答案/难度/计时/发言顺序/指认报入/计分/换人换题/重开；两档主持视角每一步 `stage scrollHeight<=clientHeight` 一屏不滚动；0 报错 0 404。
 - 截图（各 2 档共 28 张）：`F:\ai\zhuoyou\.screenshots\w007r70_xbw_host_{01_config,02_x01_roles,03_identity_prompt,04_difficulty,05_question,06_x02_answer_script,07_countdown,08_x02e_flip,09_x03_talk,10_accuse_empty,11_accuse_filled,12_result,13_settle,14_count10_warn}_{1440x900,1920x1080}.png`。
 - 未 commit、未 push、未改 `pwa\precache.js`。
+
+### 2026-12-24 23:20 瞎掰王再改纯指令流程（难度 / 指认 / 质疑牌只念文案，不点选、不记人选、不记分）
+
+- 触发：用户原话（经上级会话转达）「页面让主持人/玩家在网页里点选本该线下完成的动作……『① 大聪明指认了一位玩家（必选）』下面一排 P2–P6 圆形按钮……『③ 质疑牌给谁（可不给）』下面『不给质疑牌 / P2 / P3 / P4 / P5 / P6』按钮，另外『本轮难度 3』那里的选难度控件同理……网页只负责念出『请让大聪明指认一位玩家』『请把质疑牌交给某位玩家』这种指令，不记录人选、不让人在软件里点。」只改瞎掰王这三处交互，阿瓦隆未动。
+- 难度（`design-host-podium.html`）：三张难度卡由 `<button data-xia-diff>` 改静态 `<div class="xia-diff">`（文案 / 尺寸 / 配色不变，去掉 `cursor:pointer` 与 hover），提示改「`大聪明 P1` 请口头宣布本局难度；选完后请换一张新题卡放到桌上。」，新增推进按钮 `#xiaToQuestion`「难度宣布完 → 题卡与提示」；题卡页不再显示「本轮难度 N」，改「按大聪明口头宣布的难度给类别提示」并列出三档提示口径（沿用 `xiaDiffHint(1/2/3)` 原文）。
+- 指认与质疑牌：删 `xiaSeatChips` / `data-xia-accuse` / `data-xia-accuse-kind` / `data-xia-doubt` / `data-xia-doubt-kind` / `#xiaAccuseHint` / `#xiaAccuseConfirm`，改纯指令文案「① 请让大聪明指认一位玩家（必选）」「② 请把质疑牌交给某位玩家（可不给）」+ 两段现场核对说明 + 推进按钮 `#xiaAccuseDone`「指认与质疑完成 → 本局结算」。
+- 计分口径：页面不再按人选记分——删 `xiaSettleRound`、`xiaScoresHtml`、`xiaSeats()`、`S.xiaDifficulty/xiaAccuse/xiaAccuseKind/xiaDoubt/xiaDoubtKind/xiaRoundDelta/xiaHistory/xiaScores`、对应事件分支与 `.xia-cards/.xia-seat/.xia-scores/.xia-sc/.xia-hist/.xia-rank/.xia-rk/.xia-winner` 样式；本局结算只出主持提示「请按实体题卡口头公布正确答案，并按计分口径结算本局分数。」与五条计分口径（猜中老实人 大聪明与老实人各 +难度 N / 指到瞎掰人 被指认的瞎掰人 +难度 N / 质疑牌给到瞎掰人 大聪明 +1、该瞎掰人 -1 / 给到老实人 大聪明 -3、老实人不扣 / 不使用质疑牌 不加不减）；最终结算删「赢家 / 总分排名 / 每局得分记录」，保留「共打满 10 / 10 轮（5 人，每人当大聪明 2 次；开局每人 3 分）。」+ 主持提示 +「重开一局（清空轮次）」；控制台去掉分数区，副标题改「共 N 轮已打满 · 回到最终结算」「清空轮次」。
+- 保留不动：X01/X02/X02E/X03 台词与音频、10 人提示、总局数、倒计时 10/20/30、默认口吻、BGM/音效、阿瓦隆全部区块。
+- 定档 / 流程表 / 对账：`.tmp\w007-gen-flowspec.js` 同步瞎掰王第八节 → 重生成 `host-podium-flow-spec.md` 与 `data\host-podium-flow-spec.js`；`.tmp\w007-flowdoc.mjs` 重生成 `flow-hosting-script.md`；`verify-flow-reconcile.js` 瞎掰王主持流程 20 条按新交互重写（总数仍 715、条数不变）→ `host-podium-flow-reconcile.md` **715/715**（未记录 5 条不变；前两次复跑各有 1 条阿瓦隆音频计时类断言偶发不过，第三次全过，与本次改动无关）。
+- 实测：`.tmp\w007r72-xbw-host.mjs` 两档 1440×900 / 1920×1080 **52/52 PASS**（`.tmp\w007r72_xbw_local-result.json`）：10 轮全程 `[data-xia-diff]` / `button.xia-diff` / `[data-xia-accuse]` / `[data-xia-doubt]` / `.xia-seat` / `.xia-cards` 均为 0，`#stage button` 无 `P2–P6` 文本，`S` 无难度 / 指认 / 质疑牌 / 分数 / 历史字段，三类提示口径齐全、全程无答案上屏、每步一屏不滚动、0 报错。
+- 截图（各 2 档共 28 张）：`.screenshots\w007r72_xbw_local_{01_config,02_x01_roles,03_identity_prompt,04_difficulty,05_question,06_x02_answer_script,07_countdown,08_x02e_flip,09_x03_talk,10_accuse_instruction,11_result,12_round2_roles,13_settle,14_count10_warn}_{1440x900,1920x1080}.png`。
+- 未 commit、未 push、未改 `pwa\precache.js`。

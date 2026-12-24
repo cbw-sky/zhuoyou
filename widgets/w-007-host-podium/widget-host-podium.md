@@ -668,3 +668,10 @@ window.HOST_PODIUM_DATA = {
 - 改法：`data\host-podium-data.js` X 段加 `hostAct`（发身份牌/给老实人看答案后收回/翻回题卡/轮流解释追问）并改 X01 act、X02E 手动；`design-host-podium.html` 删逐个点开身份/盖回、倒计时页答案、结算身份/答案列表与随机角色/题卡状态，改纯主持流程：身份牌提示 → 选难度 1/2/3 → 题卡与提示（换新题卡、按难度给类别提示，不显示题面/答案）→ X02 播完点下一步才计时（10/20/30 秒，页面只显示提示与秒数）→ X02E 手动翻回题卡 → X03 轮流解释与追问 → 指认老实人与质疑牌（主持核对实体身份牌点选报入，计分口径不变）→ 本局结算 → 换人换题 → 最终结算/重开清态；保留总局数、10 人提示、口吻、BGM/音效。
 - 定档/对账：`host-podium-flow-spec.md` / `data\host-podium-flow-spec.js` 加第八节瞎掰王定档；`flow-hosting-script.md` 重生成；`verify-flow-reconcile.js` 增 56 条瞎掰王对账，`host-podium-flow-reconcile.md` **715/715**（原 659 + 56）。
 - 实测：`.tmp\w007r70-xbw-host-verify.mjs` 两档 56/56（`.tmp\w007r70-xbw-host-verify.log`，一屏不滚动、0 报错）；截图 28 张 `.screenshots\w007r70_xbw_host_*_{1440x900,1920x1080}.png`。未 commit / 未 push / 未改 `pwa\precache.js`。
+
+### 2026-12-24 23:20 瞎掰王再改纯指令流程（难度 / 指认 / 质疑牌无点选、不记人选、不记分）
+
+- 用户口径（上级会话转达）：难度口头定、大聪明在桌上指认、玩家递质疑牌；网页只念「请让大聪明指认一位玩家」「请把质疑牌交给某位玩家」这类指令，不记录人选、不让人在软件里点。只改瞎掰王。
+- 改法：`design-host-podium.html` 三张难度卡改静态 `div.xia-diff` + 新增 `#xiaToQuestion` 推进按钮；题卡页不再显示「本轮难度 N」改列三档提示口径；指认 / 质疑牌面板删 `data-xia-accuse* / data-xia-doubt* / xiaSeatChips / #xiaAccuseConfirm` 改两段指令文案 + `#xiaAccuseDone` 推进按钮；删 `xiaSettleRound`、`xiaScoresHtml`、`xiaSeats()`、`S.xiaDifficulty/xiaAccuse/xiaDoubt/xiaScores/xiaHistory/xiaRoundDelta` 与分数 / 排名 / 记录 DOM 及样式；本局结算只出五条计分口径，最终结算保留轮次汇总 +「重开一局（清空轮次）」；`data\host-podium-data.js` 只改规则注释。X01/X02/X02E/X03 台词音频、总局数、10 人提示、倒计时、口吻、BGM/音效、阿瓦隆未动。
+- 定档 / 对账：`host-podium-flow-spec.md` / `data\host-podium-flow-spec.js` / `flow-hosting-script.md` 重生成；`verify-flow-reconcile.js` 瞎掰王主持流程 20 条重写，`host-podium-flow-reconcile.md` **715/715**。
+- 实测：`.tmp\w007r72-xbw-host.mjs` 两档 52/52（`.tmp\w007r72_xbw_local-result.json`）、0 报错、每步一屏不滚动；线上实测见下一条上线记录。截图 `.screenshots\w007r72_xbw_local_*_{1440x900,1920x1080}.png`。
