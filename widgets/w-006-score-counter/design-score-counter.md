@@ -143,3 +143,12 @@
 - 尺寸随新框体收口：桌面子区高度变成 `100dvh - 225px` 后，卡片宽改 `min(440px, 30vw, calc(50vh - 130px))`（1440×900 = 320px、1920×1080 = 410px；8 人侧列上下卡间距 0.5×桌面高 > 卡宽，左右不叠）；7 / 8 人选游戏时卡片不再放大（`data-count="7|8"`），`--card-h = 0.34×卡宽 + 20px` 含 10px 九宫格边框；`edgeInset()` 按卡片实测高度把上 / 下长边内缩（默认 12%，带快捷行时自动加到 ~13.6%–14%，不贴边）。
 - 新增控件：顶栏 `#lockBtn`（锁形 SVG + 文案「锁定」/「已锁定」，`aria-pressed`）与设定面板底部 `#lockHint`（仅锁定态显示「已锁定：解锁后才能改分、拖动或改设定」）；锁定态 `.app.locked` 时右上控件不再淡出。
 - 响应式：≤900 / ≤640 / max-height≤520 三档按比例缩框与卡片；844×390、390×844 两档实测 4 人 / 8 人 / 4 人卡卡颂无出界、无重叠、卡内不溢出。
+
+## 十七、v1.6b 界面回退原版 + 背景换 `ui/计分器背景.png`（2026-12-25 00:2x）
+
+- 触发：用户反馈上一版把启动页整套外壳搬进计分器——顶部 logo（`icon/计分器.png`）、返回键（`常用/btn_03_arrow_left_green.png`）、蓝色桌面框（`1ui_12_frame_blue.png`）、黄色座位卡框 / 面板框（`1ui_13_frame_yellow.png`）、星标（`1ui_21_star_pink.png`）、暖纸 `.btn` 与切图加减键，原版都没有；要求以替换前的原版（`1b6a76c`）为准恢复界面元素与布局，只把背景换成 `F:\ai\zhuoyou\ui\计分器背景.png`。
+- 界面回退：CSS 与 DOM 整份回到 `1b6a76c`——`.desk > main.table#table` 深蓝半透明大桌、四边 12 吸附点、`.seat-card` 毛玻璃座位卡、左上 SVG 返回键、右上圆形设定键、`.setting` 深色浮层、`.score-step` CSS `−`/`+`、`--card-w:min(440px,30vw,calc(50vh - 22px))` 原尺寸与按边旋转 0°/−90°/180°/90°；`body` 原 CSS 渐变 / 六边形底纹 / 暗角整段移除，只留 `background:#0a0d24 url("../../ui/计分器背景.png") center center / cover no-repeat`。页面上无 logo、无 topbar、无 `.app`、无 `border-image`、无星标、无 `<img>`、无新增按钮文字。
+- 锁定键低调保留：`#lockBtn` 用与设定键同一套 `.corner-btn.tool-btn` 圆形图标按钮，挂在 `.corner-top-right` 内设定键正下方（`.corner-top-right` 改 `flex-direction:column`，横向占位仍是原版 44px，不压 8 人右列上卡）；未锁定 `opacity:.72`，锁定态金色点亮 + `aria-pressed="true"` + title/aria 改「已锁定：点一下解锁」；闲置变淡沿用原版 `.table.idle .corner-top-right{opacity:.3}`，锁定态 `.table.locked .corner-top-right{opacity:1}` 不淡出。
+- 保留的修复逻辑（沿用 v1.6，未随界面回退）：`STORE_KEY="zhuoyou.w006.score.v1"` 本机存档与刷新恢复、拖动 >10px（`DRAG_START`）才启动并抬手吸附回正、`repairSeats()` 只补缺不重排与 `normalizeSeatsForCount()` 仅改人数收口、`usesGameRing()` 仅 ≤6 人有游戏走 6 点环（7/8 人走 12 点环、切游戏 0 异常）、`#lockBtn` + `applyLockStateUI()` 真拦截（`disabled` / `readOnly` + 全部处理函数判 `locked` return，锁定态持久化）。
+- 为 7/8 人游戏模式保留的两条尺寸规则（不新增界面元素）：`.table.game-on[data-count="7"|"8"]` 卡宽 `max(160px,min(320px,calc(33vw - 60px),calc(50vh - 140px)))`（`max-height:520px` 档 `max(120px,min(240px,calc(28vw - 24px),calc(50vh - 96px)))`），让 12 点环卡片不压角落控件；禁用态与 `.table.locked` 光标样式。
+- 未动：计分规则、步长档位、上限 999999、阈值口径、全部文案（含设定面板 / 规则折叠 / aria / placeholder）、锚点百分比、`pwa\precache.js` 与 `ZHUOYOU_VERSION`。
