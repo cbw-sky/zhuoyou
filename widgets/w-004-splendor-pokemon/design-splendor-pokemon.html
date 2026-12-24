@@ -38,7 +38,7 @@
   }
   body::before{
     content:"";position:fixed;inset:0;z-index:-2;
-    background:url("../../assets/splendor-pokemon/desk-background.png") center/cover no-repeat;
+    background:url("../../ui/baokemeng/桌布.png") center/100% 100% no-repeat;
   }
   body::after{
     content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
@@ -211,14 +211,16 @@
     width:calc(var(--card-w) * .128);height:calc(var(--card-w) * .145);flex:0 0 auto;
     display:grid;place-items:center;padding:0;
     border-radius:calc(var(--card-w) * .0399);
-    border:1px solid rgba(165,185,255,.22);
-    background:rgba(255,255,255,.07);
-    color:#e6ebff;
+    border:0;
+    background:center/contain no-repeat;
+    color:transparent;
     font-family:var(--num-font);font-size:calc(var(--card-w) * .0805);line-height:1;
     cursor:pointer;
-    transition:background .16s ease,border-color .16s ease,transform .12s ease;
+    transition:filter .16s ease,transform .12s ease;
   }
-  .score-step:hover{background:rgba(255,255,255,.15);border-color:rgba(200,215,255,.4)}
+  .score-line .score-step:first-child{background-image:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集3_image2/10_红色圆形减号.png")}
+  .score-line .score-step:last-child{background-image:url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集3_image2/11_绿色圆形加号.png")}
+  .score-step:hover{filter:brightness(1.08)}
   .score-step:active{transform:scale(.93)}
   .score{
     flex:1;min-width:0;width:100%;
@@ -509,6 +511,35 @@
   }
   @media (max-width:640px){
     .num-style{right:19px;top:70px;width:252px}
+  }
+
+  /* ==================== 宝可梦面板九宫格边框（设定面板外框，原像素 1:1、边块按可拉伸边界延展） ==================== */
+  .num-style{isolation:isolate}
+  .num-style::before{
+    content:"";position:absolute;inset:-26px -26px -30px -30px;z-index:-1;pointer-events:none;
+    background-repeat:no-repeat;
+    background-image:
+      url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/23_面板_左上角.png"),
+      url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/25_面板_右上角.png"),
+      url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/29_面板_左下角.png"),
+      url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/31_面板_右下角.png"),
+      url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/24_面板_上边.png"),
+      url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/30_面板_下边.png"),
+      url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/26_面板_左边.png"),
+      url("../../ui/baokemeng/宝可梦UI图集切图_20261224/图集1_image/28_面板_右边.png");
+    background-position:
+      0 0,100% 0,0 100%,100% 100%,
+      40px 0,40px 100%,0 40px,100% 40px;
+    background-size:
+      40px 40px,40px 40px,40px 40px,40px 40px,
+      calc(100% - 80px) 40px,calc(100% - 80px) 40px,
+      40px calc(100% - 80px),40px calc(100% - 80px);
+  }
+  @media (max-width:900px){
+    .num-style::before{right:-22px}
+  }
+  @media (max-width:640px){
+    .num-style::before{right:-19px}
   }
 
   /* ==================== 调试台（仅 ?view=debug） ==================== */
@@ -932,24 +963,24 @@
 
   /* ---------- 分数 ---------- */
   var reached18Played = [false, false, false, false];
-  var audioCtx = null;
-  var activeTones = [];
+  var activeAudios = [];
   var pendingBallTimers = [];
+  /* 音效：用 ui/baokemeng 下项目现有三个 wav，原文件不改，按点击按需懒加载 */
+  var SFX_FILES = {
+    plus: "../../ui/baokemeng/精灵球加.wav",
+    minus: "../../ui/baokemeng/精灵球减.wav",
+    reached: "../../ui/baokemeng/分数达标.wav"
+  };
+  var SFX = {};
 
-  /* 立刻静音：停掉所有还在响 / 排队的振荡器、清掉待响定时器、关掉 AudioContext */
+  /* 立刻静音：停掉所有还在响的音效、清掉待响的球防抖定时器 */
   function silenceAudio(){
     pendingBallTimers.forEach(function(id){ clearTimeout(id); });
     pendingBallTimers.length = 0;
-    activeTones.forEach(function(tone){
-      try { tone.osc.stop(); } catch (error) {}
-      try { tone.osc.disconnect(); } catch (error) {}
-      try { tone.gain.disconnect(); } catch (error) {}
+    activeAudios.forEach(function(audio){
+      try { audio.pause(); audio.currentTime = 0; } catch (error) {}
     });
-    activeTones.length = 0;
-    if (audioCtx) {
-      try { audioCtx.close(); } catch (error) {}
-      audioCtx = null;
-    }
+    activeAudios.length = 0;
   }
   function pageQuiet(){ return document.hidden || document.visibilityState !== "visible"; }
   window.addEventListener("pagehide", silenceAudio);
@@ -960,64 +991,36 @@
     if (document.hidden) silenceAudio();
   });
 
-  function ensureAudio(){
-    if (pageQuiet()) return null;
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    if (!audioCtx) audioCtx = new AC();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    return audioCtx;
-  }
-
-  function playTone(freq, delay, duration, volume, type){
+  function playSfx(name){
     if (pageQuiet()) return;
-    var ctx = ensureAudio();
-    if (!ctx) return;
-    var start = ctx.currentTime + delay;
-    var osc = ctx.createOscillator();
-    var gain = ctx.createGain();
-    osc.type = type || "sine";
-    osc.frequency.setValueAtTime(freq, start);
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(volume, start + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    var tone = { osc: osc, gain: gain };
-    activeTones.push(tone);
-    osc.onended = function(){
-      var at = activeTones.indexOf(tone);
-      if (at >= 0) activeTones.splice(at, 1);
-      try { osc.disconnect(); } catch (error) {}
-      try { gain.disconnect(); } catch (error) {}
-    };
-    osc.start(start);
-    osc.stop(start + duration + 0.02);
+    var item = SFX[name];
+    if (!item) {
+      item = SFX[name] = new Audio(encodeURI(SFX_FILES[name]));
+      item.preload = "auto";
+      item.addEventListener("ended", function(){
+        var at = activeAudios.indexOf(item);
+        if (at >= 0) activeAudios.splice(at, 1);
+      });
+    }
+    try {
+      item.pause();
+      item.currentTime = 0;
+      if (activeAudios.indexOf(item) < 0) activeAudios.push(item);
+      var played = item.play();
+      if (played && played.catch) played.catch(function(){});
+    } catch (error) {}
   }
 
-  /* 音效音量基准：主持台阿瓦隆 click.wav（峰值 0.453 / 最大 50ms RMS 0.096，2026-12-24 实测） */
   function playScoreSound(delta){
-    if (delta > 0) {
-      playTone(760, 0, 0.055, 0.43, "triangle");
-      playTone(1020, 0.045, 0.05, 0.27, "triangle");
-    } else {
-      playTone(540, 0, 0.055, 0.42, "triangle");
-      playTone(400, 0.045, 0.06, 0.27, "triangle");
-    }
+    playSfx(delta > 0 ? "plus" : "minus");
   }
 
   function playReachedSound(){
-    playTone(880, 0, 0.09, 0.36, "sine");
-    playTone(1108.7, 0.075, 0.11, 0.32, "sine");
-    playTone(1318.5, 0.16, 0.16, 0.27, "sine");
+    playSfx("reached");
   }
 
   function playBallSound(delta){
-    if (delta > 0) {
-      playTone(1320, 0, 0.03, 0.45, "sine");
-    } else {
-      playTone(880, 0, 0.03, 0.44, "sine");
-    }
+    playSfx(delta > 0 ? "plus" : "minus");
   }
 
   function setScore(index, value){
