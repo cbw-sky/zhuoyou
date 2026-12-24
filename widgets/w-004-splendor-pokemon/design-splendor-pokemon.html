@@ -33,18 +33,8 @@
     margin:0;
     font-family:var(--font);
     color:var(--ink);
-    background:#070a1a;
+    background:#070a1a url("../../ui/baokemeng/桌布.png") center/cover no-repeat;
     overflow:hidden;
-  }
-  body::before{
-    content:"";position:fixed;inset:0;z-index:-2;
-    background:url("../../ui/baokemeng/桌布.png") center/100% 100% no-repeat;
-  }
-  body::after{
-    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-    background:
-      radial-gradient(120% 92% at 50% 40%, transparent 40%, rgba(2,4,14,.62) 100%),
-      linear-gradient(180deg, rgba(6,8,24,.4) 0%, rgba(6,8,24,.52) 48%, rgba(4,6,18,.78) 100%);
   }
 
   .desk{
@@ -1048,17 +1038,19 @@
 
   /* ---------- 分数 ---------- */
   var reached18Played = [false, false, false, false];
+  var audioCtx = null;
+  var activeTones = [];
   var activeAudios = [];
   var pendingBallTimers = [];
-  /* 音效：用 ui/baokemeng 下项目现有三个 wav，原文件不改，按点击按需懒加载 */
+  /* 精灵球 / 到 18 分音效：用 ui/baokemeng 下项目现有 wav，原文件不改，按点击按需懒加载 */
   var SFX_FILES = {
-    plus: "../../ui/baokemeng/精灵球加.wav",
-    minus: "../../ui/baokemeng/精灵球减.wav",
+    ballPlus: "../../ui/baokemeng/精灵球加.wav",
+    ballMinus: "../../ui/baokemeng/精灵球减.wav",
     reached: "../../ui/baokemeng/分数达标.wav"
   };
   var SFX = {};
 
-  /* 立刻静音：停掉所有还在响的音效、清掉待响的球防抖定时器 */
+  /* 立刻静音：停掉所有还在响的音效 / 振荡器、清掉待响的球防抖定时器、关掉 AudioContext */
   function silenceAudio(){
     pendingBallTimers.forEach(function(id){ clearTimeout(id); });
     pendingBallTimers.length = 0;
@@ -1066,6 +1058,16 @@
       try { audio.pause(); audio.currentTime = 0; } catch (error) {}
     });
     activeAudios.length = 0;
+    activeTones.forEach(function(tone){
+      try { tone.osc.stop(); } catch (error) {}
+      try { tone.osc.disconnect(); } catch (error) {}
+      try { tone.gain.disconnect(); } catch (error) {}
+    });
+    activeTones.length = 0;
+    if (audioCtx) {
+      try { audioCtx.close(); } catch (error) {}
+      audioCtx = null;
+    }
   }
   function pageQuiet(){ return document.hidden || document.visibilityState !== "visible"; }
   window.addEventListener("pagehide", silenceAudio);
@@ -1075,6 +1077,41 @@
   document.addEventListener("visibilitychange", function(){
     if (document.hidden) silenceAudio();
   });
+
+  function ensureAudio(){
+    if (pageQuiet()) return null;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playTone(freq, delay, duration, volume, type){
+    if (pageQuiet()) return;
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var start = ctx.currentTime + delay;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(volume, start + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    var tone = { osc: osc, gain: gain };
+    activeTones.push(tone);
+    osc.onended = function(){
+      var at = activeTones.indexOf(tone);
+      if (at >= 0) activeTones.splice(at, 1);
+      try { osc.disconnect(); } catch (error) {}
+      try { gain.disconnect(); } catch (error) {}
+    };
+    osc.start(start);
+    osc.stop(start + duration + 0.02);
+  }
 
   function playSfx(name){
     if (pageQuiet()) return;
@@ -1096,8 +1133,15 @@
     } catch (error) {}
   }
 
+  /* 加减分按钮恢复原合成音效；音量基准：主持台阿瓦隆 click.wav（峰值 0.453 / 最大 50ms RMS 0.096，2026-12-24 实测） */
   function playScoreSound(delta){
-    playSfx(delta > 0 ? "plus" : "minus");
+    if (delta > 0) {
+      playTone(760, 0, 0.055, 0.43, "triangle");
+      playTone(1020, 0.045, 0.05, 0.27, "triangle");
+    } else {
+      playTone(540, 0, 0.055, 0.42, "triangle");
+      playTone(400, 0.045, 0.06, 0.27, "triangle");
+    }
   }
 
   function playReachedSound(){
@@ -1105,7 +1149,7 @@
   }
 
   function playBallSound(delta){
-    playSfx(delta > 0 ? "plus" : "minus");
+    playSfx(delta > 0 ? "ballPlus" : "ballMinus");
   }
 
   /* ---------- 数字切图 ---------- */
