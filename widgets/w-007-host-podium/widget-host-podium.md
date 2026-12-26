@@ -696,3 +696,10 @@ window.HOST_PODIUM_DATA = {
 - 倒计时：`renderSteps()` 去掉 `秒<small>老实人看答案</small>` 里的 `<small>`；`.step[data-step="cd"] .chip` 加 `min-width:135.9219px`，三档外框 135.9219×36.0000 与 x/y、1024 下换行位置逐项不变。
 - 阿瓦隆：`body[data-theme="avalon"] .step[data-step="board"] .chip` 左右 padding 改 12.046875/11.953125、`[data-step="mode"]` 改 9.171875/8.828125（和不变，取自 1/64 网格）；线上三档 ink−内窗 dx 由 −0.027~−0.203 收到 +0.020/−0.014/−0.034 与 +0.037/+0.009/−0.031，外框宽度/x 坐标与改前逐项相等；dy 未动（版本行 −0.26、普通档 +0.235）。人数行与改前一致。
 - 线上：blob `cbb649add6697a2ebc02b05d07d4d1b0caafe4b2`、commit `a6795e61b69e38f613e20588998cada73c639a58`、Pages 01:33:58 更新后 SHA256 `CB116E0FCDB610E64EE17E32A8C638DFDCEF911A1E0BEB0804077059FC1BE776`（206,401 B），线上直连复测同指标；0 报错；`verify-flow-reconcile.js` 718/718（干净 HEAD worktree）。证据 `.tmp\w007r76-chip-measure.mjs`、`.screenshots\w007r76_before\`、`.screenshots\w007r76_after\`、`w007r76_compare_*_3x.png`。
+
+
+### 2026-12-27 02:43 配置页行间空白修复 + 瞎掰王新台词与节奏（commit 57b37ab）
+
+- 一、阿瓦隆配置页：「版本」行与「默认口吻」行之间空白 48px → 7px。根因 `.steps` 第 1 行右列人数 7 颗在 1024–1360 宽换两行撑高行轨 34→75px，把第 2 行默认口吻推下 41px；L466-477 加 `@media (min-width:1024px)` 把默认口吻放回左列第 2 行、人数跨两行，口吻 chips nowrap；胶囊 / 文案 / 人数行位置尺寸不动，<1024 不动。本地 / 线上 1024×768 / 1194×834 / 1440×900 / 1920×1080 四档均 7.000px。
+- 二、瞎掰王：台词按用户逐字稿重录 6 句（L075–L080）+ 读秒 L081–L085；X01T/X01B 同一套「现在请所有人闭眼。（3 秒）」「老实人请睁眼，并在指定时间内查看题目背后的说明，你需要用自己的话来如实描述这个词的意思，答案不要念出来。（无）」，念完直进倒计时；X02E 翻牌「请老实人把题卡翻回去放在桌面上。（5 秒）」；X03T 教学 2 句、X03B 播报 1 句；发言念完展示五条记分规则 + 唯一「进行下一步」。标秒停顿从本句开始起算、`无` 不停、无固定 8 秒 / 不拿音频播完当起点；倒计时数字环与文字分栏不压字；删「主持人要做」小字与多余按钮（播放中 0 按钮、交互屏仅 1 个）。
+- 同步 / 验证：`host-podium-flow-spec.md` / `data\host-podium-flow-spec.js`（v2026-12-27-v1，8 步）、`flow-hosting-script.md`、`verify-flow-reconcile.js` **720/720**（对账改时间戳 Chrome profile + bypass SW，修掉固定 profile 旧 SW 缓存假失败）；本地 / 线上教学 + 播报各走一轮 0 报错 0 失败请求；多视口倒计时交叠 0 / 溢出 0 / 按钮数正确。commit `57b37ab` 已推 main，线上关键文件字节 / SHA256 = 提交 blob，`pwa\precache.js` 未动（U-277）。

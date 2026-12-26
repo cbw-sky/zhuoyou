@@ -1555,3 +1555,28 @@
 - 处理：并挂 `ScriptProcessorNode(2048,2,2)`（输出写 0 经 0 增益接 destination，不占主链、不改音色）逐块记录真实输出峰值；循环回绕 / 暂停改为注入页面内 20ms 采样的 `spinTrace`，一次读取。改后每根手指（含第 1 根）块峰值均 0.2842，与离线口径一致；跳转回绕、揭晓 pause 时序全部测到。
 - 预防 / 验收：短音（<0.5s）或需要精确时序（play/pause/回绕）的音频实测不得只靠主线程定时轮询 Analyser / CDP 轮询；必须用音频块级采样（ScriptProcessor 或 AudioWorklet / OfflineAudioContext 离线口径）交叉核对；离线 `decodeAudioData` 口径管响度，运行时块采样管「是否真出声 / 峰值 / 停得干不干净」，两者数值应一致。
 - 证据位置：`F:\ai\zhuoyou\.tmp\w002v6-sfx-audit.mjs`、`.tmp\w002v6-local-result.txt`、`.tmp\w002v6-online-result.txt`、`F:\ai\zhuoyou\widgets\w-002-start-player\design-start-player.html`（commit `9ed8765`）、验收 ZY-155、总坑 P-533、总验收 Z-104。
+
+
+## PIT-0164 配置页「版本」与「默认口吻」两行之间多出 48px 空白：不是空容器 / margin，是右列「人数」换两行撑高共享 grid 第 1 行（2026-12-27 W-007）
+
+- 现象：W-007 阿瓦隆配置页在 1024×768 / 1194×834 下，左列「版本」（标准版 / 官方推荐 / 导演剪辑版）与下方「默认口吻」（新手 / 普通 / 老手）之间空出 48px（用户说「大概一行多的高度」），1440/1920 宽却是正常 7px；DOM 里 `#steps` 只有 board / count / mode 三个子项，无空容器、无写死 margin/padding。
+- 根因：`.steps` 是两列 grid 共用行轨，第 1 行左「版本」高 34px、右「人数」7 颗在 1024–1360 宽放不下一行（`.chips` 默认 `flex-wrap:wrap`）换两行 → 第 1 行行高被撑成 75px；`mode` 用 `grid-area:2/1/3/3` 排第 2 行，被整行推下 41px，视觉上就是版本行下方空白。并非最近删行留下占位。
+- 处理：`design-host-podium.html` L466-477 新增 `@media (min-width:1024px)`：`body[data-view="config"] .step[data-step="count"]{grid-area:1/2/3/3}`（人数跨两行、自身 x/y/尺寸不变）、`.step[data-step="mode"]{grid-area:2/1/3/2}`（回左列第 2 行、x 仍从同一列起点算，胶囊 x/宽/高不变）、`.step[data-step="mode"] .chips{flex-wrap:nowrap}`（1024 下口吻三颗横向溢出 32.6px 到列间空白，距右侧人数第二行仍 65px，不重叠）。<1024 保持原排法。
+- 预防 / 验收：遇到「两块之间莫名空白」先量 `.steps` 的 `gridTemplateRows`、row-gap 与每个子项 rect，再查是否相邻列换行撑高共享行轨；不要先猜空容器 / margin / padding，更不许用负 margin 硬凑。验收必须量「上行底 → 下行顶」实际 px，并逐颗对比所有胶囊 rect（x/y/宽/高）确认只有目标行整体上移、人数行与其它胶囊零变化，三档 + 基准 1194×834 + 1024×768 全测。
+- 证据位置：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html` L466-477；`.tmp\w007r77_gap_probe.mjs`、`.tmp\w007r77_gap_local_before.json` / `w007r77_gap_local_after1.json` / `w007r77_gap_online_after_fix2.json`；截图 `.screenshots\w007r77_config_after_fix2\config_online_1024x768.png`。
+
+## PIT-0165 瞎掰王停顿用固定 8 秒 / auto 值并拿音频播完当起点 → 节奏与台词标注脱节（2026-12-27 W-007）
+
+- 现象：W-007 瞎掰王上一版把停顿写成 `auto: 8 / auto: 3 / auto: 5`，全都等整段最后一句音频 `ended` 后才开始计时；用户指定 `台词（暂停 X 秒）` 标注（闭眼 3 秒、翻牌 5 秒、其余「无」）后，出现固定 8 秒与脚本标注不符、标「无」的句子仍等空档、整段播完才起算的问题（另有倒计时数字/文字相压、页面残留「主持人要做」小字与多余按钮）。
+- 根因：把「段级 auto 停留」当成逐句停顿，而且计时锚点绑在音频 `ended` 事件上；没有「标秒的停顿从本句开始起算」这层语义；界面沿用旧「主持人要做」块与上一步/播放/下一步/选阶段/工具等冗余控件。
+- 处理：`data/host-podium-data.js` 给每句写 `p:[3,0]` / `[5]` / `[0,0]` / `[]`（「无」=0），去掉 xia 的 `auto`、`hostAct`、`tip`；`design-host-podium.html` 在 `playLine` 里为瞎掰王标秒句从本句开始起计时（`clearLineTimer / xiaAdvanceLine`，音频比标注长时不截断、等音频播完再走），「无」= 不额外停、音频播完直接接下一句；`finishSegment` 改为 X01→直进倒计时、X02E→X03、X03→停住展示记分规则 +「进行下一步」；删除 `.xia-do` 与多余流程按钮，重录 6 句新音频。
+- 预防 / 验收：凡「停顿 X 秒」需求先确认写进数据的是逐句 `p[i]`（不是段级 auto），并确认起点是本句开始显示/播放而非音频播完；验收同时量「本句开始 → 下一句开始 / 下一环节」日志时间差（本地 3005ms / 5011ms）与「无」句紧跟音频结束（10525ms≈10.44s），并断言播放中 0 按钮、交互屏仅 1 个必要按钮、全文无「主持人要做」。
+- 证据位置：`F:\ai\zhuoyou\widgets\w-007-host-podium\data\host-podium-data.js` L474-503、`design-host-podium.html` L1554-1601 / L2376-2415 / L2484-2560；`.tmp\w007r77_xia_probe.mjs` 本地 `w007r77_xia_local_local2.json` / 线上 `w007r77_xia_online_online2.json`；`verify-flow-reconcile.js` 720/720。
+
+## PIT-0166 对账 / 自动化用固定 Chrome user-data-dir 残留旧 Service Worker 缓存 → 读到旧页面旧数据（2026-12-27 W-007）
+
+- 现象：本轮改完瞎掰王后台账，首轮跑出 675/720，失败项里 `window.HOST_PODIUM_DATA` / `W007_LINES` 还是旧台词（X01T 旧 3 句、X02T 仍在）、页面按钮也是旧版；但磁盘文件与本地浏览器实测都是新版。
+- 根因：`verify-flow-reconcile.js` 把 Chrome `--user-data-dir` 固定为 `F:\ai\zhuoyou\.screenshots\.tmp-cdp-w007recon`（12-26 起沿用），该目录 `Default\Service Worker\CacheStorage` 残留旧版 PWA 预缓存；页面被 SW 用旧 HTML / data / lines.js 响应，对账测的是旧版。
+- 处理：`verify-flow-reconcile.js` L8-10 改为每次运行新建 `.tmp\w007-recon-chrome-<Date.now()>` 配置目录；L46-47 加 `Network.enable` + `Network.setBypassServiceWorker({bypass:true})`；重跑 720/720。
+- 预防 / 验收：所有无头 Chrome 对账 / 探针使用本次唯一 `user-data-dir`（带时间戳）并在 CDP 层 bypass ServiceWorker / 清缓存；发现页面数据与磁盘源码不一致时先查 SW 缓存和 profile 路径，不要改断言迁就旧版。
+- 证据位置：`F:\ai\zhuoyou\widgets\w-007-host-podium\verify-flow-reconcile.js` L8-10 / L46-47；`.tmp\w007r77_reconcile.log`；`.screenshots\.tmp-cdp-w007recon\Default\Service Worker\CacheStorage`（旧 profile 残留现场，未删）。
