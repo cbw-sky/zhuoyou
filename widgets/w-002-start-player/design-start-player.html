@@ -15,12 +15,13 @@
 <meta name="apple-mobile-web-app-title" content="桌游小工具" />
 <script src="../../pwa/register.js" defer></script>
 <!--
-  W-002 随机起始玩家 · 整屏按压版 v5.2
+  W-002 随机起始玩家 · 整屏按压版 v5.3
   - 只有一种模式，2–8 人由右上角人数控件选择，上限 8 人；按所选人数人齐才算全员按到位。
   - 打开只显示一行「请所有玩家把手指放在屏幕上」。
   - 第 1 根手指放上即显示计数 n / 所选人数，原文保留，计数放在下方。
   - 人齐（手指数 = 所选人数）才进入防误触缓冲（1500ms，期间手指数变化即中止回到等待）→ 自动进入随机。
   - 光圈在各手指真实落点之间随机跳动、越跳越慢，停住时赢家圆牌复用原 .win 动画（不另画）。
+  - 音效（ui/qishiwanjia 三件套，打开即预加载）：每根手指落下响一次 / 随机跳转循环播放、揭晓立即停 / 揭晓响确认音。
 -->
 <style>
 :root{
@@ -349,10 +350,11 @@ body::before{
 
 <script>
 /* ============================================================
-   W-002 随机起始玩家 · 整屏按压版 v5.2
+   W-002 随机起始玩家 · 整屏按压版 v5.3
    - 只有一种模式：2–8 人同时把手指放到屏幕上，人数由右上角人数控件选择
    - 第 1 根手指落下显示 n / 所选人数；人齐（fingers.size === count）视为全员就位 → 1500ms 防误触缓冲 → 自动随机
    - 随机：光圈在各手指真实落点之间随机跳动、越跳越慢，停住那一刻赢家圆牌复用原 .win 动画
+   - 音效（v5.3）：手指落下 / 随机跳转循环（揭晓立即停）/ 揭晓确认音，三件套打开即预加载
    ============================================================ */
 
 const COLORS = [
@@ -504,6 +506,7 @@ function startSpin(){
   clearFlowTimers();
   if(fingers.size !== count){ setPhase('waiting'); renderAll(); return; }
   setPhase('spin');
+  playSpinSfx();
   spinTicks = 0;
   spinCandidates = [...fingers.values()];
   let cur = spinCandidates[Math.floor(Math.random() * spinCandidates.length)];
@@ -532,16 +535,18 @@ function startSpin(){
 function finishSpin(winner){
   clearFlowTimers();
   if(phase !== 'spin') return;
+  stopSpinSfx();
   hideRing();
   winnerIdx = winner.idx;
   setPhase('reveal');
   renderAll();
+  playConfirmSfx();
   log(`REVEAL winner=${winnerIdx + 1} ticks=${spinTicks}`, 'ok');
-  chime();
 }
 
 function resetGame(){
   clearFlowTimers();
+  stopSpinSfx();
   hideRing();
   fingers.clear();
   winnerIdx = null;
@@ -567,6 +572,7 @@ function onPointerDown(e){
   fingers.set(e.pointerId, {pointerId: e.pointerId, idx: fingers.size, x, y});
   reindex();
   setPhase('waiting');
+  playFingerSfx();
   log(`FINGER_DOWN n=${fingers.size} (${fingers.size}/${count})`, '');
   renderAll();
   if(fingers.size === count) enterBuffer();
@@ -629,28 +635,133 @@ document.addEventListener('pointerdown', (e)=>{
   if(!countMenu.hidden && !countCtl.contains(e.target)) setMenuOpen(false);
 });
 
-/* ---------- 揭晓提示音（沿用原四音上行琶音） ---------- */
-let audioCtx = null;
-function chime(){
+/* ---------- 音效：卡牌风三件套（ui/qishiwanjia，打开页面即预加载，不等按下才拉文件） ----------
+   1) 手指放到屏幕_卡牌风.wav：每根被计数的手指落下那一刻响一次，多指依次落下依次响（8 个声部轮转，互不打断）
+   2) 随机跳转过程_卡牌风_v2.wav：进入 spin 起循环播放，揭晓那一刻立即 pause + currentTime=0（无拖尾）
+   3) 确认起始玩家_卡牌风.wav：揭晓那一刻响一次（取代原四音上行琶音合成音）
+   音量基准：主持台阿瓦隆 click.wav（峰值 0.453 / 最大 50ms RMS 0.0957）；
+   实测（Chrome decodeAudioData 48000Hz，与 Z-061 同口径）：
+     finger  ×0.6  → 峰值 0.284 / 最大 50ms RMS 0.0944（-20.5 dB，基准 -20.4 dB）
+     spin    ×0.45 → 峰值 0.213 / 最大 50ms RMS 0.0886（-21.1 dB）
+     confirm ×0.35 → 峰值 0.201 / 最大 50ms RMS 0.0968（-20.3 dB）
+   增益走 WebAudio 链路：MediaElementSource → GainNode → WaveShaper 软限幅（|x|≤0.95 直通、不削波）；
+   iPad/Safari 会忽略 HTMLAudioElement.volume（Z-062）；file:// 下 MediaElementSource 会静音，退回 element.volume（Z-075）。 */
+const SFX_SRC = {
+  finger:  '../../ui/qishiwanjia/手指放到屏幕_卡牌风.wav',
+  spin:    '../../ui/qishiwanjia/随机跳转过程_卡牌风_v2.wav',
+  confirm: '../../ui/qishiwanjia/确认起始玩家_卡牌风.wav'
+};
+const SFX_GAIN = { finger: 0.6, spin: 0.45, confirm: 0.35 };
+let sfxCtx = null, sfxLimiter = null;
+const sfxFingerVoices = [];
+const sfxSpin = { el: null, routed: false };
+const sfxConfirm = { el: null, routed: false };
+let sfxFingerIdx = 0;
+
+function ensureSfxChain(){
+  if(location.protocol === 'file:') return null;   // file:// 下 MediaElementSource 会被污染成静音
+  if(sfxCtx){
+    if(sfxCtx.state === 'suspended') sfxCtx.resume().catch(()=>{});
+    return sfxCtx;
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return null;
   try{
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if(audioCtx.state === 'suspended') audioCtx.resume();
-    const t0 = audioCtx.currentTime;
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, i)=>{
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = 'sine'; o.frequency.value = f;
-      const t = t0 + i * 0.085;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.16, t + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
-      o.connect(g).connect(audioCtx.destination);
-      o.start(t); o.stop(t + 0.55);
-    });
+    const ctx = new AC();
+    const shaper = ctx.createWaveShaper();
+    const N = 4096, curve = new Float32Array(N), k = 0.95;
+    for(let i = 0; i < N; i++){
+      const x = (i / (N - 1)) * 2 - 1, a = Math.abs(x);
+      curve[i] = Math.sign(x) * (a <= k ? a : k + (1 - k) * Math.tanh((a - k) / (1 - k)));
+    }
+    shaper.curve = curve;
+    shaper.oversample = 'none';
+    shaper.connect(ctx.destination);
+    sfxCtx = ctx;
+    sfxLimiter = shaper;
+    if(ctx.state === 'suspended') ctx.resume().catch(()=>{});
+    return ctx;
+  }catch(_){
+    sfxCtx = null; sfxLimiter = null; return null;
+  }
+}
+function routeVoice(v, gainValue){
+  if(v.routed) return;
+  v.routed = true;
+  const ctx = ensureSfxChain();
+  if(ctx && sfxLimiter){
+    try{
+      v.el.volume = 1;
+      const src = ctx.createMediaElementSource(v.el);
+      const gain = ctx.createGain();
+      gain.gain.value = gainValue;
+      src.connect(gain).connect(sfxLimiter);
+      return;
+    }catch(_){}
+  }
+  try{ v.el.volume = Math.min(1, gainValue); }catch(_){}
+}
+function makeSfxEl(src){
+  const el = new Audio(encodeURI(src));
+  el.preload = 'auto';
+  try{ el.load(); }catch(_){}
+  return el;
+}
+function preloadSfx(){
+  for(let i = 0; i < MAX_PLAYERS; i++){
+    sfxFingerVoices.push({ el: makeSfxEl(SFX_SRC.finger), routed: false });
+  }
+  sfxSpin.el = makeSfxEl(SFX_SRC.spin);
+  sfxSpin.el.loop = true;
+  sfxConfirm.el = makeSfxEl(SFX_SRC.confirm);
+}
+function playFingerSfx(){
+  try{
+    const v = sfxFingerVoices[sfxFingerIdx++ % sfxFingerVoices.length];
+    if(!v) return;
+    routeVoice(v, SFX_GAIN.finger);
+    v.el.pause();
+    v.el.currentTime = 0;
+    const p = v.el.play();
+    if(p && p.catch) p.catch(()=>{});
   }catch(_){}
+}
+function playSpinSfx(){
+  try{
+    if(!sfxSpin.el) return;
+    routeVoice(sfxSpin, SFX_GAIN.spin);
+    sfxSpin.el.loop = true;
+    sfxSpin.el.currentTime = 0;
+    const p = sfxSpin.el.play();
+    if(p && p.catch) p.catch(()=>{});
+  }catch(_){}
+}
+function stopSpinSfx(){
+  try{
+    if(!sfxSpin.el) return;
+    sfxSpin.el.pause();
+    sfxSpin.el.currentTime = 0;
+  }catch(_){}
+}
+function playConfirmSfx(){
+  try{
+    if(!sfxConfirm.el) return;
+    routeVoice(sfxConfirm, SFX_GAIN.confirm);
+    sfxConfirm.el.pause();
+    sfxConfirm.el.currentTime = 0;
+    const p = sfxConfirm.el.play();
+    if(p && p.catch) p.catch(()=>{});
+  }catch(_){}
+}
+function stopAllSfx(){
+  stopSpinSfx();
+  try{ if(sfxConfirm.el){ sfxConfirm.el.pause(); sfxConfirm.el.currentTime = 0; } }catch(_){}
+  sfxFingerVoices.forEach(v=>{ try{ v.el.pause(); v.el.currentTime = 0; }catch(_){} });
 }
 window.addEventListener('pagehide', clearFlowTimers);
 window.addEventListener('beforeunload', clearFlowTimers);
+window.addEventListener('pagehide', stopAllSfx);
+window.addEventListener('beforeunload', stopAllSfx);
 
 /* ---------- 调试窗口 ---------- */
 const dbg = document.getElementById('dbg');
@@ -690,6 +801,8 @@ fiAgain.addEventListener('click', ()=>{
 
 /* ---------- 启动 ---------- */
 buildCountOptions();
+/* 预载三件套音效（手指落下 / 随机跳转循环 / 揭晓确认） */
+preloadSfx();
 /* 预载 1–8 号圆牌切图，手指落下立刻显示编号 */
 NUM_PLATE.slice(1, MAX_PLAYERS + 1).forEach((name)=>{
   const img = new Image();
