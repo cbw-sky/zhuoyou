@@ -435,6 +435,15 @@ body[data-theme="pick"] .pickcard .pc-go{
 .step{display:flex;align-items:baseline;gap:10px;min-width:0}
 .step .chip{display:inline-block;text-align:center;vertical-align:middle;line-height:34px}
 body[data-theme="xbw"] .step .chip{line-height:20px}
+/* 2026-12-27 阿瓦隆胶囊文字垂直居中（只动阿瓦隆皮肤；瞎掰王胶囊是对称 8px 九宫格边框，文字已在内容盒正中）：
+ * 阿瓦隆胶囊底图 bar-small.png（254×92）按 100%×100% 拉伸，量源图 alpha 得透明内窗 y=21.37–68.60（第 22–67 行全透，
+ * 上/下沿各 1px 抗锯齿）；换算到 34px 高：内窗 y=7.90–25.35，内窗中心 16.625px，比按钮几何中心 17px 高 0.375px。
+ * 原来 padding 上下为 0 + line-height 34px，文字按整个 34px 盒居中，落点比内窗中心低 0.375px（普通档再低 0.5px）。
+ * 改法：内容盒按内窗做，上下 padding 8.375 / 9.125（内窗中心 16.625，内容盒高 16.5；height 仍 34px，外框尺寸与左右 padding 不动）；
+ * 行盒基线在 Chrome 里按整像素台阶落位（实测 line-height 16.95→18.0px 两侧基线差 1px），
+ * line-height 取 17.5px 落在基线偏 13px 的稳定台阶中间：主字墨心 = 8.375 + 13 − 5 = 16.375（−0.25），
+ * 说明小字「只有第 1 段教学」墨底低 1px → 普通档墨心 16.875（+0.25），所有档字形中心都在内容盒中心 ±0.25px。 */
+body[data-theme="avalon"] .step .chip{padding-top:8.375px;padding-bottom:9.125px;line-height:17.5px}
 .step[data-step="board"]{grid-area:1/1}
 .step[data-step="count"]{grid-area:1/2}
 .step[data-step="mode"]{grid-area:2/1/3/3}
@@ -921,6 +930,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
   .tb-title em{display:none}
   .stage-chip{height:30px;font-size:11px;padding:0 9px}
   .chip{height:32px;padding:0 11px;font-size:12px}
+  body[data-theme="avalon"] .step .chip{padding-top:7.4px;padding-bottom:8.1px;line-height:16.45px}
   .req,.opt{min-height:34px;font-size:12px}
 }
 </style>
