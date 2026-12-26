@@ -169,3 +169,14 @@
 - 配色：卡底 8 色深色 `rgba` 按「正文对比度 10:1（卡下实测底色均值 #181819）」逐色解出 alpha：朱红 .71 / 湖蓝 .60 / 松绿 .55 / 琥珀 .68 / 鸢尾 .66 / 洋红 .65 / 青碧 .59 / 橘橙 .55；名字 = 原名字色提亮 20% 白（`#ffc1bf` `#b0e2ff` `#aef0c0` `#eddb7c` `#e1c9ff` `#ffc0f7` `#99f0f4` `#ffd9a7`）；`PLAYER_COLORS` 精简为 `{c, bg}`。
 - 实测：本地两档 126/126、线上 114/114；postcheck 本地 / 线上各 56/56（名字中位底 ≥7.04 / 最亮像素 ≥5.95，正文 ≥9.43 / ≥8.09，面板 12.4 / 9.59，ΔE ≥0.497）；原生 1:1 四角块 100% 逐像素一致，页面角块 MAE 8.3~40.8 远优于拉伸参照 36~85；全页 computed border-radius 除圆点全 0、clip-path 0 条；DOM 170 元素 / 文案 / 4 与 8 人锚点与 cea0929 一致；锁定 / 刷新 / 点击 / 8 人布局全过。截图 `.screenshots\w006-frame-redo\` 与 `w006-frame-redo-online\`。
 - 未动：文案、计分规则、步长、阈值、999999、人数档位、8 人布局锚点、锁定键与真拦截、`pwa\precache.js`、`ZHUOYOU_VERSION`；提交号与线上记录见 `wiki_桌游\README.md` 2026-12-25 01:58 条。
+
+
+## 二十、v1.9 锁定键只锁卡片位置 + 拉斯维加斯快捷加分一排（2026-12-26 19:43）
+
+- 触发：跨会话任务令 W-006 改两件事：① 顶栏锁定键锁错对象——用户没让锁数字按钮，锁定后分数加减与快捷加分必须照常可用，只锁会挪位置或重排的东西（拖动座位、切人数、切游戏、步长 / 阈值设定）；② 拉斯维加斯也要有卡下方快捷加分按钮，一排 `+3万 / +4万 / +5万 / +7万 / +9万`。其余（三款游戏计分规则、上限 999999、既有文案、锚点、尺寸配色）不动。
+- 锁定语义：`applyLockStateUI()` 不再对 `.score` 设 `readOnly`、不再 disable `.score-step` / `.quick-btn`；`setScore()`、加减键点击、分数输入 / 失焦、快捷按钮点击全部去掉 `locked` 拦截。仍保留拦截：`onDown()` / `onUp()` / `placeSeat()`（拖座位）、`setPlayerCount()` / `countSeg`（切人数）、`setGame()` / `gameChips`（切游戏）、`setStep()` / `stepChips` / `customStep` / `customApply`（步长）、`setThreshold()` / `thresholdInput`（阈值）；对应设定控件继续 `disabled`。锁定键 `title` / `aria-label` 改为「锁定卡片位置（加减分照常可用）」/「锁定卡片位置（防止拖动和重排）」，锁定态仍「已锁定：点一下解锁」。
+- 拉斯维加斯快捷行：`GAMES.lasvegas.quick` 5 档 `{ pts:30000/40000/50000/70000/90000, label:"+3万"…"+9万", name:"3 万"…"9 万" }`；`renderQuickRow()` 支持 `entry.label`（无 label 仍拼 `"+" + pts`，花砖 / 卡卡颂文案不变）。`.table[data-game="lasvegas"] .quick-row` 桌面 `repeat(5,minmax(0,1fr))` 一排；`≤700px` 窄卡改 `repeat(3,minmax(0,1fr))`（3+2 两行，避免 5 行竖排把卡片撑高压到角落控件）；按钮字号 `max(16px, .062×卡宽)`（≤700 档 `max(12px, .11×卡宽)`、高 `max(44px, .155×卡宽)`），不折行不溢出。
+- 未动：`GAMES.lasvegas.rules` 文案、步长默认 10000、上限 999999、花砖 / 卡卡颂快捷分档与样式、落座环 / 卡片尺寸 / 配色 / 锚点、`pwa\precache.js` 与 `ZHUOYOU_VERSION`（U-277）。
+- 实测：`.tmp\w006-lock-vegas\audit.mjs` 本地两档 + 844×390 / 390×844 **230/230 PASS**（1440×900 102、1920×1080 102、844×390 13、390×844 13），线上直连 **218/218 PASS**（96/96、96/96、13/13、13/13），0 控制台报错 / 0 网络失败；两档桌面 4 人 / 8 人无重叠无出界、卡内不溢出、5 键同一行顶边一致、文字 `scrollWidth ≤ clientWidth`。844×390 拉斯维加斯卡高 133px 与既有花砖 / 卡卡颂一致（右上角 7.3×13.8px 交叠为改前既有现象，未扩大）；390×844 卡片 109.2×约 205px 不压角落控件。
+- 截图：`F:\ai\zhuoyou\.screenshots\w006-lock-vegas\`（20 张）与 `w006-lock-vegas-online\`（20 张）。
+- 技能：S-010 design-taste-frontend（范围克制 / 按钮只写 +N 万不新增装饰 / 实屏尺寸核验）、S-011 impeccable（context + craft-floor + detect：状态 / 对比度 / 窄屏适配核验；detect 仅报本页既有金色激活光晕与 10px 设定小字，本次未新增且按「其余不动」保留）。
