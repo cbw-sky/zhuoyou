@@ -1580,3 +1580,20 @@
 - 处理：`verify-flow-reconcile.js` L8-10 改为每次运行新建 `.tmp\w007-recon-chrome-<Date.now()>` 配置目录；L46-47 加 `Network.enable` + `Network.setBypassServiceWorker({bypass:true})`；重跑 720/720。
 - 预防 / 验收：所有无头 Chrome 对账 / 探针使用本次唯一 `user-data-dir`（带时间戳）并在 CDP 层 bypass ServiceWorker / 清缓存；发现页面数据与磁盘源码不一致时先查 SW 缓存和 profile 路径，不要改断言迁就旧版。
 - 证据位置：`F:\ai\zhuoyou\widgets\w-007-host-podium\verify-flow-reconcile.js` L8-10 / L46-47；`.tmp\w007r77_reconcile.log`；`.screenshots\.tmp-cdp-w007recon\Default\Service Worker\CacheStorage`（旧 profile 残留现场，未删）。
+
+
+## PIT-0167 「继续当前局 / 重回牌局」只切 mode 不回现场：离开时 stopAudio 清空 curId/lines → 点完空白播报页（2026-12-27 W-007）
+
+- 现象：W-007 瞎掰王准备页那颗「继续当前局 · 第 N 轮」（`#xiaResume` / `data-xia-resume="1"`）点了没反应：页面进了播报页却只显示「开局 · 第 1 轮 / 共 10 轮」「句 0 / 0」、没有台词、没有任何按钮（实测在 X01T 播放中按返回后点它，`S.curId=null`、`#stage` 0 颗流程按钮）。阿瓦隆准备页根本没有这颗入口。
+- 根因：点击处理只做 `S.mode='run'` + `renderPlayer()`，以为状态还在；但 `backBtn`（以及阿瓦隆 `panelBtn`）退出时 `stopAudio()` 把 `S.curId / S.lines / S.lineIdx / S.curLine` 清成 null，倒计时也 `stopCd()` 归零；恢复入口没有保存退出时的现场。
+- 处理：新增 `snapResume()`（`backBtn`；阿瓦隆 `panelBtn` 进入前）记录 `{curId, mode, wait, doneSeg, lineIdx, cdLeft, xiaPhase}`；新增 `resumeSegment(id, lineIdx)` 从退出那一句继续播、`resumeRun()` 按快照分支恢复（正在播的段 / 看答案倒计时按剩余秒数 `startCd(fromLeft)` / 已念完规则页 / 阿瓦隆 `wait=judge|hunt` 判定页 / 已播完段）；`resetXiaGame / resetNewGame / cfgNext / 自然结束 / 进下一轮` 清空 `S.resume`；阿瓦隆准备页 `.pick-grid` 第一位加同款 `pick-btn go` 的 `#avResume`。
+- 预防 / 验收：凡「继续 / 恢复 / 返回牌局」入口，验收必须实测「退出时场景 → 点入口 → 回到同一段 / 同一倒计时 / 同一判定并继续走」；只看到入口出现或 `mode==='run'` 不算通过；同时验「开新局 / 改配置后旧快照清空、不指回旧段」；两游戏共用同一 `snapResume / resumeRun` 口径，入口位置与样式对齐。
+- 证据位置：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html` `snapResume / resumeSegment / resumeRun / backBtn / panelBtn / panelHtml #avResume`；`.tmp\w007r78_resume_before.mjs`（改前复现：after-click-resume `cur:null`、btns: `[]`）；`.tmp\w007r78_verify.mjs` 本地 / 线上各 29/29；commit `dd6bc98`；`F:\ai\zhuoyou\验收条件.md` ZY-160。
+
+## PIT-0168 瞎掰王三页内容重复（发言规则页 / 指认页 / 本局结算页重复五条记分规则与推进）；删页要连数据与旧 id 一起清（2026-12-27 W-007）
+
+- 现象：W-007 瞎掰王一轮要走三屏重复内容：第 1 页发言阶段念完贴五条记分规则 +「进行下一步」；第 2 页指认老实人与质疑牌 +「指认与质疑完成 → 本局结算」；第 3 页本局结算又贴同样五条记分规则 +「大聪明传给左手边 → 第 2 轮（换身份牌与题卡）」，用户要来回点三次。
+- 根因：把「发言念完看规则」「指认指令」「本局结算」拆成三个 `S.xiaPhase` 屏（`talk` / `accuse` / `result`），规则文案 `xiaScoreRulesHtml()` 复用在两页，推进按钮拆成 `xiaTalkNext` / `xiaAccuseDone` / `xiaNextRound` / `xiaSettle` 四颗；流程定档数据 `host-podium-flow-spec.js` 也按两页单独列了 `accuse` / `result` 两步。
+- 处理：保留第 1 页（发言阶段 + 五条记分规则），底部按钮换 `id="xiaRoundNext"`「指认与质疑完成 → 本局结算」（末轮「打满 N 轮 → 查看最终结算」），点击一次 `xiaAdvanceRound()`＝结算 + 传给左手边 + 轮次 +1 + 换身份牌与题卡（末轮进最终结算）；整页删 `accuse` / `result` 分支、旧 id、旧文案与 `goNext` X03 分支；`.tmp\w007-gen-flowspec.js` 删 `accuse` / `result` 两步（8→6，v2026-12-27-v2）重生成 `data\host-podium-flow-spec.js` / `host-podium-flow-spec.md`，`.tmp\w007-flowdoc.mjs` 重生成 `flow-hosting-script.md`；逐条核对 `audio\manifest.json` / `lines.js`：X 段只有 X01T / X01B / X02E / X03T / X03B、85 句全被引用 0 孤儿，被删两页无独立音频可删；`verify-flow-reconcile.js` 同步删旧断言并加「旧 id / 旧文案 0 命中、`xiaRoundNext` 1 处」。
+- 预防 / 验收：删重复页面必须整页删 DOM / 脚本 / 文案 / 旧 id，并把数据文件（flow-spec）、generator、生成文档、对账脚本、台词 manifest 的死引用一起清；验收按「教学版、播报版各走一轮：只剩一页规则、一颗按钮、点一次直接进下一轮」实测，单按钮文案与动作同时核对，旧页面指令文案 0 命中。
+- 证据位置：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html` `xiaStageHtml / xiaPhaseHtml / xiaAdvanceRound`；`data\host-podium-flow-spec.js`；`verify-flow-reconcile.js` 718/718；`.tmp\w007r78_verify.mjs` 本地 / 线上各 29/29；commit `dd6bc98`；`F:\ai\zhuoyou\验收条件.md` ZY-159。
