@@ -15,11 +15,11 @@
 <meta name="apple-mobile-web-app-title" content="桌游小工具" />
 <script src="../../pwa/register.js" defer></script>
 <!--
-  W-002 随机起始玩家 · 整屏按压版 v5.0
-  - 只有一种模式，上限 8 名玩家，满 8 根才算全员按到位。
+  W-002 随机起始玩家 · 整屏按压版 v5.2
+  - 只有一种模式，2–8 人由右上角人数控件选择，上限 8 人；按所选人数人齐才算全员按到位。
   - 打开只显示一行「请所有玩家把手指放在屏幕上」。
-  - 第 1 根手指放上即显示计数 n / 8，原文保留，计数放在下方。
-  - 满 8 根（全员按到位）才进入防误触缓冲（1500ms，期间手指数变化即中止回到等待）→ 自动进入随机。
+  - 第 1 根手指放上即显示计数 n / 所选人数，原文保留，计数放在下方。
+  - 人齐（手指数 = 所选人数）才进入防误触缓冲（1500ms，期间手指数变化即中止回到等待）→ 自动进入随机。
   - 光圈在各手指真实落点之间随机跳动、越跳越慢，停住时赢家圆牌复用原 .win 动画（不另画）。
 -->
 <style>
@@ -47,7 +47,7 @@ body::before{
   background:rgba(14,17,22,.42);
 }
 
-/* ============ 左上返回 ============ */
+/* ============ 左上返回 / 右上人数按钮 ============ */
 .focus-back{
   position:fixed;top:16px;left:16px;z-index:9;display:grid;place-items:center;
   width:46px;height:46px;border-radius:14px;text-decoration:none;border:0;
@@ -56,6 +56,36 @@ body::before{
 }
 .focus-back:hover{filter:brightness(1.08)}
 .focus-back:active{transform:scale(.95)}
+
+.count-ctl{position:fixed;top:16px;right:16px;z-index:9;display:flex;flex-direction:column;align-items:flex-end;font-family:var(--font)}
+.count-btn{
+  height:46px;min-width:84px;padding:0 16px;border-radius:14px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  background:rgba(16,19,24,.74);border:1px solid rgba(255,244,226,.30);
+  color:#fff6e8;font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.4px;
+  box-shadow:0 10px 20px -12px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,246,230,.14);
+  transition:background .16s ease,border-color .16s ease,transform .14s ease;
+}
+.count-btn:hover{background:rgba(28,32,38,.88);border-color:rgba(255,244,226,.55)}
+.count-btn:active{transform:scale(.96)}
+.count-btn span{font-variant-numeric:tabular-nums}
+.count-menu{
+  position:absolute;top:calc(100% + 10px);right:0;width:222px;padding:10px;border-radius:16px;
+  background:rgba(13,16,20,.94);border:1px solid rgba(255,244,226,.24);
+  box-shadow:0 18px 36px -16px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,246,230,.10);
+  display:grid;grid-template-columns:repeat(4,44px);grid-auto-rows:44px;gap:8px;
+  overflow:visible;
+}
+.count-menu[hidden]{display:none}
+.count-opt{
+  width:44px;height:44px;border-radius:12px;cursor:pointer;font-family:inherit;
+  background:rgba(255,250,240,.08);border:1px solid rgba(255,244,226,.20);
+  color:#f2ece1;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;
+  transition:background .15s ease,color .15s ease,border-color .15s ease,transform .12s ease;
+}
+.count-opt:hover{background:rgba(255,250,240,.16);border-color:rgba(255,244,226,.40)}
+.count-opt:active{transform:scale(.95)}
+.count-opt.on{background:var(--gold);border-color:var(--gold);color:#1a1712}
 
 /* ============ 整屏圆角按键盘 ============ */
 .hold-stage{
@@ -251,6 +281,14 @@ body::before{
     <!-- 左上角返回启动页（单击直接返回） -->
     <a class="focus-back" id="focusBack" href="../../design/design-shell.html" title="返回启动页" aria-label="返回启动页"></a>
 
+    <!-- 右上角人数控件：只显示当前人数，点一下展开 2–8，选完收起 -->
+    <div class="count-ctl" id="countCtl">
+      <button class="count-btn" id="countBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="玩家人数">
+        <span id="countNow">3</span> 人
+      </button>
+      <div class="count-menu" id="countMenu" role="listbox" aria-label="选择玩家人数" hidden></div>
+    </div>
+
     <!-- 整屏按压区 -->
     <main class="arena">
       <section class="pad-wrap">
@@ -258,7 +296,7 @@ body::before{
           <button class="pad" id="pad" type="button" aria-label="按住区域">
             <span class="focus-inner" id="focusInner">
               <span class="fi-main" id="fiMain">请所有玩家把手指放在屏幕上</span>
-              <span class="fi-count is-off" id="fiCount"><b id="fiCountN">0</b><span class="fi-count-max"> / 8</span></span>
+              <span class="fi-count is-off" id="fiCount"><b id="fiCountN">0</b><span class="fi-count-max" id="fiCountMax"> / 3</span></span>
             </span>
           </button>
           <span class="finger-layer" id="fingerLayer" aria-hidden="true"></span>
@@ -287,7 +325,7 @@ body::before{
       <div class="dbg-card-title">运行状态 <span class="live"><i></i>LIVE</span></div>
       <div class="kv">
         <div><small>STATE</small><b class="accent" id="dbgState">IDLE</b></div>
-        <div><small>FINGERS</small><b id="dbgFingers">0 / 8</b></div>
+        <div><small>FINGERS</small><b id="dbgFingers">0 / 3</b></div>
         <div><small>WINNER</small><b id="dbgWinner">—</b></div>
         <div><small>SPIN TICKS</small><b id="dbgTicks">0</b></div>
       </div>
@@ -299,7 +337,7 @@ body::before{
         <button id="dbgReset" type="button" class="warn">重置到待开始</button>
         <button id="dbgClose2" type="button">关闭调试台</button>
       </div>
-      <div class="dbg-note">状态机：idle → waiting（计数，满 8 根）→ buffer（防误触缓冲 1500ms）→ spin（光圈跳动）→ reveal。</div>
+      <div class="dbg-note">状态机：idle → waiting（计数，满所选人数）→ buffer（防误触缓冲 1500ms）→ spin（光圈跳动）→ reveal。</div>
     </div>
 
     <div class="dbg-card">
@@ -311,9 +349,9 @@ body::before{
 
 <script>
 /* ============================================================
-   W-002 随机起始玩家 · 整屏按压版 v5.0
-   - 只有一种模式：最多 8 名玩家同时把手指放到屏幕上，满 8 根才算全员按到位
-   - 第 1 根手指落下显示 n / 8；满 8 根视为全员就位 → 1500ms 防误触缓冲 → 自动随机
+   W-002 随机起始玩家 · 整屏按压版 v5.2
+   - 只有一种模式：2–8 人同时把手指放到屏幕上，人数由右上角人数控件选择
+   - 第 1 根手指落下显示 n / 所选人数；人齐（fingers.size === count）视为全员就位 → 1500ms 防误触缓冲 → 自动随机
    - 随机：光圈在各手指真实落点之间随机跳动、越跳越慢，停住那一刻赢家圆牌复用原 .win 动画
    ============================================================ */
 
@@ -327,7 +365,10 @@ const COLORS = [
   {c:'#9b887a', d:'#998778', s:'#8e857c'},
   {c:'#77908d', d:'#758f8a', s:'#808886'}
 ];
-const MAX_PLAYERS = 8;
+const MIN_COUNT = 2;
+const MAX_COUNT = 8;
+const DEFAULT_COUNT = 3;
+const MAX_PLAYERS = MAX_COUNT;
 const BUFFER_MS = 1500;         // 全员就位后的防误触缓冲
 const SPIN_GAPS = [80, 100, 125, 155, 190, 235, 290, 360, 440];   // 光圈跳动间隔，越跳越慢（合计 1975ms）
 const CROWN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17.5h16M4.6 8.4l3.7 2.4 3.7-5 3.7 5 3.7-2.4-1.7 7.6H6.3L4.6 8.4Z"/></svg>';
@@ -340,10 +381,16 @@ const holdStage   = document.getElementById('holdStage');
 const fiMain      = document.getElementById('fiMain');
 const fiCount     = document.getElementById('fiCount');
 const fiCountN    = document.getElementById('fiCountN');
+const fiCountMax  = document.getElementById('fiCountMax');
 const fiAgain     = document.getElementById('fiAgain');
 const fingerLayer = document.getElementById('fingerLayer');
 const spotRing    = document.getElementById('spotRing');
+const countCtl    = document.getElementById('countCtl');
+const countBtn    = document.getElementById('countBtn');
+const countNow    = document.getElementById('countNow');
+const countMenu   = document.getElementById('countMenu');
 
+let count = DEFAULT_COUNT;
 let phase = 'idle';           // idle | waiting | buffer | spin | reveal
 let fingers = new Map();      // pointerId -> {pointerId, idx, x, y}
 let bufferTimer = 0;
@@ -375,6 +422,7 @@ function renderAll(){
   card.dataset.phase = phase;
   renderFocus();
   renderFingers();
+  renderCount();
   fiAgain.hidden = phase !== 'reveal';
   syncDebug();
 }
@@ -389,6 +437,16 @@ function renderFocus(){
     fiMain.textContent = PROMPT_TEXT;
     fiCount.classList.toggle('is-off', fingers.size === 0);
   }
+}
+
+function renderCount(){
+  countNow.textContent = String(count);
+  countMenu.querySelectorAll('.count-opt').forEach(b=>{
+    const on = parseInt(b.dataset.count, 10) === count;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  fiCountMax.textContent = ` / ${count}`;
 }
 
 /* 手指圆牌：位置来自真实按住点；揭晓时赢家加 .win（原动画），其余变暗 */
@@ -431,9 +489,9 @@ function hideRing(){
 }
 
 /* ---------- 流程 ---------- */
-/* 满 8 根（全员按到位）才进入 1500ms 防误触缓冲 */
+/* 人齐（手指数 = 所选人数）才进入 1500ms 防误触缓冲 */
 function enterBuffer(){
-  if(phase !== 'waiting' || fingers.size !== MAX_PLAYERS) return;
+  if(phase !== 'waiting' || fingers.size !== count) return;
   clearFlowTimers();
   setPhase('buffer');
   log(`BUFFER_START n=${fingers.size}`, 'warn');
@@ -444,7 +502,7 @@ function enterBuffer(){
 function startSpin(){
   if(phase !== 'buffer') return;
   clearFlowTimers();
-  if(fingers.size !== MAX_PLAYERS){ setPhase('waiting'); renderAll(); return; }
+  if(fingers.size !== count){ setPhase('waiting'); renderAll(); return; }
   setPhase('spin');
   spinTicks = 0;
   spinCandidates = [...fingers.values()];
@@ -500,6 +558,7 @@ function onPointerDown(e){
   if(e.target && e.target.closest && e.target.closest('#fiAgain')) return;
   if(fingers.has(e.pointerId)) return;
   if(fingers.size >= MAX_PLAYERS) return;
+  if(fingers.size >= count) return;
   e.preventDefault();
   clearFlowTimers();
   const r = holdStage.getBoundingClientRect();
@@ -508,9 +567,9 @@ function onPointerDown(e){
   fingers.set(e.pointerId, {pointerId: e.pointerId, idx: fingers.size, x, y});
   reindex();
   setPhase('waiting');
-  log(`FINGER_DOWN n=${fingers.size} (${fingers.size}/${MAX_PLAYERS})`, '');
+  log(`FINGER_DOWN n=${fingers.size} (${fingers.size}/${count})`, '');
   renderAll();
-  if(fingers.size === MAX_PLAYERS) enterBuffer();
+  if(fingers.size === count) enterBuffer();
 }
 
 function onPointerUp(e){
@@ -529,13 +588,46 @@ function onPointerUp(e){
   if(wasBuffer) log('BUFFER_CANCEL remove', 'warn');
   setPhase('waiting');
   renderAll();
-  log(`FINGER_UP n=${fingers.size} (${fingers.size}/${MAX_PLAYERS})`, '');
+  log(`FINGER_UP n=${fingers.size} (${fingers.size}/${count})`, '');
 }
 
 holdStage.addEventListener('pointerdown', onPointerDown);
 window.addEventListener('pointerup', onPointerUp);
 window.addEventListener('pointercancel', onPointerUp);
 holdStage.addEventListener('contextmenu', e=>e.preventDefault());
+
+/* ---------- 人数控件 ---------- */
+/* 选项由 MIN_COUNT–MAX_COUNT 统一生成，避免静态表格漏项或被截断 */
+function buildCountOptions(){
+  const html = [];
+  for(let n = MIN_COUNT; n <= MAX_COUNT; n++){
+    html.push(`<button class="count-opt" type="button" role="option" data-count="${n}">${n}</button>`);
+  }
+  countMenu.innerHTML = html.join('');
+}
+function setMenuOpen(open){
+  countMenu.hidden = !open;
+  countBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function setCount(n){
+  n = Math.max(MIN_COUNT, Math.min(MAX_COUNT, n));
+  count = n;
+  setMenuOpen(false);
+  resetGame();
+  log(`SET_COUNT n=${n}`, 'ok');
+}
+countBtn.addEventListener('click', ()=>{
+  setMenuOpen(countMenu.hidden);
+});
+countMenu.addEventListener('click', (e)=>{
+  const b = e.target.closest('.count-opt');
+  if(!b) return;
+  const n = parseInt(b.dataset.count, 10);
+  if(n >= MIN_COUNT && n <= MAX_COUNT) setCount(n);
+});
+document.addEventListener('pointerdown', (e)=>{
+  if(!countMenu.hidden && !countCtl.contains(e.target)) setMenuOpen(false);
+});
 
 /* ---------- 揭晓提示音（沿用原四音上行琶音） ---------- */
 let audioCtx = null;
@@ -568,7 +660,7 @@ document.getElementById('dbgClose').addEventListener('click', closeDbg);
 document.getElementById('dbgClose2').addEventListener('click', closeDbg);
 document.getElementById('dbgReset').addEventListener('click', resetGame);
 document.addEventListener('keydown', (e)=>{
-  if(e.key === 'Escape') closeDbg();
+  if(e.key === 'Escape'){ setMenuOpen(false); closeDbg(); }
 });
 
 function log(msg, kind){
@@ -585,7 +677,7 @@ function syncDebug(){
   const el = document.getElementById('dbgState');
   if(!el) return;
   el.textContent = phase.toUpperCase();
-  document.getElementById('dbgFingers').textContent = `${fingers.size} / ${MAX_PLAYERS}`;
+  document.getElementById('dbgFingers').textContent = `${fingers.size} / ${count}`;
   document.getElementById('dbgWinner').textContent = winnerIdx == null ? '—' : `${winnerIdx + 1} 号`;
   document.getElementById('dbgTicks').textContent = String(spinTicks);
 }
@@ -597,6 +689,7 @@ fiAgain.addEventListener('click', ()=>{
 });
 
 /* ---------- 启动 ---------- */
+buildCountOptions();
 /* 预载 1–8 号圆牌切图，手指落下立刻显示编号 */
 NUM_PLATE.slice(1, MAX_PLAYERS + 1).forEach((name)=>{
   const img = new Image();
