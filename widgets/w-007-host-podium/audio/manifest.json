@@ -1667,9 +1667,9 @@
     {
       "id": "L075",
       "file": "L075.mp3",
-      "duration": 7.632,
-      "size": 45792,
-      "chars": 32,
+      "duration": 2.232,
+      "size": 13392,
+      "chars": 8,
       "players": [
         4,
         5,
@@ -1685,14 +1685,14 @@
       "voiceLabel": "晓晓（多风格 · 最热门）",
       "speed": 1,
       "pitch": 1,
-      "text": "请每个人确认自己的身份。大聪明请亮明身份，你是这一轮唯一负责判断的人。"
+      "text": "现在请所有人闭眼。"
     },
     {
       "id": "L076",
       "file": "L076.mp3",
-      "duration": 6.6,
-      "size": 39600,
-      "chars": 26,
+      "duration": 10.32,
+      "size": 61920,
+      "chars": 48,
       "players": [
         4,
         5,
@@ -1708,14 +1708,14 @@
       "voiceLabel": "晓晓（多风格 · 最热门）",
       "speed": 1,
       "pitch": 1,
-      "text": "其余玩家中，有一位老实人，他知道正确答案；剩下的，都是瞎掰人。"
+      "text": "老实人请睁眼，并在指定时间内查看题目背后的说明，你需要用自己的话来如实描述这个词的意思，答案不要念出来。"
     },
     {
       "id": "L077",
       "file": "L077.mp3",
-      "duration": 3.36,
-      "size": 20160,
-      "chars": 13,
+      "duration": 3.744,
+      "size": 22464,
+      "chars": 15,
       "players": [
         4,
         5,
@@ -1731,14 +1731,14 @@
       "voiceLabel": "晓晓（多风格 · 最热门）",
       "speed": 1,
       "pitch": 1,
-      "text": "看清身份后，不要向任何人透露。"
+      "text": "请老实人把题卡翻回去放在桌面上。"
     },
     {
       "id": "L078",
       "file": "L078.mp3",
-      "duration": 3.552,
-      "size": 21312,
-      "chars": 13,
+      "duration": 10.44,
+      "size": 62640,
+      "chars": 42,
       "players": [
         4,
         5,
@@ -1749,19 +1749,19 @@
         10
       ],
       "when": "",
-      "phase": "xia",
+      "phase": "xtalk",
       "voice": "zh-CN-XiaoxiaoNeural",
       "voiceLabel": "晓晓（多风格 · 最热门）",
       "speed": 1,
       "pitch": 1,
-      "text": "请注意，身份牌只看自己那一张。"
+      "text": "所有人睁眼。现在进入发言阶段。老实人如实说出你看到的答案。瞎掰人编一个看起来足够合理的解释。"
     },
     {
       "id": "L079",
       "file": "L079.mp3",
-      "duration": 7.152,
-      "size": 42912,
-      "chars": 29,
+      "duration": 13.752,
+      "size": 82512,
+      "chars": 55,
       "players": [
         4,
         5,
@@ -1772,19 +1772,19 @@
         10
       ],
       "when": "",
-      "phase": "xia",
+      "phase": "xtalk",
       "voice": "zh-CN-XiaoxiaoNeural",
       "voiceLabel": "晓晓（多风格 · 最热门）",
       "speed": 1,
       "pitch": 1,
-      "text": "请看自己的身份牌：大聪明亮明身份，老实人待会看答案，其余人负责编。"
+      "text": "大聪明在听完所有发言后，指认出其中的老实人。发言中可以使用闭嘴卡打断发言。大聪明作出判断后，按屏幕上的记分规则进行记分。"
     },
     {
       "id": "L080",
       "file": "L080.mp3",
-      "duration": 1.968,
-      "size": 11808,
-      "chars": 7,
+      "duration": 5.952,
+      "size": 35712,
+      "chars": 21,
       "players": [
         4,
         5,
@@ -1795,269 +1795,16 @@
         10
       ],
       "when": "",
-      "phase": "xia",
+      "phase": "xtalk",
       "voice": "zh-CN-XiaoxiaoNeural",
       "voiceLabel": "晓晓（多风格 · 最热门）",
       "speed": 1,
       "pitch": 1,
-      "text": "看完不要说出来。"
+      "text": "所有人睁眼，进入发言阶段。请大聪明决定发言顺序。"
     },
     {
       "id": "L081",
       "file": "L081.mp3",
-      "duration": 9.168,
-      "size": 55008,
-      "chars": 34,
-      "players": [
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10
-      ],
-      "when": "",
-      "phase": "xia",
-      "voice": "zh-CN-XiaoxiaoNeural",
-      "voiceLabel": "晓晓（多风格 · 最热门）",
-      "speed": 1,
-      "pitch": 1,
-      "text": "现在请所有人闭眼。老实人，请睁开眼睛，查看题目背后的正确答案。记住它，然后闭眼。"
-    },
-    {
-      "id": "L082",
-      "file": "L082.mp3",
-      "duration": 3.024,
-      "size": 18144,
-      "chars": 11,
-      "players": [
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10
-      ],
-      "when": "",
-      "phase": "xia",
-      "voice": "zh-CN-XiaoxiaoNeural",
-      "voiceLabel": "晓晓（多风格 · 最热门）",
-      "speed": 1,
-      "pitch": 1,
-      "text": "其他人保持闭眼，不要偷看。"
-    },
-    {
-      "id": "L083",
-      "file": "L083.mp3",
-      "duration": 4.248,
-      "size": 25488,
-      "chars": 17,
-      "players": [
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10
-      ],
-      "when": "",
-      "phase": "xia",
-      "voice": "zh-CN-XiaoxiaoNeural",
-      "voiceLabel": "晓晓（多风格 · 最热门）",
-      "speed": 1,
-      "pitch": 1,
-      "text": "请注意，只有老实人睁眼，答案不要念出来。"
-    },
-    {
-      "id": "L084",
-      "file": "L084.mp3",
-      "duration": 3.024,
-      "size": 18144,
-      "chars": 11,
-      "players": [
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10
-      ],
-      "when": "",
-      "phase": "xia",
-      "voice": "zh-CN-XiaoxiaoNeural",
-      "voiceLabel": "晓晓（多风格 · 最热门）",
-      "speed": 1,
-      "pitch": 1,
-      "text": "所有人闭眼，老实人看答案。"
-    },
-    {
-      "id": "L085",
-      "file": "L085.mp3",
-      "duration": 4.944,
-      "size": 29664,
-      "chars": 19,
-      "players": [
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10
-      ],
-      "when": "",
-      "phase": "xia",
-      "voice": "zh-CN-XiaoxiaoNeural",
-      "voiceLabel": "晓晓（多风格 · 最热门）",
-      "speed": 1,
-      "pitch": 1,
-      "text": "看完答案，请把题卡翻回去，正面朝上放回桌上。"
-    },
-    {
-      "id": "L086",
-      "file": "L086.mp3",
-      "duration": 7.416,
-      "size": 44496,
-      "chars": 28,
-      "players": [
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10
-      ],
-      "when": "",
-      "phase": "xtalk",
-      "voice": "zh-CN-XiaoxiaoNeural",
-      "voiceLabel": "晓晓（多风格 · 最热门）",
-      "speed": 1,
-      "pitch": 1,
-      "text": "所有人睁眼。现在进入发言阶段。请每位玩家依次描述这个词的含义。"
-    },
-    {
-      "id": "L087",
-      "file": "L087.mp3",
-      "duration": 7.2,
-      "size": 43200,
-      "chars": 29,
-      "players": [
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10
-      ],
-      "when": "",
-      "phase": "xtalk",
-      "voice": "zh-CN-XiaoxiaoNeural",
-      "voiceLabel": "晓晓（多风格 · 最热门）",
-      "speed": 1,
-      "pitch": 1,
-      "text": "老实人，如实说出你看到的答案。瞎掰人，编一个听起来足够合理的解释。"
-    },
-    {
-      "id": "L088",
-      "file": "L088.mp3",
-      "duration": 6.576,
-      "size": 39456,
-      "chars": 29,
-      "players": [
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10
-      ],
-      "when": "",
-      "phase": "xtalk",
-      "voice": "zh-CN-XiaoxiaoNeural",
-      "voiceLabel": "晓晓（多风格 · 最热门）",
-      "speed": 1,
-      "pitch": 1,
-      "text": "大聪明，听清楚每个人的说法，你可以提问，也可以使用你手里的质疑牌。"
-    },
-    {
-      "id": "L089",
-      "file": "L089.mp3",
-      "duration": 4.704,
-      "size": 28224,
-      "chars": 17,
-      "players": [
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10
-      ],
-      "when": "",
-      "phase": "xtalk",
-      "voice": "zh-CN-XiaoxiaoNeural",
-      "voiceLabel": "晓晓（多风格 · 最热门）",
-      "speed": 1,
-      "pitch": 1,
-      "text": "请注意，瞎掰人的解释要像真的，不要太短。"
-    },
-    {
-      "id": "L090",
-      "file": "L090.mp3",
-      "duration": 5.712,
-      "size": 34272,
-      "chars": 22,
-      "players": [
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10
-      ],
-      "when": "",
-      "phase": "xtalk",
-      "voice": "zh-CN-XiaoxiaoNeural",
-      "voiceLabel": "晓晓（多风格 · 最热门）",
-      "speed": 1,
-      "pitch": 1,
-      "text": "所有人睁眼，依次发言：老实人说真答案，其他人编一个。"
-    },
-    {
-      "id": "L091",
-      "file": "L091.mp3",
-      "duration": 2.208,
-      "size": 13248,
-      "chars": 7,
-      "players": [
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10
-      ],
-      "when": "",
-      "phase": "xtalk",
-      "voice": "zh-CN-XiaoxiaoNeural",
-      "voiceLabel": "晓晓（多风格 · 最热门）",
-      "speed": 1,
-      "pitch": 1,
-      "text": "大聪明开始判断。"
-    },
-    {
-      "id": "L092",
-      "file": "L092.mp3",
       "duration": 1,
       "size": 6572,
       "chars": 1,
@@ -2079,8 +1826,8 @@
       "text": "五"
     },
     {
-      "id": "L093",
-      "file": "L093.mp3",
+      "id": "L082",
+      "file": "L082.mp3",
       "duration": 1,
       "size": 6572,
       "chars": 1,
@@ -2102,8 +1849,8 @@
       "text": "四"
     },
     {
-      "id": "L094",
-      "file": "L094.mp3",
+      "id": "L083",
+      "file": "L083.mp3",
       "duration": 1,
       "size": 6572,
       "chars": 1,
@@ -2125,8 +1872,8 @@
       "text": "三"
     },
     {
-      "id": "L095",
-      "file": "L095.mp3",
+      "id": "L084",
+      "file": "L084.mp3",
       "duration": 1,
       "size": 6572,
       "chars": 1,
@@ -2148,8 +1895,8 @@
       "text": "二"
     },
     {
-      "id": "L096",
-      "file": "L096.mp3",
+      "id": "L085",
+      "file": "L085.mp3",
       "duration": 1,
       "size": 6572,
       "chars": 1,
@@ -2871,7 +2618,7 @@
     {
       "id": "X01T",
       "phase": "xia",
-      "label": "身份确认 · 教学",
+      "label": "身份阶段 · 教学",
       "players": [
         4,
         5,
@@ -2884,35 +2631,14 @@
       "when": "",
       "lineIds": [
         "L075",
-        "L076",
-        "L077"
-      ],
-      "tipId": "L078"
-    },
-    {
-      "id": "X01B",
-      "phase": "xia",
-      "label": "身份确认 · 播报",
-      "players": [
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10
-      ],
-      "when": "",
-      "lineIds": [
-        "L079",
-        "L080"
+        "L076"
       ],
       "tipId": null
     },
     {
-      "id": "X02T",
+      "id": "X01B",
       "phase": "xia",
-      "label": "老实人看答案 · 教学",
+      "label": "身份阶段 · 播报",
       "players": [
         4,
         5,
@@ -2924,34 +2650,15 @@
       ],
       "when": "",
       "lineIds": [
-        "L081",
-        "L082"
-      ],
-      "tipId": "L083"
-    },
-    {
-      "id": "X02B",
-      "phase": "xia",
-      "label": "老实人看答案 · 播报",
-      "players": [
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10
-      ],
-      "when": "",
-      "lineIds": [
-        "L084"
+        "L075",
+        "L076"
       ],
       "tipId": null
     },
     {
       "id": "X02E",
       "phase": "xia",
-      "label": "题卡翻回",
+      "label": "翻牌",
       "players": [
         4,
         5,
@@ -2963,7 +2670,7 @@
       ],
       "when": "",
       "lineIds": [
-        "L085"
+        "L077"
       ],
       "tipId": null
     },
@@ -2982,11 +2689,10 @@
       ],
       "when": "",
       "lineIds": [
-        "L086",
-        "L087",
-        "L088"
+        "L078",
+        "L079"
       ],
-      "tipId": "L089"
+      "tipId": null
     },
     {
       "id": "X03B",
@@ -3003,8 +2709,7 @@
       ],
       "when": "",
       "lineIds": [
-        "L090",
-        "L091"
+        "L080"
       ],
       "tipId": null
     },
@@ -3023,7 +2728,7 @@
       ],
       "when": "",
       "lineIds": [
-        "L092"
+        "L081"
       ],
       "tipId": null
     },
@@ -3042,7 +2747,7 @@
       ],
       "when": "",
       "lineIds": [
-        "L093"
+        "L082"
       ],
       "tipId": null
     },
@@ -3061,7 +2766,7 @@
       ],
       "when": "",
       "lineIds": [
-        "L094"
+        "L083"
       ],
       "tipId": null
     },
@@ -3080,7 +2785,7 @@
       ],
       "when": "",
       "lineIds": [
-        "L095"
+        "L084"
       ],
       "tipId": null
     },
@@ -3099,12 +2804,12 @@
       ],
       "when": "",
       "lineIds": [
-        "L096"
+        "L085"
       ],
       "tipId": null
     }
   ],
-  "count": 96,
-  "totalDuration": 622.232,
-  "totalSize": 3736252
+  "count": 85,
+  "totalDuration": 580.184,
+  "totalSize": 3483964
 }

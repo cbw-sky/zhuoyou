@@ -271,7 +271,7 @@ body[data-theme="xbw"] .verdict .crest{
 body[data-theme="xbw"] .req,body[data-theme="xbw"] .opt{border-width:2px;border-radius:12px}
 body[data-theme="xbw"] .opt[aria-pressed="true"]{box-shadow:none;border-color:#1d1d1d}
 body[data-theme="xbw"] .sq{border-width:2px}
-body[data-theme="xbw"] .cd-num{width:206px;height:206px;font-size:54px;color:#22222a;text-shadow:none}
+body[data-theme="xbw"] .cd-num{width:136px;height:136px;font-size:42px;color:#22222a;text-shadow:none}
 body[data-theme="xbw"] .cd-num.hot{color:#bf3f26}
 body[data-theme="xbw"] .fg-note{color:#8a5a10}
 /* 瞎掰王没有角色栏，主体收成一栏，别在右边留半屏空 */
@@ -466,6 +466,15 @@ body[data-game="xiabaiwang"] .step[data-step="mode"]{grid-area:2/1/3/3}
 body[data-view="config"] .step[data-step="board"]{grid-area:1/1}
 body[data-view="config"] .step[data-step="count"]{grid-area:1/2}
 body[data-view="config"] .step[data-step="mode"]{grid-area:2/1/3/3}
+/* 2026-12-27 修配置页空白：1024–1360 宽时右上「人数」7 颗换成两行，把 grid 第 1 行从 34px 撑到 75px，
+ * 排在第 2 行的「默认口吻」被一起推下 41px（版本行与默认口吻行之间空出 48px）。≥1024 时把默认口吻放回左列
+ * 第 2 行、人数跨两行（人数与两行胶囊的 x/尺寸都不动，仅默认口吻行上移复位，两行间距恢复 7px）。
+ * <1024（竖屏平板 / 手机）保持原排法：单列宽度不够时口吻行仍需跨整行。 */
+@media (min-width:1024px){
+  body[data-view="config"] .step[data-step="count"]{grid-area:1/2/3/3}
+  body[data-view="config"] .step[data-step="mode"]{grid-area:2/1/3/2}
+  body[data-view="config"] .step[data-step="mode"] .chips{flex-wrap:nowrap}
+}
 .step-label{flex:0 0 auto;width:66px;font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.6px;text-align:right;padding-right:2px}
 .chips{display:flex;flex-wrap:wrap;gap:7px;min-width:0}
 /* 顶部「默认口吻」：按钮不压缩，放不下就整颗换行，绝不把字挤出框外；主字字号与上方版本 / 人数行一致 */
@@ -916,14 +925,18 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 .st-foot{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:var(--ink-3);letter-spacing:.3px;font-variant-numeric:tabular-nums;border-top:1px solid var(--panel-line);padding-top:6px}
 .st-foot #stTime{margin-left:auto}
 .st-tools{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:auto;border-top:1px solid var(--panel-line);padding-top:8px}
-/* 瞎掰王（口头解释版 · 纯主持流程）：主持提示 / 指认与计分口径（不出身份牌面与答案，不记录人选） */
+/* 瞎掰王（口头解释版 · 纯主持流程）：一行动作提示 / 倒计时 / 指认与计分口径（不出身份牌面与答案，不记录人选） */
 .xia-panel{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;min-height:0}
 .xia-line{font-size:13.5px;line-height:1.5;color:var(--ink-2);letter-spacing:.2px}
 .xia-line b{color:var(--ink)}
-.xia-do{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--gold-line);background:var(--gold-soft);font-size:14px;line-height:1.55;color:var(--ink)}
-.xia-do b{font-size:11.5px;letter-spacing:.4px;color:var(--gold)}
 .xia-act{font-size:clamp(24px,3.1vw,36px);letter-spacing:2px}
 .xia-sub{font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:.4px;margin-top:2px}
+/* 瞎掰王倒计时：看答案数字环与停顿数字都放在标题下方独立一行，不压任何文字；字号适中 */
+.xia-cd-row{flex:0 0 auto;display:flex;align-items:center;gap:16px;min-width:0}
+.xia-cd-row .cd-num{flex:0 0 auto}
+.xia-cd-side{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.xia-cd-sub{font-size:12.5px;color:var(--ink-3);letter-spacing:.3px;line-height:1.4}
+.xia-cd-side .st-bar{width:min(380px,100%);margin-top:0}
 .st-route{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .st-route-t{font-size:10.5px;font-weight:700;color:var(--ink-3);letter-spacing:.5px}
 .st-route .route{flex:1 1 auto;overflow:visible}
@@ -1023,6 +1036,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     cdTotal: (A.countdown && A.countdown.def) || 20,  // 看答案倒计时总秒数
     cdLeft: 0, cdTimer: null,
     lines: null, lineIdx: 0, curLine: null, started: false,
+    lineTimer: null, lineSlot: 0, lineSlotDone: true, lineAudioEnded: false,
     gapTimer: null, gapTickTimer: null, gapCb: null, gapLeft: 0, gapTotal: 0, gapUntil: 0, autoGap: false,
     err: null, lastPhase: null, showLedger: false,
     bgmPaused: false, bgmMute: false, bgmCap: 0.6, bgmLastVol: 0.6, bgmManualSlot: null,
@@ -1080,6 +1094,16 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     stopCd(); au.pause();
     loadSeg(xiaId('X01'), true);
     renderSteps(); renderPlayer(); renderStage();
+  }
+  /* 发言阶段念完 → 记分规则页点「进行下一步」→ 指认与质疑 */
+  function xiaToAccuse() {
+    clearLineTimer();
+    try { au.pause(); } catch (e) {}
+    S.playing = false;
+    S.doneSeg = true;
+    S.xiaPhase = 'accuse';
+    S.mode = 'run';
+    renderPlayer(); renderStage();
   }
 
   /* 纯视觉素材表：角色 -> 圆形角色标记 / 角色卡面。只用来贴图，不参与任何流程与校验判断。
@@ -1327,10 +1351,9 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       case 'T31': return 'T32';
       case 'T32': return 'T33';
       case 'T33': return 'end';
-      case 'X01T': case 'X01B': return modeFor(S.xiaRound) === 'teach' ? 'X02T' : 'X02B';
-      case 'X02T': case 'X02B': return 'countdown';
+      case 'X01T': case 'X01B': return 'countdown';
       case 'X02E': return modeFor(S.xiaRound) === 'teach' ? 'X03T' : 'X03B';
-      case 'X03T': case 'X03B': return 'X01T';
+      case 'X03T': case 'X03B': return 'accuse';
       default: return revealNext(cur);
     }
   }
@@ -1417,6 +1440,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 
   /* ---------- 看答案倒计时（瞎掰王） ---------- */
   function stopCd() {
+    clearLineTimer();
     if (S.cdTimer) { clearInterval(S.cdTimer); S.cdTimer = null; }
     S.cdLeft = 0;
     var c = document.getElementById('cd');
@@ -1525,37 +1549,63 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     S.gapTimer = null; S.gapTickTimer = null; S.gapCb = null; S.gapLeft = 0;
     cb();
   }
-  function audioMissing(id) { S.err = id; S.playing = false; renderPlayer(); }
+  function clearLineTimer() {
+    if (S.lineTimer) { clearTimeout(S.lineTimer); S.lineTimer = null; }
+    S.lineSlot = 0; S.lineSlotDone = true; S.lineAudioEnded = false;
+  }
+  /* 瞎掰王逐句节奏（2026-12-27 定档）：
+   *   台词标了「暂停 X 秒」的，从这一句开始显示 / 播放的同一刻起算 X 秒，到点进下一句 / 下一环节（不拿音频播完当起点）；
+   *   标「无」（p=0）的不停，音频播完直接接下一句。音频若比标注秒数长则不截断，等音频播完再走。 */
+  function xiaAdvanceLine() {
+    if (S.killed || !S.lines) return;
+    if (S.lineIdx < S.lines.length - 1) playLine(S.lineIdx + 1);
+    else finishSegment();
+  }
+  function audioMissing(id) { clearLineTimer(); S.err = id; S.playing = false; renderPlayer(); }
   function playLine(i) {
     if (S.killed) return;
     var ids = S.lines;
     if (!ids || i >= ids.length) { finishSegment(); return; }
+    clearLineTimer();
     var lid = ids[i], l = LN.lines[lid];
     S.lineIdx = i; S.curLine = lid; S.err = null; S.started = true;
-    (window.__w007Log = window.__w007Log || []).push({ line: lid, seg: S.curId, at: Date.now(), pauseAfter: segPause(S.curId, i) });
+    var xiaFlow = !hasStep('roles');
+    var slot = xiaFlow ? segPause(S.curId, i) : 0;
+    S.lineSlot = slot > 0.05 ? slot : 0;
+    S.lineSlotDone = !(slot > 0.05);
+    S.lineAudioEnded = false;
+    (window.__w007Log = window.__w007Log || []).push({ line: lid, seg: S.curId, at: Date.now(), pauseAfter: segPause(S.curId, i), slot: S.lineSlot });
     if (!l) { audioMissing(lid); return; }
     au.src = (A.dir || 'audio/') + l.f;
     au.currentTime = 0;
     S.playing = true;
+    if (xiaFlow && S.lineSlot > 0) {
+      var mySeg = S.curId, myIdx = i, myLines = ids;
+      S.lineTimer = setTimeout(function () {
+        if (S.killed || S.curId !== mySeg || S.lineIdx !== myIdx || S.lines !== myLines) return;
+        S.lineTimer = null;
+        S.lineSlotDone = true;
+        if (S.lineAudioEnded) xiaAdvanceLine();
+      }, S.lineSlot * 1000);
+    }
     renderPlayer();
     au.play().catch(function () { S.playing = false; renderPlayer(); });
   }
   // 一段播完：带 auto 的段自动接下一段（停留时长见 autoHoldSec）；不带 auto 的段停在这里等人点「下一步」。
   // 阿瓦隆带 auto（纯提示/念资料）：开场 T00/T01、获胜条件 T34–T38、揭露 T02–T11、双失败 T17、下一轮 T22、终局/收场 T23/T24/T29/T32/T33；
   // 保留按钮（需要玩家动手）：编队 T12、魔法指示物 T13、出牌 T14、收牌 T15、判定 T16、记分 T18、下任领袖 T19、护身符 T20/T21、讨论 T25、猎杀 T26/T31、最后机会 T27/T28。
-  // 瞎掰王纯主持流程（2026-12-26 改自动推进）：X01 播完停 8 秒自动进 X02、X02 播完 1.5 秒进看答案计时、
-  // 计时到 0 自动 X02E、X02E 播完 1.5 秒自动进 X03；X03 播完自动进指认与质疑牌指令页（线下发言与指认不自动跳过）。
+  // 瞎掰王纯主持流程（2026-12-27 节奏定档）：X01 身份阶段念完直接进看答案倒计时；倒计时到 0 → X02E 翻牌（句后 5 秒）→ X03 发言；
+  // X03 念完停在发言页展示记分规则 +「进行下一步」，点了才进指认与质疑。
   function finishSegment() {
     S.playing = false;
     S.doneSeg = true;
     var cur = S.curId;
     if (!hasStep('roles')) {
-      if (cur === 'X03T' || cur === 'X03B') {
-        // 发言播完不循环：进入指认与质疑牌的纯指令页（线下完成 → 本局结算 → 大聪明传给左手边/最终结算）
-        S.doneSeg = true; S.xiaPhase = 'accuse'; S.mode = 'run';
-        renderPlayer(); renderStage();
-        return;
-      }
+      clearLineTimer();
+      if (cur === 'X01T' || cur === 'X01B') { startCd(); return; }
+      if (cur === 'X02E') { loadSeg(xiaId('X03'), true); return; }
+      if (cur === 'X03T' || cur === 'X03B') { S.xiaPhase = 'talk'; renderPlayer(); renderStage(); return; }
+      renderPlayer(); renderStage(); return;
     }
     if (cur === 'T26') { S.wait = 'hunt'; renderPlayer(); renderStage(); return; }   // 猎杀问句播完直接出「发动猎杀 / 放弃猎杀」按钮，不再拦一个「下一步」
     if ((cur === 'T32' || cur === 'T29') && !S.winner) { renderPlayer(); renderStage(); return; }   // 播报完等主持按桌面结果点选赢家，选完再进收场
@@ -1589,12 +1639,12 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
   function beginSegment(id, autoplay) {
     var seg = SG[id];
     if (!seg) return;
+    clearLineTimer();
     if (S.curId && S.curId !== id && !S.noHist) S.hist.push(S.curId);
     S.noHist = false;
     S.curId = id; S.mode = 'run'; S.wait = null; S.err = null; S.doneSeg = false;
     if (!hasStep('roles')) {
       if (id === 'X01T' || id === 'X01B') S.xiaPhase = 'roles';
-      else if (id === 'X02T' || id === 'X02B') S.xiaPhase = 'answer';
       else if (id === 'X02E') S.xiaPhase = 'flip';
       else if (id === 'X03T' || id === 'X03B') S.xiaPhase = 'talk';
     }
@@ -1608,6 +1658,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
   function loadSeg(id, autoplay) { beginSegment(id, autoplay); }
   function stopAudio() {
     stopCd();
+    clearLineTimer();
     clearTimeout(S.gapTimer); S.gapTimer = null; S.gapCb = null;
     clearInterval(S.gapTickTimer); S.gapTickTimer = null;
     S.gapLeft = 0;
@@ -1621,8 +1672,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (S.mode === 'cd') { return; }
     if (S.gapCb) { skipGap(); return; }   // 正在停：点下一步 = 跳过停顿，进本段下一句
     if (!hasStep('roles') && (S.curId === 'X03T' || S.curId === 'X03B')) {
-      try { au.pause(); } catch (e) {}
-      finishSegment(); return;
+      xiaToAccuse(); return;
     }
     if (S.curId === 'T22') leaveRound();  // 过渡段：点下一步就换轮次，再进队伍编成
     var nx = nextFrom(S.curId);
@@ -2310,20 +2360,24 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (st) st.innerHTML = S.showLedger ? ledgerHtml() : '';
   }
 
-  /* ---------- 瞎掰王（口头解释版 · 纯主持流程）界面：发身份牌/私下看牌 → 口头定难度 → 放题卡 → 老实人看答案计时 → 题卡翻回 → 轮流解释与追问 → 指认/质疑牌（纯指令文案）→ 本局结算 → 换人换题 → 最终结算 ---------- */
+  /* ---------- 瞎掰王（口头解释版 · 纯主持流程）界面：身份阶段 → 看答案计时 → 翻牌 → 发言阶段（记分规则）→ 指认/质疑牌（纯指令文案）→ 本局结算 → 换人换题 → 最终结算 ---------- */
   function xiaShell(act, bodyHtml, ctrlHtml) {
     return '<div class="stage"><div class="st-top"><span class="st-seg">瞎掰王 · ' + esc(xiaRoundLabel()) + '</span>'
       + '<span class="st-no">大聪明 P' + (S.xiaSmart || S.xiaHost) + '（公开）</span></div>'
       + '<div class="st-act xia-act">' + esc(act) + '</div>'
       + '<div class="xia-panel">' + bodyHtml + '</div>'
-      + '<div class="st-ctrl">' + (ctrlHtml || '') + '<button class="mini" id="panelBtn">返回控制台</button></div>'
+      + (ctrlHtml ? '<div class="st-ctrl">' + ctrlHtml + '</div>' : '')
       + bgmBarHtml(true)
       + '<div class="st-foot"><span>总局数 ' + (xiaTotalRoundsNow() || '—') + '（' + S.xiaCount + ' 人 × 每人当大聪明 ' + (xiaPerHost(S.xiaCount) || '—') + ' 次）</span></div></div>';
   }
-  /* 主持人动作提示：文案唯一来源是 data 的 hostAct；页面不出现身份牌面、正确答案与翻牌入口 */
-  function xiaHostAct(segId, extraHtml) {
-    var seg = SG[segId] || {};
-    return '<div class="xia-do"><b>主持人要做</b><span>' + esc(seg.hostAct || '') + '</span>' + (extraHtml ? '<span>' + extraHtml + '</span>' : '') + '</div>';
+  /* 记分规则：发言阶段念完与「本局结算」共用同一份口径；页面不记分 */
+  function xiaScoreRulesHtml() {
+    return '<div class="xia-sub">记分规则（难度 N 按大聪明口头宣布的难度）</div>'
+      + '<div class="xia-line">猜中老实人：大聪明与老实人（被指认者）各 +难度 N。</div>'
+      + '<div class="xia-line">指到瞎掰人：被指认的瞎掰人 +难度 N。</div>'
+      + '<div class="xia-line">质疑牌给到瞎掰人：大聪明 +1、该瞎掰人 -1。</div>'
+      + '<div class="xia-line">质疑牌给到老实人：大聪明 -3、老实人不扣。</div>'
+      + '<div class="xia-line">不使用质疑牌：不加不减。</div>';
   }
   function xiaPhaseHtml() {
     var total = xiaTotalRoundsNow(), body = '', ctrl = '', smart = S.xiaSmart || S.xiaHost;
@@ -2337,13 +2391,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       return xiaShell('指认老实人与质疑牌', body, ctrl);
     }
     if (S.xiaPhase === 'result') {
-      body = '<div class="xia-do"><b>主持人要做</b><span>请按实体题卡口头公布正确答案，并按计分口径结算本局分数。</span></div>'
-        + '<div class="xia-sub">计分口径（难度 N 按大聪明口头宣布的难度）</div>'
-        + '<div class="xia-line">猜中老实人：大聪明与老实人（被指认者）各 +难度 N。</div>'
-        + '<div class="xia-line">指到瞎掰人：被指认的瞎掰人 +难度 N。</div>'
-        + '<div class="xia-line">质疑牌给到瞎掰人：大聪明 +1、该瞎掰人 -1。</div>'
-        + '<div class="xia-line">质疑牌给到老实人：大聪明 -3、老实人不扣。</div>'
-        + '<div class="xia-line">不使用质疑牌：不加不减。</div>';
+      body = xiaScoreRulesHtml();
       var isLast = S.xiaRound >= total;
       ctrl = isLast
         ? '<button class="play-btn" id="xiaSettle">打满 ' + total + ' 轮 → 查看最终结算</button>'
@@ -2351,33 +2399,11 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       return xiaShell('本局结算', body, ctrl);
     }
     if (S.xiaPhase === 'settle') {
-      body = '<div class="xia-do"><b>主持人要做</b><span>请按桌面记分公布最终赢家与名次，再重开一局或结束。</span></div>'
-        + '<div class="xia-line">共打满 <b>' + S.xiaRound + ' / ' + total + '</b> 轮（' + S.xiaCount + ' 人，每人当大聪明 ' + xiaPerHost(S.xiaCount) + ' 次；开局每人 3 分）。</div>';
+      body = '<div class="xia-line">共打满 <b>' + S.xiaRound + ' / ' + total + '</b> 轮（' + S.xiaCount + ' 人，每人当大聪明 ' + xiaPerHost(S.xiaCount) + ' 次；开局每人 3 分）。</div>';
       ctrl = '<button class="play-btn" id="xiaRestart">重开一局（清空轮次）</button>';
       return xiaShell('最终结算', body, ctrl);
     }
     return xiaShell('瞎掰王', '<div class="xia-line">当前没有进行中的环节。</div>', '');
-  }
-  function xiaSegExtraHtml() {
-    if (!hasStep('roles')) {
-      if (S.curId === 'X01T' || S.curId === 'X01B') {
-        return '<div class="xia-panel">' + xiaHostAct(S.curId, '大聪明 <b>P' + (S.xiaSmart || S.xiaHost) + '</b> 公开身份；其余玩家里有 1 位老实人（知道答案），其余是瞎掰人（身份保密）。')
-          + '<div class="xia-line">请换一张本轮之前没用过的新题卡，正面朝上放到桌上；按大聪明口头宣布的难度给类别提示，不要露出答案面。</div></div>';
-      }
-      if (S.curId === 'X02T' || S.curId === 'X02B') {
-        return '<div class="xia-panel">' + xiaHostAct(S.curId, '答案只给老实人看，不要念出来；看完把题卡收回。') + '</div>';
-      }
-      if (S.curId === 'X02E') {
-        return '<div class="xia-panel">' + xiaHostAct(S.curId) + '</div>';
-      }
-      if (S.curId === 'X03T' || S.curId === 'X03B') {
-        var ord = [], hs = S.xiaSmart || S.xiaHost;
-        for (var k = 1; k < S.xiaCount; k++) { var s = ((hs - 1 + k) % S.xiaCount) + 1; if (s !== hs) ord.push('P' + s); }
-        return '<div class="xia-panel">' + xiaHostAct(S.curId)
-          + '<div class="xia-line">发言顺序（从大聪明左手边开始）：<b>' + ord.join(' → ') + '</b>　大聪明可以随时追问；需要时可把质疑牌给一位玩家（最多一人，也可不给）。</div></div>';
-      }
-    }
-    return '';
   }
   function xiaPanelHtml() {
     var cfg = xiaCfg(), n = S.xiaCount, total = xiaTotalRoundsOf(n);
@@ -2390,7 +2416,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       h += '<button class="pick-btn go" id="xiaViewSettle" data-xia-resume="1"><b>查看最终结算</b><span>共 ' + total + ' 轮已打满 · 回到最终结算</span></button>'
         + '<button class="pick-btn" id="xiaRestart2" data-xia-restart="1"><b>重开一局</b><span>清空轮次，回到第 1 轮</span></button>';
     } else if (S.xiaPhase === 'idle') {
-      h += '<button class="pick-btn go" id="xiaStart" data-xia-start="1"><b>开始第 1 轮</b><span>' + (teach ? '教学模式' : '播报模式') + ' · X01' + (teach ? 'T' : 'B') + ' 身份确认 → 共 ' + total + ' 轮</span></button>';
+      h += '<button class="pick-btn go" id="xiaStart" data-xia-start="1"><b>开始第 1 轮</b><span>' + (teach ? '教学模式' : '播报模式') + ' · X01' + (teach ? 'T' : 'B') + ' 身份阶段 → 共 ' + total + ' 轮</span></button>';
     } else {
       h += '<button class="pick-btn go" id="xiaResume" data-xia-resume="1"><b>继续当前局 · ' + esc(xiaRoundLabel()) + '</b><span>回到当前环节</span></button>'
         + '<button class="pick-btn" id="xiaRestart2" data-xia-restart="1"><b>重开一局</b><span>清空轮次</span></button>';
@@ -2426,7 +2452,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     var stage = S.curId ? SG[S.curId].phase : null;
     var ids = [];
     if (stage === 'reveal') ids = revealSeq();
-    else if (stage === 'xia') ids = ['X01', 'X02', 'X03'];
+    else if (stage === 'xia') ids = ['X01', 'X02E', 'X03'];
     else {
       for (var i = 0; i < (A.segments || []).length; i++) {
         var seg = A.segments[i];
@@ -2450,18 +2476,15 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
   function stageCdHtml() {
     var left = Math.max(0, S.cdLeft);
     var pct = S.cdTotal ? (left / S.cdTotal) * 100 : 0;
-    var hs = (SG[xiaId('X02')] || {}).hostAct || '请把答案给老实人看一眼，看完收回；其他玩家保持闭眼。';
     return '<div class="stage">'
       + '<div class="st-top"><span class="st-seg">瞎掰王 · 看答案倒计时</span><span class="st-no">' + esc(xiaRoundLabel()) + ' · ' + S.cdTotal + ' 秒</span></div>'
       + '<div class="st-act">老实人看答案</div>'
-      + '<div class="xia-panel"><div class="xia-do"><b>主持人要做</b><span>' + esc(hs) + '</span></div>'
-      + '<div class="xia-line">本轮计时 <b>' + S.cdTotal + '</b> 秒；时间到自动进入题卡翻回，也可以点「提前结束」。</div></div>'
-      + '<div class="st-hold"><div class="cd-num' + (left <= 5 ? ' hot' : '') + '">' + left + '</div>'
-      + '<div class="st-hold-sub">剩 5 秒开始读秒 · 其他玩家请保持闭眼</div>'
-      + '<div class="st-bar"><i style="width:' + pct + '%"></i></div></div>'
+      + '<div class="xia-cd-row"><div class="cd-num' + (left <= 5 ? ' hot' : '') + '">' + left + '</div>'
+      + '<div class="xia-cd-side"><div class="xia-cd-sub">剩 5 秒开始读秒 · 其他玩家请保持闭眼</div>'
+      + '<div class="st-bar"><i style="width:' + pct + '%"></i></div></div></div>'
+      + '<div class="xia-panel"><div class="xia-line">本轮计时 <b>' + S.cdTotal + '</b> 秒；时间到自动进入翻牌，也可以点「提前结束」。</div></div>'
       + '<div class="st-ctrl">'
-      + '<button class="mini" id="cdReplay">重播 X02</button>'
-      + '<button class="play-btn" id="cdSkip">提前结束 · 翻回题卡</button>'
+      + '<button class="play-btn" id="cdSkip">提前结束 · 翻牌</button>'
       + '</div>' + bgmBarHtml(true) + '</div>';
   }
 
@@ -2497,7 +2520,38 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
       + '</div>';
   }
 
+  /* 瞎掰王逐字播报页：只显示阶段标题 + 当前台词；身份阶段 / 翻牌 / 发言都自动接下一步。
+   * 发言阶段念完后：把记分规则摆到屏幕上，下面只给一个「进行下一步」按钮。 */
+  function xiaStageHtml() {
+    var seg = SG[S.curId] || { label: '', act: '' };
+    var total = (S.lines || []).length;
+    var lineNo = total ? Math.min(S.lineIdx + 1, total) : 0;
+    var l = S.curLine ? LN.lines[S.curLine] : null;
+    var xiaTalk = (S.curId === 'X03T' || S.curId === 'X03B');
+    var html = '<div class="stage">';
+    html += '<div class="st-top"><span class="st-seg">' + esc(stageOf(S.curId)) + ' · ' + esc(S.curId || '') + '</span>'
+      + '<span class="st-no">' + esc(xiaRoundLabel()) + '</span></div>';
+    html += '<div class="st-act">' + esc(seg.act || seg.label) + '</div>';
+    if (S.err) {
+      html += '<div class="st-line err"><b>这条音频没找到：</b>' + esc(S.err) + ' · ' + esc((LN.lines[S.err] && LN.lines[S.err].f) || '') + '</div>';
+    } else if (S.doneSeg && xiaTalk) {
+      html += '<div class="xia-panel">' + xiaScoreRulesHtml() + '</div>';
+    } else if (l) {
+      html += '<div class="st-line">' + esc(l.t) + '</div>';
+    }
+    if (S.doneSeg && xiaTalk) {
+      html += '<div class="st-ctrl"><button class="play-btn" id="xiaTalkNext">进行下一步</button></div>';
+    }
+    html += bgmBarHtml(true);
+    html += '<div class="st-foot"><span>句 ' + lineNo + ' / ' + total + '</span>'
+      + '<span>大聪明 P' + (S.xiaSmart || S.xiaHost) + '</span><span>' + esc(xiaRoundLabel()) + '</span>'
+      + '<span id="stTime"></span></div>';
+    html += '</div>';
+    return html;
+  }
+
   function stageRunHtml() {
+    if (!hasStep('roles')) return xiaStageHtml();
     var seg = SG[S.curId] || { label: '', act: '', tip: '' };
     var total = (S.lines || []).length;
     var lineNo = total ? Math.min(S.lineIdx + 1, total) : 0;
@@ -2507,19 +2561,20 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
 
     var html = '<div class="stage">';
     html += '<div class="st-top"><span class="st-seg">' + esc(stageOf(S.curId)) + ' · ' + esc(S.curId || '') + '</span>'
-      + (skinOf() === 'avalon' ? '<span class="st-leader" id="stLeader">本轮领袖：P' + S.leader + '</span>' : '')
-      + '<span class="st-no">' + (skinOf() === 'avalon' ? ('第 ' + S.round + ' 轮') : esc(xiaRoundLabel())) + ' · 段 ' + segIndexOf(S.curId) + ' / ' + (A.segments || []).length + '</span></div>';
+      + '<span class="st-leader" id="stLeader">本轮领袖：P' + S.leader + '</span>'
+      + '<span class="st-no">第 ' + S.round + ' 轮 · 段 ' + segIndexOf(S.curId) + ' / ' + (A.segments || []).length + '</span></div>';
 
     html += '<div class="st-act">' + esc(seg.act || seg.label) + '</div>';
-    if (!hasStep('roles')) html += xiaSegExtraHtml();
 
     var needWinner = (S.curId === 'T32' || S.curId === 'T29') && !S.winner;
     if (S.err) {
       html += '<div class="st-line err"><b>这条音频没找到：</b>' + esc(S.err) + ' · ' + esc((LN.lines[S.err] && LN.lines[S.err].f) || '') + '</div>';
     } else if (S.gapCb) {
-      html += '<div class="st-hold"><div class="st-hold-num" id="stHoldNum">' + gapText() + '</div>'
-        + '<div class="st-hold-sub">秒后继续 · 现在按这个动作做</div>'
-        + '<div class="st-bar"><i id="stHoldBar" style="width:0%"></i></div></div>';
+      if (hasStep('roles')) {
+        html += '<div class="st-hold"><div class="st-hold-num" id="stHoldNum">' + gapText() + '</div>'
+          + '<div class="st-hold-sub">秒后继续 · 现在按这个动作做</div>'
+          + '<div class="st-bar"><i id="stHoldBar" style="width:0%"></i></div></div>';
+      }
     } else if (S.wait === 'judge') {
       html += '<div class="st-line"><b>任务结果由主持人口头报入</b>，请根据桌面实际结果点下面按钮记录：</div>';
     } else if (S.wait === 'hunt') {
@@ -2527,7 +2582,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     } else if (needWinner && S.doneSeg) {
       html += '<div class="st-line"><b>本局赢家由主持人口头报入</b>，请根据桌面实际结果点下面按钮记录：</div>';
     } else if (S.doneSeg) {
-      html += '<div class="st-line idle">本段播完，点「下一步」继续' + (nxSeg ? '：' + esc(nxSeg.label) : '') + '</div>';
+      if (hasStep('roles')) html += '<div class="st-line idle">本段播完，点「下一步」继续' + (nxSeg ? '：' + esc(nxSeg.label) : '') + '</div>';
     } else if (l) {
       var tipLineId = LN.segments[S.curId] && LN.segments[S.curId].tip;
       var tipShown = !!(seg.tip && teachNow() && !(isDC() && S.curId === 'T23'));
@@ -2547,16 +2602,14 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (isDC() && dcDealSpec() && S.curId === 'T31') html += '<div class="st-tip"><b>4/5 人档</b>扣置牌里的角色不在场；盲眼猎手说两名在场正义方玩家的角色，教士如果在场就必须说中。</div>';
     if (isDC() && dcDealSpec() && SG[S.curId] && SG[S.curId].phase === 'open') html += openSeatsHtml();
     if (S.curId === 'T33' && S.winner) html += '<div class="st-tip"><b>本局结果</b>' + (S.winner === 'good' ? '正义方获胜' : '邪恶方获胜') + '（' + esc(S.winHow || '') + '）</div>';
-    var nxHint;
-    if (!hasStep('roles')) {
-      nxHint = (S.curId === 'X01T' || S.curId === 'X01B') ? '老实人看答案'
-        : (S.curId === 'X02T' || S.curId === 'X02B') ? ('开始看答案计时（' + S.cdTotal + ' 秒）')
-        : (S.curId === 'X02E') ? '发言阶段（轮流解释与追问）' : '指认老实人与质疑牌';
-    } else if (S.wait === 'judge') nxHint = '按判定结果继续';
-    else if (S.wait === 'hunt') nxHint = '按猎杀选择继续';
-    else if (needWinner) nxHint = '选定赢家后进收场';
-    else nxHint = nxSeg ? esc(nxSeg.label) : '流程结束';
-    html += '<div class="st-next">下一段：<b>' + nxHint + '</b></div>';
+    if (hasStep('roles')) {
+      var nxHint;
+      if (S.wait === 'judge') nxHint = '按判定结果继续';
+      else if (S.wait === 'hunt') nxHint = '按猎杀选择继续';
+      else if (needWinner) nxHint = '选定赢家后进收场';
+      else nxHint = nxSeg ? esc(nxSeg.label) : '流程结束';
+      html += '<div class="st-next">下一段：<b>' + nxHint + '</b></div>';
+    }
 
     html += '<div class="st-ctrl">';
     if (S.wait === 'judge') {
@@ -2647,6 +2700,11 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
   au.addEventListener('ended', function () {
     S.playing = false;
     if (!S.lines) return;
+    if (!hasStep('roles')) {
+      S.lineAudioEnded = true;
+      if (S.lineSlotDone) xiaAdvanceLine();
+      return;
+    }
     if (S.lineIdx < S.lines.length - 1) {
       var w = segPause(S.curId, S.lineIdx);
       if (w > 0.05) setGap(w, function () { playLine(S.lineIdx + 1); });
@@ -3200,6 +3258,7 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (t.dataset.xiaRestart) {
       resetXiaGame(); stopAudio(); S.mode = 'panel'; S.view = 'console'; render(); return;
     }
+    if (t.id === 'xiaTalkNext') { xiaToAccuse(); return; }
     if (t.id === 'xiaAccuseDone') {
       S.xiaPhase = 'result'; renderPlayer(); renderStage(); return;
     }
@@ -3225,7 +3284,6 @@ body[data-theme="avalon"] .pick-btn.go span{color:rgba(255,233,196,.78)}
     if (t.id === 'panelBtn') { stopCd(); au.pause(); S.mode = 'panel'; S.wait = null; if (hasStep('roles')) S.view = 'prep'; renderPlayer(); renderStage(); return; }
     if (t.id === 'ledgerBtn') { S.showLedger = !S.showLedger; renderPlayer(); return; }
     if (t.id === 'cdSkip') { stopCd(); loadSeg('X02E', true); return; }
-    if (t.id === 'cdReplay') { stopCd(); loadSeg(xiaId('X02'), true); return; }
     if (t.id === 'prevBtn') { goPrev(); return; }
     if (t.id === 'bgmPause') { S.bgmPaused = !S.bgmPaused; bgmApply(); renderPlayer(); return; }
     if (t.id === 'bgmMute') {
