@@ -1537,3 +1537,12 @@
 - 处理：删 `SETTLE_MS / scheduleSettle / settleTimer`，改为固定人数判：`fingers.size === MAX_PLAYERS(8)` 才会 `enterBuffer()`；`< 8` 时没有任何定时器（停多久都不启动）；第 8 根落下瞬间进 1500ms 缓冲，缓冲期抬指立即取消回 `waiting`（补满 8 根才重新缓冲）；第 9 指忽略且不打断缓冲。
 - 预防 / 验收：凡「全员到齐 / 全部完成才开始」类交互，先写清判据是「人数 / 状态」还是「时间」；禁止用「稳定 N ms」替代条件达成；验收必须包含「永远不到齐」的负向用例（1～7 根 / 3 根停 5 秒断言绝不启动）+「到齐瞬间 → 1～2 秒缓冲 → 自动开始」的正向计时 +「缓冲期撤掉一根」取消用例，并在真实浏览器合成多指触控实测。
 - 证据位置：`F:\ai\zhuoyou\widgets\w-002-start-player\design-start-player.html`（commit `cf64c91`）、`.tmp\w002v5b-fullhouse-audit.mjs`、`.tmp\w002v5b-local-result.txt`、`.tmp\w002v5b-online-result.txt`、`.screenshots\w002v5b_*`。
+
+
+## PIT-0162 把「上限 8 人」当成「必须满 8 人」并删掉人数控件 → 3–7 人局永远启动不了（2026-12-27 W-002）
+
+- 现象：W-002 v5.1 把「人齐」写死成 `fingers.size === MAX_PLAYERS(8)`、计数分母写死 ` / 8`，人数菜单在 v5.0 被删；选 5 人放 5 根后一直停在 `5 / 8`，永远不进缓冲，3–7 人局根本开不了；用户明确「不许删人数控件——最多 8 人，不是必须 8 人」。
+- 根因：把「最多 / 上限 8 人」误读成「必须 8 人」；v5.0 真删人数菜单时连目标人数一起删掉，v5.1 修「人没齐不启动」时又拿上限常量当人齐阈值，没有「当前所选人数」这一状态；分母在静态 HTML 里写死 ` / 8`。
+- 处理：从 git v3.1（commit `91fe221`）原样恢复右上角人数控件（`.count-ctl / .count-btn / .count-menu / .count-opt`、`buildCountOptions / setMenuOpen / setCount`，2–8 默认 3，上限锁 8，未重做未换配色）；`enterBuffer / startSpin` 改判 `fingers.size === count`；`onPointerDown` 在 `fingers.size >= count` 时直接忽略多余手指（不打断缓冲）；`renderCount()` 写 `fiCountMax = ' / ' + count`；`syncDebug` 分母同步 `count`。
+- 预防 / 验收：需求里出现「最多 / 上限 / 不超过 N」时必须区分「上限 N」与「目标 N」——上限只用于封顶，人齐 / 全员到位的判据只能是当前可选的目标人数；恢复用户认可的旧控件直接从 git 历史对应 commit 原样搬，不重做；验收覆盖 2 人 / 中档（5 人）/ 8 人三档：未齐停 ≥3.5 秒不启动、人齐瞬间进缓冲、1.5s 档自动随机、多出指忽略且不打断缓冲、分母随所选人数，真实浏览器合成多指 + 线上直连截图。
+- 证据位置：`F:\ai\zhuoyou\widgets\w-002-start-player\design-start-player.html`（commit `1bdde89`，控件样式/交互源自 `91fe221`）、`.tmp\w002v5c-count-audit.mjs`、`.tmp\w002v5c-local-result.txt`、`.tmp\w002v5c-online-result.txt`、`.screenshots\w002v5c_*`、验收 ZY-154、总坑 P-532。
