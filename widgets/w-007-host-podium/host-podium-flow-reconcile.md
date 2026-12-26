@@ -669,6 +669,8 @@
 | 过 | 瞎掰王 | 流程步骤与计分/私密红线定档 | true | true |
 | 过 | 瞎掰王 | 页面源码已删难度选择/题卡页/身份确认页的 DOM、脚本与样式（非 disable/置灰） | 0 | 0 |
 | 过 | 瞎掰王 | 页面源码不再出现「主持人要做」小字 | 0 | 0 |
+| 过 | 瞎掰王 | 已删指认与质疑页 / 本局结算页的 DOM 与按钮（旧 id 与页内指令文案 0 命中） | 0 | 0 |
+| 过 | 瞎掰王 | 发言页只留合并后的唯一推进按钮 xiaRoundNext | 1 | 1 |
 | 过 | 瞎掰王每段 | X01T 全部台词原文/音频时长/句后停顿 | [{"id":"L075","text":"现在请所有人闭眼。","duration":2.232,"pauseAfter":3},{"id":"L076","text":"老实人请睁眼，并在指定时间内查看题目背后的说明，你需要用自己的话来如实描述这个词的意思，答案不要念出来。","duration":10.32,"p | [{"id":"L075","text":"现在请所有人闭眼。","duration":2.232,"pauseAfter":3},{"id":"L076","text":"老实人请睁眼，并在指定时间内查看题目背后的说明，你需要用自己的话来如实描述这个词的意思，答案不要念出来。","duration":10.32,"p |
 | 过 | 瞎掰王每段 | X01T 元信息(阶段/名称/动作/条件) | {"phase":"xia","label":"身份阶段 · 教学","act":"身份阶段","condition":null} | {"phase":"xia","label":"身份阶段 · 教学","act":"身份阶段","condition":null} |
 | 过 | 瞎掰王每段 | X01T 规则提醒（新台词无额外规则句） | null | null |
@@ -706,19 +708,15 @@
 | 过 | 瞎掰王主持流程 | X02E（5 秒）到点自动进 X03T 发言阶段：约 +5.0s 起算于本句开始；显示教学版第 1 句、无多余按钮 | {"cur":"X03T","lineIdx":0,"ok":true,"line1":true,"hostAct":false,"leak":false} | {"cur":"X03T","lineIdx":0,"ok":true,"line1":true,"hostAct":false,"leak":false} |
 | 过 | 瞎掰王主持流程 | X03T 发言播放中无流程按钮 | [] | [] |
 | 过 | 瞎掰王主持流程 | X03T 第 2 句（无停顿）自动连读：「大聪明在听完所有发言后…按屏幕上的记分规则进行记分。」 | {"cur":"X03T","lineIdx":1,"line2":true} | {"cur":"X03T","lineIdx":1,"line2":true} |
-| 过 | 瞎掰王主持流程 | X03T 念完展示记分规则 + 下面只给一个「进行下一步」按钮（教学版） | {"cur":"X03T","done":true,"phase":"talk","rules":true,"hostAct":false,"btn":"进行下一步"} | {"cur":"X03T","done":true,"phase":"talk","rules":true,"hostAct":false,"btn":"进行下一步"} |
-| 过 | 瞎掰王主持流程 | 「进行下一步」→ 指认与质疑牌指令页：无 P 座位点选、无难度卡片、不记人选、不显示身份答案、只剩必要按钮 | {"phase":"accuse","cur":"X03T","seats":0,"hasAcc":false,"hasDoubt":false,"btns":["xiaAccuseDone"],"hostAct":false} | {"phase":"accuse","cur":"X03T","seats":0,"hasAcc":false,"hasDoubt":false,"btns":["xiaAccuseDone"],"hostAct":false} |
-| 过 | 瞎掰王主持流程 | 指认与质疑牌文案：请让大聪明指认一位玩家 / 请把质疑牌交给某位玩家 + 现场核对说明，不显示本轮难度数字 | {"a":true,"b":true,"c":true,"d":true,"noN":true} | {"a":true,"b":true,"c":true,"d":true,"noN":true} |
-| 过 | 瞎掰王主持流程 | 本局结算：不记分、不公开答案；只展示记分规则 + 唯一推进按钮、无「主持人要做」 | {"phase":"result","hasScores":false,"hasHist":false,"scoreDom":0,"rules":true,"btns":["xiaNextRound"],"hostAct":false,"leak":false} | {"phase":"result","hasScores":false,"hasHist":false,"scoreDom":0,"rules":true,"btns":["xiaNextRound"],"hostAct":false,"leak":false} |
-| 过 | 瞎掰王主持流程 | 换人换题：大聪明传给左手边 P2、轮次+1、第 2 轮播报版 X01B 同样从「现在请所有人闭眼。」开始 | {"round":2,"host":2,"smart":2,"cur":"X01B","phase":"roles","modeRound":null,"line1":true,"hasScores":false} | {"round":2,"host":2,"smart":2,"cur":"X01B","phase":"roles","modeRound":null,"line1":true,"hasScores":false} |
+| 过 | 瞎掰王主持流程 | X03T 念完只剩一页：记分规则 + 唯一按钮「指认与质疑完成 → 本局结算」（教学版；旧指认页/本局结算页不再出现） | {"cur":"X03T","done":true,"phase":"talk","rules":true,"hostAct":false,"btn":"指认与质疑完成 → 本局结算","btnCount":1,"oldPages":false,"hasScores":false,"scoreDom":0,"leak" | {"cur":"X03T","done":true,"phase":"talk","rules":true,"hostAct":false,"btn":"指认与质疑完成 → 本局结算","btnCount":1,"oldPages":false,"hasScores":false,"scoreDom":0,"leak" |
+| 过 | 瞎掰王主持流程 | 点「指认与质疑完成 → 本局结算」一次＝结算并直接进第 2 轮：大聪明传给左手边 P2、轮次+1、第 2 轮播报版 X01B 同样从「现在请所有人闭眼。」开始 | {"round":2,"host":2,"smart":2,"cur":"X01B","phase":"roles","modeRound":null,"line1":true,"hasScores":false,"btnLeft":false} | {"round":2,"host":2,"smart":2,"cur":"X01B","phase":"roles","modeRound":null,"line1":true,"hasScores":false,"btnLeft":false} |
 | 过 | 瞎掰王主持流程 | 第 2 轮 X01B 与 X01T 同一套：第 2 句也是「老实人请睁眼…」（教学 / 播报同一套） | {"lineIdx":1,"line2":true} | {"lineIdx":1,"line2":true} |
 | 过 | 瞎掰王主持流程 | 第 2 轮倒计时提前结束 → X02E 翻牌同一句 | {"cur":"X02E","phase":"flip","line1":true} | {"cur":"X02E","phase":"flip","line1":true} |
 | 过 | 瞎掰王主持流程 | 第 2 轮 X02E（5 秒）到点自动进 X03B 播报版：「所有人睁眼，进入发言阶段。请大聪明决定发言顺序。」 | {"cur":"X03B","lineIdx":0,"line1":true} | {"cur":"X03B","lineIdx":0,"line1":true} |
-| 过 | 瞎掰王主持流程 | X03B 念完同样展示记分规则 + 唯一按钮「进行下一步」（播报版） | {"cur":"X03B","done":true,"phase":"talk","rules":true,"btn":"进行下一步"} | {"cur":"X03B","done":true,"phase":"talk","rules":true,"btn":"进行下一步"} |
-| 过 | 瞎掰王主持流程 | 第 2 轮点「进行下一步」进指认（X03B、大聪明 P2） | {"phase":"accuse","cur":"X03B","p2":true} | {"phase":"accuse","cur":"X03B","p2":true} |
-| 过 | 瞎掰王主持流程 | 第 2 轮本局结算：记分规则 +「第 3 轮」唯一推进按钮，无分数 DOM | {"phase":"result","scoreDom":0,"hasNext":true,"r3":true} | {"phase":"result","scoreDom":0,"hasNext":true,"r3":true} |
-| 过 | 瞎掰王主持流程 | 第 3–10 轮：逐轮大聪明左手边轮转、每轮走到本局结算、无点选控件、不出题 | 8 | 8 |
+| 过 | 瞎掰王主持流程 | X03B 念完同样只剩一页：记分规则 + 唯一按钮「指认与质疑完成 → 本局结算」（播报版） | {"cur":"X03B","done":true,"phase":"talk","rules":true,"btn":"指认与质疑完成 → 本局结算","btnCount":1} | {"cur":"X03B","done":true,"phase":"talk","rules":true,"btn":"指认与质疑完成 → 本局结算","btnCount":1} |
+| 过 | 瞎掰王主持流程 | 第 2 轮点「指认与质疑完成 → 本局结算」一次直接进第 3 轮：大聪明 P3、X01B 从「现在请所有人闭眼。」开始 | {"round":3,"host":3,"smart":3,"cur":"X01B","phase":"roles","line1":true} | {"round":3,"host":3,"smart":3,"cur":"X01B","phase":"roles","line1":true} |
+| 过 | 瞎掰王主持流程 | 第 3–10 轮：逐轮大聪明左手边轮转；发言念完唯一按钮点一次直接进下一轮、末轮「打满 10 轮 → 查看最终结算」进最终结算；无点选控件、不出题、无旧页 | 8 | 8 |
 | 过 | 瞎掰王主持流程 | 最终结算：打满 10 轮只出轮次汇总与重开一局（唯一按钮），无「主持人要做」与排名/记录/分数 DOM | {"phase":"settle","finished":true,"scoreDom":0,"rounds":true,"restart":true,"btns":["xiaRestart"],"noRank":true,"hostAct":false} | {"phase":"settle","finished":true,"scoreDom":0,"rounds":true,"restart":true,"btns":["xiaRestart"],"noRank":true,"hostAct":false} |
 | 过 | 瞎掰王主持流程 | 重开一局：清空轮次回到第 1 轮 X01，状态仍无分数记录 | {"finished":false,"round":1,"host":1,"total":10,"phase":"roles","cur":"X01T","modeRound":null,"hasScores":false} | {"finished":false,"round":1,"host":1,"total":10,"phase":"roles","cur":"X01T","modeRound":null,"hasScores":false} |
 
-总数 720，通过 720，不过 0；未记录条目 5 条（不计入对账）
+总数 718，通过 718，不过 0；未记录条目 5 条（不计入对账）

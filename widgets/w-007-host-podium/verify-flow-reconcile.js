@@ -377,10 +377,12 @@ async function main() {
   check('瞎掰王', '初始分与称呼', { initScore: xs.initScore, roles: xs.roles }, { initScore: xcfg.initScore, roles: xcfg.roles });
   check('瞎掰王', '难度三档（规则参考，页面不渲染）', xs.difficulties, xcfg.difficulties);
   check('瞎掰王', '看答案计时档位与默认', { choices: xs.countdown.choices, def: xs.countdown.def }, { choices: D.audio.countdown.choices, def: D.audio.countdown.def });
-  check('瞎掰王', '流程步骤与计分/私密红线定档', true, xs.steps.length === 8 && xs.steps.every(s => s.id !== 'difficulty' && s.id !== 'question') && /猜中老实人/.test(xs.scoring.accuseHonest) && /瞎掰人/.test(xs.scoring.accuseBluffer) && /大聪明 \+1/.test(xs.scoring.doubtBluffer) && /大聪明 -3/.test(xs.scoring.doubtHonest) && xs.privacy.identityPrompt === '现在请所有人闭眼。' && /^老实人请睁眼，并在指定时间内查看题目背后的说明/.test(xs.privacy.answerPrompt));
+  check('瞎掰王', '流程步骤与计分/私密红线定档', true, xs.steps.length === 6 && xs.steps.every(s => s.id !== 'difficulty' && s.id !== 'question' && s.id !== 'accuse' && s.id !== 'result') && /猜中老实人/.test(xs.scoring.accuseHonest) && /瞎掰人/.test(xs.scoring.accuseBluffer) && /大聪明 \+1/.test(xs.scoring.doubtBluffer) && /大聪明 -3/.test(xs.scoring.doubtHonest) && xs.privacy.identityPrompt === '现在请所有人闭眼。' && /^老实人请睁眼，并在指定时间内查看题目背后的说明/.test(xs.privacy.answerPrompt));
   const xHtml = fs.readFileSync(path.join(WID, 'design-host-podium.html'), 'utf8');
   check('瞎掰王', '页面源码已删难度选择/题卡页/身份确认页的 DOM、脚本与样式（非 disable/置灰）', 0, (xHtml.match(/xia-diff|xiaToDifficulty|xiaToQuestion|xiaToAnswer|xiaDiffHint|data-xia-to|xia-warn|overMaxHint|xiaValidCount/g) || []).length);
   check('瞎掰王', '页面源码不再出现「主持人要做」小字', 0, (xHtml.match(/主持人要做/g) || []).length);
+  check('瞎掰王', '已删指认与质疑页 / 本局结算页的 DOM 与按钮（旧 id 与页内指令文案 0 命中）', 0, (xHtml.match(/xiaTalkNext|xiaAccuseDone|xiaNextRound|xiaSettle|xiaToAccuse|请让大聪明指认一位玩家|请把质疑牌交给某位玩家|指认老实人与质疑牌/g) || []).length);
+  check('瞎掰王', '发言页只留合并后的唯一推进按钮 xiaRoundNext', 1, (xHtml.match(/id="xiaRoundNext"/g) || []).length);
   const pageXSeg = {};
   for (const s of D.audio.segments) if (/^X/.test(s.id)) pageXSeg[s.id] = s;
   for (const sid of Object.keys(xs.segments)) {
@@ -434,22 +436,12 @@ async function main() {
   const xL2 = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ cur:S.curId, lineIdx:S.lineIdx, text:st.innerText })`));
   check('瞎掰王主持流程', 'X03T 第 2 句（无停顿）自动连读：「大聪明在听完所有发言后…按屏幕上的记分规则进行记分。」', { cur: 'X03T', lineIdx: 1, line2: true }, { cur: xL2.cur, lineIdx: xL2.lineIdx, line2: /大聪明在听完所有发言后，指认出其中的老实人。发言中可以使用闭嘴卡打断发言。大聪明作出判断后，按屏幕上的记分规则进行记分。/.test(xL2.text) });
   await evalJS(`(function(){var a=document.getElementById('au'); a.pause(); a.dispatchEvent(new Event('ended')); return true;})()`); await sleep(160);
-  const xDone = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ cur:S.curId, done:S.doneSeg, phase:S.xiaPhase, text:st.innerText })`));
+  const xDone = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ cur:S.curId, done:S.doneSeg, phase:S.xiaPhase, text:st.innerText, body:document.body.innerText, hasScores:('xiaScores' in S), hasHist:('xiaHistory' in S), scoreDom:document.querySelectorAll('.xia-scores,.xia-sc,.xia-rank,.xia-rk,.xia-hist,.xia-winner,.xia-answer,.xia-rolecard,.xia-term').length })`));
   const xDoneBtns = await xFlowBtns();
-  check('瞎掰王主持流程', 'X03T 念完展示记分规则 + 下面只给一个「进行下一步」按钮（教学版）', { cur: 'X03T', done: true, phase: 'talk', rules: true, hostAct: false, btn: '进行下一步' }, { cur: xDone.cur, done: xDone.done, phase: xDone.phase, rules: /记分规则（难度 N 按大聪明口头宣布的难度）/.test(xDone.text) && /猜中老实人：大聪明与老实人（被指认者）各 \+难度 N。/.test(xDone.text) && /指到瞎掰人：被指认的瞎掰人 \+难度 N。/.test(xDone.text) && /质疑牌给到瞎掰人：大聪明 \+1、该瞎掰人 -1。/.test(xDone.text) && /质疑牌给到老实人：大聪明 -3、老实人不扣。/.test(xDone.text) && /不使用质疑牌：不加不减。/.test(xDone.text), hostAct: xDone.text.indexOf('主持人要做') >= 0, btn: xDoneBtns.length === 1 && xDoneBtns[0].id === 'xiaTalkNext' ? xDoneBtns[0].text : '' });
-  await evalJS(`document.getElementById('xiaTalkNext').click()`); await sleep(160);
-  const xAcc = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ phase:S.xiaPhase, cur:S.curId, text:st.innerText, seats:document.querySelectorAll('[data-xia-accuse],[data-xia-doubt],[data-xia-accuse-kind],[data-xia-doubt-kind],#stage .xia-seat,#stage .xia-cards,#stage .xia-diff,[data-xia-diff]').length, hasAcc:('xiaAccuse' in S), hasDoubt:('xiaDoubt' in S), body:document.body.innerText })`));
-  const xAccBtns = await xFlowBtns();
-  check('瞎掰王主持流程', '「进行下一步」→ 指认与质疑牌指令页：无 P 座位点选、无难度卡片、不记人选、不显示身份答案、只剩必要按钮', { phase: 'accuse', cur: 'X03T', seats: 0, hasAcc: false, hasDoubt: false, btns: ['xiaAccuseDone'], hostAct: false }, { phase: xAcc.phase, cur: xAcc.cur, seats: xAcc.seats, hasAcc: xAcc.hasAcc, hasDoubt: xAcc.hasDoubt, btns: xAccBtns.map(b => b.id), hostAct: xAcc.text.indexOf('主持人要做') >= 0 });
-  check('瞎掰王主持流程', '指认与质疑牌文案：请让大聪明指认一位玩家 / 请把质疑牌交给某位玩家 + 现场核对说明，不显示本轮难度数字', { a: true, b: true, c: true, d: true, noN: true }, { a: /① 请让大聪明指认一位玩家（必选）/.test(xAcc.text), b: /② 请把质疑牌交给某位玩家（可不给）/.test(xAcc.text), c: /由主持人核对他是老实人还是瞎掰人/.test(xAcc.text) && /由主持人核对他是瞎掰人还是老实人/.test(xAcc.text), d: /大聪明 P1：请听完全部解释后，指认一位你认为是老实人的玩家/.test(xAcc.text), noN: !/本轮难度/.test(xAcc.text) });
-  await evalJS(`document.getElementById('xiaAccuseDone').click()`); await sleep(160);
-  const xRes1 = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ phase:S.xiaPhase, hasScores:('xiaScores' in S), hasHist:('xiaHistory' in S), scoreDom:document.querySelectorAll('.xia-scores,.xia-sc,.xia-rank,.xia-rk,.xia-hist,.xia-winner,.xia-answer,.xia-rolecard,.xia-term').length, text:st.innerText, body:document.body.innerText })`));
-  const xResBtns = await xFlowBtns();
-  check('瞎掰王主持流程', '本局结算：不记分、不公开答案；只展示记分规则 + 唯一推进按钮、无「主持人要做」', { phase: 'result', hasScores: false, hasHist: false, scoreDom: 0, rules: true, btns: ['xiaNextRound'], hostAct: false, leak: false }, { phase: xRes1.phase, hasScores: xRes1.hasScores, hasHist: xRes1.hasHist, scoreDom: xRes1.scoreDom, rules: /猜中老实人：大聪明与老实人（被指认者）各 \+难度 N。/.test(xRes1.text) && /不使用质疑牌：不加不减。/.test(xRes1.text), btns: xResBtns.map(b => b.id), hostAct: xRes1.text.indexOf('主持人要做') >= 0, leak: xiaAnswers.some(a => xRes1.body.indexOf(a) >= 0) });
-  // 第 2 轮（播报版）：身份阶段同一套台词 → 倒计时 → 翻牌 → 发言 1 句 → 记分规则 + 进行下一步
-  await evalJS(`document.getElementById('xiaNextRound').click()`); await sleep(140);
-  const xR2 = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ round:S.xiaRound, host:S.xiaHost, smart:S.xiaSmart, cur:S.curId, phase:S.xiaPhase, modeRound:S.modeRound, line1:/现在请所有人闭眼。/.test(st.innerText), text:st.innerText, hasScores:('xiaScores' in S) })`));
-  check('瞎掰王主持流程', '换人换题：大聪明传给左手边 P2、轮次+1、第 2 轮播报版 X01B 同样从「现在请所有人闭眼。」开始', { round: 2, host: 2, smart: 2, cur: 'X01B', phase: 'roles', modeRound: null, line1: true, hasScores: false }, { round: xR2.round, host: xR2.host, smart: xR2.smart, cur: xR2.cur, phase: xR2.phase, modeRound: xR2.modeRound, line1: xR2.line1, hasScores: xR2.hasScores });
+  check('瞎掰王主持流程', 'X03T 念完只剩一页：记分规则 + 唯一按钮「指认与质疑完成 → 本局结算」（教学版；旧指认页/本局结算页不再出现）', { cur: 'X03T', done: true, phase: 'talk', rules: true, hostAct: false, btn: '指认与质疑完成 → 本局结算', btnCount: 1, oldPages: false, hasScores: false, scoreDom: 0, leak: false }, { cur: xDone.cur, done: xDone.done, phase: xDone.phase, rules: /记分规则（难度 N 按大聪明口头宣布的难度）/.test(xDone.text) && /猜中老实人：大聪明与老实人（被指认者）各 \+难度 N。/.test(xDone.text) && /指到瞎掰人：被指认的瞎掰人 \+难度 N。/.test(xDone.text) && /质疑牌给到瞎掰人：大聪明 \+1、该瞎掰人 -1。/.test(xDone.text) && /质疑牌给到老实人：大聪明 -3、老实人不扣。/.test(xDone.text) && /不使用质疑牌：不加不减。/.test(xDone.text), hostAct: xDone.text.indexOf('主持人要做') >= 0, btn: xDoneBtns.length === 1 && xDoneBtns[0].id === 'xiaRoundNext' ? xDoneBtns[0].text : '', btnCount: xDoneBtns.length, oldPages: /① 请让大聪明指认一位玩家|② 请把质疑牌交给某位玩家|指认老实人与质疑牌|大聪明传给左手边 →/.test(xDone.body), hasScores: xDone.hasScores, scoreDom: xDone.scoreDom, leak: xiaAnswers.some(a => xDone.body.indexOf(a) >= 0) });
+  await evalJS(`document.getElementById('xiaRoundNext').click()`); await sleep(160);
+  const xR2 = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ round:S.xiaRound, host:S.xiaHost, smart:S.xiaSmart, cur:S.curId, phase:S.xiaPhase, modeRound:S.modeRound, line1:/现在请所有人闭眼。/.test(st.innerText), text:st.innerText, hasScores:('xiaScores' in S), btnLeft:!!document.getElementById('xiaRoundNext') })`));
+  check('瞎掰王主持流程', '点「指认与质疑完成 → 本局结算」一次＝结算并直接进第 2 轮：大聪明传给左手边 P2、轮次+1、第 2 轮播报版 X01B 同样从「现在请所有人闭眼。」开始', { round: 2, host: 2, smart: 2, cur: 'X01B', phase: 'roles', modeRound: null, line1: true, hasScores: false, btnLeft: false }, { round: xR2.round, host: xR2.host, smart: xR2.smart, cur: xR2.cur, phase: xR2.phase, modeRound: xR2.modeRound, line1: xR2.line1, hasScores: xR2.hasScores, btnLeft: xR2.btnLeft });
   for (let i = 0; i < 50; i++) { await sleep(100); if (await evalJS(`window.__w007.lineIdx === 1`)) break; }
   const xR2L2 = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ lineIdx:S.lineIdx, text:st.innerText })`));
   check('瞎掰王主持流程', '第 2 轮 X01B 与 X01T 同一套：第 2 句也是「老实人请睁眼…」（教学 / 播报同一套）', { lineIdx: 1, line2: true }, { lineIdx: xR2L2.lineIdx, line2: /老实人请睁眼，并在指定时间内查看题目背后的说明/.test(xR2L2.text) });
@@ -464,34 +456,35 @@ async function main() {
   await evalJS(`(function(){var a=document.getElementById('au'); a.pause(); a.dispatchEvent(new Event('ended')); return true;})()`); await sleep(140);
   const xDone2 = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ cur:S.curId, done:S.doneSeg, phase:S.xiaPhase, text:st.innerText })`));
   const xDone2Btns = await xFlowBtns();
-  check('瞎掰王主持流程', 'X03B 念完同样展示记分规则 + 唯一按钮「进行下一步」（播报版）', { cur: 'X03B', done: true, phase: 'talk', rules: true, btn: '进行下一步' }, { cur: xDone2.cur, done: xDone2.done, phase: xDone2.phase, rules: /记分规则（难度 N 按大聪明口头宣布的难度）/.test(xDone2.text) && /不使用质疑牌：不加不减。/.test(xDone2.text), btn: xDone2Btns.length === 1 && xDone2Btns[0].id === 'xiaTalkNext' ? xDone2Btns[0].text : '' });
-  await evalJS(`document.getElementById('xiaTalkNext').click()`); await sleep(140);
-  const xAcc2 = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ phase:S.xiaPhase, cur:S.curId, p2:/大聪明 P2：请听完全部解释后/.test(st.innerText) })`));
-  check('瞎掰王主持流程', '第 2 轮点「进行下一步」进指认（X03B、大聪明 P2）', { phase: 'accuse', cur: 'X03B', p2: true }, xAcc2);
-  await evalJS(`document.getElementById('xiaAccuseDone').click()`); await sleep(140);
-  const xRes2 = JSON.parse(await evalJS(`var S=window.__w007; return JSON.stringify({ phase:S.xiaPhase, scoreDom:document.querySelectorAll('.xia-scores,.xia-sc,.xia-rank,.xia-rk,.xia-hist,.xia-winner').length, nextText:(function(){var b=document.getElementById('xiaNextRound'); return b?b.textContent:'';})(), hasNext:!!document.getElementById('xiaNextRound') })`));
-  check('瞎掰王主持流程', '第 2 轮本局结算：记分规则 +「第 3 轮」唯一推进按钮，无分数 DOM', { phase: 'result', scoreDom: 0, hasNext: true, r3: true }, { phase: xRes2.phase, scoreDom: xRes2.scoreDom, hasNext: xRes2.hasNext, r3: /第 3 轮/.test(xRes2.nextText) });
-  // 第 3–10 轮：逐轮换人换题、轮转大聪明、每轮走到本局结算（发言段用直接加载 X03B 加速，其余流程已在前两轮实测）
+  check('瞎掰王主持流程', 'X03B 念完同样只剩一页：记分规则 + 唯一按钮「指认与质疑完成 → 本局结算」（播报版）', { cur: 'X03B', done: true, phase: 'talk', rules: true, btn: '指认与质疑完成 → 本局结算', btnCount: 1 }, { cur: xDone2.cur, done: xDone2.done, phase: xDone2.phase, rules: /记分规则（难度 N 按大聪明口头宣布的难度）/.test(xDone2.text) && /不使用质疑牌：不加不减。/.test(xDone2.text), btn: xDone2Btns.length === 1 && xDone2Btns[0].id === 'xiaRoundNext' ? xDone2Btns[0].text : '', btnCount: xDone2Btns.length });
+  await evalJS(`document.getElementById('xiaRoundNext').click()`); await sleep(140);
+  const xR3 = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ round:S.xiaRound, host:S.xiaHost, smart:S.xiaSmart, cur:S.curId, phase:S.xiaPhase, line1:/现在请所有人闭眼。/.test(st.innerText) })`));
+  check('瞎掰王主持流程', '第 2 轮点「指认与质疑完成 → 本局结算」一次直接进第 3 轮：大聪明 P3、X01B 从「现在请所有人闭眼。」开始', { round: 3, host: 3, smart: 3, cur: 'X01B', phase: 'roles', line1: true }, xR3);
+  // 第 3–10 轮：逐轮换人换题、轮转大聪明；每轮直接加载 X03B 加速，发言念完唯一按钮点一次进下一轮（末轮进最终结算）
   const xRounds = [];
   for (let r = 3; r <= 10; r++) {
-    await evalJS(`document.getElementById('xiaNextRound').click()`); await sleep(90);
-    const st0 = JSON.parse(await evalJS(`var S=window.__w007; return JSON.stringify({ round:S.xiaRound, host:S.xiaHost, smart:S.xiaSmart, phase:S.xiaPhase })`));
+    const st0 = JSON.parse(await evalJS(`var S=window.__w007; return JSON.stringify({ round:S.xiaRound, host:S.xiaHost, smart:S.xiaSmart, phase:S.xiaPhase, cur:S.curId })`));
     const expHost = ((r - 1) % 5) + 1;
-    if (st0.round !== r || st0.host !== expHost || st0.smart !== expHost || st0.phase !== 'roles') { xRounds.push({ r, ok: false, st: st0 }); break; }
+    if (st0.round !== r || st0.host !== expHost || st0.smart !== expHost || st0.phase !== 'roles' || st0.cur !== 'X01B') { xRounds.push({ r, ok: false, st: st0 }); break; }
     await evalJS(`(function(){var a=window.__w007Api; a.loadSeg('X03B', true); return true;})()`); await sleep(80);
     await evalJS(`(function(){var a=document.getElementById('au'); a.pause(); a.dispatchEvent(new Event('ended')); return true;})()`); await sleep(90);
-    const stDone = JSON.parse(await evalJS(`var S=window.__w007; return JSON.stringify({ done:!!S.doneSeg, cur:S.curId, hasNext:!!document.getElementById('xiaTalkNext') })`));
-    if (!stDone.done || stDone.cur !== 'X03B' || !stDone.hasNext) { xRounds.push({ r, ok: false, done: stDone }); break; }
-    await evalJS(`document.getElementById('xiaTalkNext').click()`); await sleep(80);
-    const st1 = JSON.parse(await evalJS(`var S=window.__w007; var body=document.body.innerText; var D=window.HOST_PODIUM_DATA; var xg=D.games.find(function(g){return g.id==='xiabaiwang'}); return JSON.stringify({ phase:S.xiaPhase, cur:S.curId, pickN:document.querySelectorAll('[data-xia-accuse],[data-xia-doubt],[data-xia-diff],#stage .xia-seat,#stage .xia-cards,#stage .xia-diff').length, passBtns:[...document.querySelectorAll('#stage button')].map(function(x){return (x.innerText||'').trim();}).filter(function(t){return /^P[0-9]$/.test(t);}).length, leak:xg.xia.cards.some(function(c){return body.indexOf(c.answer)>=0;}) })`));
-    if (st1.phase !== 'accuse' || st1.cur !== 'X03B' || st1.pickN !== 0 || st1.passBtns !== 0 || st1.leak) { xRounds.push({ r, ok: false, phase: st1.phase, cur: st1.cur, pickN: st1.pickN, passBtns: st1.passBtns, leak: st1.leak }); break; }
-    await evalJS(`document.getElementById('xiaAccuseDone').click()`); await sleep(80);
-    const st2 = JSON.parse(await evalJS(`var S=window.__w007; return JSON.stringify({ phase:S.xiaPhase })`));
-    xRounds.push({ r, ok: st2.phase === 'result', phase: st2.phase });
-    if (!xRounds[xRounds.length - 1].ok) break;
+    const stDone = JSON.parse(await evalJS(`var S=window.__w007; var b=document.getElementById('xiaRoundNext'); var body=document.body.innerText; var D=window.HOST_PODIUM_DATA; var xg=D.games.find(function(g){return g.id==='xiabaiwang'}); return JSON.stringify({ done:!!S.doneSeg, cur:S.curId, hasBtn:!!b, label:b?b.textContent.trim():'', btns:[...document.querySelectorAll('#stage button')].filter(function(x){return x.id!=='bgmMute';}).map(function(x){return x.id;}), pickN:document.querySelectorAll('[data-xia-accuse],[data-xia-doubt],[data-xia-diff],#stage .xia-seat,#stage .xia-cards,#stage .xia-diff').length, leak:xg.xia.cards.some(function(c){return body.indexOf(c.answer)>=0;}) })`));
+    const expLabel = r >= 10 ? '打满 10 轮 → 查看最终结算' : '指认与质疑完成 → 本局结算';
+    if (!stDone.done || stDone.cur !== 'X03B' || !stDone.hasBtn || stDone.label !== expLabel || stDone.btns.length !== 1 || stDone.pickN !== 0 || stDone.leak) { xRounds.push({ r, ok: false, done: stDone }); break; }
+    await evalJS(`document.getElementById('xiaRoundNext').click()`); await sleep(90);
+    if (r < 10) {
+      const st1 = JSON.parse(await evalJS(`var S=window.__w007; return JSON.stringify({ round:S.xiaRound, host:S.xiaHost, smart:S.xiaSmart, phase:S.xiaPhase, cur:S.curId, oldPages:!!document.getElementById('xiaAccuseDone')||!!document.getElementById('xiaNextRound')||!!document.getElementById('xiaTalkNext') })`));
+      const expNextHost = (expHost % 5) + 1;
+      const ok = st1.round === r + 1 && st1.host === expNextHost && st1.smart === expNextHost && st1.phase === 'roles' && st1.cur === 'X01B' && !st1.oldPages;
+      xRounds.push({ r, ok, next: st1.round, host: st1.host });
+      if (!ok) break;
+    } else {
+      const st1 = JSON.parse(await evalJS(`var S=window.__w007; return JSON.stringify({ round:S.xiaRound, finished:S.xiaFinished, phase:S.xiaPhase, cur:S.curId, hasRestart:!!document.getElementById('xiaRestart'), oldPages:!!document.getElementById('xiaAccuseDone')||!!document.getElementById('xiaNextRound')||!!document.getElementById('xiaSettle') })`));
+      const ok = st1.round === 10 && st1.finished === true && st1.phase === 'settle' && st1.cur === 'X03B' && st1.hasRestart && !st1.oldPages;
+      xRounds.push({ r, ok, settle: st1.phase });
+    }
   }
-  check('瞎掰王主持流程', '第 3–10 轮：逐轮大聪明左手边轮转、每轮走到本局结算、无点选控件、不出题', 8, xRounds.filter(x => x.ok).length);
-  await evalJS(`document.getElementById('xiaSettle').click()`); await sleep(180);
+  check('瞎掰王主持流程', '第 3–10 轮：逐轮大聪明左手边轮转；发言念完唯一按钮点一次直接进下一轮、末轮「打满 10 轮 → 查看最终结算」进最终结算；无点选控件、不出题、无旧页', 8, xRounds.filter(x => x.ok).length);
   const xSet = JSON.parse(await evalJS(`var S=window.__w007, st=document.getElementById('stage'); return JSON.stringify({ phase:S.xiaPhase, finished:S.xiaFinished, scoreDom:document.querySelectorAll('.xia-scores,.xia-sc,.xia-rank,.xia-rk,.xia-hist,.xia-winner').length, text:st.innerText })`));
   const xSetBtns = await xFlowBtns();
   check('瞎掰王主持流程', '最终结算：打满 10 轮只出轮次汇总与重开一局（唯一按钮），无「主持人要做」与排名/记录/分数 DOM', { phase: 'settle', finished: true, scoreDom: 0, rounds: true, restart: true, btns: ['xiaRestart'], noRank: true, hostAct: false }, { phase: xSet.phase, finished: xSet.finished, scoreDom: xSet.scoreDom, rounds: /共打满 10 \/ 10 轮/.test(xSet.text), restart: /重开一局（清空轮次）/.test(xSet.text), btns: xSetBtns.map(b => b.id), noRank: !/总分排名/.test(xSet.text) && !/每局得分记录/.test(xSet.text), hostAct: xSet.text.indexOf('主持人要做') >= 0 });
