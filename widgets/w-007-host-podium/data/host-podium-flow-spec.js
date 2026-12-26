@@ -5,7 +5,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
  "meta": {
   "positioning": "它是线下桌游的辅助台，不是电子棋盘。玩家围桌玩实体牌；屏幕只做三件事——按流程提醒下一步动作、播报主持该说的话、记录并播报公开结果（第几轮、谁当队长、任务成败、比分、终局）。它看不到桌上的牌，也不知道谁手上是什么，不替玩家发牌、选牌、算牌，不把私密信息上屏。任何设计决定与这段冲突，以这段为准。",
   "title": "W-007 主持台 · 流程定档（阿瓦隆 + 瞎掰王）",
-  "version": "2026-12-24-v2",
+  "version": "2026-12-26-v1",
   "gameId": "quest",
   "gameName": "阿瓦隆2 · 亚瑟传奇",
   "sources": [
@@ -4423,8 +4423,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
    6,
    7,
    8,
-   9,
-   10
+   9
   ],
   "validCounts": [
    3,
@@ -4435,7 +4434,6 @@ window.HOST_PODIUM_FLOW_SPEC = {
    8,
    9
   ],
-  "overMaxHint": "官方支持 3–9 人；10 人无法开局，请把人数改成 3–9 人。",
   "initScore": 3,
   "perHost": {
    "3": 3,
@@ -4503,43 +4501,11 @@ window.HOST_PODIUM_FLOW_SPEC = {
      "X01B"
     ],
     "hostAct": "请把身份牌发下，各自私下查看后扣好；大聪明公开身份，其余人身份保密。",
-    "advance": "主持人点按钮 → 选题目难度",
-    "screenRule": "只出主持提示；无逐个查看/盖回入口，不显示任何身份牌面"
+    "advance": "播完自动停 8 秒 → X02 老实人看答案（期间可点「跳过停顿」）",
+    "screenRule": "只出主持提示 + 换新题卡与按难度给提示的说明；无逐个查看/盖回入口，不显示任何身份牌面"
    },
    {
     "order": 2,
-    "id": "difficulty",
-    "name": "大聪明选难度",
-    "options": [
-     {
-      "id": 1,
-      "name": "难度 1",
-      "desc": "提供一个真实的类别提示。"
-     },
-     {
-      "id": 2,
-      "name": "难度 2",
-      "desc": "提供三个类别提示，只有一个是真的。"
-     },
-     {
-      "id": 3,
-      "name": "难度 3",
-      "desc": "没有类别提示，只能看着词语发挥。"
-     }
-    ],
-    "advance": "主持人点按钮 → 题卡与提示",
-    "screenRule": "只列三档难度说明（静态文字），不记录难度、不显示题面与答案"
-   },
-   {
-    "order": 3,
-    "id": "question",
-    "name": "题卡与提示",
-    "hostAct": "请换一张本轮之前没用过的新题卡，正面朝上放到桌上；按大聪明口头宣布的难度给类别提示，不要露出答案面",
-    "advance": "主持人点按钮 → X02 老实人看答案",
-    "screenRule": "只显示主持提示；不显示题面与答案"
-   },
-   {
-    "order": 4,
     "id": "answer",
     "name": "老实人看答案",
     "segs": [
@@ -4547,11 +4513,11 @@ window.HOST_PODIUM_FLOW_SPEC = {
      "X02B"
     ],
     "hostAct": "请把答案给老实人看一眼，看完收回；其他玩家保持闭眼。",
-    "advance": "主持人点下一步 → 看答案计时",
+    "advance": "播完自动停 1.5 秒 → 看答案计时",
     "screenRule": "只出主持提示「请把答案给老实人看一眼，看完收回」，不显示正确答案"
    },
    {
-    "order": 5,
+    "order": 3,
     "id": "count",
     "name": "看答案计时",
     "countdown": {
@@ -4563,22 +4529,22 @@ window.HOST_PODIUM_FLOW_SPEC = {
      "def": 20
     },
     "hostAct": "请把答案给老实人看一眼，看完收回；其他玩家保持闭眼。",
-    "advance": "倒计时到 0 或点提前结束 → X02E 题卡翻回",
+    "advance": "倒计时到 0 自动 → X02E 题卡翻回（可点提前结束）",
     "screenRule": "只显示秒数与主持提示，不显示正确答案"
    },
    {
-    "order": 6,
+    "order": 4,
     "id": "flip",
     "name": "题卡翻回",
     "segs": [
      "X02E"
     ],
     "hostAct": "请让老实人把题卡翻回正面放回桌上，确认答案已盖住。",
-    "advance": "主持人点下一步 → X03 发言",
-    "screenRule": "只出主持提示；X02E 为手动段，播完不自动跳"
+    "advance": "播完自动停 1.5 秒 → X03 发言",
+    "screenRule": "只出主持提示；不显示答案"
    },
    {
-    "order": 7,
+    "order": 5,
     "id": "talk",
     "name": "轮流解释与追问",
     "segs": [
@@ -4586,11 +4552,11 @@ window.HOST_PODIUM_FLOW_SPEC = {
      "X03B"
     ],
     "hostAct": "按顺序请每位玩家解释词语；大聪明可以随时追问，需要时把质疑牌给一位玩家（最多一人）。",
-    "advance": "主持人点下一步 → 指认老实人与质疑牌",
+    "advance": "播完自动进入指认老实人与质疑牌指令页（线下发言不自动跳过）",
     "screenRule": "按大聪明左手边排发言顺序，提示可随时追问与质疑牌；不显示答案"
    },
    {
-    "order": 8,
+    "order": 6,
     "id": "accuse",
     "name": "指认老实人与质疑牌",
     "hostAct": "请让大聪明指认一位玩家（必选）；指认后请让被指认的玩家亮出实体身份牌由主持人核对；请把质疑牌交给某位玩家（可不给），给了就核对收到牌玩家的实体身份牌",
@@ -4598,21 +4564,21 @@ window.HOST_PODIUM_FLOW_SPEC = {
     "screenRule": "只念指令文案（请让大聪明指认一位玩家 / 请把质疑牌交给某位玩家）；无点选控件、不记录人选、不显示身份牌面与答案"
    },
    {
-    "order": 9,
+    "order": 7,
     "id": "result",
     "name": "本局结算",
-    "advance": "下一轮（换身份牌与题卡）或打满看最终结算",
+    "advance": "主持人点按钮 → 下一轮（换身份牌与题卡）或打满看最终结算",
     "screenRule": "只显示主持口头公布答案提示与计分口径；页面不记分、不显示身份牌面与答案"
    },
    {
-    "order": 10,
+    "order": 8,
     "id": "next",
     "name": "换人换题",
     "rule": "大聪明传给左手边（P1→P2→…→Pn→P1），清单轮口吻，轮次+1，换身份牌与新题卡",
     "advance": "回到 X01 发身份牌"
    },
    {
-    "order": 11,
+    "order": 9,
     "id": "settle",
     "name": "最终结算",
     "rule": "打满总局数：显示共打满轮次与重开一局（清空轮次）",
@@ -4643,7 +4609,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
     "act": "发身份牌 · 私下查看",
     "hostAct": "请把身份牌发下，各自私下查看后扣好；大聪明公开身份，其余人身份保密。",
     "condition": null,
-    "auto": false,
+    "auto": 8,
     "p": [
      12,
      4
@@ -4685,7 +4651,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
     "act": "发身份牌 · 私下查看",
     "hostAct": "请把身份牌发下，各自私下查看后扣好；大聪明公开身份，其余人身份保密。",
     "condition": null,
-    "auto": false,
+    "auto": 8,
     "p": [
      10
     ],
@@ -4713,7 +4679,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
     "act": "老实人看答案",
     "hostAct": "请把答案给老实人看一眼，看完收回；其他玩家保持闭眼。",
     "condition": null,
-    "auto": false,
+    "auto": true,
     "p": [
      0
     ],
@@ -4747,7 +4713,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
     "act": "老实人看答案",
     "hostAct": "请把答案给老实人看一眼，看完收回；其他玩家保持闭眼。",
     "condition": null,
-    "auto": false,
+    "auto": true,
     "p": [],
     "lines": [
      {
@@ -4766,7 +4732,7 @@ window.HOST_PODIUM_FLOW_SPEC = {
     "act": "把题卡翻回去",
     "hostAct": "请让老实人把题卡翻回正面放回桌上，确认答案已盖住。",
     "condition": null,
-    "auto": false,
+    "auto": true,
     "p": [],
     "lines": [
      {
