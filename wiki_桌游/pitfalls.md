@@ -1528,3 +1528,12 @@
 - 坑中坑：12.06/11.94 会被 Chrome LayoutUnit 截断成 12.046875/11.9375（和少 1/64）→ 按钮窄 1/64px、后面按钮左移最多 0.03px；`text-indent` 被算进 max-content → 按钮变宽 0.1~0.33px；删按钮内文案不锁 `min-width` 会让按钮变窄、1024 下第 3 颗换行位置改变（本次锁 135.9219px）。
 - 预防 / 验收：居中类问题量三样——ink vs 内容盒、ink vs 底图内窗（横+纵，alpha 过零点插值）、内窗 vs 按钮盒；`background-size:100% 100%` 底图内窗偏心随宽度线性放大；改后逐颗比对 rect 与 x 坐标（4 位小数）；padding 补偿取 1/64px 整数倍。
 - 证据位置：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html` L446-454、L484-485、L1811、`.tmp\w007r76-chip-measure.mjs`、`.tmp\w007r76_online_{before,after}.json`、`.tmp\w007r76_online_{before,after}_xiabaiwang.json`、commit `a6795e61b69e38f613e20588998cada73c639a58`、验收 ZY-152、总坑 P-530、偏好 U-298、总验收 Z-101。
+
+
+## PIT-0161 多人同时按住类工具用「稳定 N ms」计时冒充「全员就位」，不校验人数 → 人没齐就启动（2026-12-27 W-002）
+
+- 现象：W-002 随机起始玩家 v5.0（整屏按压计数 n / 8：计数 → 防误触缓冲 1500ms → 光圈随机）在真实使用中被用户判「人没齐就开始了」「手指没放够就自己启动随机」：只按 1～3 根手指，过约 1.8 秒也会自动进入随机；期间抬指 / 多指抖动也不会阻止（先减一，再重新计时）。
+- 根因：v5.0 删掉了人数目标（没有 count 目标），用 `SETTLE_MS = 300` 的「最后一次手指变化后 300ms 无变化视为全员就位」兜底，`enterBuffer()` 只判 `fingers.size === 0`，从未校验人数是否到位；即「拿计时判」冒充「拿人数判」。
+- 处理：删 `SETTLE_MS / scheduleSettle / settleTimer`，改为固定人数判：`fingers.size === MAX_PLAYERS(8)` 才会 `enterBuffer()`；`< 8` 时没有任何定时器（停多久都不启动）；第 8 根落下瞬间进 1500ms 缓冲，缓冲期抬指立即取消回 `waiting`（补满 8 根才重新缓冲）；第 9 指忽略且不打断缓冲。
+- 预防 / 验收：凡「全员到齐 / 全部完成才开始」类交互，先写清判据是「人数 / 状态」还是「时间」；禁止用「稳定 N ms」替代条件达成；验收必须包含「永远不到齐」的负向用例（1～7 根 / 3 根停 5 秒断言绝不启动）+「到齐瞬间 → 1～2 秒缓冲 → 自动开始」的正向计时 +「缓冲期撤掉一根」取消用例，并在真实浏览器合成多指触控实测。
+- 证据位置：`F:\ai\zhuoyou\widgets\w-002-start-player\design-start-player.html`（commit `cf64c91`）、`.tmp\w002v5b-fullhouse-audit.mjs`、`.tmp\w002v5b-local-result.txt`、`.tmp\w002v5b-online-result.txt`、`.screenshots\w002v5b_*`。

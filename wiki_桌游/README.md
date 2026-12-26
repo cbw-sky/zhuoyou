@@ -1599,3 +1599,18 @@ ules_N.png，顶部 1~4 步骤点、底部「上一页 / 下一页 →」末页�
 - **验证**：HEAD=cf64c91 干净 worktree 跑 `verify-flow-reconcile.js` 718/718（主工作区因他会话未提交 WIP 会 FAIL，与本次改动无关）。
 - **截图**：`.screenshots\w007r76_before\` / `w007r76_after\`（阿瓦隆，三档各 15 张）、`w007r76_before_xiabaiwang\` / `w007r76_after_xiabaiwang\`（瞎掰王倒计时 3x）、并排 `w007r76_compare_board_1440x900_3x.png` / `w007r76_compare_mode_1440x900_3x.png` / `w007r76_compare_cd_1440x900_3x.png`。
 - **留痕**：本条、`pitfalls.md` PIT-0160、`验收条件.md` ZY-152、`design-host-podium.md` / `widget-host-podium.md`、`F:\ai\rule\WIKI.md` 2026-12-27 条、`U-298`、`P-530`、`Z-101`。未获用户「验收通过」，只写助手自检。
+
+
+## W-002 随机起始玩家 v5.1 · 人没齐不启动（满 8 根才进 1500ms 防误触缓冲）+「再来一局」按钮放大 20%（2026-12-27 01:46）
+
+- **触发**：用户反馈（用户原话）「人没齐就开始了。现在的行为是手指没放够就自己启动随机。要改成：所有人按到位之后才开始，中间留 1～2 秒防误触缓冲，防的是手指刚放上去被误判」「页面上那颗按钮太小，按当前宽高等比放大 20%」；要求先查清 root cause 再改，真实浏览器验证、截图上线上复测，结论分清本地改了 / 已提交 / 线上实测过；除此两点不加功能、不换配色、不改文案、不动其它控件。
+- **Root cause（拿计时判）**：v5.0 删掉人数目标后，`SETTLE_MS = 300` 的「最后一次手指变化后 300ms 无变化视为全员就位」计时兜底 + `enterBuffer` 只判 `fingers.size === 0` → 任何 n≥1 都在 1.8s 后自动随机；不是固定人数判、也不是抬指/多指抖动触发（抬指只会减一后重新计时）。`onPointerDown/onPointerUp` 均 `scheduleSettle()`（旧 L523/L543），`enterBuffer` 旧 L444-450。
+- **改动**（`F:\ai\zhuoyou\widgets\w-002-start-player\design-start-player.html`，只动 `<style>` 里 `.fi-again` 与 `<script>` 流程/事件，注释与调试台说明同步）：
+  - 删 `SETTLE_MS`、`scheduleSettle()`、`settleTimer`（及 `clearFlowTimers` 内清理）；`enterBuffer()` 改 `if(phase !== 'waiting' || fingers.size !== MAX_PLAYERS) return;`；`onPointerDown` 末尾 `if(fingers.size === MAX_PLAYERS) enterBuffer();`；`onPointerUp` 去 `scheduleSettle()`；`startSpin` 守卫改 `fingers.size !== MAX_PLAYERS` 退回 `waiting`；删 `BUFFER_CANCEL add` 死分支。
+  - `.fi-again`（再来一局）：`height 46→55.2px`、`padding 0 28→33.6px`、`font-size 14→16.8px`、`letter-spacing .4→.48px`、`border-radius 14→16.8px`（宽高各 ×1.2；box-shadow、bottom 26px、配色、文案不动）。
+  - 未加控件 / 未改文案 / 未换配色 / 未改音频 / 未动返回键、调试台、圆牌、光圈、赢家动画、提示音。
+- **本地实测**（`.tmp\w002v5b-fullhouse-audit.mjs`，本地 1440×900 / 1920×1080 各 5 场景 + 390×844 / 820×1180）：**108/108 PASS、0 报错 0 404**（`.tmp\w002v5b-local-result.txt`）。1→7 根逐根计数正确、7 根停 4 秒仍 `waiting`（截图 `01_wait7`）；3 根按住 5 秒仍 `waiting`；抬 1 根 6 / 8 + 补回 7 / 8 均不启动；第 8 根落下立刻 `buffer`（`02_buffer8`），第 8 根→`spin` 实测 1514–1519ms（1～2s 档）；缓冲期抬指→`waiting` 7 / 8、2.2 秒仍不启动，补回第 8 根→`spin` 1509–1510ms；第 9 指被忽略、不生成圆牌、不打断缓冲；7 根抖动不误触发；揭晓唯一赢家 + 其余 7 人变暗（`04_reveal8`）；按钮改前实测 113.61×46px（`__probe_old.html` 真浏览器量）→ 改后 136.28×55.19px（宽 ×1.1995 / 高 ×1.1998，`05_reveal_button`）；手机 / 平板按钮同为 136.28×55.19px 且不出屏。
+- **提交 / 线上**：commit `cf64c910fc0e0a69c7dac147bcac5cf1c65a7041`（2026-12-27 01:35 +0800，3 files +42 −42），push `a6795e6..cf64c91`；Pages 01:37:30 更新（线上源码 25038 B / SHA256 `af09524e784dc8599327101c7ef28021aa500117cc85f617624c8b29ef399ddc`）。
+- **线上直连复测**：同脚本 `--online` 两档 + 手机/平板：**112/113 过、0 报错 0 404、assets 10/10**（`.tmp\w002v5b-online-result.txt`；两档第 8 根→spin 1505–1516ms、按钮 136.28×55.19px）；唯一未过「随机结果不是固定同一人 [2,2]」系单次抽样两档恰好同人，另用 `.tmp\w002v5b-random-check.mjs --online` 线上连续 8 轮满 8 根随机：赢家 4,1,8,3,7,7,8,5（6 个不同人）、每轮 ~3.47–3.59s 揭晓、0 报错（PASS）。线上截图 `.screenshots\w002v5b_online_{1440x900,1920x1080}_{00_idle,01_wait7,02_buffer8,03_spin8,04_reveal8,05_reveal_button}.png`、`w002v5b_online_{390x844,820x1180}_06_reveal.png`（底图已等加载完成，10/10 切图）。
+- **已知取舍（待拍板）**：页面无人数量控件，`n / 8` 的 8 即到位人数 → 3～7 人局也要满 8 根才启动；若 3～7 人局要单独开局，需另恢复人数选择（超出本轮「不加功能 / 不动其它控件」，未加）。
+- **留痕**：本条、`pitfalls.md` PIT-0161、`验收条件.md` ZY-153、`design-start-player.md` / `widget-start-player.md` v5.1、`F:\ai\rule\WIKI.md` 2026-12-27 01:46 条、`F:\ai\rule\偏好.md` U-299、`F:\ai\rule\踩坑归档.md` P-531、`F:\ai\rule\总验收条件.md` Z-102。
