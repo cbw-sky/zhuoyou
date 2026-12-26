@@ -675,3 +675,11 @@ window.HOST_PODIUM_DATA = {
 - 改法：`design-host-podium.html` 三张难度卡改静态 `div.xia-diff` + 新增 `#xiaToQuestion` 推进按钮；题卡页不再显示「本轮难度 N」改列三档提示口径；指认 / 质疑牌面板删 `data-xia-accuse* / data-xia-doubt* / xiaSeatChips / #xiaAccuseConfirm` 改两段指令文案 + `#xiaAccuseDone` 推进按钮；删 `xiaSettleRound`、`xiaScoresHtml`、`xiaSeats()`、`S.xiaDifficulty/xiaAccuse/xiaDoubt/xiaScores/xiaHistory/xiaRoundDelta` 与分数 / 排名 / 记录 DOM 及样式；本局结算只出五条计分口径，最终结算保留轮次汇总 +「重开一局（清空轮次）」；`data\host-podium-data.js` 只改规则注释。X01/X02/X02E/X03 台词音频、总局数、10 人提示、倒计时、口吻、BGM/音效、阿瓦隆未动。
 - 定档 / 对账：`host-podium-flow-spec.md` / `data\host-podium-flow-spec.js` / `flow-hosting-script.md` 重生成；`verify-flow-reconcile.js` 瞎掰王主持流程 20 条重写，`host-podium-flow-reconcile.md` **715/715**。
 - 实测：`.tmp\w007r72-xbw-host.mjs` 两档 52/52（`.tmp\w007r72_xbw_local-result.json`）、0 报错、每步一屏不滚动；线上实测见下一条上线记录。截图 `.screenshots\w007r72_xbw_local_*_{1440x900,1920x1080}.png`。
+
+### 2026-12-26 瞎掰王流程精简：删 10 人档与选难度/题卡/身份确认页 + X01/X02/X02E 自动推进
+
+- 删除：`data\host-podium-data.js` 瞎掰王 `counts` 3–9（删 10）、删 `overMaxHint`；`design-host-podium.html` 删 `identity` / `difficulty` / `question` 三个面板与 `xiaDiffHint`、`xiaToDifficulty` / `xiaToQuestion` / `xiaToAnswer` / `data-xia-to` 分支、`xiaValidCount` 与 10 人超限分支、`.xia-diffs` / `.xia-diff` / `.xia-warn` 样式；X01 面板补既有题卡说明一行。
+- 自动推进：X01T/X01B `auto: 8`、X02T/X02B/X02E `auto: true`；`finishSegment` 不再停身份确认页；每轮必要点击只剩「指认与质疑完成 → 本局结算」「本局结算 → 下一轮（或查看最终结算）」，最终结算「重开一局」。网页不出题未变。
+- 同步：`host-podium-flow-spec.md` / `data\host-podium-flow-spec.js`（v2026-12-26-v1，步骤 11→9）、`flow-hosting-script.md`、`verify-flow-reconcile.js` 重写瞎掰王段并重生成 `host-podium-flow-reconcile.md` **718/718**。
+- 实测：`.tmp\w007r74-xbw-host.mjs` 本地 56/56、线上 56/56（1440×900 / 1920×1080），截图 44 张 `.screenshots\w007r74_xbw_{local,online}_*`；0 报错 0 请求失败 每步一屏不滚动。
+- 提交 / 线上：commit `40ba7e4`（7 files +169 −247），push `2f56b20..40ba7e4`；线上三文件字节 / SHA256 前 16 与提交 blob 一致（HTML 203,789 B / `75A678DA2A58EEBE`、data 42,413 B / `BDC8A980B428F26C`、flow-spec.js 95,219 B / `7218CF195F98D742`）；`pwa\precache.js` 未动。

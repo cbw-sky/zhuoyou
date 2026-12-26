@@ -1493,3 +1493,19 @@
 - 处理：锁定态只拦拖动（`onDown` / `onUp` / `placeSeat`）与设定（人数 / 游戏 / 步长 / 阈值），去掉计分侧 `locked` 拦截与 `readOnly` / `disabled`；锁定键提示改为「锁定卡片位置（加减分照常可用）」。拉斯维加斯快捷按钮桌面 5 列一排、字号 `max(16px, .062×卡宽)`，`≤700px` 改 3+2 两行、字号 `max(12px, .11×卡宽)`、高 `max(44px, .155×卡宽)`。测试对 5 键只断言「同一行顶边一致 + 排序后不重叠」，清缓存改在启动页做。
 - 以后怎么检查：凡「锁定 / 只读 / 防误触」需求，先写清锁的对象清单，再逐项断言「锁住的确实不动」与「没点名锁的确实仍可用」；新增带单位文案的快捷按钮要按最窄卡宽实测 `scrollWidth ≤ clientWidth` 与卡片总高、是否压角落控件；旋转座位上的按钮只按几何位置断言。
 - 关联：`F:\ai\zhuoyou\widgets\w-006-score-counter\design-score-counter.html`、`.tmp\w006-lock-vegas\audit.mjs`、commit `2f56b20`、验收 ZY-149。
+
+## PIT-0157 把按钮改成静态 div / disable 不算删选项；用户要「删掉」必须真删 DOM、脚本、样式与数据（2026-12-26 W-007 瞎掰王）
+
+- 现象：上一轮把瞎掰王难度三张卡从 `<button data-xia-diff>` 改成静态 `<div class="xia-diff">` 并留着整页「选题目难度」与推进按钮，用户反馈「里面乱七八糟的，什么选难度啊那些，全删掉。注意：是让你删掉，不是把能按的变成不能按的（要真删 DOM 与相关脚本，不是 disable/置灰）」。同样「10 人」档此前保留为带「超出支持」不可开局的 chip，用户要求直接删掉。
+- 根因：把「不让点」当成「删掉」；只改交互态没清页面结构、事件分支、样式与数据，页面仍是多一屏多一步。
+- 正确做法：点名删除的选项 / 页面按四层一起清——DOM 输出分支、事件处理分支与函数（`xiaDiffHint` / `xiaTo*` / `data-xia-to`）、样式（`.xia-diffs/.xia-diff/.xia-warn`）、数据（`counts` 去掉 10、`overMaxHint`）；验收断言源码 + 运行时 DOM 双 0 残留（`/xia-diff|xiaToDifficulty|xiaToQuestion|xiaToAnswer|xiaDiffHint|data-xia-to|xia-warn|overMaxHint|xiaValidCount/` 命中 0、`[data-xiacount="10"]` 0 个）。
+- 以后怎么检查：凡是「删掉 X」先问「X 的 DOM / 事件 / 样式 / 数据还在不在」；交付报告列出删掉的 DOM 数、函数名、样式选择器、数据字段，并对源码与运行时各跑一遍 0 残留断言。
+- 证据位置：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html`、`data\host-podium-data.js`、`verify-flow-reconcile.js`、commit `40ba7e4`、验收 ZY-150、总坑 P-527。
+
+## PIT-0158 线上无头 Chrome 截图缺背景 / 按钮切图不是页面坏了：HTTP/2 流卡住 + SW 预缓存抢带宽（2026-12-26 W-007）
+
+- 现象：线上实测逻辑 56/56 全过，但 `Page.captureScreenshot` 截出来的图背景纯橙、按钮无切图（约 96 KB，正常整图约 815 KB），`new Image()` 30 秒仍 `complete=false`；Network 面板里 `xbw/bg2-face.jpg` 等已 200 但 DATA 分片极慢，HTTP/2 连接被 81 KB 的图标流占住；同时页面 `pwa/register.js` 首次访问会装 SW 并预缓存 737 文件（102 MB）进一步抢带宽。
+- 根因：沙箱网络下 Chrome HTTP/2 多路复用被单条慢流拖死；截图时机只看 `document.readyState`，没等关键切图 `decode` 完；SW 预缓存与页面图片并发。
+- 正确做法：线上截图用 `--disable-http2` 启动无头 Chrome；测试里用 `Page.addScriptToEvaluateOnNewDocument` 把 `ServiceWorkerContainer.prototype.register` 置为 resolve 空对象（不产生失败请求）；切到 xbw 主题后等 `bg2-face.jpg / frame.png / square-teal.png / chip-block.png / btn-left.png / sound.png` 等 `Image().onload` 全完成再截第一张；正常整图 PNG 约 770 KB–1.18 MB，若截图只有 ~96 KB 说明切图未绘出，不能当证据。
+- 以后怎么检查：线上截图先看文件体积与肉眼是否缺背景/边框/按钮切图；对 1440×900 / 1920×1080 各抽查至少 1 张；逻辑断言通过 ≠ 截图可用。
+- 证据位置：`.tmp\w007r74-xbw-host.mjs`、`.tmp\w007r74-online-debug*.mjs`、`.screenshots\w007r74_xbw_online_*`（22 张，769 KB–1.18 MB）、commit `40ba7e4`、总坑 P-528。
