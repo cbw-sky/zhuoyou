@@ -1546,3 +1546,12 @@
 - 处理：从 git v3.1（commit `91fe221`）原样恢复右上角人数控件（`.count-ctl / .count-btn / .count-menu / .count-opt`、`buildCountOptions / setMenuOpen / setCount`，2–8 默认 3，上限锁 8，未重做未换配色）；`enterBuffer / startSpin` 改判 `fingers.size === count`；`onPointerDown` 在 `fingers.size >= count` 时直接忽略多余手指（不打断缓冲）；`renderCount()` 写 `fiCountMax = ' / ' + count`；`syncDebug` 分母同步 `count`。
 - 预防 / 验收：需求里出现「最多 / 上限 / 不超过 N」时必须区分「上限 N」与「目标 N」——上限只用于封顶，人齐 / 全员到位的判据只能是当前可选的目标人数；恢复用户认可的旧控件直接从 git 历史对应 commit 原样搬，不重做；验收覆盖 2 人 / 中档（5 人）/ 8 人三档：未齐停 ≥3.5 秒不启动、人齐瞬间进缓冲、1.5s 档自动随机、多出指忽略且不打断缓冲、分母随所选人数，真实浏览器合成多指 + 线上直连截图。
 - 证据位置：`F:\ai\zhuoyou\widgets\w-002-start-player\design-start-player.html`（commit `1bdde89`，控件样式/交互源自 `91fe221`）、`.tmp\w002v5c-count-audit.mjs`、`.tmp\w002v5c-local-result.txt`、`.tmp\w002v5c-online-result.txt`、`.screenshots\w002v5c_*`、验收 ZY-154、总坑 P-532。
+
+
+## PIT-0163 无头 / 真实 Chrome 首次建 AudioContext 后主线程约 100ms 空窗：20ms 轮询 AnalyserNode 会把 0.14s 短音峰值漏采成 0.05–0.13，误判音量不足（2026-12-27 W-002）
+
+- 现象：W-002 v5.3 接三件套音效后用 `setTimeout(...,20)` 轮询 AnalyserNode（2048 帧）测真实输出，首根手指音（0.14s）三次实测峰值只有 0.0542–0.1315，而离线 `decodeAudioData` 口径是 0.284；同一次会话第 2 根手指起又测到 0.2842，看起来像「首播音量没生效 / 首音被截断」。
+- 原因：首次 `new AudioContext()` + `createMediaElementSource` + `play()` 在指针事件里同步执行，音频设备初始化让页面定时器空窗约 117ms（采样点 29ms → 146ms 之间整段没有 Analyser 快照），0.14s 短音只剩尾巴被采到；不是增益链或音量失效。另用 CDP 轮询 `currentTime` 判循环回绕也会因每次 evaluate 往返 100–200ms 漏掉回绕。
+- 处理：并挂 `ScriptProcessorNode(2048,2,2)`（输出写 0 经 0 增益接 destination，不占主链、不改音色）逐块记录真实输出峰值；循环回绕 / 暂停改为注入页面内 20ms 采样的 `spinTrace`，一次读取。改后每根手指（含第 1 根）块峰值均 0.2842，与离线口径一致；跳转回绕、揭晓 pause 时序全部测到。
+- 预防 / 验收：短音（<0.5s）或需要精确时序（play/pause/回绕）的音频实测不得只靠主线程定时轮询 Analyser / CDP 轮询；必须用音频块级采样（ScriptProcessor 或 AudioWorklet / OfflineAudioContext 离线口径）交叉核对；离线 `decodeAudioData` 口径管响度，运行时块采样管「是否真出声 / 峰值 / 停得干不干净」，两者数值应一致。
+- 证据位置：`F:\ai\zhuoyou\.tmp\w002v6-sfx-audit.mjs`、`.tmp\w002v6-local-result.txt`、`.tmp\w002v6-online-result.txt`、`F:\ai\zhuoyou\widgets\w-002-start-player\design-start-player.html`（commit `9ed8765`）、验收 ZY-155、总坑 P-533、总验收 Z-104。
