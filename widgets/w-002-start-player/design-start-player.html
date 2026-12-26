@@ -16,10 +16,10 @@
 <script src="../../pwa/register.js" defer></script>
 <!--
   W-002 随机起始玩家 · 整屏按压版 v5.0
-  - 只有一种模式，最多 8 名玩家，3 人与 8 人走同一套逻辑。
+  - 只有一种模式，上限 8 名玩家，满 8 根才算全员按到位。
   - 打开只显示一行「请所有玩家把手指放在屏幕上」。
   - 第 1 根手指放上即显示计数 n / 8，原文保留，计数放在下方。
-  - 手指稳定后进入防误触缓冲（1500ms，期间手指数变化即中止回到等待）→ 自动进入随机。
+  - 满 8 根（全员按到位）才进入防误触缓冲（1500ms，期间手指数变化即中止回到等待）→ 自动进入随机。
   - 光圈在各手指真实落点之间随机跳动、越跳越慢，停住时赢家圆牌复用原 .win 动画（不另画）。
 -->
 <style>
@@ -108,8 +108,8 @@ body::before{
 /* ============ 揭晓后「再来一局」 ============ */
 .fi-again{
   position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:7;
-  height:46px;padding:0 28px;border-radius:14px;border:0;cursor:pointer;font-family:inherit;
-  font-size:14px;font-weight:700;letter-spacing:.4px;color:#1a1712;
+  height:55.2px;padding:0 33.6px;border-radius:16.8px;border:0;cursor:pointer;font-family:inherit;
+  font-size:16.8px;font-weight:700;letter-spacing:.48px;color:#1a1712;
   background:linear-gradient(180deg,#e8c25b,#c99a34);
   box-shadow:0 10px 20px -12px rgba(0,0,0,.85);
   animation:fiBtnIn .3s var(--ease-pop) both;
@@ -299,7 +299,7 @@ body::before{
         <button id="dbgReset" type="button" class="warn">重置到待开始</button>
         <button id="dbgClose2" type="button">关闭调试台</button>
       </div>
-      <div class="dbg-note">状态机：idle → waiting（计数）→ buffer（防误触缓冲 1500ms）→ spin（光圈跳动）→ reveal。</div>
+      <div class="dbg-note">状态机：idle → waiting（计数，满 8 根）→ buffer（防误触缓冲 1500ms）→ spin（光圈跳动）→ reveal。</div>
     </div>
 
     <div class="dbg-card">
@@ -312,8 +312,8 @@ body::before{
 <script>
 /* ============================================================
    W-002 随机起始玩家 · 整屏按压版 v5.0
-   - 只有一种模式：最多 8 名玩家同时把手指放到屏幕上，3 人与 8 人走同一套逻辑
-   - 第 1 根手指落下显示 n / 8；稳定 300ms 视为全员就位 → 1500ms 防误触缓冲 → 自动随机
+   - 只有一种模式：最多 8 名玩家同时把手指放到屏幕上，满 8 根才算全员按到位
+   - 第 1 根手指落下显示 n / 8；满 8 根视为全员就位 → 1500ms 防误触缓冲 → 自动随机
    - 随机：光圈在各手指真实落点之间随机跳动、越跳越慢，停住那一刻赢家圆牌复用原 .win 动画
    ============================================================ */
 
@@ -328,7 +328,6 @@ const COLORS = [
   {c:'#77908d', d:'#758f8a', s:'#808886'}
 ];
 const MAX_PLAYERS = 8;
-const SETTLE_MS = 300;          // 最后一次手指变化后的稳定确认
 const BUFFER_MS = 1500;         // 全员就位后的防误触缓冲
 const SPIN_GAPS = [80, 100, 125, 155, 190, 235, 290, 360, 440];   // 光圈跳动间隔，越跳越慢（合计 1975ms）
 const CROWN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17.5h16M4.6 8.4l3.7 2.4 3.7-5 3.7 5 3.7-2.4-1.7 7.6H6.3L4.6 8.4Z"/></svg>';
@@ -347,7 +346,6 @@ const spotRing    = document.getElementById('spotRing');
 
 let phase = 'idle';           // idle | waiting | buffer | spin | reveal
 let fingers = new Map();      // pointerId -> {pointerId, idx, x, y}
-let settleTimer = 0;
 let bufferTimer = 0;
 let spinTimer = 0;
 let winnerIdx = null;
@@ -366,10 +364,8 @@ function reindex(){
   fingers.forEach(f=>{ f.idx = i++; });
 }
 function clearFlowTimers(){
-  clearTimeout(settleTimer);
   clearTimeout(bufferTimer);
   clearTimeout(spinTimer);
-  settleTimer = 0;
   bufferTimer = 0;
   spinTimer = 0;
 }
@@ -435,14 +431,9 @@ function hideRing(){
 }
 
 /* ---------- 流程 ---------- */
-function scheduleSettle(){
-  clearFlowTimers();
-  settleTimer = setTimeout(enterBuffer, SETTLE_MS);
-}
-
-/* 手指稳定：视为全员就位，只进入 1500ms 防误触缓冲 */
+/* 满 8 根（全员按到位）才进入 1500ms 防误触缓冲 */
 function enterBuffer(){
-  if(phase !== 'waiting' || fingers.size === 0) return;
+  if(phase !== 'waiting' || fingers.size !== MAX_PLAYERS) return;
   clearFlowTimers();
   setPhase('buffer');
   log(`BUFFER_START n=${fingers.size}`, 'warn');
@@ -453,7 +444,7 @@ function enterBuffer(){
 function startSpin(){
   if(phase !== 'buffer') return;
   clearFlowTimers();
-  if(fingers.size === 0){ resetGame(); return; }
+  if(fingers.size !== MAX_PLAYERS){ setPhase('waiting'); renderAll(); return; }
   setPhase('spin');
   spinTicks = 0;
   spinCandidates = [...fingers.values()];
@@ -514,13 +505,12 @@ function onPointerDown(e){
   const r = holdStage.getBoundingClientRect();
   const x = Math.max(3, Math.min(97, (e.clientX - r.left) / r.width * 100));
   const y = Math.max(3, Math.min(97, (e.clientY - r.top) / r.height * 100));
-  if(phase === 'buffer') log('BUFFER_CANCEL add', 'warn');
   fingers.set(e.pointerId, {pointerId: e.pointerId, idx: fingers.size, x, y});
   reindex();
   setPhase('waiting');
   log(`FINGER_DOWN n=${fingers.size} (${fingers.size}/${MAX_PLAYERS})`, '');
   renderAll();
-  scheduleSettle();
+  if(fingers.size === MAX_PLAYERS) enterBuffer();
 }
 
 function onPointerUp(e){
@@ -540,7 +530,6 @@ function onPointerUp(e){
   setPhase('waiting');
   renderAll();
   log(`FINGER_UP n=${fingers.size} (${fingers.size}/${MAX_PLAYERS})`, '');
-  scheduleSettle();
 }
 
 holdStage.addEventListener('pointerdown', onPointerDown);
