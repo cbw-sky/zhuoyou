@@ -689,3 +689,10 @@ window.HOST_PODIUM_DATA = {
 
 - 改法：`design-host-podium.html` 只加 `body[data-theme="avalon"] .step .chip{padding-top:8.375px;padding-bottom:9.125px;line-height:17.5px}` 与 ≤640 的 32px 高换算（padding 7.4/8.1、line-height 16.45）；原因是 `bar-small.png`（254×92 拉伸）透明内窗中心比 34px 盒中心高 0.375px、普通档小字墨底再低 1px，且 Chrome 行盒基线按整像素台阶落位。height / 左右 padding / 锚点 / 配色 / 文案 / 瞎掰王皮肤未动。
 - 实测：三档六颗按钮 ink 中心 vs 内容盒中心 dx=+0.14~+0.15、dy=−0.25（5 颗）/ +0.25（普通档，选中态）；`verify-flow-reconcile.js` 718/718；线上 blob SHA256 前 16 `0CB7B29ACDC830A5` = 提交 blob。证据 `.tmp\w007r75-chip-center.mjs`、`.tmp\w007r75_{local_localfix,online_online-final}-20261227.json`、截图 `.screenshots\w007r75_{localfix,online-final}-20261227\`。
+
+
+### 2026-12-27 01:33 倒计时三颗胶囊删「老实人看答案」小字 + 阿瓦隆胶囊文字横向对齐金框内窗（commit a6795e6 · 线上三档实测）
+
+- 倒计时：`renderSteps()` 去掉 `秒<small>老实人看答案</small>` 里的 `<small>`；`.step[data-step="cd"] .chip` 加 `min-width:135.9219px`，三档外框 135.9219×36.0000 与 x/y、1024 下换行位置逐项不变。
+- 阿瓦隆：`body[data-theme="avalon"] .step[data-step="board"] .chip` 左右 padding 改 12.046875/11.953125、`[data-step="mode"]` 改 9.171875/8.828125（和不变，取自 1/64 网格）；线上三档 ink−内窗 dx 由 −0.027~−0.203 收到 +0.020/−0.014/−0.034 与 +0.037/+0.009/−0.031，外框宽度/x 坐标与改前逐项相等；dy 未动（版本行 −0.26、普通档 +0.235）。人数行与改前一致。
+- 线上：blob `cbb649add6697a2ebc02b05d07d4d1b0caafe4b2`、commit `a6795e61b69e38f613e20588998cada73c639a58`、Pages 01:33:58 更新后 SHA256 `CB116E0FCDB610E64EE17E32A8C638DFDCEF911A1E0BEB0804077059FC1BE776`（206,401 B），线上直连复测同指标；0 报错；`verify-flow-reconcile.js` 718/718（干净 HEAD worktree）。证据 `.tmp\w007r76-chip-measure.mjs`、`.screenshots\w007r76_before\`、`.screenshots\w007r76_after\`、`w007r76_compare_*_3x.png`。

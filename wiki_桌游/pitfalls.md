@@ -1518,3 +1518,13 @@
 - 处理：内容盒按内窗做——`body[data-theme="avalon"] .step .chip{padding-top:8.375px;padding-bottom:9.125px;line-height:17.5px}`（内窗中心 16.625、内容盒高 16.5；17.5 落在基线偏 13px 的台阶中段）；height / 左右 padding / 锚点 / 配色 / 文案不动；≤640 加 32px 高换算（padding 7.4/8.1、line-height 16.45）；瞎掰王对称 8px 九宫格皮肤不动。
 - 预防 / 验收：居中类返工先量 ink 中心 vs 内容盒中心、ink 中心 vs 底图透明内窗中心、行标签基线/墨心 vs 胶囊；`background-size:100% 100%` 带透明内窗的底图必须先量源图 alpha 内窗；调 line-height 连续扫值确认基线台阶；验收主口径用 canvas `actualBoundingBox*` + 基线探针，DPR=1 像素差分只作交叉验证（量化 ±0.5px、字顶淡行会漏）。
 - 证据位置：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html` L438-445 / L935、`.tmp\w007r75-chip-center.mjs`、`.tmp\w007r75_frame_window.py`、`.tmp\w007r75_diffcheck.py`、`.tmp\w007r75_local_localfix-20261227.json`、`.tmp\w007r75_online_online-final-20261227.json`、commit `{COMMIT}`、验收 ZY-151、总坑 P-529、总验收 Z-100、偏好 U-297。
+
+
+## PIT-0160 整图拉伸底图透明内窗横向偏心让胶囊文字看着偏左；左右 padding 补偿必须落在 1/64px 网格（2026-12-27 W-007）
+
+- 现象：阿瓦隆配置页「版本」「默认口吻」两排胶囊被用户多次反馈文字横向偏左；按按钮盒量 ink 中心几乎居中（只比内容盒中心右 +0.145px），上一轮据此判「不是横向问题」。线上真实浏览器三档实测 ink 中心 − 金框内窗中心 dx=−0.027~−0.203px（六颗全负、按钮越宽越偏），dy=−0.262~−0.267（普通档 +0.235）。
+- 根因：`bar-small.png`（254×92 按 `background-size:100% 100%` 拉伸）alpha 内窗横向 10.27%–90.26%，内窗中心在按钮宽 50.266% 处 → 比按钮中心右 0.266%×宽（版本行 +0.17~0.23、默认口吻行 +0.28~0.36px）；ink 中心只比内容盒中心右 +0.145px，抵掉后净偏左 0.03~0.20px。
+- 处理：只加两条左右 padding（和不变）：版本行 12.046875/11.953125（δ=3/64）、默认口吻行 9.171875/8.828125（δ=11/64），外框宽度与 x 坐标逐项不变；改后线上 dx=+0.020/−0.014/−0.034 与 +0.037/+0.009/−0.031。
+- 坑中坑：12.06/11.94 会被 Chrome LayoutUnit 截断成 12.046875/11.9375（和少 1/64）→ 按钮窄 1/64px、后面按钮左移最多 0.03px；`text-indent` 被算进 max-content → 按钮变宽 0.1~0.33px；删按钮内文案不锁 `min-width` 会让按钮变窄、1024 下第 3 颗换行位置改变（本次锁 135.9219px）。
+- 预防 / 验收：居中类问题量三样——ink vs 内容盒、ink vs 底图内窗（横+纵，alpha 过零点插值）、内窗 vs 按钮盒；`background-size:100% 100%` 底图内窗偏心随宽度线性放大；改后逐颗比对 rect 与 x 坐标（4 位小数）；padding 补偿取 1/64px 整数倍。
+- 证据位置：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html` L446-454、L484-485、L1811、`.tmp\w007r76-chip-measure.mjs`、`.tmp\w007r76_online_{before,after}.json`、`.tmp\w007r76_online_{before,after}_xiabaiwang.json`、commit `a6795e61b69e38f613e20588998cada73c639a58`、验收 ZY-152、总坑 P-530、偏好 U-298、总验收 Z-101。
