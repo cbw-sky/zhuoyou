@@ -386,16 +386,18 @@
   }
   /* 分数输入：屏幕上只显示数字，不挂任何单位 */
   .score-wrap{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center}
-  /* 花砖物语 / 卡卡颂：卡下方大按钮，不放小字，只留 +N（花砖 3 键、卡卡颂 4 键） */
+  /* 花砖物语 / 卡卡颂 / 拉斯维加斯：卡下方大按钮，不放小字，只留 +N（花砖 3 键、卡卡颂 4 键、拉斯维加斯 5 键） */
   .quick-row{display:none}
   .table[data-game="azul"] .quick-row,
-  .table[data-game="carcassonne"] .quick-row{
+  .table[data-game="carcassonne"] .quick-row,
+  .table[data-game="lasvegas"] .quick-row{
     display:grid;
     grid-template-columns:repeat(3,minmax(0,1fr));
     gap:clamp(4px, calc(var(--card-w) * .016), 7px);
     margin-top:clamp(4px, calc(var(--card-w) * .02), 8px);
   }
   .table[data-game="carcassonne"] .quick-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .table[data-game="lasvegas"] .quick-row{grid-template-columns:repeat(5,minmax(0,1fr))}
   .quick-btn{
     height:max(52px, calc(var(--card-w) * .155));
     padding:0;
@@ -412,6 +414,8 @@
   .quick-btn:hover{background:rgba(243,207,122,.26)}
   .quick-btn:active{transform:scale(.94)}
   .quick-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  /* 拉斯维加斯 5 键一排：卡宽较窄时也把「+N万」压在键内，不折行不溢出 */
+  .table[data-game="lasvegas"] .quick-btn{font-size:max(16px, calc(var(--card-w) * .062));white-space:nowrap}
   /* 窄卡（手机竖屏这类卡宽 < ~200px）：分数单独一行，加减键各占一半并排，花砖三键竖排 */
   @media (max-width:700px){
     .table.game-on .score-line{flex-wrap:wrap;gap:6px}
@@ -419,6 +423,9 @@
     .table.game-on .score{height:auto;font-size:max(30px, calc(var(--card-w) * .2))}
     .table.game-on .score-step{flex:1 1 0;width:auto;height:50px}
     .table.game-on .quick-row{grid-template-columns:1fr}
+    /* 拉斯维加斯 5 键在窄卡上排 3+2 两行，避免 5 行竖排把卡片撑高压到角落控件 */
+    .table[data-game="lasvegas"] .quick-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .table[data-game="lasvegas"] .quick-btn{height:max(44px, calc(var(--card-w) * .155));font-size:max(12px, calc(var(--card-w) * .11))}
   }
   /* 本局游戏：两列按钮，五字游戏名不折行 */
   #gameChips{display:grid;grid-template-columns:1fr 1fr;gap:5px}
@@ -481,7 +488,7 @@
           <path d="M4 17h2.5"/><circle cx="9.5" cy="17" r="2.2"/><path d="M11.7 17H20"/>
         </svg>
       </button>
-      <button class="corner-btn tool-btn lock-btn" id="lockBtn" type="button" title="锁定后不能加减分和拖动" aria-label="锁定计分器（防止误触）" aria-pressed="false">
+      <button class="corner-btn tool-btn lock-btn" id="lockBtn" type="button" title="锁定卡片位置（加减分照常可用）" aria-label="锁定卡片位置（防止拖动和重排）" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>
         </svg>
@@ -598,7 +605,7 @@
   /* ==================== 本局游戏口径（每个游戏一块，后面加游戏只往这里加） ====================
      stepCap: 本站只允许个位数加减（卡卡颂）
      unit: 计分单位（默认 1 分 = 1；不写则按实际分数显示与输入）
-     quick: 卡下方的大按钮（花砖物语 / 卡卡颂），只留「+N」，点一次直接加 N 分 */
+     quick: 卡下方的大按钮（花砖物语 / 卡卡颂 / 拉斯维加斯），只留「+N」或自定义 label，点一次直接加 N 分 */
   var GAMES = {
     carcassonne: {
       id:"carcassonne",
@@ -635,6 +642,13 @@
     lasvegas: {
       id:"lasvegas",
       name:"拉斯维加斯",
+      quick:[
+        { pts:30000, label:"+3万", name:"3 万" },
+        { pts:40000, label:"+4万", name:"4 万" },
+        { pts:50000, label:"+5万", name:"5 万" },
+        { pts:70000, label:"+7万", name:"7 万" },
+        { pts:90000, label:"+9万", name:"9 万" }
+      ],
       rules:[
         "<b>按实际分数计分</b>：步长默认 10000（点一次加 1 万），分数按实际数值显示（1 万显示 10000）；直接填数与到分高亮同样按实际数值。"
       ]
@@ -658,7 +672,7 @@
   var stepBeforeVegas = 1;
   var threshold = 0;              // 0 = 不设高亮分数
   var game = "none";              // none / carcassonne / azul / lasvegas
-  var locked = false;             // 锁定态：加减分、直接改分、拖动、改设定全部不响应
+  var locked = false;             // 锁定态：只锁卡片位置（不能拖动、不能重排）；加减分 / 快捷加分照常，人数 / 游戏 / 步长 / 阈值设定被拦
   var suppressSave = false;       // 初始化 / 恢复存档期间不写盘
   var restoring = false;          // 恢复存档期间不播到分提示音
   var cards = [];
@@ -865,21 +879,15 @@
       card.appendChild(quickRow);
 
       minus.addEventListener("click", function(){
-        if (locked) return;
         playScoreSound(-1);
         setScore(index, players[index].score - currentStep());
       });
       plus.addEventListener("click", function(){
-        if (locked) return;
         playScoreSound(1);
         setScore(index, players[index].score + currentStep());
       });
 
       score.addEventListener("input", function(){
-        if (locked) {
-          score.value = scoreText(players[index].score);
-          return;
-        }
         var digits = score.value.replace(/\D/g, "").slice(0, maxDigits());
         if (digits !== score.value) score.value = digits;
         if (digits === "") {
@@ -893,10 +901,6 @@
         saveState();
       });
       score.addEventListener("blur", function(){
-        if (locked) {
-          score.value = scoreText(players[index].score);
-          return;
-        }
         setScore(index, players[index].score);
       });
       score.addEventListener("keydown", function(event){
@@ -911,7 +915,7 @@
     });
   }
 
-  /* ---------- 卡下方快捷加分按钮：按当前游戏 quick 口径重建（花砖 3 键 / 卡卡颂 4 键） ---------- */
+  /* ---------- 卡下方快捷加分按钮：按当前游戏 quick 口径重建（花砖 3 键 / 卡卡颂 4 键 / 拉斯维加斯 5 键） ---------- */
   function renderQuickRow(index){
     var def = gameDef();
     var list = def && def.quick ? def.quick : [];
@@ -922,11 +926,10 @@
       btn.className = "quick-btn";
       btn.type = "button";
       btn.dataset.pts = String(entry.pts);
-      btn.textContent = "+" + entry.pts;
+      btn.textContent = entry.label || ("+" + entry.pts);
       btn.title = entry.name + " · 加 " + entry.pts + " 分";
       btn.setAttribute("aria-label", "玩家 " + (index + 1) + " " + entry.name + " 加 " + entry.pts + " 分");
       btn.addEventListener("click", function(){
-        if (locked) return;
         playScoreSound(1);
         setScore(index, players[index].score + entry.pts);
       });
@@ -1019,10 +1022,6 @@
   }
 
   function setScore(index, value){
-    if (locked) {
-      refreshScore(index);
-      return;
-    }
     players[index].score = clamp(Math.round(value), 0, maxScore());
     refreshScore(index);
     saveState();
@@ -1364,19 +1363,13 @@
     saveState();
   }
 
-  /* ---------- 锁定态：加减分、直接改分、拖动、改设定全部真拦截 ---------- */
+  /* ---------- 锁定态：只锁卡片位置（拖动换座）与会重排 / 改口径的设定；加减分、直接改分、快捷加分照常可用 ---------- */
   function applyLockStateUI(){
     lockBtn.classList.toggle("lock-on", locked);
     lockBtn.setAttribute("aria-pressed", locked ? "true" : "false");
-    lockBtn.setAttribute("aria-label", locked ? "解锁计分器（当前已锁定）" : "锁定计分器（防止误触）");
-    lockBtn.title = locked ? "已锁定：点一下解锁" : "锁定后不能加减分和拖动";
+    lockBtn.setAttribute("aria-label", locked ? "解锁计分器（当前已锁定）" : "锁定卡片位置（防止拖动和重排）");
+    lockBtn.title = locked ? "已锁定：点一下解锁" : "锁定卡片位置（加减分照常可用）";
     table.classList.toggle("locked", locked);
-    cards.forEach(function(card){
-      card.score.readOnly = locked;
-      card.plus.disabled = locked;
-      card.minus.disabled = locked;
-      card.quickBtns.forEach(function(btn){ btn.disabled = locked; });
-    });
     Array.prototype.forEach.call(countSeg.children, function(btn){ btn.disabled = locked; });
     Array.prototype.forEach.call(stepChips.children, function(btn){ btn.disabled = locked; });
     Array.prototype.forEach.call(gameChips.children, function(btn){ btn.disabled = locked; });
