@@ -1509,3 +1509,12 @@
 - 正确做法：线上截图用 `--disable-http2` 启动无头 Chrome；测试里用 `Page.addScriptToEvaluateOnNewDocument` 把 `ServiceWorkerContainer.prototype.register` 置为 resolve 空对象（不产生失败请求）；切到 xbw 主题后等 `bg2-face.jpg / frame.png / square-teal.png / chip-block.png / btn-left.png / sound.png` 等 `Image().onload` 全完成再截第一张；正常整图 PNG 约 770 KB–1.18 MB，若截图只有 ~96 KB 说明切图未绘出，不能当证据。
 - 以后怎么检查：线上截图先看文件体积与肉眼是否缺背景/边框/按钮切图；对 1440×900 / 1920×1080 各抽查至少 1 张；逻辑断言通过 ≠ 截图可用。
 - 证据位置：`.tmp\w007r74-xbw-host.mjs`、`.tmp\w007r74-online-debug*.mjs`、`.screenshots\w007r74_xbw_online_*`（22 张，769 KB–1.18 MB）、commit `40ba7e4`、总坑 P-528。
+
+
+## PIT-0159 胶囊文字看着不居中：拉伸底图透明内窗偏 0.375px + 小字下伸 1px + 行盒基线整像素台阶（2026-12-27 W-007）
+
+- 现象：阿瓦隆配置页「版本」三颗与「默认口吻」三颗胶囊（`bar-small.png` 254×92 按 100%×100% 拉伸到 34px 高）改过几次仍被说文字偏，选中态「普通 只有第 1 段教学」最明显；但按按钮盒量 ink 中心 vs 内容盒中心只有 0.00~0.15px（普通档 +0.50px）。
+- 根因：① 底图透明内窗不垂直居中（源图 alpha 内窗 y=21.37–68.60，中心 45.0 比图心 46.0 高 1 源px）→ 34px 高时内窗中心 16.625px 比盒中心 17px 高 0.375px；原 `padding` 上下 0 + `line-height:34px` 按整盒居中，文字相对内窗低 0.375px；普通档说明小字含下伸笔画墨底再低 1px（墨心 +0.5px）→ 共 0.875px，距内窗下沿仅 0.46px。② Chrome 行盒基线按整像素台阶落位（contentH 固定时 line-height 16.95→18.0px 跨台阶基线跳 1px），在台阶边缘调参会突然偏 1px。
+- 处理：内容盒按内窗做——`body[data-theme="avalon"] .step .chip{padding-top:8.375px;padding-bottom:9.125px;line-height:17.5px}`（内窗中心 16.625、内容盒高 16.5；17.5 落在基线偏 13px 的台阶中段）；height / 左右 padding / 锚点 / 配色 / 文案不动；≤640 加 32px 高换算（padding 7.4/8.1、line-height 16.45）；瞎掰王对称 8px 九宫格皮肤不动。
+- 预防 / 验收：居中类返工先量 ink 中心 vs 内容盒中心、ink 中心 vs 底图透明内窗中心、行标签基线/墨心 vs 胶囊；`background-size:100% 100%` 带透明内窗的底图必须先量源图 alpha 内窗；调 line-height 连续扫值确认基线台阶；验收主口径用 canvas `actualBoundingBox*` + 基线探针，DPR=1 像素差分只作交叉验证（量化 ±0.5px、字顶淡行会漏）。
+- 证据位置：`F:\ai\zhuoyou\widgets\w-007-host-podium\design-host-podium.html` L438-445 / L935、`.tmp\w007r75-chip-center.mjs`、`.tmp\w007r75_frame_window.py`、`.tmp\w007r75_diffcheck.py`、`.tmp\w007r75_local_localfix-20261227.json`、`.tmp\w007r75_online_online-final-20261227.json`、commit `{COMMIT}`、验收 ZY-151、总坑 P-529、总验收 Z-100、偏好 U-297。

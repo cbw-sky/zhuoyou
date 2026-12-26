@@ -683,3 +683,9 @@ window.HOST_PODIUM_DATA = {
 - 同步：`host-podium-flow-spec.md` / `data\host-podium-flow-spec.js`（v2026-12-26-v1，步骤 11→9）、`flow-hosting-script.md`、`verify-flow-reconcile.js` 重写瞎掰王段并重生成 `host-podium-flow-reconcile.md` **718/718**。
 - 实测：`.tmp\w007r74-xbw-host.mjs` 本地 56/56、线上 56/56（1440×900 / 1920×1080），截图 44 张 `.screenshots\w007r74_xbw_{local,online}_*`；0 报错 0 请求失败 每步一屏不滚动。
 - 提交 / 线上：commit `40ba7e4`（7 files +169 −247），push `2f56b20..40ba7e4`；线上三文件字节 / SHA256 前 16 与提交 blob 一致（HTML 203,789 B / `75A678DA2A58EEBE`、data 42,413 B / `BDC8A980B428F26C`、flow-spec.js 95,219 B / `7218CF195F98D742`）；`pwa\precache.js` 未动。
+
+
+### 2026-12-27 01:03 阿瓦隆配置页胶囊文字居中（commit 3a88b9b · 本地/线上三档 ≤0.25px）
+
+- 改法：`design-host-podium.html` 只加 `body[data-theme="avalon"] .step .chip{padding-top:8.375px;padding-bottom:9.125px;line-height:17.5px}` 与 ≤640 的 32px 高换算（padding 7.4/8.1、line-height 16.45）；原因是 `bar-small.png`（254×92 拉伸）透明内窗中心比 34px 盒中心高 0.375px、普通档小字墨底再低 1px，且 Chrome 行盒基线按整像素台阶落位。height / 左右 padding / 锚点 / 配色 / 文案 / 瞎掰王皮肤未动。
+- 实测：三档六颗按钮 ink 中心 vs 内容盒中心 dx=+0.14~+0.15、dy=−0.25（5 颗）/ +0.25（普通档，选中态）；`verify-flow-reconcile.js` 718/718；线上 blob SHA256 前 16 `0CB7B29ACDC830A5` = 提交 blob。证据 `.tmp\w007r75-chip-center.mjs`、`.tmp\w007r75_{local_localfix,online_online-final}-20261227.json`、截图 `.screenshots\w007r75_{localfix,online-final}-20261227\`。
