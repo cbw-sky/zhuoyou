@@ -1249,7 +1249,7 @@
   function buildSnaps(){
     SEAT_SNAPS = usesGameRing()
       ? buildGameRing()
-      : buildSnapRing(PER_SIDE, SEAT_INSET_X, bottomInset(), topInset());
+      : buildSnapRing(PER_SIDE, SEAT_INSET_X, bottomInset(), bottomInset());
     snapLayer.innerHTML = "";
     snapEls = SEAT_SNAPS.map(function(snap, index){
       var point = document.createElement("div");
