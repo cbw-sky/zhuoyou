@@ -697,16 +697,6 @@
   var GAME_ORDER = ["carcassonne", "azul", "lasvegas"];
 
 
-  /* 选了游戏时的落座：上 / 下各 3 个点（20% / 50% / 80%），不用左右两侧，卡可以放宽放高 */
-  var GAME_SEATS = {
-    2:[1,4],
-    3:[0,2,4],
-    4:[0,2,3,5],
-    5:[0,1,2,3,5],
-    6:[0,1,2,3,4,5]
-  };
-  var GAME_RING_X = [20, 50, 80];
-
   var playerCount = DEFAULT_COUNT;
   var step = 1;
   var stepBeforeVegas = 1;
@@ -718,19 +708,11 @@
   var cards = [];
   var seatEls = [];
   var seatOf = DEFAULT_SEATS[DEFAULT_COUNT].slice();
-  var seatOfGame = GAME_SEATS[DEFAULT_COUNT].slice();
   while (seatOf.length < MAX_PLAYERS) {
     seatOf.push(SEAT_ORDER.find(function(point){ return seatOf.indexOf(point) < 0; }));
   }
-  while (seatOfGame.length < MAX_PLAYERS) {
-    var spareGame = 0;
-    while (seatOfGame.indexOf(spareGame) >= 0) spareGame++;
-    seatOfGame.push(spareGame);
-  }
-  /* 7 / 8 人时 6 点游戏环放不下，继续走 12 点环（座位不重排、不新增锚点） */
-  function usesGameRing(){ return game !== "none" && playerCount <= 6; }
-  function activeSeats(){ return usesGameRing() ? seatOfGame : seatOf; }
-  function defaultSeats(){ return usesGameRing() ? GAME_SEATS : DEFAULT_SEATS; }
+  /* 不选游戏与选游戏共用同一套 12 点四边环，座位都记在 seatOf（切游戏不重排、不新增锚点） */
+  function activeSeats(){ return seatOf; }
   var seatNos = {};
   var snapEls = [];
   var drag = null;
@@ -778,8 +760,7 @@
         game: game,
         locked: locked,
         scores: players.map(function(p){ return p.score; }),
-        seatOf: seatOf.slice(),
-        seatOfGame: seatOfGame.slice()
+        seatOf: seatOf.slice()
       }));
     } catch (error) {}
   }
@@ -826,8 +807,6 @@
     }
     var savedSeats = sanitizeSeatList(data.seatOf, PER_SIDE * 4);
     if (savedSeats) seatOf = savedSeats;
-    var savedGameSeats = sanitizeSeatList(data.seatOfGame, 6);
-    if (savedGameSeats) seatOfGame = savedGameSeats;
     locked = !!data.locked;
     restoring = false;
     suppressSave = false;
@@ -848,41 +827,17 @@
   }
   var SEAT_SNAPS = buildSnapRing(PER_SIDE, SEAT_INSET_X, SEAT_INSET_Y, SEAT_INSET_Y);
 
-  /* 当前可见座位卡的框高（不选游戏 113.4px；加快捷按钮后 150.6~156.2px，随卡宽与断点变） */
-  function visibleCardHeight(){
+  /* 当前可见座位卡的框宽 / 框高（不选游戏 333.594×113.422px；选游戏 2–6 人 311.359×156.172px、7–8 人 277×150.641px） */
+  function visibleCardBox(){
     for (var k = 0; k < seatEls.length; k++) {
-      if (seatEls[k] && !seatEls[k].hidden) return seatEls[k].offsetHeight;
+      var el = seatEls[k];
+      if (!el || el.hidden) continue;
+      var css = getComputedStyle(el);
+      var w = parseFloat(css.width);
+      var h = parseFloat(css.height);
+      if (w > 0 && h > 0) return { w: w, h: h };
     }
-    return 0;
-  }
-
-  /* 右上角控件预留底边：ref-2 / ref-8 是按两键竖排时量的（桌面 17 + 44 + 8 + 44 = 113px）；
-     改成横排后仍按同一块底边预留，顶排吸附点位置才与 ref-2 / ref-8 对齐（±0.5px） */
-  function cornerReserve(){
-    var rect = table.getBoundingClientRect();
-    var ctl = document.querySelector(".corner-top-right");
-    var gap = parseFloat(getComputedStyle(ctl).rowGap || getComputedStyle(ctl).gap) || 8;
-    return (ctl.getBoundingClientRect().top - rect.top) + lockBtn.offsetHeight * 2 + gap;
-  }
-
-  /* 顶排吸附点：按当前卡片框高算（控件预留底边 + 当前卡高/2 + 10），不选游戏与加按钮两套各按各的框高 */
-  function topInset(){
-    /* 不选游戏且 2~4 人时四个中点沿用 12% 内缩；加按钮页面与 5 人以上按控件预留底边 + 当前卡高/2 + 10 计算 */
-    if (playerCount < 5 && game === "none") return SEAT_INSET_Y;
-    var rect = table.getBoundingClientRect();
-    if (!rect.height) return SEAT_INSET_Y;
-    var cardH = visibleCardHeight();
-    var need = cornerReserve() + cardH / 2 + 10;
-    return Math.max(SEAT_INSET_Y, need / rect.height * 100);
-  }
-
-  /* 下排吸附点：不选游戏固定 88%（12% 内缩）；加按钮那套按自己的卡框高算，桌面够高时仍是 88%（ref-7），屏矮时保证卡不出桌 */
-  function bottomInset(){
-    if (game === "none") return SEAT_INSET_Y;
-    var rect = table.getBoundingClientRect();
-    if (!rect.height) return SEAT_INSET_Y;
-    var cardH = visibleCardHeight();
-    return Math.max(SEAT_INSET_Y, cardH ? (cardH / 2 + 5) / rect.height * 100 : SEAT_INSET_Y);
+    return null;
   }
 
   /* ---------- 建座位卡 ---------- */
@@ -1142,10 +1097,9 @@
   /* 只补缺、不重排：已经在环上且不重复的座位一律保留（切游戏 / 读存档时用，不再把用户摆好的座位拉回默认点） */
   function repairSeats(){
     var seats = activeSeats();
-    var gameRing = usesGameRing();
-    var ringLen = gameRing ? 6 : PER_SIDE * 4;
-    var defaults = (gameRing ? GAME_SEATS : DEFAULT_SEATS)[playerCount] || [];
-    var order = gameRing ? [0,1,2,3,4,5] : SEAT_ORDER;
+    var ringLen = PER_SIDE * 4;
+    var defaults = DEFAULT_SEATS[playerCount] || [];
+    var order = SEAT_ORDER;
     var taken = {};
     var k;
     for (k = 0; k < playerCount; k++) {
@@ -1184,9 +1138,8 @@
   /* 改人数时才按新人数默认座位表收口（不同人数的默认点位不相容，必须换到不重叠的默认点；7↔8 能全保留） */
   function normalizeSeatsForCount(){
     var seats = activeSeats();
-    var seatDefaults = defaultSeats();
-    var defaults = seatDefaults[playerCount] || seatDefaults[usesGameRing() ? 6 : MAX_PLAYERS] || [];
-    var ringLen = usesGameRing() ? 6 : PER_SIDE * 4;
+    var defaults = DEFAULT_SEATS[playerCount] || DEFAULT_SEATS[MAX_PLAYERS] || [];
+    var ringLen = PER_SIDE * 4;
     var used = {};
     var keep = {};
     var k;
@@ -1247,9 +1200,9 @@
   }
 
   function buildSnaps(){
-    SEAT_SNAPS = usesGameRing()
-      ? buildGameRing()
-      : buildSnapRing(PER_SIDE, SEAT_INSET_X, bottomInset(), bottomInset());
+    /* 不选游戏与选游戏共用同一套 12 点四边环（四边各 3 点）；选游戏时按当前游戏卡框把会贴边 / 出屏 / 压右上三键的点朝桌面中心等距内收 */
+    SEAT_SNAPS = buildSnapRing(PER_SIDE, SEAT_INSET_X, SEAT_INSET_Y, SEAT_INSET_Y);
+    if (game !== "none") contractGameRing(SEAT_SNAPS);
     snapLayer.innerHTML = "";
     snapEls = SEAT_SNAPS.map(function(snap, index){
       var point = document.createElement("div");
@@ -1262,21 +1215,40 @@
     });
   }
 
-  /* 选了游戏（下加小按钮那套）：吸附点单独一套，按当前带按钮的卡框高算，不与不选游戏共用坐标：
-     下排 = 88%（对齐 ref-7，卡底留 12% 桌面高；屏太矮 / 卡太高时按卡高兜底不出桌），上排 = topInset()（按当前卡高 + 控件底边，对齐 ref-8） */
-  function buildGameRing(){
+  /* 选游戏内收：基准坐标 = 不选游戏那套 12 点环（左右 10% / 上下 12% / 长短边 33.5-50-66.5 与 25-50-75）；
+     1) 上/下排横卡与左/右列竖卡到桌边 < 1px（不贴边口径）→ 对称加内缩；
+     2) 左/右列上点竖卡（旋转 90° 后纵向半高 = 卡宽/2）会压右上三键（底边 + 1px 余量）→ 左右两列上/下四点等距朝水平中线内收同一距离 */
+  function contractGameRing(ring){
+    var box = visibleCardBox();
+    if (!box) return;
     var rect = table.getBoundingClientRect();
-    var cardH = visibleCardHeight();
-    var H = rect.height || 1;
-    var top = clamp(topInset(), 8, 46);
-    var bottom = clamp(100 - bottomInset(), 54, 94);
-    /* 兜底：两排卡之间至少留 8px，宁可顶排上移也不让卡叠在一起 */
-    var rowsGap = cardH ? (cardH + 8) / H * 100 : 40;
-    if (top + rowsGap > bottom) top = Math.max(6, bottom - rowsGap);
-    var ring = [];
-    GAME_RING_X.forEach(function(x){ ring.push({ x:x, y:bottom, side:"bottom" }); });
-    GAME_RING_X.forEach(function(x){ ring.push({ x:x, y:top, side:"top" }); });
-    return ring;
+    var cw = table.clientWidth || rect.width;
+    var ch = table.clientHeight || rect.height;
+    if (!cw || !ch) return;
+    var EDGE = 1;
+    var rowInset = Math.max(SEAT_INSET_Y, (EDGE + box.h / 2) / ch * 100);
+    var sideX = Math.max(SEAT_INSET_X, (EDGE + box.h / 2) / cw * 100);
+    var ctl = document.querySelector(".corner-top-right").getBoundingClientRect();
+    var ctlBottom = ctl.bottom - rect.top;
+    var topCenterY = 1 + 0.25 * ch;
+    var d = ctlBottom > 0 ? Math.max(0, ctlBottom + EDGE - (topCenterY - box.w / 2)) : 0;
+    d = Math.min(d, 24.9 / 100 * ch);
+    var shift = d / ch * 100;
+    ring.forEach(function(point){
+      if (point.side === "bottom") {
+        point.y = 100 - rowInset;
+      } else if (point.side === "top") {
+        point.y = rowInset;
+      } else if (point.side === "right") {
+        point.x = 100 - sideX;
+        if (point.y < 50) point.y += shift;
+        else if (point.y > 50) point.y -= shift;
+      } else if (point.side === "left") {
+        point.x = sideX;
+        if (point.y < 50) point.y += shift;
+        else if (point.y > 50) point.y -= shift;
+      }
+    });
   }
 
   /* ---------- 拖动换座 ---------- */
@@ -1485,9 +1457,7 @@
     var next = GAMES[id] ? id : "none";
     if (next === game) { updateGameUI(); return; }
     var wasVegas = game === "lasvegas";
-    var wasRing = usesGameRing();
     game = next;
-    var ringChanged = wasRing !== usesGameRing();
     table.classList.toggle("game-on", game !== "none");
     table.dataset.game = game;
     /* 输入位数按统一上限 999999 同步（6 位） */
@@ -1509,7 +1479,6 @@
       setStep(stepBeforeVegas);
     }
     updateGameUI();
-    if (ringChanged) repairSeats();
     buildSnaps();
     layoutCards();
     players.forEach(function(player, index){ refreshScore(index); });
