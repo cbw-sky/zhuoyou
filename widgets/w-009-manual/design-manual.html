@@ -196,6 +196,25 @@ body::after{
 .chip.empty{color:var(--muted);background:#FAF4E9;border-style:dashed}
 .chip.ok{background:#E6EFE4;border-color:#C7DAC2;color:#2F5A33}
 
+/* ============ 第 1 页：人数筛选 ============ */
+.count-bar{
+  flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;
+  padding:10px 0 0;
+}
+.count-label{font-size:11px;font-weight:800;color:#5E5548;letter-spacing:.2px;flex:0 0 auto}
+.count-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.count-btn{
+  height:30px;padding:0 11px;border-radius:999px;cursor:pointer;flex:0 0 auto;
+  border:1.5px solid #E0D3BE;background:#FBF6EC;color:#4A3B2E;
+  font-family:var(--font);font-size:12px;font-weight:800;letter-spacing:.1px;
+  transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease;
+}
+.count-btn:hover{background:#F6EEDF;border-color:#D8C7AC}
+.count-btn.is-active{background:#F2E6D1;border-color:var(--accent);color:#231E18;box-shadow:0 0 0 3px rgba(178,143,120,.16)}
+.count-sum{margin-left:auto;font-size:11px;font-weight:700;color:#6B5E4D;letter-spacing:.2px;flex:0 0 auto;white-space:nowrap}
+.pick-info > span.pick-range{display:flex;margin-top:7px;white-space:normal;overflow:visible}
+.pick-empty{grid-column:1 / -1;padding:26px 8px;text-align:center;font-size:12.5px;font-weight:600;color:var(--muted)}
+
 /* ============ 第 2 页：说明书 ============ */
 .tabs{display:flex;align-items:center;gap:10px;flex:0 0 auto;padding:12px 0 0}
 .tab{
@@ -499,6 +518,11 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
           <span class="ico" style="background-image:url('../../ui/sliced/1ui/1ui_21_star_pink.png')"></span>
           <h2>选一款游戏</h2>
         </div>
+        <div class="count-bar" id="countBar" role="group" aria-label="按人数筛选">
+          <span class="count-label">人数</span>
+          <div class="count-chips" id="countChips"></div>
+          <span class="count-sum" id="countSum"></span>
+        </div>
         <div class="pick-scroll">
           <div class="pick-grid" id="gameGrid"></div>
         </div>
@@ -684,6 +708,7 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     currentId: '',
     view: 'pick',      /* pick 选游戏 | manual 说明书 */
     tab: 'brief',      /* brief 简要说明 | full 详细规则 */
+    countFilter: 0,    /* 0 全部 | N = 只看支持 N 人的桌游 */
     editingId: null,
     viewer: { images: [], index: 0, open: false }
   };
@@ -750,6 +775,9 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
       id: (g && g.id) || fallbackId,
       name: (g && g.name) || '未命名游戏',
       sub: (g && g.sub) || '',
+      players: (g && g.players && typeof g.players.min === 'number')
+        ? { min: g.players.min, max: (typeof g.players.max === 'number' ? g.players.max : null) }
+        : null,
       goalType: (g && g.goalType) || '',
       brief: migrateBrief(g && g.brief),
       fields: emptyFields(),
@@ -839,11 +867,75 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     $('viewManual').classList.toggle('is-active', state.view === 'manual');
   }
 
-  /* ---------- 渲染：选游戏页 ---------- */
+  /* ---------- 渲染：选游戏页 + 人数筛选 ---------- */
+  function playersLabel(p){
+    if (!p || typeof p.min !== 'number') return '人数未记录';
+    if (p.max == null) return p.min + ' 人以上';
+    if (p.max === p.min) return p.min + ' 人';
+    return p.min + '–' + p.max + ' 人';
+  }
+  function gameMatchesCount(g, n){
+    var p = g && g.players;
+    if (!p || typeof p.min !== 'number') return false;
+    if (n < p.min) return false;
+    if (p.max != null && n > p.max) return false;
+    return true;
+  }
+  function countOptions(){
+    var max = 0;
+    state.games.forEach(function(g){
+      var p = g && g.players;
+      if (!p || typeof p.min !== 'number') return;
+      if (p.min > max) max = p.min;
+      if (p.max != null && p.max > max) max = p.max;
+    });
+    var out = [];
+    for (var i = 1; i <= max; i++) out.push(i);
+    return out;
+  }
+  function visibleGames(){
+    if (!state.countFilter) return state.games.slice();
+    return state.games.filter(function(g){ return gameMatchesCount(g, state.countFilter); });
+  }
+  function renderCountBar(){
+    var box = $('countChips');
+    if (!box) return;
+    box.innerHTML = '';
+    var opts = [0].concat(countOptions());
+    opts.forEach(function(n){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'count-btn' + (state.countFilter === n ? ' is-active' : '');
+      b.setAttribute('data-count', String(n));
+      b.setAttribute('aria-pressed', state.countFilter === n ? 'true' : 'false');
+      b.textContent = n === 0 ? '全部' : (n + ' 人');
+      b.addEventListener('click', function(){
+        state.countFilter = (state.countFilter === n) ? 0 : n;
+        renderCountBar();
+        renderGameGrid();
+      });
+      box.appendChild(b);
+    });
+    var sum = $('countSum');
+    if (sum){
+      var count = visibleGames().length;
+      sum.textContent = state.countFilter === 0
+        ? ('共 ' + count + ' 款')
+        : (state.countFilter + ' 人可玩 · ' + count + ' 款');
+    }
+  }
   function renderGameGrid(){
     var box = $('gameGrid');
     box.innerHTML = '';
-    state.games.forEach(function(g){
+    var list = visibleGames();
+    if (!list.length){
+      var empty = document.createElement('div');
+      empty.className = 'pick-empty';
+      empty.textContent = '没有符合 ' + state.countFilter + ' 人的桌游';
+      box.appendChild(empty);
+      return;
+    }
+    list.forEach(function(g){
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pick-card';
@@ -853,6 +945,7 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
         '<span class="pick-info">' +
           '<b>' + esc(g.name) + '</b>' +
           '<span>' + esc(g.sub || '') + '</span>' +
+          '<span class="pick-range"><span class="chip">支持 ' + esc(playersLabel(g.players)) + '</span></span>' +
         '</span>' +
         '<span class="pick-arrow" aria-hidden="true"></span>';
       btn.addEventListener('click', function(){
@@ -1012,6 +1105,7 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
     var g = currentGame();
     if (state.view !== 'pick' && !g){ state.view = 'pick'; }
     renderTopbar();
+    renderCountBar();
     renderGameGrid();
     renderManualView();
     updateNarratorUi();
@@ -1447,7 +1541,15 @@ textarea.inp{height:auto;padding:9px 10px;line-height:1.6;resize:vertical}
       return {
         view: state.view,
         tab: state.tab,
-        games: state.games.map(function(x){ return { id: x.id, name: x.name, sub: x.sub, goalType: x.goalType }; }),
+        countFilter: state.countFilter,
+        countOptions: countOptions(),
+        visibleIds: visibleGames().map(function(x){ return x.id; }),
+        games: state.games.map(function(x){
+          return {
+            id: x.id, name: x.name, sub: x.sub, goalType: x.goalType,
+            players: x.players ? { min: x.players.min, max: x.players.max } : null
+          };
+        }),
         currentId: state.currentId,
         currentName: g ? g.name : '',
         brief: brief,

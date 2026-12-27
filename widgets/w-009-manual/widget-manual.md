@@ -274,3 +274,20 @@ widgets/w-009-manual/
 - **翻译**：`F:\ai\boardgame-translator` 项目 `translate_pdf`（pdf2zh + DeepSeek 保排版、`_VFONT` 去斜体跳过）；DocLayout 误判页面用 `_probe\manual_cn\translate_manual.py` 的 `blocks`（文本行按字号/列分组、面积大到小画框、x1 内收 2.2pt、skip_map 保留 15 分装饰图）或 `relabel` 逐页混用：atonement/quest/niutou/loveletter/riichi 整本 blocks；carcassonne p4 blocks + 其余默认；flip7 12 页按页选 relabel/blocks/默认。
 - **压图**：JPEG `optimize=True`，长边 900px / quality 64；crown 850px / quality 60；flip7 900px 长边。13 款 186→198 页：30,308,504 B → 15,307,585 B（50.5%）；全站 official 32,422,097 B → 17,421,178 B（53.7%）；209 文件全 JPEG。逐本明细见 `F:\ai\boardgame-translator\_probe\manual_cn\final_stats.json`。
 - **实测**：本地浏览器 riichi 1/46→2/46 + 150% 缩放可读、flip7 1/12→12/12；线上直连 riichi 1/46→2/46、flip7 1/12→10/12→12/12、crown 1/32→2/32；线上 211 URL 全 200、198 图字节与本地一致；截图 `F:\ai\boardgame-translator\screenshots\`。留痕：`验收条件.md` ZY-147、`wiki_桌游\pitfalls.md` PIT-0154、`wiki_桌游\README.md` 03:27 条。
+
+
+## 十五、v4.1：选游戏页人数筛选 + 新增 涂鸦6 / 谁是伪人（2026-12-28）
+
+- **数据（`F:\ai\zhuoyou\widgets\w-009-manual\data\manuals-data.js`）**
+  - 21 款既有条目各补 `players: { min, max }`（取自各自 `sub` 与规则正文；`flip7` 为 `{ min: 3, max: null }`，表示「3 人以上」无上限；`roulette` 为 `{ min: 2, max: 2 }`）。
+  - 新增 `tuya6`「涂鸦6」：`sub` 3–5 人 · 涂鸦牌型，`players` 3–5，`goalType` 击败对手或阵营；`official.images` 接 `../official/tuya6/p01.jpg`（来源：`F:\ai\tuya6\说明书.jpg`，长边 1080 / JPEG 质量 88 压缩，274,095 B）；`videos` 空（未记录）。
+  - 新增 `weiren`「谁是伪人」：`sub` 3–12 人 · 身份造句，`players` 3–12，`goalType` 先获得多少分；`official.images` 空、`videos` 空（官方说明书图片未记录）。
+  - 两款游戏的 `fields` 各段末尾保留「来源：」行（页面渲染与讲解员统一 `stripSourceLines()` 剔除，只在数据与文档里可查）。
+- **页面（`F:\ai\zhuoyou\widgets\w-009-manual\design-manual.html`）**
+  - 选游戏页 `panel-head` 下新增 `#countBar`：`人数` 标签 + `#countChips` 按钮组（`全部` + 1 人..12 人，选项由全部游戏 `players` 并集动态推导）+ `#countSum` 计数（`共 23 款` / `N 人可玩 · M 款`）。
+  - 交互：点某个人数 → `state.countFilter = N`，只保留 `gameMatchesCount(g, N)`（`players.min ≤ N ≤ players.max`，`max:null` 按 `N ≥ min`）的桌游并高亮该按钮；再点同一个或点「全部」→ 恢复全部 23 款；从说明书返回选游戏保留当前筛选；自定义无人数条目只在「全部」出现，卡片 chip 显示「支持 人数未记录」。
+  - 每张卡片 `.pick-info` 内新增 `.pick-range` + `.chip`「支持 X 人」（`playersLabel()`：`N 人` / `N–M 人` / `N 人以上` / `人数未记录`）；未改动既有标题、`sub` 文案与样式。
+  - `normalizeGame()` 保留 `players`；`loadGames()` 合并旧 `localStorage` 存档时以基础数据回退（基础 23 款仍有 `players`，旧自定义条目 `players:null`）。
+  - `window.__manual.snapshot()` 新增 `countFilter` / `countOptions` / `visibleIds` 与 `games[].players`（供自动化核对）。
+- **验证**：`F:\ai\temp_20261228_31\verify-w009-count.mjs`（CDP 无头 Chrome + `--mute-audio` + 1112×834 + 真鼠标点击 + SW/缓存绕过）本地 **60/60 PASS**、线上 **结果见交付**，0 控制台报错 / 0 请求失败 / 0 ≥400；各人数条数 `1:1、2:13、3:19、4:22、5:14、6:10、7:9、8:9、9:7、10:6、11:3、12:2`。
+- **未动**：其它页面、配色、既有文案、`pwa\precache.js`（U-277）。
