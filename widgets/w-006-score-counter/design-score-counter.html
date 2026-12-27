@@ -242,7 +242,7 @@
 
   .corner-top-right{
     position:absolute;right:16px;top:16px;z-index:7;
-    display:flex;flex-direction:column;align-items:flex-end;gap:8px;
+    display:flex;flex-direction:row;align-items:center;gap:8px;
     transition:opacity .35s ease;
   }
   /* 闲置 4 秒后右上角控件淡到 0.3；一有操作、悬停或面板打开即恢复不透明 */
@@ -296,6 +296,33 @@
   .setting-row button:disabled{opacity:.45;cursor:not-allowed}
   .count-seg button:disabled{opacity:.45;cursor:not-allowed}
   .setting-row input:disabled{opacity:.55}
+
+  /* 重置二次确认：点右上角重置键后贴近弹出，必须再点「清零」才执行 */
+  .reset-confirm{
+    position:absolute;right:16px;top:70px;z-index:9;
+    display:flex;align-items:center;gap:6px;
+    padding:6px 8px 6px 10px;
+    border:8px solid transparent;
+    border-image:url("../../ui/sliced/1ui/1ui_12_frame_blue.png") 43 / 8px / 0 stretch;
+    border-radius:0;
+    background:rgba(16,18,22,.92);
+    background-clip:padding-box;
+    box-shadow:0 18px 36px -18px #000;
+    color:#f4f3ef;
+    font-family:var(--font);font-size:11px;white-space:nowrap;
+  }
+  .reset-confirm span{margin-right:2px}
+  .reset-confirm button{
+    height:24px;padding:0 9px;border:0;border-radius:0;
+    background:rgba(255,255,255,.1);color:#dfe2dc;
+    font-family:var(--font);font-size:10.5px;font-weight:700;cursor:pointer;
+  }
+  .reset-confirm button:hover{background:rgba(255,255,255,.18)}
+  .reset-confirm #resetOk{
+    background:linear-gradient(180deg,#fbe6b0,var(--gold-deep));
+    color:#2b2618;
+  }
+  .reset-confirm #resetOk:hover{filter:brightness(1.08);background:linear-gradient(180deg,#fbe6b0,var(--gold-deep))}
 
   /* ==================== 设定浮层 ==================== */
   .setting{
@@ -447,6 +474,7 @@
     .corner-btn{width:40px;height:40px;border-width:7px;border-image-width:7px}
     .corner-back{left:12px;top:12px}
     .corner-top-right{right:12px;top:12px;gap:6px}
+    .reset-confirm{right:12px;top:62px}
   }
   @media (max-width:640px){
     .desk{padding:9px 9px 8px}
@@ -454,6 +482,7 @@
     .corner-btn svg{width:17px;height:17px}
     .corner-back{left:9px;top:9px}
     .corner-top-right{right:9px;top:9px;gap:5px}
+    .reset-confirm{right:9px;top:53px}
     .count-seg button{width:26px;height:25px;font-size:11px}
   }
   /* 矮屏（手机横屏 844×390 这类）：卡内边距与玩家名压一档，加减键仍保持 48×52 大按钮 */
@@ -482,10 +511,9 @@
     </a>
 
     <div class="corner-top-right">
-      <button class="corner-btn tool-btn" id="settingBtn" type="button" title="设定" aria-label="打开设定" aria-expanded="false" aria-controls="settingPanel">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 7h9"/><circle cx="16.5" cy="7" r="2.2"/><path d="M18.7 7H20"/>
-          <path d="M4 17h2.5"/><circle cx="9.5" cy="17" r="2.2"/><path d="M11.7 17H20"/>
+      <button class="corner-btn tool-btn reset-btn" id="resetBtn" type="button" title="重置所有积分" aria-label="重置所有积分（需二次确认）" aria-expanded="false" aria-controls="resetConfirm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/>
         </svg>
       </button>
       <button class="corner-btn tool-btn lock-btn" id="lockBtn" type="button" title="锁定卡片位置（加减分照常可用）" aria-label="锁定卡片位置（防止拖动和重排）" aria-pressed="false">
@@ -493,6 +521,18 @@
           <rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>
         </svg>
       </button>
+      <button class="corner-btn tool-btn" id="settingBtn" type="button" title="设定" aria-label="打开设定" aria-expanded="false" aria-controls="settingPanel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7h9"/><circle cx="16.5" cy="7" r="2.2"/><path d="M18.7 7H20"/>
+          <path d="M4 17h2.5"/><circle cx="9.5" cy="17" r="2.2"/><path d="M11.7 17H20"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="reset-confirm" id="resetConfirm" role="alertdialog" aria-label="重置所有积分确认" hidden>
+      <span>把所有玩家积分清零？</span>
+      <button type="button" id="resetCancel">取消</button>
+      <button type="button" id="resetOk">清零</button>
     </div>
   </main>
 </div>
@@ -672,7 +712,7 @@
   var stepBeforeVegas = 1;
   var threshold = 0;              // 0 = 不设高亮分数
   var game = "none";              // none / carcassonne / azul / lasvegas
-  var locked = false;             // 锁定态：只锁卡片位置（不能拖动、不能重排）；加减分 / 快捷加分照常，人数 / 游戏 / 步长 / 阈值设定被拦
+  var locked = false;             // 锁定态：只锁卡片位置（不能拖动换座）；加减分 / 快捷加分 / 重置与设定面板里的全部设置照常可用
   var suppressSave = false;       // 初始化 / 恢复存档期间不写盘
   var restoring = false;          // 恢复存档期间不播到分提示音
   var cards = [];
@@ -707,6 +747,10 @@
   var settingPanel = document.getElementById("settingPanel");
   var settingClose = document.getElementById("settingClose");
   var lockBtn = document.getElementById("lockBtn");
+  var resetBtn = document.getElementById("resetBtn");
+  var resetConfirm = document.getElementById("resetConfirm");
+  var resetCancel = document.getElementById("resetCancel");
+  var resetOk = document.getElementById("resetOk");
   var stepChips = document.getElementById("stepChips");
   var customRow = document.getElementById("customRow");
   var customStep = document.getElementById("customStep");
@@ -804,15 +848,41 @@
   }
   var SEAT_SNAPS = buildSnapRing(PER_SIDE, SEAT_INSET_X, SEAT_INSET_Y, SEAT_INSET_Y);
 
-  /* 5 人以上时长边要摆两张卡，顶排整体下移，避开右上角人数 / 设定 */
+  /* 当前可见座位卡的框高（不选游戏 113.4px；加快捷按钮后 150.6~156.2px，随卡宽与断点变） */
+  function visibleCardHeight(){
+    for (var k = 0; k < seatEls.length; k++) {
+      if (seatEls[k] && !seatEls[k].hidden) return seatEls[k].offsetHeight;
+    }
+    return 0;
+  }
+
+  /* 右上角控件预留底边：ref-2 / ref-8 是按两键竖排时量的（桌面 17 + 44 + 8 + 44 = 113px）；
+     改成横排后仍按同一块底边预留，顶排吸附点位置才与 ref-2 / ref-8 对齐（±0.5px） */
+  function cornerReserve(){
+    var rect = table.getBoundingClientRect();
+    var ctl = document.querySelector(".corner-top-right");
+    var gap = parseFloat(getComputedStyle(ctl).rowGap || getComputedStyle(ctl).gap) || 8;
+    return (ctl.getBoundingClientRect().top - rect.top) + lockBtn.offsetHeight * 2 + gap;
+  }
+
+  /* 顶排吸附点：按当前卡片框高算（控件预留底边 + 当前卡高/2 + 10），不选游戏与加按钮两套各按各的框高 */
   function topInset(){
-    if (playerCount < 5) return SEAT_INSET_Y;
+    /* 不选游戏且 2~4 人时四个中点沿用 12% 内缩；加按钮页面与 5 人以上按控件预留底边 + 当前卡高/2 + 10 计算 */
+    if (playerCount < 5 && game === "none") return SEAT_INSET_Y;
     var rect = table.getBoundingClientRect();
     if (!rect.height) return SEAT_INSET_Y;
-    var ctl = document.querySelector(".corner-top-right").getBoundingClientRect();
-    var cardH = seatEls[0] ? seatEls[0].offsetHeight : 0;
-    var need = (ctl.bottom - rect.top) + cardH / 2 + 10;
+    var cardH = visibleCardHeight();
+    var need = cornerReserve() + cardH / 2 + 10;
     return Math.max(SEAT_INSET_Y, need / rect.height * 100);
+  }
+
+  /* 下排吸附点：不选游戏固定 88%（12% 内缩）；加按钮那套按自己的卡框高算，桌面够高时仍是 88%（ref-7），屏矮时保证卡不出桌 */
+  function bottomInset(){
+    if (game === "none") return SEAT_INSET_Y;
+    var rect = table.getBoundingClientRect();
+    if (!rect.height) return SEAT_INSET_Y;
+    var cardH = visibleCardHeight();
+    return Math.max(SEAT_INSET_Y, cardH ? (cardH / 2 + 5) / rect.height * 100 : SEAT_INSET_Y);
   }
 
   /* ---------- 建座位卡 ---------- */
@@ -1179,7 +1249,7 @@
   function buildSnaps(){
     SEAT_SNAPS = usesGameRing()
       ? buildGameRing()
-      : buildSnapRing(PER_SIDE, SEAT_INSET_X, SEAT_INSET_Y, topInset());
+      : buildSnapRing(PER_SIDE, SEAT_INSET_X, bottomInset(), topInset());
     snapLayer.innerHTML = "";
     snapEls = SEAT_SNAPS.map(function(snap, index){
       var point = document.createElement("div");
@@ -1192,23 +1262,14 @@
     });
   }
 
-  /* 选了游戏：卡变高变宽，只在上 / 下两排摆（各 3 个点），边距按实测卡高算，保证不压到右上角控件 */
+  /* 选了游戏（下加小按钮那套）：吸附点单独一套，按当前带按钮的卡框高算，不与不选游戏共用坐标：
+     下排 = 88%（对齐 ref-7，卡底留 12% 桌面高；屏太矮 / 卡太高时按卡高兜底不出桌），上排 = topInset()（按当前卡高 + 控件底边，对齐 ref-8） */
   function buildGameRing(){
     var rect = table.getBoundingClientRect();
-    var cardH = 0;
-    for (var i = 0; i < seatEls.length; i++) {
-      if (!seatEls[i].hidden) { cardH = seatEls[i].offsetHeight; break; }
-    }
+    var cardH = visibleCardHeight();
     var H = rect.height || 1;
-    var padY = cardH ? (cardH / 2 + 5) / H * 100 : SEAT_INSET_Y;
-    var top = padY;
-    var ctl = document.querySelector(".corner-top-right");
-    if (ctl && rect.height) {
-      var need = (ctl.getBoundingClientRect().bottom - rect.top + cardH / 2 + 5) / H * 100;
-      if (need > top) top = need;
-    }
-    top = clamp(top, 8, 46);
-    var bottom = clamp(100 - padY, 54, 94);
+    var top = clamp(topInset(), 8, 46);
+    var bottom = clamp(100 - bottomInset(), 54, 94);
     /* 兜底：两排卡之间至少留 8px，宁可顶排上移也不让卡叠在一起 */
     var rowsGap = cardH ? (cardH + 8) / H * 100 : 40;
     if (top + rowsGap > bottom) top = Math.max(6, bottom - rowsGap);
@@ -1363,19 +1424,13 @@
     saveState();
   }
 
-  /* ---------- 锁定态：只锁卡片位置（拖动换座）与会重排 / 改口径的设定；加减分、直接改分、快捷加分照常可用 ---------- */
+  /* ---------- 锁定态：只锁卡片位置（拖动换座）；加减分、直接改分、快捷加分、重置与设定面板全部设置照常可用 ---------- */
   function applyLockStateUI(){
     lockBtn.classList.toggle("lock-on", locked);
     lockBtn.setAttribute("aria-pressed", locked ? "true" : "false");
     lockBtn.setAttribute("aria-label", locked ? "解锁计分器（当前已锁定）" : "锁定卡片位置（防止拖动和重排）");
     lockBtn.title = locked ? "已锁定：点一下解锁" : "锁定卡片位置（加减分照常可用）";
     table.classList.toggle("locked", locked);
-    Array.prototype.forEach.call(countSeg.children, function(btn){ btn.disabled = locked; });
-    Array.prototype.forEach.call(stepChips.children, function(btn){ btn.disabled = locked; });
-    Array.prototype.forEach.call(gameChips.children, function(btn){ btn.disabled = locked; });
-    customStep.disabled = locked;
-    customApply.disabled = locked;
-    thresholdInput.disabled = locked;
     updateSeatMeta();
   }
 
@@ -1396,7 +1451,6 @@
   }
 
   function setPlayerCount(count){
-    if (locked) return;
     playerCount = clamp(count, 2, MAX_PLAYERS);
     renderCountUI();
     normalizeSeatsForCount();
@@ -1428,7 +1482,6 @@
   }
 
   function setGame(id){
-    if (locked) return;
     var next = GAMES[id] ? id : "none";
     if (next === game) { updateGameUI(); return; }
     var wasVegas = game === "lasvegas";
@@ -1465,8 +1518,7 @@
   }
 
   /* ---------- 设定 ---------- */
-  function setStep(value, force){
-    if (locked && !force) return;
+  function setStep(value){
     var next = clamp(Math.round(Number(value) || 1), 1, MAX_STEP);
     step = next;
     customStep.value = String(next);
@@ -1475,7 +1527,6 @@
   }
 
   function setThreshold(value){
-    if (locked) return;
     var next = clamp(Math.round(Number(value) || 0), 0, maxScore());
     threshold = next;
     refreshReached();
@@ -1485,9 +1536,41 @@
   function setSettingPanel(open){
     settingPanel.hidden = !open;
     settingBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    if (open) settingClose.focus();
-    else settingBtn.focus();
+    if (open) {
+      setResetConfirm(false);
+      settingClose.focus();
+    } else {
+      settingBtn.focus();
+    }
   }
+
+  /* ---------- 重置所有积分：先弹二次确认，点「清零」才执行，「取消」/ Esc 都不动分数 ---------- */
+  function setResetConfirm(open){
+    resetConfirm.hidden = !open;
+    resetBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) resetCancel.focus();
+  }
+
+  function resetAllScores(){
+    players.forEach(function(player){ player.score = 0; });
+    for (var i = 0; i < MAX_PLAYERS; i++) refreshScore(i);
+    refreshReached();
+    saveState();
+    setResetConfirm(false);
+  }
+
+  resetBtn.addEventListener("click", function(){
+    setResetConfirm(resetConfirm.hidden);
+    wakeControls();
+  });
+  resetCancel.addEventListener("click", function(){
+    setResetConfirm(false);
+    resetBtn.focus();
+  });
+  resetOk.addEventListener("click", function(){
+    resetAllScores();
+    wakeControls();
+  });
 
   lockBtn.addEventListener("click", function(){
     setLocked(!locked);
@@ -1495,40 +1578,34 @@
   });
 
   countSeg.addEventListener("click", function(event){
-    if (locked) return;
     var button = event.target.closest("button[data-n]");
     if (!button) return;
     setPlayerCount(Number(button.dataset.n));
   });
 
   stepChips.addEventListener("click", function(event){
-    if (locked) return;
     var button = event.target.closest("button[data-step]");
     if (!button) return;
     setStep(Number(button.dataset.step));
   });
 
   gameChips.addEventListener("click", function(event){
-    if (locked) return;
     var button = event.target.closest("button[data-game]");
     if (!button) return;
     setGame(button.dataset.game);
   });
 
   customApply.addEventListener("click", function(){
-    if (locked) return;
     setStep(customStep.value);
   });
   customStep.addEventListener("keydown", function(event){
-    if (event.key === "Enter") { if (!locked) setStep(customStep.value); customStep.blur(); }
+    if (event.key === "Enter") { setStep(customStep.value); customStep.blur(); }
   });
   customStep.addEventListener("blur", function(){
-    if (locked) return;
     if (customStep.value !== "") setStep(customStep.value);
   });
 
   thresholdInput.addEventListener("input", function(){
-    if (locked) return;
     var digits = thresholdInput.value.replace(/\D/g, "").slice(0, maxDigits());
     if (digits !== thresholdInput.value) thresholdInput.value = digits;
     setThreshold(digits);
@@ -1538,7 +1615,9 @@
   settingClose.addEventListener("click", function(){ setSettingPanel(false); });
 
   document.addEventListener("keydown", function(event){
-    if (event.key === "Escape" && !settingPanel.hidden) setSettingPanel(false);
+    if (event.key !== "Escape") return;
+    if (!settingPanel.hidden) setSettingPanel(false);
+    if (!resetConfirm.hidden) setResetConfirm(false);
   });
 
   window.addEventListener("resize", function(){
@@ -1556,7 +1635,7 @@
   var idleTimer = null;
   var IDLE_DELAY = 4000;
   function controlsBusy(){
-    return !!drag || !settingPanel.hidden;
+    return !!drag || !settingPanel.hidden || !resetConfirm.hidden;
   }
   function wakeControls(){
     table.classList.remove("idle");
@@ -1586,7 +1665,7 @@
   renderCountUI();
   buildSnaps();
   layoutCards();
-  setStep(step, true);
+  setStep(step);
   updateGameUI();
   players.forEach(function(player, index){ refreshScore(index); });
   refreshReached();
