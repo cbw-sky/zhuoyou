@@ -1263,16 +1263,16 @@
   }
 
   /* 选了游戏（下加小按钮那套）：吸附点单独一套，按当前带按钮的卡框高算，不与不选游戏共用坐标：
-     下排 = 88%（对齐 ref-7，卡底留 12% 桌面高；屏太矮 / 卡太高时按卡高兜底不出桌），上排 = topInset()（按当前卡高 + 控件底边，对齐 ref-8） */
+     上下同一纵向基准：上排 = topInset()（按当前卡高 + 控件底边，不压右上三键），下排 = 100 - top（镜像，吸附层相对桌面内框，top% + bottom% = 100 即到桌面上下边框距离相等） */
   function buildGameRing(){
     var rect = table.getBoundingClientRect();
     var cardH = visibleCardHeight();
     var H = rect.height || 1;
     var top = clamp(topInset(), 8, 46);
-    var bottom = clamp(100 - bottomInset(), 54, 94);
-    /* 兜底：两排卡之间至少留 8px，宁可顶排上移也不让卡叠在一起 */
+    /* 兜底：两排卡之间至少留 8px，对称收紧（上下边距仍相等） */
     var rowsGap = cardH ? (cardH + 8) / H * 100 : 40;
-    if (top + rowsGap > bottom) top = Math.max(6, bottom - rowsGap);
+    if (top * 2 + rowsGap > 100) top = Math.max(6, (100 - rowsGap) / 2);
+    var bottom = 100 - top;
     var ring = [];
     GAME_RING_X.forEach(function(x){ ring.push({ x:x, y:bottom, side:"bottom" }); });
     GAME_RING_X.forEach(function(x){ ring.push({ x:x, y:top, side:"top" }); });
